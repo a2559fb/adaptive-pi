@@ -625,6 +625,12 @@ export class ComputeRuntime {
             partialSummary = text;
             view.summary = text;
           },
+          onPartialArtifacts: (partialArtifacts, partialEvidence) => {
+            artifacts = [...partialArtifacts];
+            evidence = [...partialEvidence];
+            view.artifacts = [...partialArtifacts];
+            view.evidence = [...partialEvidence];
+          },
           onMessageChannel: (channel) => {
             managed.channel = channel;
           },

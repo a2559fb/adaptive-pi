@@ -62,6 +62,8 @@ export interface SpawnInput {
   onUsage?: (usage: UsageRecord) => void;
   /** Reports latest non-empty assistant text so partial findings survive timeout/budget aborts (Round 009 finding). */
   onPartialSummary?: (summary: string) => void;
+  /** Reports partial artifacts/evidence (e.g. isolated worktree patch) captured before abort cleanup (Round 009b finding). */
+  onPartialArtifacts?: (artifacts: string[], evidence: string[]) => void;
   /** Registers a live communication channel for `send_message` while the child session is running. */
   onMessageChannel?: (channel: AgentMessageChannel) => void;
 }

@@ -207,19 +207,25 @@ export class PiExecutor implements ComputeExecutor {
             pi.on("before_provider_headers", async () => {
               consumeReservation();
             });
-            // Graceful final-turn wrap-up (Round 009 finding): when the child enters its last
-            // allowed request under maxRequests, prompt it to summarize findings instead of
-            // issuing another tool call that would trigger a hard abort and lose its summary.
-            if (maxRequests !== undefined && maxRequests >= 2) {
+            // Graceful wrap-up notice (Rounds 009/009b findings): when the child approaches
+            // maxRequests (final turn) OR maxTokens (>=75% settled), instruct it to return a
+            // concise summary instead of starting another tool cycle that aborts mid-flight.
+            if ((maxRequests !== undefined && maxRequests >= 2) || maxTokens !== undefined) {
               pi.on("context", (event) => {
-                if (requests < maxRequests) return;
+                const nearReqLimit = maxRequests !== undefined && maxRequests >= 2 && requests >= maxRequests;
+                const nearTokLimit =
+                  maxTokens !== undefined &&
+                  usage?.totalTokens !== undefined &&
+                  usage.totalTokens >= Math.floor(maxTokens * 0.75);
+                if (!nearReqLimit && !nearTokLimit) return;
+                const reason = nearReqLimit ? "maxRequests reached" : "approaching maxTokens limit";
                 return {
                   messages: [
                     ...event.messages,
                     {
                       role: "user",
                       content:
-                        "[Runtime budget notice] This is your final allowed request (maxRequests reached). Do NOT call any more tools; immediately return a concise summary of your verified findings, exact file/line references, and any unresolved issues.",
+                        `[Runtime budget notice] Budget warning (${reason}). Do NOT call any more tools; immediately return a concise summary of your verified findings, exact file/line references, modified files, and any unresolved issues.`,
                       timestamp: Date.now(),
                     },
                   ],
@@ -283,41 +289,43 @@ export class PiExecutor implements ComputeExecutor {
         ? `${input.resolvedContextText}\n\n---\nObjective:\n${input.objective}`
         : input.objective;
 
+      const captureWorktreeArtifacts = (): { artifacts: string[]; evidence: string[] } => {
+        const artifacts: string[] = [];
+        const evidence: string[] = [];
+        if (!worktree) return { artifacts, evidence };
+        const changes = worktree.captureChanges();
+        if (!changes.hasChanges) return { artifacts, evidence };
+        for (const file of [...changes.modifiedFiles, ...changes.untrackedFiles]) {
+          artifacts.push(file);
+        }
+        if (this.#artifacts && changes.patch.length > 0) {
+          const patchRef = this.#artifacts.writeTextArtifact({
+            id: `patch:${input.agentId}`,
+            kind: "patch",
+            filename: `agent-${input.agentId}.patch`,
+            content: changes.patch,
+            revision: changes.baseRevision,
+            metadata: {
+              agentId: input.agentId,
+              modifiedFiles: changes.modifiedFiles,
+              untrackedFiles: changes.untrackedFiles,
+            },
+          });
+          artifacts.push(patchRef.path);
+          evidence.push(`artifact:${patchRef.id}`);
+        } else {
+          evidence.push(`git_revision:${changes.baseRevision}`);
+        }
+        return { artifacts, evidence };
+      };
+
       try {
         reserveNext();
         await created.session.prompt(promptBody);
         if (budgetError) throw budgetError;
         if (input.signal.aborted) throw new CancelledError();
 
-        const artifacts: string[] = [];
-        const evidence: string[] = [];
-        if (worktree) {
-          const changes = worktree.captureChanges();
-          if (changes.hasChanges) {
-            for (const file of [...changes.modifiedFiles, ...changes.untrackedFiles]) {
-              artifacts.push(file);
-            }
-            if (this.#artifacts && changes.patch.length > 0) {
-              const patchRef = this.#artifacts.writeTextArtifact({
-                id: `patch:${input.agentId}`,
-                kind: "patch",
-                filename: `agent-${input.agentId}.patch`,
-                content: changes.patch,
-                revision: changes.baseRevision,
-                metadata: {
-                  agentId: input.agentId,
-                  modifiedFiles: changes.modifiedFiles,
-                  untrackedFiles: changes.untrackedFiles,
-                },
-              });
-              artifacts.push(patchRef.path);
-              evidence.push(`artifact:${patchRef.id}`);
-            } else {
-              evidence.push(`git_revision:${changes.baseRevision}`);
-            }
-          }
-        }
-
+        const { artifacts, evidence } = captureWorktreeArtifacts();
         const summary = created.session.getLastAssistantText() ?? "";
         return {
           sessionId: created.session.sessionManager.getSessionId(),
@@ -328,6 +336,15 @@ export class PiExecutor implements ComputeExecutor {
           unresolvedIssues: [],
         };
       } catch (error) {
+        // Preserve any partial worktree edits as a patch artifact before finally cleans up the worktree (Round 009b finding).
+        try {
+          const partial = captureWorktreeArtifacts();
+          if (partial.artifacts.length > 0 || partial.evidence.length > 0) {
+            input.onPartialArtifacts?.(partial.artifacts, partial.evidence);
+          }
+        } catch {
+          // Best-effort capture during error unwinding.
+        }
         if (budgetError) throw budgetError;
         if (input.signal.aborted) throw new CancelledError();
         throw error;

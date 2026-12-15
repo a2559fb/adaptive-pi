@@ -440,6 +440,7 @@ describe("Phase 2 observable runtime, control, and experiment-driven fixes", () 
           input.claimRequest();
           input.onUsage?.({ inputTokens: 100, outputTokens: 50, totalTokens: 150, costUsd: 0.02 });
           input.onPartialSummary?.("Found root cause in discounts.py:25 before timing out.");
+          input.onPartialArtifacts?.(["discounts.py", "/tmp/agent.patch"], ["artifact:patch:1"]);
           return new Promise((_, reject) => {
             input.signal.addEventListener("abort", () => reject(new Error("aborted on timeout")));
           });
@@ -454,6 +455,8 @@ describe("Phase 2 observable runtime, control, and experiment-driven fixes", () 
     assert.equal(settled?.usage?.totalTokens, 150);
     assert.equal(settled?.usageIncomplete, true);
     assert.equal(settled?.summary, "Found root cause in discounts.py:25 before timing out.");
+    assert.deepEqual(settled?.artifacts, ["discounts.py", "/tmp/agent.patch"]);
+    assert.deepEqual(settled?.evidence, ["artifact:patch:1"]);
     assert.equal(runtime.budget.tokensSettled, 150);
     const last = trace.read().at(-1);
     assert.equal(last?.usage?.totalTokens, 150);
