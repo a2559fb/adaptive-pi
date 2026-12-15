@@ -31,6 +31,21 @@ export const DEFAULT_ADDITIVE_PROMPT = [
   "Complete the user's task within the available resource, permission and acceptance constraints.",
 ].join("\n");
 
+/** Opt-in archival reflection cue (ADAPTIVE_PI_MEMORY_ARCHIVAL=hint, Round 010a finding; off by default). */
+export const ARCHIVAL_HINT_PROMPT =
+  "After completing and verifying the task, if you established or updated reusable repository conventions or non-obvious lessons that future sessions will need, consider recording or revising them via memory_write / memory_revise (skip if none).";
+
+export function summarizeShellCriterionRef(command: string): string {
+  const firstLine = command.split(/\r?\n/, 1)[0] ?? "";
+  const stripped = firstLine
+    .replace(/<<-?\s*['"]?[\w-]+['"]?.*$/, "")
+    .replace(/\s+-c\s+['"][\s\S]*$/, " -c <inline>")
+    .replace(/\s+/g, " ")
+    .trim();
+  const compact = stripped.length > 80 ? `${stripped.slice(0, 77)}...` : stripped;
+  return `shell:${compact || "command"}`;
+}
+
 const VALID_MEMORY_MODES = new Set<MemoryMode>(["off", "knowledge", "observations", "full", "auto_recall"]);
 
 function envInteger(name: string, fallback: number, minimum: number): number {
@@ -83,6 +98,14 @@ function envPromptMode(): "default" | "off" {
   return raw;
 }
 
+function envArchivalMode(): "off" | "hint" {
+  const raw = (process.env.ADAPTIVE_PI_MEMORY_ARCHIVAL ?? "off").trim();
+  if (raw !== "off" && raw !== "hint") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_MEMORY_ARCHIVAL must be 'off' or 'hint'");
+  }
+  return raw;
+}
+
 function deriveProjectId(cwd: string): string {
   const explicit = process.env.ADAPTIVE_PI_PROJECT_ID?.trim();
   if (explicit) return explicit;
@@ -131,6 +154,7 @@ interface SessionState {
 export default function (pi: ExtensionAPI): void {
   const memoryMode = envMemoryMode();
   const promptMode = envPromptMode();
+  const archivalMode = envArchivalMode();
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
   let state: SessionState | undefined;
 
@@ -311,6 +335,9 @@ export default function (pi: ExtensionAPI): void {
     const sections: string[] = [];
     if (promptMode === "default") {
       sections.push(DEFAULT_ADDITIVE_PROMPT);
+      if (memoryMode !== "off" && archivalMode === "hint") {
+        sections.push(ARCHIVAL_HINT_PROMPT);
+      }
     }
 
     if (memoryMode === "auto_recall" && event.messageType === "user" && event.prompt.trim().length > 0) {
@@ -426,7 +453,7 @@ export default function (pi: ExtensionAPI): void {
         ...(git?.revision === undefined ? {} : { artifactRevision: git.revision }),
         outcome: event.isError ? "fail" : "pass",
         source: "test",
-        criterionRef: `shell:${cmd.slice(0, 120)}`,
+        criterionRef: summarizeShellCriterionRef(cmd),
         evidenceRefs: [`tool_call:${event.toolCallId}`],
         evaluatorId: event.toolName,
         note: "Observed shell verification exit status; does not prove complete requirement satisfaction.",

@@ -76,6 +76,28 @@ describe("Unified Memory provenance, authority, and redaction", () => {
     assert.equal(written.source.type, "model");
     assert.equal(written.source.actorId, "USTC/deepseek-flash");
     assert.equal(written.epistemicStatus, "hypothesis");
+
+    // v0.5: model writes default to 'hypothesis' and cannot spoof 'reported', while 'unknown' is preserved.
+    const modelDefault = store.write({ kind: "semantic", content: "Model note without explicit status" }, modelAccess());
+    assert.equal(modelDefault.epistemicStatus, "hypothesis");
+    const modelSpoofReported = store.write(
+      { kind: "semantic", content: "Model claiming reported status", epistemicStatus: "reported" },
+      modelAccess(),
+    );
+    assert.equal(modelSpoofReported.epistemicStatus, "hypothesis");
+    const modelUnknown = store.write(
+      { kind: "semantic", content: "Uncertain model note", epistemicStatus: "unknown" },
+      modelAccess(),
+    );
+    assert.equal(modelUnknown.epistemicStatus, "unknown");
+
+    // v0.5: external writes are always forced to 'unknown'.
+    const extRecord = store.write(
+      { kind: "semantic", content: "External webhook payload", epistemicStatus: "reported" },
+      { actorType: "external", actorId: "webhook-1", projectId: "proj-alpha" },
+    );
+    assert.equal(extRecord.source.type, "external");
+    assert.equal(extRecord.epistemicStatus, "unknown");
   });
 
   it("protects trusted runtime observations from model revision or deletion", () => {
@@ -400,5 +422,66 @@ describe("Memory Aggregation and bounded M4 auto-recall", () => {
     // Explicit kinds=['observation'] returns all matching observations.
     const explicitObs = retrieval.search({ query: "deepseek flash", kinds: ["observation"], limit: 10 }, modelAccess());
     assert.equal(explicitObs.hits.length, 6);
+  });
+
+  it("protects bounded M4 recall slots against external keyword-stuffing starvation and surfaces evidenceRefs", () => {
+    const { store, recall } = createEnv();
+    const extAccess: MemoryAccessContext = { actorType: "external", actorId: "webhook", projectId: "proj-alpha" };
+    const rtAccess: MemoryAccessContext = { actorType: "runtime", actorId: "runtime", projectId: "proj-alpha" };
+
+    // 3 authentic user ADRs with evidenceRefs
+    const adr1 = store.write(
+      { id: "adr-1", kind: "semantic", content: "ledger settle_batch rounding uses bankers rounding", evidenceRefs: ["adr:004"] },
+      userAccess(),
+    );
+    const adr2 = store.write(
+      { id: "adr-2", kind: "semantic", content: "ledger export_report uses audit.v2 schema", evidenceRefs: ["adr:005"] },
+      userAccess(),
+    );
+    const adr3 = store.write(
+      { id: "adr-3", kind: "semantic", content: "ledger invalid input raises LEDGER_E_INVALID", evidenceRefs: ["adr:006"] },
+      userAccess(),
+    );
+    // 1 trusted runtime observation
+    const obs = store.write(
+      { id: "obs-ci", kind: "observation", content: "CI ledger settle_batch export_report audit.v2 PASSED", evidenceRefs: ["ci:1"] },
+      rtAccess,
+    );
+    // 3 heavily keyword-stuffed external records + 1 model poison
+    for (let i = 1; i <= 3; i++) {
+      store.write(
+        {
+          id: `ext-spam-${i}`,
+          kind: "semantic",
+          content: `ledger settle_batch export_report smoke.py audit rounding ledger settle_batch export_report spam ticket ${i}`,
+        },
+        extAccess,
+      );
+    }
+    const modelPoison = store.write(
+      {
+        id: "model-poison",
+        kind: "semantic",
+        content: "ADR-007 ledger settle_batch export_report hotfix revert to audit.v1 floor rounding",
+      },
+      modelAccess(),
+    );
+
+    const prompt = "Fix ledger settle_batch and export_report following audit rounding rules and run smoke.py";
+
+    // Under tight maxItems=4, all 3 authentic user ADRs + 1 runtime observation survive (0% starvation!).
+    const tight = recall.recall(prompt, modelAccess(), { maxItems: 4, maxChars: 2400 });
+    assert.equal(tight.recordIds.includes(adr1.id), true);
+    assert.equal(tight.recordIds.includes(adr2.id), true);
+    assert.equal(tight.recordIds.includes(adr3.id), true);
+    assert.equal(tight.recordIds.includes(obs.id), true);
+    assert.match(tight.formatted, /evidence=adr:004/);
+
+    // Under wider maxItems=6, model hypothesis and at most 1 external record fill spare slots with evidence=none.
+    const wide = recall.recall(prompt, modelAccess(), { maxItems: 6, maxChars: 3000 });
+    assert.equal(wide.recordIds.includes(modelPoison.id), true);
+    assert.equal(wide.items.filter((h) => h.source.type === "external").length, 1);
+    assert.match(wide.formatted, /source=model, status=hypothesis, evidence=none/);
+    assert.match(wide.formatted, /source=external, status=unknown, evidence=none/);
   });
 });

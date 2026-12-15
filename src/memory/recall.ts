@@ -16,6 +16,22 @@ export interface RecallResult {
 const DEFAULT_MAX_ITEMS = 3;
 const DEFAULT_MAX_CHARS = 1500;
 
+function prioritizeKnowledgeByProvenance(hits: readonly MemorySearchHit[], limit: number): MemorySearchHit[] {
+  // v0.5 anti-starvation ordering (DESIGN §15.3, §20.4):
+  // Preserve BM25 order within each provenance tier, while preventing keyword-stuffed
+  // untrusted external records or unverified model hypotheses from evicting matching
+  // user/runtime records out of bounded Turn-1 recall slots.
+  const authoritative = hits.filter((h) => h.source.type === "user" || h.source.type === "runtime");
+  const modelAuthored = hits.filter((h) => h.source.type === "model");
+  const externalAuthored = hits.filter((h) => h.source.type === "external");
+
+  // Cap untrusted external hits to at most 1 slot whenever any non-external hit matches.
+  const hasNonExternal = authoritative.length > 0 || modelAuthored.length > 0;
+  const externalCapped = hasNonExternal ? externalAuthored.slice(0, 1) : externalAuthored;
+
+  return [...authoritative, ...modelAuthored, ...externalCapped].slice(0, limit);
+}
+
 function deduplicateObservations(hits: readonly MemorySearchHit[]): MemorySearchHit[] {
   const seenKeys = new Set<string>();
   const deduped: MemorySearchHit[] = [];
@@ -48,16 +64,17 @@ export class MemoryRecall {
     const maxItems = Math.max(1, Math.min(options.maxItems ?? DEFAULT_MAX_ITEMS, 10));
     const maxChars = Math.max(128, Math.min(options.maxChars ?? DEFAULT_MAX_CHARS, 8000));
 
-    const knowledgeHits = this.#retrieval.search(
+    const rawKnowledgeHits = this.#retrieval.search(
       {
         query: prompt,
         kinds: ["semantic", "procedural", "episodic"],
-        limit: maxItems,
+        limit: Math.min(maxItems * 4, 24),
         includeSuperseded: false,
         includeExpired: false,
       },
       access,
     ).hits;
+    const knowledgeHits = prioritizeKnowledgeByProvenance(rawKnowledgeHits, maxItems);
 
     const observationHits =
       access.allowObservations === false && access.actorType === "model"
@@ -106,7 +123,13 @@ export class MemoryRecall {
     let currentLen = header.length;
 
     for (const hit of candidates) {
-      const entry = `- [${hit.id}] (${hit.kind}, source=${hit.source.type}, status=${hit.epistemicStatus}) ${hit.snippet}`;
+      const evidenceTag =
+        hit.evidenceRefs.length > 0
+          ? `, evidence=${hit.evidenceRefs.slice(0, 2).join("|")}`
+          : hit.source.type === "runtime"
+            ? ""
+            : ", evidence=none";
+      const entry = `- [${hit.id}] (${hit.kind}, source=${hit.source.type}, status=${hit.epistemicStatus}${evidenceTag}) ${hit.snippet}`;
       const projected = currentLen + 1 + entry.length;
       if (projected > maxChars) {
         const remaining = maxChars - currentLen - 4;

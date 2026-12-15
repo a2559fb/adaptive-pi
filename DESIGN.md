@@ -1,10 +1,10 @@
 # Adaptive Pi
 ## 资源感知、经验驱动的异构智能计算运行时
 
-**技术设计方案 v0.4**
+**技术设计方案 v0.5**
 
-- 文档日期：2026 年 12 月 15 日
-- 文档状态：Implemented Core (Phases 1–3) / Empirical Iteration
+- 文档日期：2026 年 12 月 16 日
+- 文档状态：Implemented Core (Phases 1–3) / Empirical Hardening (Rounds 001–010)
 - 基础框架：Pi
 - 主要实现参考：Oh My Pi（OMP）
 - 实证实验模型：DeepSeek Flash、Kimi K3.1 Pro（早期基线含 GPT-6.3 Astra）
@@ -702,9 +702,10 @@ Memory 是跨会话、可检索、带来源的通用信息层，涵盖项目知�
 | Semantic | 项目知识、偏好、模型能力假设、一般经验 | 用户或模型可写入、修订、否定；保留来源与历史 |
 | Procedural | 命令、脚本引用、工具方法、可复用策略 | 用户或模型可更新；执行需重新授权 |
 
-以上是逻辑类别，不要求每类独立数据库。任何记录还应区分来源（runtime、user、model、external）、证据引用、作用域、时效和认知状态（observed、reported、hypothesis、unknown）。例如用户确实说过某句话是观测，该话所表达的判断未必为真。
+以上是逻辑类别，不要求每类独立数据库。任何记录还应区分来源（runtime、user、model、external）、证据引用、作用域、时效和认知状态（observed、reported、hypothesis、unknown）。例如用户确实说过某句话是观测，该话所表达的判断未必为真。v0.5 起由存储层严格强制认知状态上限：`runtime` 默认 `observed`，`user` 默认 `reported`（不可伪造 `observed`），`model` 默认 `hypothesis`（仅允许 `hypothesis`/`unknown`，不可冒充 `reported`/`observed`），`external` 强制 `unknown`；受限自动召回（M4）同时透出 `evidence` 标记并采用来源感知槽位保护，防止低可信外部关键词堆砌挤出可信项目规范。
 
 原 E1–E3 原则继续成立：原始证据不可由模型改写；派生统计可重算；模型假设可修订。用户授权的删除、保留期限和隐私清理不受追加式记录限制，索引及派生数据必须同步失效。
+- 实证补充（Round 009b–010）：子 Agent Token 预算默认采用非缓存口径（`non_cached = input + output + cacheWrite`，不计 `cacheRead`），避免多轮前缀缓存命中触发误中止；针对跨会话自发检索强于自发归档的实证不对称，提供默认关闭的可选轻归档提示开关（`ADAPTIVE_PI_MEMORY_ARCHIVAL=hint`），不引入强制学习循环。
 
 ## 15.3 数据模型（拟议）
 

@@ -8,6 +8,7 @@ import type { Model } from "@earendil-works/pi-ai";
 import { discoverAndLoadExtensions, type ExtensionToolContext, type ModelRegistry } from "@earendil-works/pi-coding-agent";
 import { PiExecutor, modelsToResources } from "../src/adapters/pi-session.ts";
 import { PermissionError } from "../src/errors.ts";
+import { ARCHIVAL_HINT_PROMPT, summarizeShellCriterionRef } from "../src/extension.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "../src/runtime/workspace-guard.ts";
 
 const extensionPath = fileURLToPath(new URL("../src/extension.ts", import.meta.url));
@@ -17,6 +18,7 @@ afterEach(() => {
   delete process.env.ADAPTIVE_PI_TRACE;
   delete process.env.ADAPTIVE_PI_MEMORY_DB;
   delete process.env.ADAPTIVE_PI_MEMORY_MODE;
+  delete process.env.ADAPTIVE_PI_MEMORY_ARCHIVAL;
   delete process.env.ADAPTIVE_PI_ALLOWED_RESOURCES;
   delete process.env.ADAPTIVE_PI_PROMPT_MODE;
   delete process.env.ADAPTIVE_PI_PROJECT_ID;
@@ -423,5 +425,55 @@ describe("Pi extension", () => {
       ctx,
     );
     assert.equal(allowed, undefined);
+  });
+
+  it("supports opt-in ADAPTIVE_PI_MEMORY_ARCHIVAL=hint and normalizes shell criterionRef cleanly", async () => {
+    assert.equal(
+      summarizeShellCriterionRef("python3 smoke.py && python3 - <<'PY'\nfrom refunds import settle_refunds\nassert True\nPY"),
+      "shell:python3 smoke.py && python3 -",
+    );
+    assert.equal(
+      summarizeShellCriterionRef("python3 -c 'from ledger import settle_batch; assert 1 == 1'"),
+      "shell:python3 -c <inline>",
+    );
+
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-archival-"));
+    tempDirs.push(cwd);
+    const ctx = {
+      cwd,
+      signal: undefined,
+      model: flashModel,
+      scopedModels: [],
+      modelRegistry: { getAvailable: () => [flashModel] } as unknown as ModelRegistry,
+      sessionManager: { getSessionId: () => "session-arch" },
+    } as unknown as ExtensionToolContext;
+
+    // Default (archival=off): no archival hint injected.
+    process.env.ADAPTIVE_PI_MEMORY_DB = ":memory:";
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "full";
+    const offExt = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const offRes = (await offExt.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Fix module", messageType: "user" },
+      ctx,
+    )) as { systemPrompt?: string } | undefined;
+    assert.equal(offRes?.systemPrompt?.includes(ARCHIVAL_HINT_PROMPT), false);
+
+    // Opt-in (archival=hint) with memory enabled: appends non-forced archival cue.
+    process.env.ADAPTIVE_PI_MEMORY_ARCHIVAL = "hint";
+    const hintExt = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const hintRes = (await hintExt.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Fix module", messageType: "user" },
+      ctx,
+    )) as { systemPrompt?: string } | undefined;
+    assert.equal(hintRes?.systemPrompt?.includes(ARCHIVAL_HINT_PROMPT), true);
+
+    // When memory is off, archival=hint stays inactive.
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "off";
+    const offMemExt = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const offMemRes = (await offMemExt.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Fix module", messageType: "user" },
+      ctx,
+    )) as { systemPrompt?: string } | undefined;
+    assert.equal(offMemRes?.systemPrompt?.includes(ARCHIVAL_HINT_PROMPT), false);
   });
 });

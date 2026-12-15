@@ -73,7 +73,12 @@ export function enforceWriteMetadata(
   access: MemoryAccessContext,
   requestedEpistemicStatus?: EpistemicStatus,
 ): { source: MemorySource; epistemicStatus: EpistemicStatus } {
-  // Server-enforced provenance (DESIGN §15.3): models cannot forge runtime/user authority or 'observed'.
+  // Server-enforced provenance (DESIGN §15.3, v0.5):
+  // - runtime defaults to 'observed' (sole authority for factual runtime observations)
+  // - user defaults to 'reported' and cannot forge 'observed'
+  // - model defaults to 'hypothesis' and can only emit 'hypothesis' or 'unknown'
+  //   (prevents model writes from spoofing user 'reported' or runtime 'observed' authority)
+  // - external is always 'unknown' (untrusted imported data)
   const source: MemorySource = {
     type: access.actorType,
     ...(access.actorId === undefined ? {} : { actorId: access.actorId }),
@@ -83,9 +88,19 @@ export function enforceWriteMetadata(
     return { source, epistemicStatus: requestedEpistemicStatus ?? "observed" };
   }
 
+  if (access.actorType === "external") {
+    return { source, epistemicStatus: "unknown" };
+  }
+
+  if (access.actorType === "model") {
+    const epistemicStatus: EpistemicStatus = requestedEpistemicStatus === "unknown" ? "unknown" : "hypothesis";
+    return { source, epistemicStatus };
+  }
+
+  // actorType === "user"
   let epistemicStatus: EpistemicStatus = requestedEpistemicStatus ?? "reported";
   if (epistemicStatus === "observed") {
-    epistemicStatus = access.actorType === "model" ? "hypothesis" : "reported";
+    epistemicStatus = "reported";
   }
   return { source, epistemicStatus };
 }
