@@ -371,4 +371,34 @@ describe("Memory Aggregation and bounded M4 auto-recall", () => {
     // Repetitive observations are deduplicated to at most 1 slot.
     assert.equal(res.items.filter((h) => h.kind === "observation").length, 1);
   });
+
+  it("caps observation noise on untyped memory_search while preserving full results for explicit observation queries", () => {
+    const { store, indexer, retrieval } = createEnv();
+    store.write(
+      { id: "sem-pay-1", kind: "semantic", content: "Payment rounding policy for deepseek flash sessions uses banker rounding." },
+      userAccess(),
+    );
+    for (let i = 0; i < 6; i++) {
+      indexer.indexTraceEvent({
+        traceId: `tr-${i}`,
+        spanId: `sp-obs-${i}`,
+        taskId: `payment-${i}`,
+        resourceId: "USTC/deepseek-flash",
+        type: "root_inference",
+        startedAt: 1000 + i,
+        endedAt: 1200 + i,
+        status: "completed",
+        metadata: { provider: "USTC", model: "deepseek-flash" },
+      });
+    }
+
+    // Untyped broad text search puts editable knowledge first and caps observation noise to <=2.
+    const broad = retrieval.search({ query: "deepseek flash payment", limit: 10 }, modelAccess());
+    assert.equal(broad.hits[0]?.id, "sem-pay-1");
+    assert.ok(broad.hits.filter((h) => h.kind === "observation").length <= 2);
+
+    // Explicit kinds=['observation'] returns all matching observations.
+    const explicitObs = retrieval.search({ query: "deepseek flash", kinds: ["observation"], limit: 10 }, modelAccess());
+    assert.equal(explicitObs.hits.length, 6);
+  });
 });

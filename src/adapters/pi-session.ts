@@ -30,7 +30,7 @@ import type {
   SpawnValidationInput,
 } from "../runtime/executor.ts";
 import { createIsolatedWorktree, getGitRepoInfo, type IsolatedWorktree } from "../runtime/worktree.ts";
-import { mergeUsage, normalizeUsage, type UsageRecord } from "../telemetry/usage.ts";
+import { mergeUsage, nonCachedTokens, normalizeUsage, type UsageRecord } from "../telemetry/usage.ts";
 
 const READONLY_TOOLS = ["read", "grep", "find", "ls"] as const;
 const WRITABLE_TOOLS = ["read", "grep", "find", "ls", "bash", "edit", "write"] as const;
@@ -160,17 +160,21 @@ export class PiExecutor implements ComputeExecutor {
       throw error;
     };
 
+    const settledAgentTokens = (): number | undefined => nonCachedTokens(usage);
+
     const reserveNext = () => {
       if (budgetError) throw budgetError;
       if (maxRequests !== undefined && requests >= maxRequests) {
         failBudget(new BudgetExceededError("agent.maxRequests"));
       }
-      if (
-        maxTokens !== undefined &&
-        usage !== undefined &&
-        (usage.totalTokens === undefined || usage.totalTokens >= maxTokens)
-      ) {
-        failBudget(new BudgetExceededError("agent.maxTokens"));
+      if (maxTokens !== undefined && usage !== undefined) {
+        // Child limits.maxTokens counts non-cached I+O tokens (input + output + cacheWrite,
+        // excluding cacheRead) so repeated prefix cache hits do not prematurely kill multi-turn
+        // exploration (Round 009b finding). Unknown input/output still blocks conservatively.
+        const consumed = settledAgentTokens();
+        if (consumed === undefined || consumed >= maxTokens) {
+          failBudget(new BudgetExceededError("agent.maxTokens"));
+        }
       }
       try {
         input.claimRequest();
@@ -213,10 +217,11 @@ export class PiExecutor implements ComputeExecutor {
             if ((maxRequests !== undefined && maxRequests >= 2) || maxTokens !== undefined) {
               pi.on("context", (event) => {
                 const nearReqLimit = maxRequests !== undefined && maxRequests >= 2 && requests >= maxRequests;
+                const consumed = settledAgentTokens();
                 const nearTokLimit =
                   maxTokens !== undefined &&
-                  usage?.totalTokens !== undefined &&
-                  usage.totalTokens >= Math.floor(maxTokens * 0.75);
+                  consumed !== undefined &&
+                  consumed >= Math.floor(maxTokens * 0.75);
                 if (!nearReqLimit && !nearTokLimit) return;
                 const reason = nearReqLimit ? "maxRequests reached" : "approaching maxTokens limit";
                 return {

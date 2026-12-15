@@ -18,7 +18,7 @@ import { ResourceRegistry, type ComputeResource } from "../src/resources/registr
 import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
 import type { ComputeExecutor, ConsultInput, SpawnInput } from "../src/runtime/executor.ts";
 import { JsonlTraceRecorder, summarizeTrace } from "../src/telemetry/trace.ts";
-import { normalizeUsage, type UsageRecord } from "../src/telemetry/usage.ts";
+import { nonCachedTokens, normalizeUsage, type UsageRecord } from "../src/telemetry/usage.ts";
 
 const tempDirs: string[] = [];
 afterEach(() => {
@@ -647,5 +647,51 @@ describe("Phase 2 observable runtime, control, and experiment-driven fixes", () 
     assert.equal(evals.length, 2);
     assert.equal(evals[0]?.outcome, "pass");
     assert.equal(evals[1]?.outcome, "fail");
+  });
+
+  it("supports non_cached token budget basis excluding cacheRead inflation while keeping totalTokens visible", async () => {
+    assert.equal(nonCachedTokens({ inputTokens: 100, outputTokens: 50, cacheReadTokens: 10_000, totalTokens: 10_150 }), 150);
+    assert.equal(nonCachedTokens({ inputTokens: 100, outputTokens: 50, cacheWriteTokens: 25, cacheReadTokens: 10_000, totalTokens: 10_175 }), 175);
+    assert.equal(nonCachedTokens({ inputTokens: 100 }), undefined);
+
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-nc-"));
+    tempDirs.push(dir);
+    let calls = 0;
+    const runtime = new ComputeRuntime({
+      registry: new ResourceRegistry([resource("demo/flash")]),
+      executor: {
+        async consult() {
+          calls += 1;
+          return {
+            summary: "ok",
+            usage: { inputTokens: 100, outputTokens: 50, cacheReadTokens: 20_000, cacheWriteTokens: 0, totalTokens: 20_150 },
+          };
+        },
+        async spawn() {
+          throw new Error("unused");
+        },
+      },
+      trace: new JsonlTraceRecorder(join(dir, "trace.jsonl")),
+      constraints: {
+        maxConcurrency: 2,
+        maxRequests: 10,
+        maxAgents: 4,
+        maxRecursion: 0,
+        maxTokens: 250,
+        tokenBudgetBasis: "non_cached",
+        defaultTimeoutMs: 1_000,
+      },
+    });
+
+    // First call uses 150 non-cached tokens (20,150 totalTokens) -> STILL under 250 non_cached cap!
+    await runtime.consult({ resourceId: "demo/flash", prompt: "turn 1" });
+    assert.equal(runtime.stats().tokensSettled, 20_150);
+    assert.equal(runtime.stats().nonCachedTokensSettled, 150);
+    assert.equal(runtime.stats().availableTokens, 100);
+
+    // Second call succeeds (total non-cached becomes 300 >= 250), third call is rejected.
+    await runtime.consult({ resourceId: "demo/flash", prompt: "turn 2" });
+    await assert.rejects(runtime.consult({ resourceId: "demo/flash", prompt: "turn 3" }), BudgetExceededError);
+    assert.equal(calls, 2);
   });
 });

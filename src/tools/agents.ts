@@ -106,7 +106,7 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
       limits: Type.Optional(
         Type.Object({
           maxRequests: Type.Optional(Type.Number({ minimum: 1 })),
-          maxTokens: Type.Optional(Type.Number({ minimum: 1 })),
+          maxTokens: Type.Optional(Type.Number({ minimum: 1, description: "Non-cached I+O token cap (excludes cacheRead)" })),
           timeoutMs: Type.Optional(Type.Number({ minimum: 1 })),
         }),
       ),

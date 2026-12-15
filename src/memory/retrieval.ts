@@ -52,7 +52,7 @@ export interface MemoryReadResponse {
   revisions: MemoryRevisionEntry[];
 }
 
-const DEFAULT_LIMIT = 10;
+const DEFAULT_LIMIT = 8;
 const MAX_LIMIT = 50;
 const SNIPPET_MAX_CHARS = 320;
 
@@ -146,17 +146,12 @@ export class MemoryRetrieval {
       ids = rows.map((r) => r.id);
     }
 
-    const hits: MemorySearchHit[] = [];
-    let truncated = false;
+    const rawHits: MemorySearchHit[] = [];
     for (const id of ids) {
       const record = this.#store.getByIdUnsafe(id);
       if (!record) continue;
       if (!canReadRecord(access, record)) continue;
-      if (hits.length >= limit) {
-        truncated = true;
-        break;
-      }
-      hits.push({
+      rawHits.push({
         id: record.id,
         kind: record.kind,
         snippet: makeSnippet(record.content),
@@ -169,6 +164,23 @@ export class MemoryRetrieval {
         ...(record.validUntil === undefined ? {} : { validUntil: record.validUntil }),
       });
     }
+
+    // Round 008b optimization: on broad untyped text queries (kinds omitted), cap raw observation
+    // noise when editable knowledge hits already matched, so telemetry spans do not inflate tool
+    // output unnecessarily. Explicit kinds=['observation'] still returns full observations.
+    let orderedHits = rawHits;
+    const explicitKinds = query.kinds !== undefined && query.kinds.length > 0;
+    if (!explicitKinds && ftsExpr) {
+      const knowledge = rawHits.filter((h) => h.kind !== "observation");
+      const observations = rawHits.filter((h) => h.kind === "observation");
+      if (knowledge.length > 0 && observations.length > 0) {
+        const obsCap = Math.min(2, Math.max(1, Math.floor(limit / 3)));
+        orderedHits = [...knowledge, ...observations.slice(0, obsCap)];
+      }
+    }
+
+    const truncated = orderedHits.length > limit;
+    const hits = orderedHits.slice(0, limit);
 
     return {
       hits,

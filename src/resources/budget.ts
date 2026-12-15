@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { BudgetExceededError, ConcurrencyLimitError } from "../errors.ts";
-import type { UsageRecord } from "../telemetry/usage.ts";
+import { nonCachedTokens, type UsageRecord } from "../telemetry/usage.ts";
+
+export type TokenBudgetBasis = "total" | "non_cached";
 
 export interface RuntimeConstraints {
   maxConcurrency: number;
@@ -8,6 +10,8 @@ export interface RuntimeConstraints {
   maxAgents: number;
   maxRecursion: number;
   maxTokens?: number;
+  /** Accounting basis for maxTokens enforcement: 'total' (default, includes cacheRead) or 'non_cached' (input+output+cacheWrite). */
+  tokenBudgetBasis?: TokenBudgetBasis;
   maxCostUsd?: number;
   defaultTimeoutMs: number;
 }
@@ -41,12 +45,15 @@ export interface BudgetSnapshot {
   requestsUsed: number;
   agentsSpawned: number;
   tokensSettled: number;
+  nonCachedTokensSettled: number;
+  tokenBudgetBasis: TokenBudgetBasis;
   costSettled: number;
   reservedRequests: number;
   reservedTokens: number;
   reservedCostUsd: number;
   outstandingReservations: number;
   unknownTokenSettlements: number;
+  unknownNonCachedTokenSettlements: number;
   unknownCostSettlements: number;
   maxConcurrency: number;
   maxRequests: number;
@@ -69,12 +76,15 @@ export interface BudgetSnapshot {
 
 export class RuntimeBudget {
   readonly constraints: RuntimeConstraints;
+  readonly #tokenBasis: TokenBudgetBasis;
   #active = 0;
   #requestsUsed = 0;
   #agentsSpawned = 0;
   #tokensSettled = 0;
+  #nonCachedTokensSettled = 0;
   #costSettled = 0;
   #unknownTokenSettlements = 0;
+  #unknownNonCachedTokenSettlements = 0;
   #unknownCostSettlements = 0;
   readonly #reservations = new Map<string, BudgetReservation>();
 
@@ -89,6 +99,7 @@ export class RuntimeBudget {
     if (constraints.maxTokens !== undefined && constraints.maxTokens <= 0) throw new Error("maxTokens must be positive");
     if (constraints.maxCostUsd !== undefined && constraints.maxCostUsd <= 0) throw new Error("maxCostUsd must be positive");
     this.constraints = { ...constraints };
+    this.#tokenBasis = constraints.tokenBudgetBasis ?? "total";
   }
 
   get active(): number {
@@ -107,8 +118,20 @@ export class RuntimeBudget {
     return this.#tokensSettled;
   }
 
+  get nonCachedTokensSettled(): number {
+    return this.#nonCachedTokensSettled;
+  }
+
   get costSettled(): number {
     return this.#costSettled;
+  }
+
+  #effectiveTokensSettled(): number {
+    return this.#tokenBasis === "non_cached" ? this.#nonCachedTokensSettled : this.#tokensSettled;
+  }
+
+  #effectiveUnknownTokens(): number {
+    return this.#tokenBasis === "non_cached" ? this.#unknownNonCachedTokenSettlements : this.#unknownTokenSettlements;
   }
 
   get reservedRequests(): number {
@@ -152,11 +175,11 @@ export class RuntimeBudget {
       throw new BudgetExceededError("maxRequests");
     }
     if (this.constraints.maxTokens !== undefined) {
-      if (this.#unknownTokenSettlements > 0) throw new BudgetExceededError("maxTokens");
-      if (tokens > 0 && this.#tokensSettled + this.reservedTokens + tokens > this.constraints.maxTokens) {
+      if (this.#effectiveUnknownTokens() > 0) throw new BudgetExceededError("maxTokens");
+      if (tokens > 0 && this.#effectiveTokensSettled() + this.reservedTokens + tokens > this.constraints.maxTokens) {
         throw new BudgetExceededError("maxTokens");
       }
-      if (this.#tokensSettled + this.reservedTokens >= this.constraints.maxTokens) {
+      if (this.#effectiveTokensSettled() + this.reservedTokens >= this.constraints.maxTokens) {
         throw new BudgetExceededError("maxTokens");
       }
     }
@@ -232,7 +255,7 @@ export class RuntimeBudget {
     }
     if (
       this.constraints.maxTokens !== undefined &&
-      (this.#unknownTokenSettlements > 0 || this.#tokensSettled + this.reservedTokens >= this.constraints.maxTokens)
+      (this.#effectiveUnknownTokens() > 0 || this.#effectiveTokensSettled() + this.reservedTokens >= this.constraints.maxTokens)
     ) {
       throw new BudgetExceededError("maxTokens");
     }
@@ -248,6 +271,9 @@ export class RuntimeBudget {
     if (!usage) return;
     if (usage.totalTokens === undefined) this.#unknownTokenSettlements += 1;
     else this.#tokensSettled += usage.totalTokens;
+    const nc = nonCachedTokens(usage);
+    if (nc === undefined) this.#unknownNonCachedTokenSettlements += 1;
+    else this.#nonCachedTokensSettled += nc;
     if (usage.costUsd === undefined) this.#unknownCostSettlements += 1;
     else this.#costSettled += usage.costUsd;
   }
@@ -274,12 +300,15 @@ export class RuntimeBudget {
       requestsUsed: this.#requestsUsed,
       agentsSpawned: this.#agentsSpawned,
       tokensSettled: this.#tokensSettled,
+      nonCachedTokensSettled: this.#nonCachedTokensSettled,
+      tokenBudgetBasis: this.#tokenBasis,
       costSettled: this.#costSettled,
       reservedRequests,
       reservedTokens,
       reservedCostUsd,
       outstandingReservations: this.#reservations.size,
       unknownTokenSettlements: this.#unknownTokenSettlements,
+      unknownNonCachedTokenSettlements: this.#unknownNonCachedTokenSettlements,
       unknownCostSettlements: this.#unknownCostSettlements,
       maxConcurrency: this.constraints.maxConcurrency,
       maxRequests: this.constraints.maxRequests,
@@ -288,7 +317,7 @@ export class RuntimeBudget {
         ? {}
         : {
             maxTokens: this.constraints.maxTokens,
-            availableTokens: Math.max(0, this.constraints.maxTokens - this.#tokensSettled - reservedTokens),
+            availableTokens: Math.max(0, this.constraints.maxTokens - this.#effectiveTokensSettled() - reservedTokens),
           }),
       ...(this.constraints.maxCostUsd === undefined
         ? {}

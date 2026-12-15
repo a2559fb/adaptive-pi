@@ -92,6 +92,14 @@ function deriveProjectId(cwd: string): string {
   return `${basename(rootPath)}-${shortHash}`;
 }
 
+function envTokenBudgetBasis(): "total" | "non_cached" {
+  const raw = (process.env.ADAPTIVE_PI_TOKEN_BUDGET_BASIS ?? "non_cached").trim();
+  if (raw !== "total" && raw !== "non_cached") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_TOKEN_BUDGET_BASIS must be 'non_cached' or 'total'");
+  }
+  return raw;
+}
+
 function constraintsFromEnv(): RuntimeConstraints {
   const maxTokens = envPositiveNumber("ADAPTIVE_PI_MAX_TOKENS");
   const maxCostUsd = envPositiveNumber("ADAPTIVE_PI_MAX_COST_USD");
@@ -101,6 +109,7 @@ function constraintsFromEnv(): RuntimeConstraints {
     maxAgents: envInteger("ADAPTIVE_PI_MAX_AGENTS", 16, 1),
     maxRecursion: 0,
     defaultTimeoutMs: envInteger("ADAPTIVE_PI_TIMEOUT_MS", 120_000, 1),
+    tokenBudgetBasis: envTokenBudgetBasis(),
     ...(maxTokens === undefined ? {} : { maxTokens }),
     ...(maxCostUsd === undefined ? {} : { maxCostUsd }),
   };

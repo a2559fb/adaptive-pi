@@ -52,6 +52,16 @@ function appendRawUsage(current: unknown, next: unknown): unknown {
   return Array.isArray(current) ? [...current, next] : [current, next];
 }
 
+/**
+ * Computes billable / non-cached tokens (input + output + cacheWrite, excluding cacheRead).
+ * Returns undefined whenever inputTokens or outputTokens is unknown (never assumes zero).
+ */
+export function nonCachedTokens(usage: UsageRecord | undefined): number | undefined {
+  if (!usage) return undefined;
+  if (usage.inputTokens === undefined || usage.outputTokens === undefined) return undefined;
+  return usage.inputTokens + usage.outputTokens + (usage.cacheWriteTokens ?? 0);
+}
+
 export function mergeUsage(current: UsageRecord | undefined, next: UsageRecord): UsageRecord {
   if (current === undefined) return structuredClone(next);
   const merged: UsageRecord = {
