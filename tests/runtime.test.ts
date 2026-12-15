@@ -1,0 +1,393 @@
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { BudgetExceededError, ConcurrencyLimitError, TimeoutError, UnknownResourceError } from "../src/errors.ts";
+import { ResourceRegistry, type ComputeResource } from "../src/resources/registry.ts";
+import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
+import type { ComputeExecutor, ConsultInput, SpawnInput } from "../src/runtime/executor.ts";
+import { JsonlTraceRecorder, summarizeTrace } from "../src/telemetry/trace.ts";
+import { normalizeUsage, type UsageRecord } from "../src/telemetry/usage.ts";
+
+const tempDirs: string[] = [];
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+function resource(id = "demo/flash", state: ComputeResource["availability"]["state"] = "available"): ComputeResource {
+  return {
+    id,
+    provider: "demo",
+    model: "flash",
+    harness: "pi",
+    capabilities: { contextWindow: 32_000, maxOutputTokens: 2_000, modalities: ["text"], toolCalling: true },
+    availability: { state },
+    quota: { type: "subscription", confidence: "unknown" },
+  };
+}
+
+function usage(tokens = 10): UsageRecord {
+  return {
+    inputTokens: 4,
+    outputTokens: 6,
+    cacheReadTokens: 0,
+    cacheWriteTokens: 0,
+    totalTokens: tokens,
+    costUsd: 0.01,
+    rawUsage: { providerField: "kept" },
+  };
+}
+
+function setup(
+  executorOverrides: Partial<ComputeExecutor>,
+  constraints: Partial<{ maxConcurrency: number; maxRequests: number; maxAgents: number; maxTokens: number; defaultTimeoutMs: number }> = {},
+  resources: ComputeResource[] = [resource()],
+) {
+  const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-test-"));
+  tempDirs.push(dir);
+  const trace = new JsonlTraceRecorder(join(dir, "trace.jsonl"));
+  let calls = 0;
+  const executor: ComputeExecutor = {
+    async consult(_input: ConsultInput) {
+      calls += 1;
+      return { summary: "ok", usage: usage() };
+    },
+    async spawn(input: SpawnInput) {
+      calls += 1;
+      input.claimRequest();
+      return { sessionId: "child", summary: "done", usage: usage(), artifacts: [], evidence: [], unresolvedIssues: [] };
+    },
+    ...executorOverrides,
+  };
+  const runtime = new ComputeRuntime({
+    registry: new ResourceRegistry(resources),
+    executor,
+    trace,
+    constraints: {
+      maxConcurrency: 2,
+      maxRequests: 10,
+      maxAgents: 4,
+      maxRecursion: 0,
+      defaultTimeoutMs: 1_000,
+      ...constraints,
+    },
+  });
+  return { runtime, trace, dir, executor, calls: () => calls };
+}
+
+describe("resource registry and consult", () => {
+  it("rejects unknown resources before the executor runs", async () => {
+    const { runtime, calls } = setup({});
+    await assert.rejects(
+      runtime.consult({ resourceId: "demo/not-authorized", prompt: "hi" }),
+      (error: unknown) => error instanceof UnknownResourceError && error.code === "unknown_resource",
+    );
+    assert.equal(calls(), 0);
+  });
+
+  it("rejects offline resources before the executor runs", async () => {
+    const { runtime, calls } = setup({}, {}, [resource("demo/off", "offline")]);
+    await assert.rejects(runtime.consult({ resourceId: "demo/off", prompt: "hi" }), /offline/i);
+    assert.equal(calls(), 0);
+  });
+
+  it("records start and finish events without logging prompt text", async () => {
+    const { runtime, trace } = setup({});
+    const secretPrompt = "SECRET_PROMPT_BODY_123";
+    const result = await runtime.consult({
+      resourceId: "demo/flash",
+      prompt: secretPrompt,
+      taskId: "task-1",
+      sessionId: "session-1",
+      effort: "high",
+    });
+    assert.equal(result.summary, "ok");
+    const events = trace.read();
+    assert.equal(events.length, 2);
+    assert.equal(events[0]?.status, "running");
+    assert.equal(events[1]?.status, "completed");
+    assert.equal(events[1]?.usage?.totalTokens, 10);
+    assert.equal(events[1]?.traceId, events[0]?.traceId);
+    assert.equal(events[1]?.taskId, "task-1");
+    assert.deepEqual(events[1]?.metadata, {
+      provider: "demo",
+      model: "flash",
+      harness: "pi",
+      effort: "high",
+      timeoutMs: 1_000,
+      sessionId: "session-1",
+    });
+    assert.equal(readFileSync(trace.path, "utf8").includes(secretPrompt), false);
+    const stats = summarizeTrace(events);
+    assert.equal(stats.get("demo/flash")?.completed, 1);
+    assert.equal(stats.get("demo/flash")?.usage.totalTokens, 10);
+  });
+
+  it("records failed calls and releases the slot", async () => {
+    let shouldFail = true;
+    const { runtime, trace } = setup({
+      async consult() {
+        if (shouldFail) throw new Error("provider down");
+        return { summary: "recovered", usage: usage() };
+      },
+    }, { maxConcurrency: 1 });
+    await assert.rejects(runtime.consult({ resourceId: "demo/flash", prompt: "hi" }), /provider down/);
+    assert.equal(runtime.budget.active, 0);
+    shouldFail = false;
+    assert.equal((await runtime.consult({ resourceId: "demo/flash", prompt: "again" })).summary, "recovered");
+    const events = trace.read();
+    assert.equal(events[1]?.status, "failed");
+    assert.equal(events[1]?.metadata?.errorName, "Error");
+  });
+
+  it("maps timeout to a timeout status and TimeoutError", async () => {
+    const { runtime, trace } = setup({
+      consult(input) {
+        return new Promise((_, reject) => {
+          input.signal.addEventListener("abort", () => reject(new Error("aborted by test")));
+        });
+      },
+    });
+    await assert.rejects(
+      runtime.consult({ resourceId: "demo/flash", prompt: "slow", timeoutMs: 15 }),
+      (error: unknown) => error instanceof TimeoutError && error.code === "timeout",
+    );
+    const completed = trace.read().find((event) => event.status !== "running");
+    assert.equal(completed?.status, "timeout");
+    assert.equal(runtime.budget.active, 0);
+  });
+
+  it("maps external cancellation to cancelled status", async () => {
+    const { runtime, trace } = setup({
+      consult(input) {
+        return new Promise((_, reject) => {
+          input.signal.addEventListener("abort", () => reject(new Error("aborted by test")));
+        });
+      },
+    });
+    const controller = new AbortController();
+    const pending = runtime.consult({ resourceId: "demo/flash", prompt: "cancel me", signal: controller.signal });
+    controller.abort();
+    await assert.rejects(pending, /cancelled/i);
+    assert.equal(trace.read().find((event) => event.status !== "running")?.status, "cancelled");
+  });
+});
+
+describe("hard constraints", () => {
+  it("preserves unknown usage fields and conservatively blocks under a token budget", async () => {
+    const normalized = normalizeUsage({ input: 3 });
+    assert.equal(normalized.inputTokens, 3);
+    assert.equal(normalized.outputTokens, undefined);
+    assert.equal(normalized.totalTokens, undefined);
+    assert.equal(normalized.costUsd, undefined);
+    assert.equal("outputTokens" in normalized, false);
+    assert.deepEqual(normalized.rawUsage, { input: 3 });
+
+    let attempts = 0;
+    const { runtime } = setup({
+      async consult() {
+        attempts += 1;
+        return { summary: "partial data", usage: normalized };
+      },
+    }, { maxTokens: 100 });
+    const first = await runtime.consult({ resourceId: "demo/flash", prompt: "one" });
+    assert.equal(first.usage.totalTokens, undefined);
+    assert.equal(runtime.budget.tokensSettled, 0);
+    assert.equal(runtime.stats().unknownTokenSettlements, 1);
+    assert.equal(runtime.stats().unknownCostSettlements, 1);
+    await assert.rejects(
+      runtime.consult({ resourceId: "demo/flash", prompt: "two" }),
+      (error: unknown) => error instanceof BudgetExceededError && error.message.includes("maxTokens"),
+    );
+    assert.equal(attempts, 1);
+  });
+
+  it("rolls back the slot and request count if trace start cannot be written", async () => {
+    let failStart = true;
+    const runtime = new ComputeRuntime({
+      registry: new ResourceRegistry([resource()]),
+      executor: {
+        async consult() {
+          return { summary: "ok", usage: usage() };
+        },
+        async spawn() {
+          throw new Error("unused");
+        },
+      },
+      trace: {
+        append(event) {
+          if (failStart && event.status === "running") {
+            failStart = false;
+            throw new Error("disk full");
+          }
+        },
+        read: () => [],
+      },
+      constraints: {
+        maxConcurrency: 1,
+        maxRequests: 1,
+        maxAgents: 1,
+        maxRecursion: 0,
+        defaultTimeoutMs: 1_000,
+      },
+    });
+    await assert.rejects(runtime.consult({ resourceId: "demo/flash", prompt: "one" }), /disk full/);
+    assert.equal(runtime.budget.active, 0);
+    assert.equal(runtime.budget.requestsUsed, 0);
+    assert.equal((await runtime.consult({ resourceId: "demo/flash", prompt: "two" })).summary, "ok");
+  });
+
+  it("prevents requests past maxRequests", async () => {
+    const { runtime, calls } = setup({}, { maxRequests: 1 });
+    await runtime.consult({ resourceId: "demo/flash", prompt: "one" });
+    await assert.rejects(
+      runtime.consult({ resourceId: "demo/flash", prompt: "two" }),
+      (error: unknown) => error instanceof BudgetExceededError && error.message.includes("maxRequests"),
+    );
+    assert.equal(calls(), 1);
+  });
+
+  it("stops later calls once settled tokens exceed maxTokens", async () => {
+    const { runtime, calls } = setup({}, { maxTokens: 5 });
+    await runtime.consult({ resourceId: "demo/flash", prompt: "one" });
+    await assert.rejects(
+      runtime.consult({ resourceId: "demo/flash", prompt: "two" }),
+      (error: unknown) => error instanceof BudgetExceededError && error.message.includes("maxTokens"),
+    );
+    assert.equal(calls(), 1);
+  });
+
+  it("rejects a concurrent call past maxConcurrency", async () => {
+    const gate = Promise.withResolvers<void>();
+    const entered = Promise.withResolvers<void>();
+    const { runtime } = setup({
+      async consult() {
+        entered.resolve();
+        await gate.promise;
+        return { summary: "first", usage: usage() };
+      },
+    }, { maxConcurrency: 1 });
+    const first = runtime.consult({ resourceId: "demo/flash", prompt: "hold slot" });
+    await entered.promise;
+    await assert.rejects(
+      runtime.consult({ resourceId: "demo/flash", prompt: "second" }),
+      (error: unknown) => error instanceof ConcurrencyLimitError,
+    );
+    gate.resolve();
+    assert.equal((await first).summary, "first");
+    assert.equal(runtime.budget.active, 0);
+  });
+});
+
+describe("agent lifecycle", () => {
+  it("spawns asynchronously, supports inspect and wait", async () => {
+    const gate = Promise.withResolvers<void>();
+    const { runtime, trace } = setup({
+      async spawn(input) {
+        input.claimRequest();
+        await gate.promise;
+        return { sessionId: "sess-1", summary: "result", usage: usage(), artifacts: ["a.txt"], evidence: ["e1"], unresolvedIssues: [] };
+      },
+    });
+    const created = runtime.spawn({
+      resourceId: "demo/flash",
+      objective: "work",
+      taskId: "task-a",
+      sessionId: "parent-1",
+      workspace: "shared",
+      tools: ["read"],
+    });
+    assert.equal(created.status, "running");
+    assert.equal(runtime.inspect(created.agentId).status, "running");
+    const early = await runtime.wait([created.agentId], { timeoutMs: 5 });
+    assert.equal(early[0]?.status, "running");
+    gate.resolve();
+    const settled = await runtime.wait([created.agentId]);
+    assert.equal(settled[0]?.status, "completed");
+    assert.equal(settled[0]?.summary, "result");
+    assert.equal(settled[0]?.sessionId, "sess-1");
+    assert.deepEqual(settled[0]?.artifacts, ["a.txt"]);
+    const events = trace.read();
+    assert.equal(events.at(-1)?.status, "completed");
+    assert.equal(events.at(-1)?.metadata?.parentSessionId, "parent-1");
+    assert.equal(events.at(-1)?.metadata?.sessionId, "sess-1");
+    assert.equal(events.at(-1)?.metadata?.workspace, "shared");
+    assert.deepEqual(events.at(-1)?.metadata?.tools, ["read"]);
+    assert.equal(runtime.budget.active, 0);
+  });
+
+  it("reports child session id from onSession and maps failure", async () => {
+    const { runtime, trace } = setup({
+      async spawn(input) {
+        input.claimRequest();
+        input.onSession?.("live-session");
+        await new Promise((resolve) => setImmediate(resolve));
+        throw new Error("child failed");
+      },
+    });
+    const agent = runtime.spawn({ resourceId: "demo/flash", objective: "fail" });
+    await runtime.wait([agent.agentId]);
+    const view = runtime.inspect(agent.agentId);
+    assert.equal(view.status, "failed");
+    assert.equal(view.sessionId, "live-session");
+    assert.equal(view.errorCode, "executor_error");
+    assert.match(view.unresolvedIssues?.[0] ?? "", /child failed/);
+    assert.equal(trace.read().at(-1)?.status, "failed");
+    assert.equal(trace.read().at(-1)?.usage, undefined);
+    assert.equal(trace.read().at(-1)?.metadata?.sessionId, "live-session");
+    assert.equal(runtime.budget.active, 0);
+  });
+
+  it("cancels a running agent and releases concurrency", async () => {
+    const started = Promise.withResolvers<void>();
+    const { runtime, trace } = setup({
+      spawn(input) {
+        input.claimRequest();
+        started.resolve();
+        return new Promise((_, reject) => {
+          input.signal.addEventListener("abort", () => reject(new Error("aborted by test")));
+        });
+      },
+    }, { maxConcurrency: 1 });
+    const agent = runtime.spawn({ resourceId: "demo/flash", objective: "long" });
+    await started.promise;
+    const cancelled = await runtime.cancel(agent.agentId);
+    assert.equal(cancelled.status, "cancelled");
+    assert.equal(trace.read().at(-1)?.status, "cancelled");
+    assert.equal(runtime.budget.active, 0);
+    const next = runtime.spawn({ resourceId: "demo/flash", objective: "long again" });
+    assert.equal(next.status, "running");
+    await runtime.cancel(next.agentId);
+  });
+
+  it("enforces maxAgents and marks spawn timeout", async () => {
+    const { runtime, trace } = setup({
+      spawn(input) {
+        input.claimRequest();
+        return new Promise((_, reject) => {
+          input.signal.addEventListener("abort", () => reject(new Error("aborted by test")));
+        });
+      },
+    }, { maxAgents: 1, defaultTimeoutMs: 20 });
+    const agent = runtime.spawn({ resourceId: "demo/flash", objective: "slow" });
+    assert.throws(() => runtime.spawn({ resourceId: "demo/flash", objective: "extra" }), BudgetExceededError);
+    await runtime.wait([agent.agentId]);
+    assert.equal(runtime.inspect(agent.agentId).status, "timeout");
+    assert.equal(trace.read().at(-1)?.status, "timeout");
+  });
+
+  it("tracks additional child requests through claimRequest", async () => {
+    const { runtime } = setup({
+      async spawn(input) {
+        input.claimRequest();
+        input.claimRequest();
+        return { sessionId: "s", summary: "ok", usage: {}, artifacts: [], evidence: [], unresolvedIssues: [] };
+      },
+    }, { maxRequests: 2 });
+    const agent = runtime.spawn({ resourceId: "demo/flash", objective: "one" });
+    await runtime.wait([agent.agentId]);
+    assert.equal(runtime.budget.requestsUsed, 2);
+    assert.throws(() => runtime.spawn({ resourceId: "demo/flash", objective: "over" }), BudgetExceededError);
+  });
+});
