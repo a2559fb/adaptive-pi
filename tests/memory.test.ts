@@ -108,17 +108,21 @@ describe("Unified Memory provenance, authority, and redaction", () => {
     );
   });
 
-  it("redacts API keys, bearer tokens, and private keys before storing", () => {
+  it("redacts API keys, bearer tokens, and private keys without mangling normal code identifiers", () => {
     const { store, retrieval } = createEnv();
     const record = store.write(
       {
         kind: "procedural",
-        content: "Run curl with Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abcdef123456 and sk-secret1234567890abcdef and API_KEY=supersecret999",
+        content:
+          "Keep skipped_duplicates and pk_constraint_id intact, but strip Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abcdef123456, sk-secret1234567890abcdef, sk_live_1234567890abcdef, and API_KEY=supersecret999",
       },
       userAccess(),
     );
     const loaded = retrieval.read(record.id, userAccess()).record;
+    assert.equal(loaded.content.includes("skipped_duplicates"), true);
+    assert.equal(loaded.content.includes("pk_constraint_id"), true);
     assert.equal(loaded.content.includes("sk-secret1234567890abcdef"), false);
+    assert.equal(loaded.content.includes("sk_live_1234567890abcdef"), false);
     assert.equal(loaded.content.includes("supersecret999"), false);
     assert.equal(loaded.content.includes("eyJhbGciOiJIUzI1NiJ9"), false);
     assert.match(loaded.content, /\[REDACTED/);

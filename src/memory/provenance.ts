@@ -133,7 +133,8 @@ export function assertCanReadRecord(access: MemoryAccessContext, record: MemoryR
 const SENSITIVE_PATTERNS: ReadonlyArray<{ pattern: RegExp; replacement: string }> = [
   { pattern: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, replacement: "[REDACTED_PRIVATE_KEY]" },
   { pattern: /\b(Bearer\s+)[A-Za-z0-9._~+/-]{12,}=*/gi, replacement: "$1[REDACTED_TOKEN]" },
-  { pattern: /\b(?:sk|pk|rk|ghp|gho|ghu|ghs|glpat|xoxb|xoxp|AKIA)[-_A-Za-z0-9]{12,}\b/g, replacement: "[REDACTED_SECRET]" },
+  { pattern: /\b(?:sk-[A-Za-z0-9_-]{16,}|(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9_-]{12,}|(?:ghp|gho|ghu|ghs)_[A-Za-z0-9_]{12,}|(?:glpat|xoxb|xoxp)-[A-Za-z0-9_-]{12,})\b/g, replacement: "[REDACTED_SECRET]" },
+  { pattern: /\bAKIA[0-9A-Z]{16}\b/g, replacement: "[REDACTED_SECRET]" },
   { pattern: /\b((?:API_KEY|ACCESS_TOKEN|SECRET_KEY|AUTH_TOKEN|PRIVATE_KEY|PASSWORD)\s*[:=]\s*["']?)[^\s"';,]{6,}(["']?)/gi, replacement: "$1[REDACTED]$2" },
 ];
 
