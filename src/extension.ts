@@ -295,13 +295,14 @@ export default function (pi: ExtensionAPI): void {
 
   // Additive neutral capability prompt (§19.1) + optional bounded M4 auto-recall (§10, §21.3).
   pi.on("before_agent_start", (event, ctx) => {
+    // Eagerly initialize session state so passive background telemetry is identical across M0–M4 (DESIGN §21.3).
+    const current = getState(ctx);
     const sections: string[] = [];
     if (promptMode === "default") {
       sections.push(DEFAULT_ADDITIVE_PROMPT);
     }
 
     if (memoryMode === "auto_recall" && event.messageType === "user" && event.prompt.trim().length > 0) {
-      const current = getState(ctx);
       const startedAt = Date.now();
       const maxItems = envInteger("ADAPTIVE_PI_RECALL_MAX_ITEMS", 3, 1);
       const maxChars = envInteger("ADAPTIVE_PI_RECALL_MAX_CHARS", 1500, 128);
@@ -338,9 +339,9 @@ export default function (pi: ExtensionAPI): void {
     };
   });
 
-  // Passive root inference telemetry (zero extra LLM calls, DESIGN §13.1).
+  // Passive root inference telemetry (zero extra LLM calls, DESIGN §13.1, §21.3).
   pi.on("message_end", (event, ctx) => {
-    if (!state) return;
+    const current = getState(ctx);
     const msg = event.message as {
       role?: string;
       provider?: string;
@@ -354,8 +355,8 @@ export default function (pi: ExtensionAPI): void {
     const endedAt = msg.timestamp ?? Date.now();
     const startedAt = msg.durationMs !== undefined ? Math.max(0, endedAt - msg.durationMs) : endedAt;
     const status = msg.stopReason === "error" ? "failed" : msg.stopReason === "aborted" ? "cancelled" : "completed";
-    state.runtime.recordExternalEvent({
-      taskId: state.sessionId,
+    current.runtime.recordExternalEvent({
+      taskId: current.sessionId,
       resourceId: resourceId(msg.provider, msg.model),
       type: "root_inference",
       startedAt,
@@ -366,7 +367,7 @@ export default function (pi: ExtensionAPI): void {
         provider: msg.provider,
         model: msg.model,
         stopReason: msg.stopReason,
-        sessionId: state.sessionId,
+        sessionId: current.sessionId,
         ...(ctx.thinkingLevel === undefined ? {} : { effort: ctx.thinkingLevel }),
       },
     });
@@ -374,16 +375,17 @@ export default function (pi: ExtensionAPI): void {
 
   // Passive natural quality signal recording from test/verification command exit codes (DESIGN §14.1).
   pi.on("tool_result", (event, ctx) => {
-    if (!state) return;
     if (event.toolName !== "bash" && event.toolName !== "powershell") return;
     const cmd = typeof event.input?.command === "string" ? event.input.command : "";
-    const looksLikeVerification = /\b(test|pytest|vitest|jest|mocha|unittest|check|tsc|eslint|mypy|ruff|cargo\s+test|go\s+test)\b/i.test(cmd);
+    const looksLikeVerification =
+      /\b(test|pytest|vitest|jest|mocha|unittest|smoke|check|tsc|eslint|mypy|ruff|cargo\s+test|go\s+test|assert)\b/i.test(cmd);
     if (!looksLikeVerification) return;
+    const current = getState(ctx);
     const git = getGitRepoInfo(ctx.cwd);
     const activeResource = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
-    state.runtime.recordEvaluation(
+    current.runtime.recordEvaluation(
       {
-        targetId: state.sessionId,
+        targetId: current.sessionId,
         ...(git?.revision === undefined ? {} : { artifactRevision: git.revision }),
         outcome: event.isError ? "fail" : "pass",
         source: "test",
@@ -393,8 +395,8 @@ export default function (pi: ExtensionAPI): void {
         note: "Observed shell verification exit status; does not prove complete requirement satisfaction.",
       },
       {
-        taskId: state.sessionId,
-        sessionId: state.sessionId,
+        taskId: current.sessionId,
+        sessionId: current.sessionId,
         ...(activeResource === undefined ? {} : { resourceId: activeResource }),
       },
     );

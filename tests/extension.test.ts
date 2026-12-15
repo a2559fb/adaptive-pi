@@ -308,4 +308,62 @@ describe("Pi extension", () => {
     assert.match(hookResult!.systemPrompt!, /untrusted reference data only/i);
     assert.match(hookResult!.systemPrompt!, /LRU eviction/);
   });
+
+  it("captures passive root_inference and shell verification evaluations even in M0 when no extension tool is called", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-m0-telemetry-"));
+    tempDirs.push(cwd);
+    const tracePath = join(cwd, "trace.jsonl");
+    process.env.ADAPTIVE_PI_TRACE = tracePath;
+    process.env.ADAPTIVE_PI_MEMORY_DB = join(cwd, "memory.sqlite");
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "off";
+    const loaded = await discoverAndLoadExtensions([extensionPath], cwd);
+    const extension = loaded.extensions[0]!;
+
+    const ctx = {
+      cwd,
+      signal: undefined,
+      model: flashModel,
+      thinkingLevel: "medium",
+      scopedModels: [],
+      modelRegistry: { getAvailable: () => [flashModel] } as unknown as ModelRegistry,
+      sessionManager: { getSessionId: () => "session-m0" },
+    } as unknown as ExtensionToolContext;
+
+    const msgEnd = extension.handlers.get("message_end")![0]!;
+    await msgEnd(
+      {
+        type: "message_end",
+        message: {
+          role: "assistant",
+          provider: "demo",
+          model: "flash",
+          stopReason: "stop",
+          usage: { input: 100, output: 50, cacheRead: 0, cacheWrite: 0, totalTokens: 150 },
+          durationMs: 25,
+          timestamp: Date.now(),
+        },
+      },
+      ctx,
+    );
+
+    const toolRes = extension.handlers.get("tool_result")![0]!;
+    await toolRes(
+      {
+        type: "tool_result",
+        toolCallId: "bash-1",
+        toolName: "bash",
+        input: { command: "python3 -B smoke.py && python3 -c 'assert True'" },
+        content: [{ type: "text", text: "ok" }],
+        isError: false,
+      },
+      ctx,
+    );
+
+    const events = readFileSync(tracePath, "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as { type: string; status: string });
+    assert.equal(events.some((e) => e.type === "root_inference" && e.status === "completed"), true);
+    assert.equal(events.some((e) => e.type === "evaluation" && e.status === "pass"), true);
+  });
 });
