@@ -433,12 +433,13 @@ describe("Phase 2 observable runtime, control, and experiment-driven fixes", () 
     assert.equal(valid.status, "running");
   });
 
-  it("preserves partial settled usage when a spawned agent times out or fails mid-run", async () => {
+  it("preserves partial settled usage and partial summary when a spawned agent times out or fails mid-run", async () => {
     const { runtime, trace } = setup(
       {
         spawn(input) {
           input.claimRequest();
           input.onUsage?.({ inputTokens: 100, outputTokens: 50, totalTokens: 150, costUsd: 0.02 });
+          input.onPartialSummary?.("Found root cause in discounts.py:25 before timing out.");
           return new Promise((_, reject) => {
             input.signal.addEventListener("abort", () => reject(new Error("aborted on timeout")));
           });
@@ -452,6 +453,7 @@ describe("Phase 2 observable runtime, control, and experiment-driven fixes", () 
     assert.equal(settled?.status, "timeout");
     assert.equal(settled?.usage?.totalTokens, 150);
     assert.equal(settled?.usageIncomplete, true);
+    assert.equal(settled?.summary, "Found root cause in discounts.py:25 before timing out.");
     assert.equal(runtime.budget.tokensSettled, 150);
     const last = trace.read().at(-1);
     assert.equal(last?.usage?.totalTokens, 150);

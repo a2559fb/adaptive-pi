@@ -60,6 +60,8 @@ export interface SpawnInput {
   onSession?: (sessionId: string) => void;
   /** Reports incremental settled usage as each provider turn finishes so usage is kept on failure/cancel/timeout. */
   onUsage?: (usage: UsageRecord) => void;
+  /** Reports latest non-empty assistant text so partial findings survive timeout/budget aborts (Round 009 finding). */
+  onPartialSummary?: (summary: string) => void;
   /** Registers a live communication channel for `send_message` while the child session is running. */
   onMessageChannel?: (channel: AgentMessageChannel) => void;
 }

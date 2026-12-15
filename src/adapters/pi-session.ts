@@ -207,6 +207,25 @@ export class PiExecutor implements ComputeExecutor {
             pi.on("before_provider_headers", async () => {
               consumeReservation();
             });
+            // Graceful final-turn wrap-up (Round 009 finding): when the child enters its last
+            // allowed request under maxRequests, prompt it to summarize findings instead of
+            // issuing another tool call that would trigger a hard abort and lose its summary.
+            if (maxRequests !== undefined && maxRequests >= 2) {
+              pi.on("context", (event) => {
+                if (requests < maxRequests) return;
+                return {
+                  messages: [
+                    ...event.messages,
+                    {
+                      role: "user",
+                      content:
+                        "[Runtime budget notice] This is your final allowed request (maxRequests reached). Do NOT call any more tools; immediately return a concise summary of your verified findings, exact file/line references, and any unresolved issues.",
+                      timestamp: Date.now(),
+                    },
+                  ],
+                };
+              });
+            }
           },
         ],
       });
@@ -237,6 +256,14 @@ export class PiExecutor implements ComputeExecutor {
           const turnUsage = normalizeUsage(event.message.usage, event.message.durationMs);
           usage = mergeUsage(usage, turnUsage);
           input.onUsage?.(turnUsage);
+          const turnText = event.message.content
+            .filter((block): block is { type: "text"; text: string } => block.type === "text")
+            .map((block) => block.text)
+            .join("")
+            .trim();
+          if (turnText.length > 0) {
+            input.onPartialSummary?.(turnText);
+          }
           const requestsMore =
             event.message.stopReason === "toolUse" ||
             event.message.content.some((block) => block.type === "toolCall");

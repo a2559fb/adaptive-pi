@@ -592,6 +592,7 @@ export class ComputeRuntime {
       let usage: UsageRecord | undefined;
       let partialUsage: UsageRecord | undefined;
       let summary = "";
+      let partialSummary = "";
       let sessionId = "";
       let artifacts: string[] = [];
       let evidence: string[] = [];
@@ -619,6 +620,10 @@ export class ComputeRuntime {
           onUsage: (turnUsage) => {
             partialUsage = mergeUsage(partialUsage, turnUsage);
             view.usage = structuredClone(partialUsage);
+          },
+          onPartialSummary: (text) => {
+            partialSummary = text;
+            view.summary = text;
           },
           onMessageChannel: (channel) => {
             managed.channel = channel;
@@ -675,7 +680,7 @@ export class ComputeRuntime {
       view.status = status;
       view.endedAt = endedAt;
       view.sessionId = sessionId || undefined;
-      view.summary = summary;
+      view.summary = summary || partialSummary;
       view.artifacts = artifacts;
       view.evidence = evidence;
       view.unresolvedIssues = unresolvedIssues;
