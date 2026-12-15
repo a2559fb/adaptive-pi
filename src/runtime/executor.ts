@@ -3,6 +3,18 @@ import type { UsageRecord } from "../telemetry/usage.ts";
 
 export type Effort = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 export type WorkspaceMode = "readonly" | "isolated" | "shared";
+export type MessageDeliveryMode = "steer" | "followUp";
+
+export interface SpawnContextSpec {
+  files?: string[];
+  artifactRefs?: string[];
+  memoryRefs?: string[];
+  contextPackId?: string;
+}
+
+export interface AgentMessageChannel {
+  send(message: string, mode?: MessageDeliveryMode): Promise<void> | void;
+}
 
 export interface ConsultInput {
   resource: ComputeResource;
@@ -18,13 +30,25 @@ export interface ConsultOutput {
   usage: UsageRecord;
 }
 
+export interface SpawnValidationInput {
+  resource: ComputeResource;
+  workspace: WorkspaceMode;
+  tools?: string[];
+  allowNetwork?: boolean;
+  context?: SpawnContextSpec;
+}
+
 export interface SpawnInput {
+  agentId: string;
   resource: ComputeResource;
   objective: string;
   workspace: WorkspaceMode;
   tools?: string[];
   allowNetwork?: boolean;
   effort?: Effort;
+  context?: SpawnContextSpec;
+  /** Pre-formatted context section resolved and authorized by the runtime. */
+  resolvedContextText?: string;
   limits?: {
     maxRequests?: number;
     maxTokens?: number;
@@ -34,6 +58,10 @@ export interface SpawnInput {
   /** Claims one provider request against runtime hard budget before dispatch. */
   claimRequest: () => void;
   onSession?: (sessionId: string) => void;
+  /** Reports incremental settled usage as each provider turn finishes so usage is kept on failure/cancel/timeout. */
+  onUsage?: (usage: UsageRecord) => void;
+  /** Registers a live communication channel for `send_message` while the child session is running. */
+  onMessageChannel?: (channel: AgentMessageChannel) => void;
 }
 
 export interface SpawnOutput {
@@ -46,6 +74,8 @@ export interface SpawnOutput {
 }
 
 export interface ComputeExecutor {
+  /** Optional synchronous pre-flight validation called BEFORE charging slots/agents. */
+  validateSpawn?(input: SpawnValidationInput): void;
   consult(input: ConsultInput): Promise<ConsultOutput>;
   spawn(input: SpawnInput): Promise<SpawnOutput>;
 }

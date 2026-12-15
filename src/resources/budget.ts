@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { BudgetExceededError, ConcurrencyLimitError } from "../errors.ts";
 import type { UsageRecord } from "../telemetry/usage.ts";
 
@@ -19,6 +20,53 @@ export const DEFAULT_CONSTRAINTS: RuntimeConstraints = {
   defaultTimeoutMs: 120_000,
 };
 
+export type BudgetGuaranteeLevel = "exact" | "reserved_upper_bound" | "settled_only" | "unbounded";
+
+export interface BudgetReservationRequest {
+  requests?: number;
+  tokens?: number;
+  costUsd?: number;
+}
+
+export interface BudgetReservation {
+  readonly id: string;
+  readonly requests: number;
+  readonly tokens: number;
+  readonly costUsd: number;
+  settled: boolean;
+}
+
+export interface BudgetSnapshot {
+  active: number;
+  requestsUsed: number;
+  agentsSpawned: number;
+  tokensSettled: number;
+  costSettled: number;
+  reservedRequests: number;
+  reservedTokens: number;
+  reservedCostUsd: number;
+  outstandingReservations: number;
+  unknownTokenSettlements: number;
+  unknownCostSettlements: number;
+  maxConcurrency: number;
+  maxRequests: number;
+  maxAgents: number;
+  maxTokens?: number;
+  maxCostUsd?: number;
+  availableConcurrency: number;
+  availableRequests: number;
+  availableAgents: number;
+  availableTokens?: number;
+  availableCostUsd?: number;
+  guarantees: {
+    concurrency: BudgetGuaranteeLevel;
+    requests: BudgetGuaranteeLevel;
+    agents: BudgetGuaranteeLevel;
+    tokens: BudgetGuaranteeLevel;
+    costUsd: BudgetGuaranteeLevel;
+  };
+}
+
 export class RuntimeBudget {
   readonly constraints: RuntimeConstraints;
   #active = 0;
@@ -28,6 +76,7 @@ export class RuntimeBudget {
   #costSettled = 0;
   #unknownTokenSettlements = 0;
   #unknownCostSettlements = 0;
+  readonly #reservations = new Map<string, BudgetReservation>();
 
   constructor(constraints: RuntimeConstraints) {
     for (const key of ["maxConcurrency", "maxRequests", "maxAgents", "defaultTimeoutMs"] as const) {
@@ -62,7 +111,94 @@ export class RuntimeBudget {
     return this.#costSettled;
   }
 
-  startOperation(kind: "consult" | "spawn"): void {
+  get reservedRequests(): number {
+    let total = 0;
+    for (const r of this.#reservations.values()) total += r.requests;
+    return total;
+  }
+
+  get reservedTokens(): number {
+    let total = 0;
+    for (const r of this.#reservations.values()) total += r.tokens;
+    return total;
+  }
+
+  get reservedCostUsd(): number {
+    let total = 0;
+    for (const r of this.#reservations.values()) total += r.costUsd;
+    return total;
+  }
+
+  /**
+   * Reserves budget ahead of concurrent execution (DESIGN §11.4):
+   * Available = Total - Settled - OutstandingReservations.
+   */
+  reserve(request: BudgetReservationRequest): BudgetReservation {
+    const requests = request.requests ?? 0;
+    const tokens = request.tokens ?? 0;
+    const costUsd = request.costUsd ?? 0;
+
+    if (requests < 0 || !Number.isInteger(requests)) {
+      throw new Error(`Invalid request reservation: ${requests}`);
+    }
+    if (tokens < 0 || !Number.isFinite(tokens)) {
+      throw new Error(`Invalid token reservation: ${tokens}`);
+    }
+    if (costUsd < 0 || !Number.isFinite(costUsd)) {
+      throw new Error(`Invalid cost reservation: ${costUsd}`);
+    }
+
+    if (this.#requestsUsed + this.reservedRequests + requests > this.constraints.maxRequests) {
+      throw new BudgetExceededError("maxRequests");
+    }
+    if (this.constraints.maxTokens !== undefined) {
+      if (this.#unknownTokenSettlements > 0) throw new BudgetExceededError("maxTokens");
+      if (tokens > 0 && this.#tokensSettled + this.reservedTokens + tokens > this.constraints.maxTokens) {
+        throw new BudgetExceededError("maxTokens");
+      }
+      if (this.#tokensSettled + this.reservedTokens >= this.constraints.maxTokens) {
+        throw new BudgetExceededError("maxTokens");
+      }
+    }
+    if (this.constraints.maxCostUsd !== undefined) {
+      if (this.#unknownCostSettlements > 0) throw new BudgetExceededError("maxCostUsd");
+      if (costUsd > 0 && this.#costSettled + this.reservedCostUsd + costUsd > this.constraints.maxCostUsd) {
+        throw new BudgetExceededError("maxCostUsd");
+      }
+      if (this.#costSettled + this.reservedCostUsd >= this.constraints.maxCostUsd) {
+        throw new BudgetExceededError("maxCostUsd");
+      }
+    }
+
+    const reservation: BudgetReservation = {
+      id: randomUUID(),
+      requests,
+      tokens,
+      costUsd,
+      settled: false,
+    };
+    this.#reservations.set(reservation.id, reservation);
+    return reservation;
+  }
+
+  /** Settles an outstanding reservation against actual usage and releases it. */
+  settleReservation(reservation: BudgetReservation | undefined, usage: UsageRecord | undefined): void {
+    if (reservation && !reservation.settled) {
+      reservation.settled = true;
+      this.#reservations.delete(reservation.id);
+    }
+    this.settle(usage);
+  }
+
+  /** Cancels an outstanding reservation without settling usage. */
+  releaseReservation(reservation: BudgetReservation | undefined): void {
+    if (reservation && !reservation.settled) {
+      reservation.settled = true;
+      this.#reservations.delete(reservation.id);
+    }
+  }
+
+  startOperation(kind: "consult" | "spawn", reserveHint?: { tokens?: number; costUsd?: number }): BudgetReservation {
     if (this.#active >= this.constraints.maxConcurrency) {
       throw new ConcurrencyLimitError(this.constraints.maxConcurrency);
     }
@@ -70,6 +206,11 @@ export class RuntimeBudget {
       throw new BudgetExceededError("maxAgents");
     }
     this.assertRequestAvailable();
+    const reservation = this.reserve({
+      requests: 0,
+      ...(reserveHint?.tokens === undefined ? {} : { tokens: reserveHint.tokens }),
+      ...(reserveHint?.costUsd === undefined ? {} : { costUsd: reserveHint.costUsd }),
+    });
     this.#active += 1;
     if (kind === "spawn") {
       // The executor claims each provider dispatch against the request budget.
@@ -77,6 +218,7 @@ export class RuntimeBudget {
     } else {
       this.#requestsUsed += 1;
     }
+    return reservation;
   }
 
   chargeRequest(): void {
@@ -85,16 +227,18 @@ export class RuntimeBudget {
   }
 
   assertRequestAvailable(): void {
-    if (this.#requestsUsed >= this.constraints.maxRequests) throw new BudgetExceededError("maxRequests");
+    if (this.#requestsUsed + this.reservedRequests >= this.constraints.maxRequests) {
+      throw new BudgetExceededError("maxRequests");
+    }
     if (
       this.constraints.maxTokens !== undefined &&
-      (this.#unknownTokenSettlements > 0 || this.#tokensSettled >= this.constraints.maxTokens)
+      (this.#unknownTokenSettlements > 0 || this.#tokensSettled + this.reservedTokens >= this.constraints.maxTokens)
     ) {
       throw new BudgetExceededError("maxTokens");
     }
     if (
       this.constraints.maxCostUsd !== undefined &&
-      (this.#unknownCostSettlements > 0 || this.#costSettled >= this.constraints.maxCostUsd)
+      (this.#unknownCostSettlements > 0 || this.#costSettled + this.reservedCostUsd >= this.constraints.maxCostUsd)
     ) {
       throw new BudgetExceededError("maxCostUsd");
     }
@@ -108,7 +252,8 @@ export class RuntimeBudget {
     else this.#costSettled += usage.costUsd;
   }
 
-  abortStart(kind: "consult" | "spawn"): void {
+  abortStart(kind: "consult" | "spawn", reservation?: BudgetReservation): void {
+    this.releaseReservation(reservation);
     this.#active -= 1;
     if (this.#active < 0) throw new Error("Runtime slot accounting underflow");
     if (kind === "spawn") this.#agentsSpawned -= 1;
@@ -120,20 +265,57 @@ export class RuntimeBudget {
     if (this.#active < 0) throw new Error("Runtime slot accounting underflow");
   }
 
-  snapshot(): Record<string, number | undefined> {
+  snapshot(): BudgetSnapshot {
+    const reservedRequests = this.reservedRequests;
+    const reservedTokens = this.reservedTokens;
+    const reservedCostUsd = this.reservedCostUsd;
     return {
       active: this.#active,
       requestsUsed: this.#requestsUsed,
       agentsSpawned: this.#agentsSpawned,
       tokensSettled: this.#tokensSettled,
       costSettled: this.#costSettled,
+      reservedRequests,
+      reservedTokens,
+      reservedCostUsd,
+      outstandingReservations: this.#reservations.size,
       unknownTokenSettlements: this.#unknownTokenSettlements,
       unknownCostSettlements: this.#unknownCostSettlements,
       maxConcurrency: this.constraints.maxConcurrency,
       maxRequests: this.constraints.maxRequests,
       maxAgents: this.constraints.maxAgents,
-      maxTokens: this.constraints.maxTokens,
-      maxCostUsd: this.constraints.maxCostUsd,
+      ...(this.constraints.maxTokens === undefined
+        ? {}
+        : {
+            maxTokens: this.constraints.maxTokens,
+            availableTokens: Math.max(0, this.constraints.maxTokens - this.#tokensSettled - reservedTokens),
+          }),
+      ...(this.constraints.maxCostUsd === undefined
+        ? {}
+        : {
+            maxCostUsd: this.constraints.maxCostUsd,
+            availableCostUsd: Math.max(0, this.constraints.maxCostUsd - this.#costSettled - reservedCostUsd),
+          }),
+      availableConcurrency: Math.max(0, this.constraints.maxConcurrency - this.#active),
+      availableRequests: Math.max(0, this.constraints.maxRequests - this.#requestsUsed - reservedRequests),
+      availableAgents: Math.max(0, this.constraints.maxAgents - this.#agentsSpawned),
+      guarantees: {
+        concurrency: "exact",
+        requests: "exact",
+        agents: "exact",
+        tokens:
+          this.constraints.maxTokens === undefined
+            ? "unbounded"
+            : reservedTokens > 0
+              ? "reserved_upper_bound"
+              : "settled_only",
+        costUsd:
+          this.constraints.maxCostUsd === undefined
+            ? "unbounded"
+            : reservedCostUsd > 0
+              ? "reserved_upper_bound"
+              : "settled_only",
+      },
     };
   }
 }

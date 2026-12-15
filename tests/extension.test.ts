@@ -11,12 +11,18 @@ import { PermissionError } from "../src/errors.ts";
 
 const extensionPath = fileURLToPath(new URL("../src/extension.ts", import.meta.url));
 const tempDirs: string[] = [];
+
 afterEach(() => {
   delete process.env.ADAPTIVE_PI_TRACE;
+  delete process.env.ADAPTIVE_PI_MEMORY_DB;
+  delete process.env.ADAPTIVE_PI_MEMORY_MODE;
+  delete process.env.ADAPTIVE_PI_ALLOWED_RESOURCES;
+  delete process.env.ADAPTIVE_PI_PROMPT_MODE;
+  delete process.env.ADAPTIVE_PI_PROJECT_ID;
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-const model = {
+const flashModel = {
   id: "flash",
   name: "Flash",
   provider: "demo",
@@ -29,8 +35,24 @@ const model = {
   cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 } as unknown as Model<any>;
 
+const proModel = {
+  id: "pro",
+  name: "Pro",
+  provider: "demo",
+  api: "openai-completions",
+  baseUrl: "http://localhost",
+  input: ["text"],
+  reasoning: true,
+  contextWindow: 128_000,
+  maxTokens: 8_000,
+  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+} as unknown as Model<any>;
+
+const textOf = (toolResult: { content: Array<{ type: string; text?: string }> }) =>
+  toolResult.content.map((block) => block.text ?? "").join("");
+
 describe("Pi extension", () => {
-  it("loads with Pi's extension loader and registers all Phase 1 tools", async () => {
+  it("loads with Pi's extension loader and registers Phase 2 + Phase 3 tools by default", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-ext-"));
     tempDirs.push(cwd);
     const loaded = await discoverAndLoadExtensions([extensionPath], cwd);
@@ -41,27 +63,55 @@ describe("Pi extension", () => {
       "cancel_agent",
       "consult_model",
       "get_resources",
+      "handoff",
       "inspect_agent",
       "list_models",
+      "memory_aggregate",
+      "memory_read",
+      "memory_revise",
+      "memory_search",
+      "memory_write",
+      "send_message",
+      "set_next_effort",
       "spawn_agent",
       "wait_agents",
     ]);
   });
 
-  it("advertises the child workspace limits before a caller attempts a spawn", async () => {
+  it("gates memory tool registration cleanly across M0–M4 ablation modes", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-modes-"));
+    tempDirs.push(cwd);
+
+    // M0: memory off -> no memory_* tools registered
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "off";
+    const m0 = await discoverAndLoadExtensions([extensionPath], cwd);
+    const m0Tools = [...m0.extensions[0]!.tools.keys()];
+    assert.equal(m0Tools.some((t) => t.startsWith("memory_")), false);
+
+    // M1/M2: knowledge / observations -> memory_search/read/write/revise, no memory_aggregate
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "knowledge";
+    const m1 = await discoverAndLoadExtensions([extensionPath], cwd);
+    const m1Tools = [...m1.extensions[0]!.tools.keys()];
+    assert.equal(m1Tools.includes("memory_search"), true);
+    assert.equal(m1Tools.includes("memory_aggregate"), false);
+  });
+
+  it("advertises child workspace limits including isolated worktree before spawn", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-ext-"));
     tempDirs.push(cwd);
     const loaded = await discoverAndLoadExtensions([extensionPath], cwd);
     const description = loaded.extensions[0]!.tools.get("spawn_agent")!.definition.description;
-    assert.match(description, /readonly.*shared.*edit.*write/);
-    assert.match(description, /No bash, isolated workspace or allowNetwork:true/);
+    assert.match(description, /readonly.*isolated.*shared.*edit.*write/);
+    assert.match(description, /No bash or allowNetwork:true/);
   });
 
-  it("wires list_models, get_resources and consult_model through the runtime", async () => {
+  it("wires resource allowlist, compute tools, memory tools, and telemetry end-to-end", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-ext-"));
     tempDirs.push(cwd);
     const tracePath = join(cwd, "custom-trace.jsonl");
     process.env.ADAPTIVE_PI_TRACE = tracePath;
+    process.env.ADAPTIVE_PI_MEMORY_DB = ":memory:";
+    process.env.ADAPTIVE_PI_ALLOWED_RESOURCES = "demo/flash";
     const loaded = await discoverAndLoadExtensions([extensionPath], cwd);
     assert.deepEqual(loaded.errors, []);
     const extension = loaded.extensions[0]!;
@@ -69,7 +119,7 @@ describe("Pi extension", () => {
     let receivedPrompt = "";
     let receivedReasoning: string | undefined;
     const fakeRegistry = {
-      getAvailable: () => [model],
+      getAvailable: () => [flashModel, proModel],
       streamSimple: (_model: unknown, context: { messages: Array<{ content: unknown }> }, options: { reasoning?: string }) => {
         receivedPrompt = String(context.messages[0]?.content ?? "");
         receivedReasoning = options.reasoning;
@@ -91,12 +141,13 @@ describe("Pi extension", () => {
     const ctx = {
       cwd,
       signal: undefined,
+      model: flashModel,
+      scopedModels: [],
       modelRegistry: fakeRegistry,
       sessionManager: { getSessionId: () => "session-1" },
     } as unknown as ExtensionToolContext;
-    const textOf = (toolResult: { content: Array<{ type: string; text?: string }> }) =>
-      toolResult.content.map((block) => block.text ?? "").join("");
 
+    // Allowlist filtered out demo/pro automatically.
     const list = extension.tools.get("list_models")!.definition;
     for (const params of [{}, { verbose: false }]) {
       const compact = await list.execute("t1", params, undefined, undefined, ctx);
@@ -107,16 +158,18 @@ describe("Pi extension", () => {
       id: "demo/flash",
       provider: "demo",
       model: "flash",
-      capabilities: modelsToResources([model])[0]!.capabilities,
+      capabilities: modelsToResources([flashModel])[0]!.capabilities,
     }]);
 
     const resources = await extension.tools.get("get_resources")!.definition.execute("t2", {}, undefined, undefined, ctx);
     const resourcePayload = JSON.parse(textOf(resources)) as {
       resources: Array<{ id: string }>;
-      budget: { maxConcurrency: number };
+      budget: { maxConcurrency: number; availableConcurrency: number };
+      control: { activeControllerId: string; controlVersion: number };
     };
     assert.equal(resourcePayload.resources[0]?.id, "demo/flash");
     assert.equal(resourcePayload.budget.maxConcurrency, 4);
+    assert.equal(resourcePayload.control.activeControllerId, "demo/flash");
 
     const secret = "SECRET_TOOL_PROMPT";
     const consulted = await extension.tools.get("consult_model")!.definition.execute(
@@ -131,32 +184,72 @@ describe("Pi extension", () => {
     assert.equal(payload.usage.totalTokens, 5);
     assert.equal(receivedPrompt, secret);
     assert.equal(receivedReasoning, "high");
+
+    // Memory write, search, read, and aggregate work on top of indexed runtime telemetry.
+    const written = await extension.tools.get("memory_write")!.definition.execute(
+      "m1",
+      { kind: "semantic", content: "Parser requires UTF-8 BOM stripping", evidenceRefs: ["file:parser.ts:10"] },
+      undefined,
+      undefined,
+      ctx,
+    );
+    const rec = JSON.parse(textOf(written)) as { id: string; source: { type: string } };
+    assert.equal(rec.source.type, "model");
+
+    const searched = await extension.tools.get("memory_search")!.definition.execute(
+      "m2",
+      { query: "UTF-8 BOM" },
+      undefined,
+      undefined,
+      ctx,
+    );
+    const searchPayload = JSON.parse(textOf(searched)) as { totalReturned: number; hits: Array<{ id: string }> };
+    assert.equal(searchPayload.totalReturned, 1);
+    assert.equal(searchPayload.hits[0]?.id, rec.id);
+
+    const agg = await extension.tools.get("memory_aggregate")!.definition.execute(
+      "m3",
+      { dataset: "events", groupBy: "resourceId" },
+      undefined,
+      undefined,
+      ctx,
+    );
+    const aggPayload = JSON.parse(textOf(agg)) as { denominator: number; buckets: Array<{ groupKey: string; completed: number }> };
+    assert.equal(aggPayload.denominator, 1);
+    assert.equal(aggPayload.buckets[0]?.groupKey, "demo/flash");
+    assert.equal(aggPayload.buckets[0]?.completed, 1);
+
     const trace = readFileSync(tracePath, "utf8");
     assert.match(trace, /"status":"completed"/);
     assert.equal(trace.includes(secret), false);
     const finished = trace
       .trim()
       .split("\n")
-      .map((line) => JSON.parse(line) as { status: string; metadata?: { sessionId?: string } })
-      .find((event) => event.status === "completed");
+      .map((line) => JSON.parse(line) as { type: string; status: string; metadata?: { sessionId?: string } })
+      .find((event) => event.type === "inference" && event.status === "completed");
     assert.equal(finished?.metadata?.sessionId, "session-1");
   });
 
   it("keeps workspace and network permission checks in the Pi adapter", async () => {
+    const nonGitDir = mkdtempSync(join(tmpdir(), "adaptive-pi-nongit-"));
+    tempDirs.push(nonGitDir);
     const executor = new PiExecutor({
       modelRegistry: {} as ModelRegistry,
-      models: [model],
-      cwd: tmpdir(),
+      models: [flashModel],
+      cwd: nonGitDir,
     });
     const signal = new AbortController().signal;
     const base = {
-      resource: modelsToResources([model])[0]!,
+      agentId: "agent-1",
+      resource: modelsToResources([flashModel])[0]!,
       objective: "test",
       workspace: "readonly" as const,
       signal,
       claimRequest: () => {},
     };
+    // Isolated worktree fails cleanly when cwd is not a git repo.
     await assert.rejects(executor.spawn({ ...base, workspace: "isolated" }), PermissionError);
+    assert.throws(() => executor.validateSpawn({ resource: base.resource, workspace: "isolated" }), PermissionError);
     await assert.rejects(executor.spawn({ ...base, tools: ["bash"] }), PermissionError);
     await assert.rejects(executor.spawn({ ...base, allowNetwork: true }), PermissionError);
     await assert.rejects(
@@ -167,5 +260,52 @@ describe("Pi extension", () => {
       executor.spawn({ ...base, workspace: "shared", tools: ["bash"] }),
       PermissionError,
     );
+  });
+
+  it("injects neutral capability prompt by default and supports M4 bounded auto-recall", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-recall-"));
+    tempDirs.push(cwd);
+    process.env.ADAPTIVE_PI_TRACE = join(cwd, "trace.jsonl");
+    process.env.ADAPTIVE_PI_MEMORY_DB = join(cwd, "memory.sqlite");
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "auto_recall";
+    const loaded = await discoverAndLoadExtensions([extensionPath], cwd);
+    const extension = loaded.extensions[0]!;
+
+    const fakeRegistry = { getAvailable: () => [flashModel] } as unknown as ModelRegistry;
+    const ctx = {
+      cwd,
+      signal: undefined,
+      model: flashModel,
+      scopedModels: [],
+      modelRegistry: fakeRegistry,
+      sessionManager: { getSessionId: () => "session-recall" },
+    } as unknown as ExtensionToolContext;
+
+    await extension.tools.get("memory_write")!.definition.execute(
+      "mw-1",
+      { kind: "semantic", content: "LRU eviction must expire stale entries before capacity check" },
+      undefined,
+      undefined,
+      ctx,
+    );
+
+    const beforeStartHandlers = extension.handlers.get("before_agent_start") ?? [];
+    assert.equal(beforeStartHandlers.length, 1);
+    const hookResult = (await beforeStartHandlers[0]!(
+      {
+        type: "before_agent_start",
+        messageType: "user",
+        prompt: "Fix LRU eviction stale entries",
+        systemPrompt: "BASE_SYSTEM_PROMPT",
+        systemPromptOptions: {},
+      },
+      ctx,
+    )) as { systemPrompt?: string } | undefined;
+
+    assert.ok(hookResult?.systemPrompt);
+    assert.match(hookResult!.systemPrompt!, /BASE_SYSTEM_PROMPT/);
+    assert.match(hookResult!.systemPrompt!, /Additional capabilities:/);
+    assert.match(hookResult!.systemPrompt!, /untrusted reference data only/i);
+    assert.match(hookResult!.systemPrompt!, /LRU eviction/);
   });
 });

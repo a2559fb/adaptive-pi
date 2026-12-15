@@ -1,0 +1,311 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { MemoryAuthorityError, PermissionError } from "../src/errors.ts";
+import { MemoryAggregation } from "../src/memory/aggregation.ts";
+import { DeterministicIndexer } from "../src/memory/indexing.ts";
+import type { MemoryAccessContext } from "../src/memory/provenance.ts";
+import { MemoryRecall } from "../src/memory/recall.ts";
+import { MemoryRetrieval } from "../src/memory/retrieval.ts";
+import { MemoryStore } from "../src/memory/store.ts";
+import { createEvaluation } from "../src/telemetry/evaluation.ts";
+
+const tempDirs: string[] = [];
+const openStores: MemoryStore[] = [];
+
+afterEach(() => {
+  for (const store of openStores.splice(0)) {
+    try {
+      store.close();
+    } catch {
+      // Already closed.
+    }
+  }
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+function createEnv(projectId = "proj-alpha", now = () => Date.now()) {
+  const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-mem-"));
+  tempDirs.push(dir);
+  const dbPath = join(dir, "memory.sqlite");
+  const store = new MemoryStore(dbPath, { now });
+  openStores.push(store);
+  const indexer = new DeterministicIndexer({ store, projectId, tracePath: join(dir, "traces.jsonl") });
+  const retrieval = new MemoryRetrieval(store, now);
+  const aggregation = new MemoryAggregation(store);
+  const recall = new MemoryRecall(retrieval);
+  return { dir, dbPath, store, indexer, retrieval, aggregation, recall, projectId };
+}
+
+const modelAccess = (overrides: Partial<MemoryAccessContext> = {}): MemoryAccessContext => ({
+  actorType: "model",
+  actorId: "USTC/deepseek-flash",
+  projectId: "proj-alpha",
+  sessionId: "sess-1",
+  provider: "USTC",
+  allowObservations: true,
+  ...overrides,
+});
+
+const userAccess = (overrides: Partial<MemoryAccessContext> = {}): MemoryAccessContext => ({
+  actorType: "user",
+  actorId: "tzx",
+  projectId: "proj-alpha",
+  allowObservations: true,
+  ...overrides,
+});
+
+describe("Unified Memory provenance, authority, and redaction", () => {
+  it("prevents models from writing observation records or forging observed authority", () => {
+    const { store } = createEnv();
+    assert.throws(
+      () => store.write({ kind: "observation", content: "forged fact" }, modelAccess()),
+      MemoryAuthorityError,
+    );
+
+    const written = store.write(
+      {
+        kind: "semantic",
+        content: "Flash handles small edits well",
+        epistemicStatus: "observed", // Model attempts to forge 'observed'
+      },
+      modelAccess(),
+    );
+    assert.equal(written.source.type, "model");
+    assert.equal(written.source.actorId, "USTC/deepseek-flash");
+    assert.equal(written.epistemicStatus, "hypothesis");
+  });
+
+  it("protects trusted runtime observations from model revision or deletion", () => {
+    const { store, indexer, retrieval } = createEnv();
+    indexer.indexTraceEvent({
+      traceId: "t-1",
+      spanId: "s-1",
+      taskId: "task-1",
+      resourceId: "USTC/deepseek-flash",
+      type: "inference",
+      startedAt: 1000,
+      endedAt: 1200,
+      usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 },
+      status: "completed",
+      metadata: { provider: "USTC", model: "deepseek-flash", effort: "medium" },
+    });
+
+    const obs = retrieval.read("obs:span:s-1", modelAccess());
+    assert.equal(obs.record.kind, "observation");
+    assert.equal(obs.record.source.type, "runtime");
+    assert.equal(obs.record.epistemicStatus, "observed");
+
+    assert.throws(
+      () => store.revise({ targetId: "obs:span:s-1", action: "retract", reason: "hide failure" }, modelAccess()),
+      MemoryAuthorityError,
+    );
+    assert.throws(
+      () => store.deleteRecord("obs:span:s-1", modelAccess()),
+      MemoryAuthorityError,
+    );
+  });
+
+  it("redacts API keys, bearer tokens, and private keys before storing", () => {
+    const { store, retrieval } = createEnv();
+    const record = store.write(
+      {
+        kind: "procedural",
+        content: "Run curl with Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abcdef123456 and sk-secret1234567890abcdef and API_KEY=supersecret999",
+      },
+      userAccess(),
+    );
+    const loaded = retrieval.read(record.id, userAccess()).record;
+    assert.equal(loaded.content.includes("sk-secret1234567890abcdef"), false);
+    assert.equal(loaded.content.includes("supersecret999"), false);
+    assert.equal(loaded.content.includes("eyJhbGciOiJIUzI1NiJ9"), false);
+    assert.match(loaded.content, /\[REDACTED/);
+  });
+});
+
+describe("Unified Memory search, revisions, scoping, and deletion propagation", () => {
+  it("supports FTS5 search, revision chains, and cross-session persistence", () => {
+    const { dbPath, store, retrieval } = createEnv();
+    const first = store.write(
+      {
+        kind: "semantic",
+        content: "Inventory replay requires deterministic timestamp tie-breaking by event id",
+        evidenceRefs: ["file:replay.py:42"],
+      },
+      modelAccess(),
+    );
+    const revised = store.revise(
+      {
+        targetId: first.id,
+        action: "supersede",
+        content: "Inventory replay requires timestamp tie-breaking by event id and expiry pruning before reserve",
+        reason: "added expiry ordering finding",
+      },
+      modelAccess(),
+    );
+    assert.equal(revised.target.status, "superseded");
+    assert.ok(revised.replacement);
+
+    // Default search returns only active records.
+    const hits = retrieval.search({ query: "inventory replay" }, modelAccess());
+    assert.equal(hits.totalReturned, 1);
+    assert.equal(hits.hits[0]?.id, revised.replacement!.id);
+
+    // Reopen SQLite file from a new session to confirm cross-session persistence.
+    store.close();
+    const reopened = new MemoryStore(dbPath);
+    openStores.push(reopened);
+    const reopenedRetrieval = new MemoryRetrieval(reopened);
+    const full = reopenedRetrieval.read(first.id, modelAccess({ sessionId: "sess-2" }));
+    assert.equal(full.record.status, "superseded");
+    assert.equal(full.revisions.length, 1);
+    assert.equal(full.links.some((l) => l.relation === "supersedes"), true);
+  });
+
+  it("enforces project isolation, provider allowlists, and M1 observation hiding", () => {
+    const { store, indexer, retrieval } = createEnv("proj-alpha");
+    const privateNote = store.write(
+      {
+        kind: "semantic",
+        content: "Proprietary billing rule for alpha only",
+        scope: { projectId: "proj-alpha", allowedProviders: ["Proxy"] },
+      },
+      userAccess({ projectId: "proj-alpha" }),
+    );
+    indexer.indexTraceEvent({
+      traceId: "t-2",
+      spanId: "s-2",
+      taskId: "task-2",
+      resourceId: "USTC/deepseek-flash",
+      type: "inference",
+      startedAt: 1000,
+      endedAt: 1500,
+      status: "completed",
+      metadata: { provider: "USTC", model: "deepseek-flash" },
+    });
+
+    // Different project cannot read or search alpha records.
+    assert.throws(() => retrieval.read(privateNote.id, modelAccess({ projectId: "proj-beta" })), PermissionError);
+    assert.equal(
+      retrieval.search({ query: "billing" }, modelAccess({ projectId: "proj-beta" })).totalReturned,
+      0,
+    );
+
+    // Disallowed provider cannot read provider-restricted record.
+    assert.throws(() => retrieval.read(privateNote.id, modelAccess({ provider: "USTC" })), PermissionError);
+    assert.equal(retrieval.read(privateNote.id, modelAccess({ provider: "Proxy" })).record.id, privateNote.id);
+
+    // M1 mode (allowObservations=false) hides runtime observations from search and read.
+    const m1 = modelAccess({ allowObservations: false });
+    assert.throws(() => retrieval.read("obs:span:s-2", m1), PermissionError);
+    assert.equal(retrieval.search({ kinds: ["observation"] }, m1).totalReturned, 0);
+  });
+
+  it("propagates authorized deletion across FTS5, links, revisions, and auto-recall", () => {
+    const { store, retrieval, recall } = createEnv();
+    const rec = store.write(
+      { kind: "semantic", content: "UniqueDeletableToken98765 for cache eviction" },
+      userAccess(),
+    );
+    assert.equal(retrieval.search({ query: "UniqueDeletableToken98765" }, modelAccess()).totalReturned, 1);
+
+    const deleted = store.deleteRecord(rec.id, userAccess());
+    assert.equal(deleted, true);
+    assert.equal(retrieval.search({ query: "UniqueDeletableToken98765" }, modelAccess()).totalReturned, 0);
+    assert.equal(recall.recall("UniqueDeletableToken98765", modelAccess()).items.length, 0);
+    assert.deepEqual(store.getLinks(rec.id), []);
+    assert.deepEqual(store.getRevisions(rec.id), []);
+  });
+
+  it("purges expired records cleanly", () => {
+    let clock = 10_000;
+    const { store, retrieval } = createEnv("proj-alpha", () => clock);
+    store.write(
+      { kind: "semantic", content: "Temporary workaround alpha", validUntil: 15_000 },
+      userAccess(),
+    );
+    assert.equal(retrieval.search({ query: "workaround" }, modelAccess()).totalReturned, 1);
+    clock = 20_000;
+    // Expired record excluded from search immediately.
+    assert.equal(retrieval.search({ query: "workaround" }, modelAccess()).totalReturned, 0);
+    // Authorized purge deletes it physically from tables and FTS.
+    assert.equal(store.purgeExpired(userAccess(), clock), 1);
+  });
+});
+
+describe("Memory Aggregation and bounded M4 auto-recall", () => {
+  it("computes whitelisted deterministic statistics with denominator, missing usage, and sample refs", () => {
+    const { indexer, aggregation } = createEnv("proj-alpha");
+    indexer.indexTraceEvent({
+      traceId: "t1",
+      spanId: "sp1",
+      taskId: "task-1",
+      resourceId: "USTC/deepseek-flash",
+      type: "inference",
+      startedAt: 1000,
+      endedAt: 1300,
+      usage: { inputTokens: 100, outputTokens: 50, totalTokens: 150, costUsd: 0.001, durationMs: 300 },
+      status: "completed",
+      metadata: { provider: "USTC", model: "deepseek-flash", effort: "medium" },
+    });
+    indexer.indexTraceEvent({
+      traceId: "t2",
+      spanId: "sp2",
+      taskId: "task-2",
+      resourceId: "USTC/deepseek-flash",
+      type: "inference",
+      startedAt: 2000,
+      endedAt: 2800,
+      status: "timeout",
+      metadata: { provider: "USTC", model: "deepseek-flash", effort: "medium", failureCategory: "timeout", usageIncomplete: true },
+    });
+    indexer.indexEvaluation(
+      createEvaluation({ targetId: "task-1", outcome: "pass", source: "test", evidenceRefs: ["ev:1"] }),
+      { resourceId: "USTC/deepseek-flash" },
+    );
+    indexer.indexEvaluation(
+      createEvaluation({ targetId: "task-1", outcome: "fail", source: "judge", evidenceRefs: ["ev:2"] }),
+      { resourceId: "USTC/deepseek-flash" },
+    );
+
+    const eventStats = aggregation.aggregate({ dataset: "events", groupBy: "resourceId" }, modelAccess());
+    assert.equal(eventStats.denominator, 2);
+    assert.equal(eventStats.missingUsageCount, 1);
+    assert.equal(eventStats.smallSampleWarning, true);
+    assert.equal(eventStats.buckets.length, 1);
+    const bucket = eventStats.buckets[0] as any;
+    assert.equal(bucket.groupKey, "USTC/deepseek-flash");
+    assert.equal(bucket.completed, 1);
+    assert.equal(bucket.timeout, 1);
+    assert.equal(bucket.totalTokensSum, 150);
+    assert.equal(bucket.missingUsageCount, 1);
+    assert.equal(bucket.sampleRefs.length, 2);
+
+    // Evaluations preserve conflicting signals independently (not merged to one reward).
+    const evalStats = aggregation.aggregate({ dataset: "evaluations", groupBy: "source" }, modelAccess());
+    assert.equal(evalStats.denominator, 2);
+    assert.equal(evalStats.buckets.length, 2);
+
+    // M1 mode rejects aggregate queries over observations.
+    assert.throws(
+      () => aggregation.aggregate({ dataset: "events" }, modelAccess({ allowObservations: false })),
+      PermissionError,
+    );
+  });
+
+  it("bounds M4 auto-recall by maxItems and maxChars while preserving untrusted data framing", () => {
+    const { store, recall } = createEnv();
+    for (let i = 0; i < 5; i++) {
+      store.write(
+        { kind: "semantic", content: `Affine solver note ${i}: ${"x".repeat(200)}` },
+        modelAccess(),
+      );
+    }
+    const res = recall.recall("Affine solver", modelAccess(), { maxItems: 3, maxChars: 500 });
+    assert.ok(res.items.length >= 1 && res.items.length <= 3);
+    assert.ok(res.charCount <= 500);
+    assert.match(res.formatted, /untrusted reference data only/i);
+  });
+});

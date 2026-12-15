@@ -3,7 +3,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { BudgetExceededError, ConcurrencyLimitError, TimeoutError, UnknownResourceError } from "../src/errors.ts";
+import {
+  BudgetExceededError,
+  ConcurrencyLimitError,
+  ControlConflictError,
+  PermissionError,
+  ProviderError,
+  ResourceUnavailableError,
+  TimeoutError,
+  UnknownResourceError,
+} from "../src/errors.ts";
+import { ArtifactStore } from "../src/context/context-pack.ts";
 import { ResourceRegistry, type ComputeResource } from "../src/resources/registry.ts";
 import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
 import type { ComputeExecutor, ConsultInput, SpawnInput } from "../src/runtime/executor.ts";
@@ -390,5 +400,247 @@ describe("agent lifecycle", () => {
     await runtime.wait([agent.agentId]);
     assert.equal(runtime.budget.requestsUsed, 2);
     assert.throws(() => runtime.spawn({ resourceId: "demo/flash", objective: "over" }), BudgetExceededError);
+  });
+});
+
+describe("Phase 2 observable runtime, control, and experiment-driven fixes", () => {
+  it("fails fast on sync permission validation without charging maxAgents or emitting a running span", () => {
+    const { runtime, trace, calls } = setup(
+      {
+        validateSpawn(input) {
+          if (input.tools?.includes("bash")) {
+            throw new PermissionError("bash denied");
+          }
+        },
+      },
+      { maxAgents: 1 },
+    );
+
+    assert.throws(
+      () => runtime.spawn({ resourceId: "demo/flash", objective: "bad", tools: ["bash"] }),
+      PermissionError,
+    );
+    assert.equal(calls(), 0);
+    assert.equal(runtime.budget.agentsSpawned, 0);
+    assert.equal(runtime.budget.active, 0);
+    const events = trace.read();
+    assert.equal(events.length, 1);
+    assert.equal(events[0]?.type, "agent_rejected");
+    assert.equal(events[0]?.status, "rejected");
+
+    // Agent slot is still available for a valid spawn.
+    const valid = runtime.spawn({ resourceId: "demo/flash", objective: "good", tools: ["read"] });
+    assert.equal(valid.status, "running");
+  });
+
+  it("preserves partial settled usage when a spawned agent times out or fails mid-run", async () => {
+    const { runtime, trace } = setup(
+      {
+        spawn(input) {
+          input.claimRequest();
+          input.onUsage?.({ inputTokens: 100, outputTokens: 50, totalTokens: 150, costUsd: 0.02 });
+          return new Promise((_, reject) => {
+            input.signal.addEventListener("abort", () => reject(new Error("aborted on timeout")));
+          });
+        },
+      },
+      { defaultTimeoutMs: 25 },
+    );
+
+    const agent = runtime.spawn({ resourceId: "demo/flash", objective: "slow multi-turn" });
+    const [settled] = await runtime.wait([agent.agentId]);
+    assert.equal(settled?.status, "timeout");
+    assert.equal(settled?.usage?.totalTokens, 150);
+    assert.equal(settled?.usageIncomplete, true);
+    assert.equal(runtime.budget.tokensSettled, 150);
+    const last = trace.read().at(-1);
+    assert.equal(last?.usage?.totalTokens, 150);
+    assert.equal(last?.metadata?.usageIncomplete, true);
+    assert.equal(last?.metadata?.failureCategory, "timeout");
+  });
+
+  it("reserves concurrent token budgets ahead of settlement and releases on completion", async () => {
+    const gate = Promise.withResolvers<void>();
+    const entered = Promise.withResolvers<void>();
+    const { runtime } = setup(
+      {
+        async consult() {
+          entered.resolve();
+          await gate.promise;
+          return { summary: "ok", usage: usage(30) };
+        },
+      },
+      { maxConcurrency: 2, maxTokens: 100 },
+    );
+
+    const first = runtime.consult({ resourceId: "demo/flash", prompt: "a", maxTokens: 70 });
+    await entered.promise;
+    assert.equal(runtime.stats().reservedTokens, 70);
+    assert.equal(runtime.stats().availableTokens, 30);
+
+    // Second concurrent call wants 50 tokens -> exceeds remaining 30 reserved-adjusted budget.
+    await assert.rejects(
+      runtime.consult({ resourceId: "demo/flash", prompt: "b", maxTokens: 50 }),
+      BudgetExceededError,
+    );
+
+    gate.resolve();
+    await first;
+    assert.equal(runtime.stats().reservedTokens, 0);
+    assert.equal(runtime.stats().tokensSettled, 30);
+    assert.equal(runtime.stats().availableTokens, 70);
+  });
+
+  it("classifies provider protocol/rate-limit failures and updates resource availability", async () => {
+    const { runtime, trace } = setup(
+      {
+        async consult(input) {
+          if (input.prompt === "429") throw new ProviderError("HTTP 429 Too Many Requests", { statusCode: 429 });
+          if (input.prompt === "404") throw new ProviderError("HTTP 404 protocol not supported", { statusCode: 404 });
+          return { summary: "ok", usage: usage() };
+        },
+      },
+      {},
+      [resource("demo/flash"), resource("demo/kimi")],
+    );
+
+    await assert.rejects(runtime.consult({ resourceId: "demo/flash", prompt: "429" }), ProviderError);
+    assert.equal(runtime.listResources().find((r) => r.id === "demo/flash")?.availability.state, "degraded");
+    assert.equal(trace.read().at(-1)?.metadata?.failureCategory, "rate_limit");
+
+    // Success restores degraded resource back to available.
+    await runtime.consult({ resourceId: "demo/flash", prompt: "ok" });
+    assert.equal(runtime.listResources().find((r) => r.id === "demo/flash")?.availability.state, "available");
+
+    // HTTP 404 protocol error marks resource offline until cleared.
+    await assert.rejects(runtime.consult({ resourceId: "demo/kimi", prompt: "404" }), ProviderError);
+    assert.equal(runtime.listResources().find((r) => r.id === "demo/kimi")?.availability.state, "offline");
+    await assert.rejects(runtime.consult({ resourceId: "demo/kimi", prompt: "ok" }), ResourceUnavailableError);
+  });
+
+  it("supports send_message to running agents and rejects messages to completed agents", async () => {
+    const gate = Promise.withResolvers<void>();
+    const received: Array<{ msg: string; mode: string }> = [];
+    const { runtime } = setup({
+      async spawn(input) {
+        input.claimRequest();
+        input.onMessageChannel?.({
+          send(msg, mode = "followUp") {
+            received.push({ msg, mode });
+          },
+        });
+        await gate.promise;
+        return { sessionId: "s", summary: "done", usage: usage(), artifacts: [], evidence: [], unresolvedIssues: [] };
+      },
+    });
+
+    const agent = runtime.spawn({ resourceId: "demo/flash", objective: "work" });
+    await new Promise((r) => setImmediate(r));
+    const sent = await runtime.sendMessage(agent.agentId, "focus on edge cases", { mode: "steer" });
+    assert.equal(sent.delivered, true);
+    assert.deepEqual(received, [{ msg: "focus on edge cases", mode: "steer" }]);
+
+    gate.resolve();
+    await runtime.wait([agent.agentId]);
+    await assert.rejects(runtime.sendMessage(agent.agentId, "too late"), ControlConflictError);
+  });
+
+  it("executes transactional handoffs with checkpointing, version checks, and rollback on failure", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-ho-"));
+    tempDirs.push(dir);
+    let failSwitch = false;
+    const switchedTo: string[] = [];
+
+    const runtime = new ComputeRuntime({
+      registry: new ResourceRegistry([resource("demo/flash"), resource("demo/kimi")]),
+      executor: {
+        async consult() {
+          return { summary: "ok", usage: usage() };
+        },
+        async spawn() {
+          throw new Error("unused");
+        },
+      },
+      trace: new JsonlTraceRecorder(join(dir, "trace.jsonl")),
+      artifacts: new ArtifactStore(join(dir, "artifacts")),
+      onHandoff: async (target) => {
+        if (failSwitch) throw new Error("provider auth missing");
+        switchedTo.push(target.id);
+      },
+    });
+
+    runtime.control.initializeController("task-1", "demo/flash");
+    const first = await runtime.handoff({
+      taskId: "task-1",
+      targetResourceId: "demo/kimi",
+      objective: "Resolve remaining concurrency bug",
+      verifiedFacts: ["unit test A passes"],
+      unresolvedIssues: ["race on shutdown"],
+      returnPolicy: "on_completion",
+    });
+    assert.equal(first.fromResourceId, "demo/flash");
+    assert.equal(first.toResourceId, "demo/kimi");
+    assert.equal(first.controlVersion, 2);
+    assert.equal(runtime.getControlState("task-1").activeControllerId, "demo/kimi");
+    assert.deepEqual(switchedTo, ["demo/kimi"]);
+
+    // Stale expectedControlVersion is rejected.
+    await assert.rejects(
+      runtime.handoff({
+        taskId: "task-1",
+        targetResourceId: "demo/flash",
+        objective: "stale",
+        expectedControlVersion: 1,
+      }),
+      ControlConflictError,
+    );
+
+    // Failed transfer rolls back cleanly to demo/kimi at version 2.
+    failSwitch = true;
+    await assert.rejects(
+      runtime.handoff({
+        taskId: "task-1",
+        targetResourceId: "demo/flash",
+        objective: "rollback test",
+      }),
+      /provider auth missing/,
+    );
+    assert.equal(runtime.getControlState("task-1").activeControllerId, "demo/kimi");
+    assert.equal(runtime.getControlState("task-1").controlVersion, 2);
+    assert.equal(runtime.getControlState("task-1").inTransition, false);
+  });
+
+  it("supports setNextEffort and preserves independent conflicting evaluations", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-eff-"));
+    tempDirs.push(dir);
+    let current = "medium";
+    const runtime = new ComputeRuntime({
+      registry: new ResourceRegistry([resource("demo/flash")]),
+      executor: {
+        async consult() {
+          return { summary: "ok", usage: usage() };
+        },
+        async spawn() {
+          throw new Error("unused");
+        },
+      },
+      trace: new JsonlTraceRecorder(join(dir, "trace.jsonl")),
+      onSetEffort: (effort) => {
+        const prev = current;
+        current = effort;
+        return prev as any;
+      },
+    });
+
+    const changed = await runtime.setNextEffort("low", { taskId: "t1", resourceId: "demo/flash" });
+    assert.equal(changed.previousEffort, "medium");
+    assert.equal(changed.effort, "low");
+
+    runtime.recordEvaluation({ targetId: "t1", outcome: "pass", source: "test", evidenceRefs: ["e1"] });
+    runtime.recordEvaluation({ targetId: "t1", outcome: "fail", source: "human", evidenceRefs: ["e2"] });
+    const evals = runtime.listEvaluations("t1");
+    assert.equal(evals.length, 2);
+    assert.equal(evals[0]?.outcome, "pass");
+    assert.equal(evals[1]?.outcome, "fail");
   });
 });

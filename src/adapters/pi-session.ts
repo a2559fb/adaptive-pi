@@ -10,6 +10,7 @@ import {
   type ModelRegistry,
 } from "@earendil-works/pi-coding-agent";
 import type { Model } from "@earendil-works/pi-ai";
+import type { ArtifactStore } from "../context/context-pack.ts";
 import {
   BudgetExceededError,
   CancelledError,
@@ -17,12 +18,22 @@ import {
   ProviderError,
   UnknownResourceError,
 } from "../errors.ts";
-import { resourceId, type ComputeResource } from "../resources/registry.ts";
-import type { ComputeExecutor, ConsultInput, ConsultOutput, SpawnInput, SpawnOutput } from "../runtime/executor.ts";
+import { extractHttpStatus } from "../resources/provider-status.ts";
+import { filterResourcesByAllowlist, resourceId, type ComputeResource } from "../resources/registry.ts";
+import type {
+  ComputeExecutor,
+  ConsultInput,
+  ConsultOutput,
+  MessageDeliveryMode,
+  SpawnInput,
+  SpawnOutput,
+  SpawnValidationInput,
+} from "../runtime/executor.ts";
+import { createIsolatedWorktree, getGitRepoInfo, type IsolatedWorktree } from "../runtime/worktree.ts";
 import { mergeUsage, normalizeUsage, type UsageRecord } from "../telemetry/usage.ts";
 
 const READONLY_TOOLS = ["read", "grep", "find", "ls"] as const;
-const SHARED_TOOLS = ["read", "grep", "find", "ls", "bash", "edit", "write"] as const;
+const WRITABLE_TOOLS = ["read", "grep", "find", "ls", "bash", "edit", "write"] as const;
 
 export function modelsToResources(models: readonly Model<any>[]): ComputeResource[] {
   return models.map((model) => ({
@@ -46,12 +57,50 @@ export class PiExecutor implements ComputeExecutor {
   readonly #models = new Map<string, Model<any>>();
   readonly #cwd: string;
   readonly #agentDir: string;
+  readonly #artifacts?: ArtifactStore;
 
-  constructor(options: { modelRegistry: ModelRegistry; models: readonly Model<any>[]; cwd: string; agentDir?: string }) {
+  constructor(options: {
+    modelRegistry: ModelRegistry;
+    models: readonly Model<any>[];
+    cwd: string;
+    agentDir?: string;
+    artifacts?: ArtifactStore;
+  }) {
     this.#registry = options.modelRegistry;
     this.#cwd = options.cwd;
     this.#agentDir = options.agentDir ?? getAgentDir();
+    if (options.artifacts) this.#artifacts = options.artifacts;
     for (const model of options.models) this.#models.set(resourceId(model.provider, model.id), model);
+  }
+
+  getModel(id: string): Model<any> | undefined {
+    return this.#models.get(id);
+  }
+
+  validateSpawn(input: SpawnValidationInput): void {
+    if (!this.#models.has(input.resource.id)) {
+      throw new UnknownResourceError(input.resource.id);
+    }
+    const allowedTools = input.workspace === "readonly" ? READONLY_TOOLS : WRITABLE_TOOLS;
+    const allowed = new Set<string>(allowedTools);
+    const requestedTools = input.tools ?? ["read", "grep", "find", "ls"];
+    for (const tool of requestedTools) {
+      if (!allowed.has(tool)) {
+        throw new PermissionError(`Tool '${tool}' is not allowed in ${input.workspace} workspace`);
+      }
+    }
+    if (input.allowNetwork === true) {
+      throw new PermissionError("Network permission enforcement is not implemented yet");
+    }
+    // allowNetwork defaults to false and true was rejected above, so bash is never permitted yet.
+    if (requestedTools.includes("bash")) {
+      throw new PermissionError("bash cannot be used when allowNetwork is false because network isolation is unavailable");
+    }
+    if (input.workspace === "isolated" && !getGitRepoInfo(this.#cwd)) {
+      throw new PermissionError(
+        "Workspace mode 'isolated' requires a Git repository with at least one commit",
+      );
+    }
   }
 
   async consult(input: ConsultInput): Promise<ConsultOutput> {
@@ -74,7 +123,9 @@ export class PiExecutor implements ComputeExecutor {
     const assistant = await stream.result();
     if (input.signal.aborted) throw new CancelledError();
     if (assistant.stopReason === "error" || assistant.stopReason === "aborted") {
-      throw new ProviderError(assistant.errorMessage ?? `Model request ended with ${assistant.stopReason}`);
+      const msg = assistant.errorMessage ?? `Model request ended with ${assistant.stopReason}`;
+      const statusCode = extractHttpStatus(msg);
+      throw new ProviderError(msg, statusCode === undefined ? undefined : { statusCode });
     }
     const summary = assistant.content
       .filter((block): block is { type: "text"; text: string } => block.type === "text")
@@ -84,29 +135,15 @@ export class PiExecutor implements ComputeExecutor {
   }
 
   async spawn(input: SpawnInput): Promise<SpawnOutput> {
-    const model = this.#models.get(input.resource.id);
-    if (!model) throw new UnknownResourceError(input.resource.id);
-    if (input.workspace === "isolated") {
-      throw new PermissionError("Workspace mode 'isolated' requires Git worktree isolation, which is not implemented yet");
-    }
-    if (input.tools !== undefined && input.workspace === "readonly") {
-      const allowed = new Set<string>(READONLY_TOOLS);
-      for (const tool of input.tools) {
-        if (!allowed.has(tool)) throw new PermissionError(`Tool '${tool}' is not allowed in readonly workspace`);
-      }
-    }
-    const allowedTools = input.workspace === "readonly" ? READONLY_TOOLS : SHARED_TOOLS;
-    const allowed = new Set<string>(allowedTools);
+    this.validateSpawn(input);
+    const model = this.#models.get(input.resource.id)!;
     const requestedTools = input.tools ?? ["read", "grep", "find", "ls"];
-    for (const tool of requestedTools) {
-      if (!allowed.has(tool)) throw new PermissionError(`Tool '${tool}' is not allowed in ${input.workspace} workspace`);
-    }
-    if (input.allowNetwork === true) {
-      throw new PermissionError("Network permission enforcement is not implemented yet");
-    }
-    // allowNetwork defaults to false and true was rejected above, so bash is never permitted yet.
-    if (requestedTools.includes("bash")) {
-      throw new PermissionError("bash cannot be used when allowNetwork is false because network isolation is unavailable");
+
+    let worktree: IsolatedWorktree | undefined;
+    let effectiveCwd = this.#cwd;
+    if (input.workspace === "isolated") {
+      worktree = createIsolatedWorktree(this.#cwd, input.agentId);
+      effectiveCwd = worktree.worktreePath;
     }
 
     const maxRequests = input.limits?.maxRequests;
@@ -154,94 +191,159 @@ export class PiExecutor implements ComputeExecutor {
       pendingReservations -= 1;
     };
 
-    const resourceLoader = new DefaultResourceLoader({
-      cwd: this.#cwd,
-      agentDir: this.#agentDir,
-      settingsManager: SettingsManager.inMemory(),
-      noExtensions: true,
-      noSkills: true,
-      noPromptTemplates: true,
-      noThemes: true,
-      extensionFactories: [
-        (pi: ExtensionAPI) => {
-          // This hook runs after request headers are assembled but before the provider call.
-          // Tool-loop requests are pre-reserved at message_end; this also catches retries.
-          pi.on("before_provider_headers", async () => {
-            consumeReservation();
-          });
+    try {
+      const resourceLoader = new DefaultResourceLoader({
+        cwd: effectiveCwd,
+        agentDir: this.#agentDir,
+        settingsManager: SettingsManager.inMemory(),
+        noExtensions: true,
+        noSkills: true,
+        noPromptTemplates: true,
+        noThemes: true,
+        extensionFactories: [
+          (pi: ExtensionAPI) => {
+            // This hook runs after request headers are assembled but before the provider call.
+            // Tool-loop requests are pre-reserved at message_end; this also catches retries.
+            pi.on("before_provider_headers", async () => {
+              consumeReservation();
+            });
+          },
+        ],
+      });
+      await resourceLoader.reload();
+      if (input.signal.aborted) throw new CancelledError();
+
+      const created = await createAgentSession({
+        cwd: effectiveCwd,
+        agentDir: this.#agentDir,
+        model,
+        ...(input.effort === undefined ? {} : { thinkingLevel: input.effort }),
+        tools: [...requestedTools],
+        resourceLoader,
+        sessionManager: SessionManager.inMemory(),
+        settingsManager: SettingsManager.inMemory(),
+      });
+      session = created.session;
+      input.onSession?.(created.session.sessionManager.getSessionId());
+      input.onMessageChannel?.({
+        send: async (message: string, mode: MessageDeliveryMode = "followUp") => {
+          if (mode === "steer") await created.session.steer(message);
+          else await created.session.followUp(message);
         },
-      ],
-    });
-    await resourceLoader.reload();
-    if (input.signal.aborted) throw new CancelledError();
+      });
 
-    const created = await createAgentSession({
-      cwd: this.#cwd,
-      agentDir: this.#agentDir,
-      model,
-      ...(input.effort === undefined ? {} : { thinkingLevel: input.effort }),
-      tools: [...requestedTools],
-      resourceLoader,
-      sessionManager: SessionManager.inMemory(),
-      settingsManager: SettingsManager.inMemory(),
-    });
-    session = created.session;
-    input.onSession?.(created.session.sessionManager.getSessionId());
-
-    const unsubscribe = created.session.subscribe((event) => {
-      if (event.type === "message_end" && event.message.role === "assistant") {
-        const raw = event.message.usage;
-        usage = mergeUsage(usage, normalizeUsage(raw, event.message.durationMs));
-        const requestsMore =
-          event.message.stopReason === "toolUse" ||
-          event.message.content.some((block) => block.type === "toolCall");
-        if (requestsMore && !budgetError) {
-          try {
-            reserveNext();
-          } catch {
-            // budgetError and session abort are already recorded by reserveNext/failBudget.
+      const unsubscribe = created.session.subscribe((event) => {
+        if (event.type === "message_end" && event.message.role === "assistant") {
+          const turnUsage = normalizeUsage(event.message.usage, event.message.durationMs);
+          usage = mergeUsage(usage, turnUsage);
+          input.onUsage?.(turnUsage);
+          const requestsMore =
+            event.message.stopReason === "toolUse" ||
+            event.message.content.some((block) => block.type === "toolCall");
+          if (requestsMore && !budgetError) {
+            try {
+              reserveNext();
+            } catch {
+              // budgetError and session abort are already recorded by reserveNext/failBudget.
+            }
           }
         }
-      }
-    });
-    const onAbort = () => void created.session.abort();
-    input.signal.addEventListener("abort", onAbort, { once: true });
+      });
+      const onAbort = () => void created.session.abort();
+      input.signal.addEventListener("abort", onAbort, { once: true });
 
-    try {
-      reserveNext();
-      await created.session.prompt(input.objective);
-      if (budgetError) throw budgetError;
-      if (input.signal.aborted) throw new CancelledError();
-      const summary = created.session.getLastAssistantText() ?? "";
-      return {
-        sessionId: created.session.sessionManager.getSessionId(),
-        summary,
-        usage: usage ?? {},
-        artifacts: [],
-        evidence: [],
-        unresolvedIssues: [],
-      };
-    } catch (error) {
-      if (budgetError) throw budgetError;
-      if (input.signal.aborted) throw new CancelledError();
-      throw error;
+      const promptBody = input.resolvedContextText
+        ? `${input.resolvedContextText}\n\n---\nObjective:\n${input.objective}`
+        : input.objective;
+
+      try {
+        reserveNext();
+        await created.session.prompt(promptBody);
+        if (budgetError) throw budgetError;
+        if (input.signal.aborted) throw new CancelledError();
+
+        const artifacts: string[] = [];
+        const evidence: string[] = [];
+        if (worktree) {
+          const changes = worktree.captureChanges();
+          if (changes.hasChanges) {
+            for (const file of [...changes.modifiedFiles, ...changes.untrackedFiles]) {
+              artifacts.push(file);
+            }
+            if (this.#artifacts && changes.patch.length > 0) {
+              const patchRef = this.#artifacts.writeTextArtifact({
+                id: `patch:${input.agentId}`,
+                kind: "patch",
+                filename: `agent-${input.agentId}.patch`,
+                content: changes.patch,
+                revision: changes.baseRevision,
+                metadata: {
+                  agentId: input.agentId,
+                  modifiedFiles: changes.modifiedFiles,
+                  untrackedFiles: changes.untrackedFiles,
+                },
+              });
+              artifacts.push(patchRef.path);
+              evidence.push(`artifact:${patchRef.id}`);
+            } else {
+              evidence.push(`git_revision:${changes.baseRevision}`);
+            }
+          }
+        }
+
+        const summary = created.session.getLastAssistantText() ?? "";
+        return {
+          sessionId: created.session.sessionManager.getSessionId(),
+          summary,
+          usage: usage ?? {},
+          artifacts,
+          evidence,
+          unresolvedIssues: [],
+        };
+      } catch (error) {
+        if (budgetError) throw budgetError;
+        if (input.signal.aborted) throw new CancelledError();
+        throw error;
+      } finally {
+        unsubscribe();
+        input.signal.removeEventListener("abort", onAbort);
+        created.session.dispose();
+      }
     } finally {
-      unsubscribe();
-      input.signal.removeEventListener("abort", onAbort);
-      created.session.dispose();
+      worktree?.cleanup();
     }
   }
 }
 
-export function runtimeExecutorFromContext(ctx: ExtensionContext): {
+export function runtimeExecutorFromContext(
+  ctx: ExtensionContext,
+  options?: { allowedResources?: readonly string[]; artifacts?: ArtifactStore },
+): {
   executor: PiExecutor;
   models: Model<any>[];
   resources: ComputeResource[];
 } {
-  const models = ctx.modelRegistry.getAvailable();
+  const available = ctx.modelRegistry.getAvailable();
+  const scopedSet =
+    ctx.scopedModels && ctx.scopedModels.length > 0
+      ? new Set(ctx.scopedModels.map((entry) => resourceId(entry.model.provider, entry.model.id)))
+      : undefined;
+  const scopedModels = scopedSet
+    ? available.filter((model) => scopedSet.has(resourceId(model.provider, model.id)))
+    : available;
+  const allResources = modelsToResources(scopedModels);
+  const filteredResources = filterResourcesByAllowlist(allResources, options?.allowedResources);
+  const allowedIds = new Set(filteredResources.map((r) => r.id));
+  const filteredModels = scopedModels.filter((model) => allowedIds.has(resourceId(model.provider, model.id)));
+
   return {
-    executor: new PiExecutor({ modelRegistry: ctx.modelRegistry, models, cwd: ctx.cwd }),
-    models,
-    resources: modelsToResources(models),
+    executor: new PiExecutor({
+      modelRegistry: ctx.modelRegistry,
+      models: filteredModels,
+      cwd: ctx.cwd,
+      ...(options?.artifacts === undefined ? {} : { artifacts: options.artifacts }),
+    }),
+    models: filteredModels,
+    resources: filteredResources,
   };
 }
