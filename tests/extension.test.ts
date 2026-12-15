@@ -101,8 +101,13 @@ describe("Pi extension", () => {
     tempDirs.push(cwd);
     const loaded = await discoverAndLoadExtensions([extensionPath], cwd);
     const description = loaded.extensions[0]!.tools.get("spawn_agent")!.definition.description;
-    assert.match(description, /readonly.*isolated.*shared.*edit.*write/);
+    assert.match(description, /readonly.*isolated.*shared.*edit\/write/);
     assert.match(description, /No bash or allowNetwork:true/);
+
+    // Verify compact enum JSON schema (no verbose anyOf/const expansion) to control Turn-1 schema tax.
+    const aggSchema = JSON.stringify(loaded.extensions[0]!.tools.get("memory_aggregate")!.definition.parameters);
+    assert.equal(aggSchema.includes("anyOf"), false);
+    assert.match(aggSchema, /"enum":\[/);
   });
 
   it("wires resource allowlist, compute tools, memory tools, and telemetry end-to-end", async () => {

@@ -2,30 +2,12 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import { Type } from "typebox";
 import type { ComputeRuntime } from "../runtime/agent-manager.ts";
 import { getGitRepoInfo } from "../runtime/worktree.ts";
+import { stringEnum } from "./schema.ts";
 
-const EffortSchema = Type.Union([
-  Type.Literal("off"),
-  Type.Literal("minimal"),
-  Type.Literal("low"),
-  Type.Literal("medium"),
-  Type.Literal("high"),
-  Type.Literal("xhigh"),
-  Type.Literal("max"),
-]);
-const WorkspaceSchema = Type.Union([
-  Type.Literal("readonly"),
-  Type.Literal("isolated"),
-  Type.Literal("shared"),
-]);
-const DeliveryModeSchema = Type.Union([
-  Type.Literal("steer"),
-  Type.Literal("followUp"),
-]);
-const ReturnPolicySchema = Type.Union([
-  Type.Literal("on_completion"),
-  Type.Literal("on_failure"),
-  Type.Literal("explicit"),
-]);
+const EffortSchema = stringEnum(["off", "minimal", "low", "medium", "high", "xhigh", "max"]);
+const WorkspaceSchema = stringEnum(["readonly", "isolated", "shared"]);
+const DeliveryModeSchema = stringEnum(["steer", "followUp"]);
+const ReturnPolicySchema = stringEnum(["on_completion", "on_failure", "explicit"]);
 
 function result(value: unknown): { content: Array<{ type: "text"; text: string }>; details: Record<string, unknown> } {
   const details = value as Record<string, unknown>;
@@ -36,8 +18,8 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "list_models",
     label: "List Models",
-    description: "List authorized resource IDs. Set verbose for provider, model and capabilities.",
-    promptSnippet: "List authorized model IDs and optional capabilities",
+    description: "List authorized resource IDs. Set verbose=true for provider, model, and capabilities.",
+    promptSnippet: "List authorized model IDs",
     parameters: Type.Object({ verbose: Type.Optional(Type.Boolean()) }),
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
       const resources = getRuntime(ctx).listResources();
@@ -56,8 +38,8 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "get_resources",
     label: "Get Resources",
-    description: "Read current resource availability, provider health, runtime budget, and task control state.",
-    promptSnippet: "Inspect current resource availability, health, budget, and control state",
+    description: "Read resource availability, health, budget snapshot, and control state.",
+    promptSnippet: "Inspect resource availability, health, and budget",
     parameters: Type.Object({}),
     async execute(_toolCallId, _params, _signal, _onUpdate, ctx) {
       const runtime = getRuntime(ctx);
@@ -73,12 +55,11 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "consult_model",
     label: "Consult Model",
-    description:
-      "Perform a single independent model inference with no tools or workspace access. Returns only the answer and normalized usage.",
-    promptSnippet: "Ask one explicit authorized model a bounded reasoning question without workspace access",
+    description: "Single independent model inference with no tools or workspace access.",
+    promptSnippet: "Consult an authorized model without tools",
     parameters: Type.Object({
-      resourceId: Type.String({ description: "Authorized resource id from list_models" }),
-      prompt: Type.String({ minLength: 1, description: "Bounded question or task; include necessary context" }),
+      resourceId: Type.String(),
+      prompt: Type.String({ minLength: 1 }),
       systemPrompt: Type.Optional(Type.String()),
       effort: Type.Optional(EffortSchema),
       maxTokens: Type.Optional(Type.Number({ minimum: 1 })),
@@ -105,13 +86,13 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
     name: "spawn_agent",
     label: "Spawn Agent",
     description:
-      "Start an independent Pi session asynchronously on an explicit authorized resource. Use wait_agents for its result. Default: readonly (read, grep, find, ls). For edits use isolated (Git worktree) or shared with explicit tools including edit or write. No bash or allowNetwork:true.",
-    promptSnippet: "Spawn an independent agent session on an explicit resource; returns immediately with an agentId",
+      "Start an async Pi session on resourceId; use wait_agents for results. Default: readonly (read, grep, find, ls). For edits use isolated (Git worktree) or shared with explicit edit/write tools. No bash or allowNetwork:true.",
+    promptSnippet: "Spawn async child agent session",
     parameters: Type.Object({
-      resourceId: Type.String({ description: "Authorized resource id from list_models" }),
-      objective: Type.String({ minLength: 1, description: "Task objective and relevant context" }),
+      resourceId: Type.String(),
+      objective: Type.String({ minLength: 1 }),
       workspace: Type.Optional(WorkspaceSchema),
-      tools: Type.Optional(Type.Array(Type.String(), { description: "Explicit tool allowlist" })),
+      tools: Type.Optional(Type.Array(Type.String())),
       allowNetwork: Type.Optional(Type.Boolean()),
       effort: Type.Optional(EffortSchema),
       context: Type.Optional(
@@ -152,8 +133,8 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "wait_agents",
     label: "Wait Agents",
-    description: "Wait for one or more spawned agents to settle, optionally bounded by timeoutMs. Does not cancel on timeout.",
-    promptSnippet: "Wait for spawned agent results by agentId",
+    description: "Wait for spawned agents to settle (timeoutMs does not cancel).",
+    promptSnippet: "Wait for spawned agents",
     parameters: Type.Object({
       agentIds: Type.Optional(Type.Array(Type.String())),
       timeoutMs: Type.Optional(Type.Number({ minimum: 0 })),
@@ -171,8 +152,8 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "inspect_agent",
     label: "Inspect Agent",
-    description: "Inspect an agent's current status, trace identifiers, usage, artifacts and unresolved issues.",
-    promptSnippet: "Inspect a spawned agent's state and usage",
+    description: "Inspect agent status, usage, artifacts, and unresolved issues.",
+    promptSnippet: "Inspect spawned agent state",
     parameters: Type.Object({ agentId: Type.String() }),
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
       return result(getRuntime(ctx).inspect(params.agentId));
@@ -182,8 +163,8 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "cancel_agent",
     label: "Cancel Agent",
-    description: "Cancel a running agent and wait for its session to settle. Already-finished agents are returned unchanged.",
-    promptSnippet: "Cancel a running agent by agentId",
+    description: "Cancel a running agent and wait for cleanup.",
+    promptSnippet: "Cancel running agent",
     parameters: Type.Object({ agentId: Type.String() }),
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
       return result(await getRuntime(ctx).cancel(params.agentId));
@@ -193,8 +174,8 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "send_message",
     label: "Send Message",
-    description: "Send a followUp or steer message to a currently running spawned agent.",
-    promptSnippet: "Message a running spawned agent",
+    description: "Send a followUp or steer message to a running agent.",
+    promptSnippet: "Message a running agent",
     parameters: Type.Object({
       agentId: Type.String(),
       message: Type.String({ minLength: 1 }),
@@ -215,8 +196,8 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "set_next_effort",
     label: "Set Next Effort",
-    description: "Adjust reasoning/thinking effort for subsequent turns in this session.",
-    promptSnippet: "Adjust reasoning effort for subsequent requests",
+    description: "Set reasoning effort for subsequent turns.",
+    promptSnippet: "Adjust next-turn reasoning effort",
     parameters: Type.Object({
       effort: EffortSchema,
     }),
@@ -236,12 +217,11 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "handoff",
     label: "Handoff",
-    description:
-      "Transfer main task control transactionally to another authorized resource with a checkpoint of objective, verified facts, and unresolved issues.",
-    promptSnippet: "Transfer main task control to another model with a structured checkpoint",
+    description: "Transfer task control to targetResourceId with a checkpoint.",
+    promptSnippet: "Transfer task control with checkpoint",
     parameters: Type.Object({
-      targetResourceId: Type.String({ description: "Authorized resource id from list_models" }),
-      objective: Type.String({ minLength: 1, description: "Remaining objective and acceptance constraints" }),
+      targetResourceId: Type.String(),
+      objective: Type.String({ minLength: 1 }),
       constraints: Type.Optional(Type.Array(Type.String())),
       completedActions: Type.Optional(Type.Array(Type.String())),
       verifiedFacts: Type.Optional(Type.Array(Type.String())),

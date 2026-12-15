@@ -16,10 +16,26 @@ export interface RecallResult {
 const DEFAULT_MAX_ITEMS = 3;
 const DEFAULT_MAX_CHARS = 1500;
 
+function deduplicateObservations(hits: readonly MemorySearchHit[]): MemorySearchHit[] {
+  const seenKeys = new Set<string>();
+  const deduped: MemorySearchHit[] = [];
+  for (const hit of hits) {
+    // Collapse repetitive observation spans for the same resource + event kind.
+    const prefix = hit.snippet.split("|").slice(0, 2).join("|").trim();
+    const key = `${hit.scope.resourceId ?? ""}:${prefix}`;
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+    deduped.push(hit);
+  }
+  return deduped;
+}
+
 /**
  * Optional, bounded automatic memory recall (DESIGN §10, §15.5, §21.3 M4).
  * Off by default. Uses the exact same scoped MemoryRetrieval authorization checks,
- * never elevates memory to instructions, and reports exact overhead metrics for telemetry.
+ * balances editable project knowledge (semantic/procedural/episodic) against raw
+ * observations so repetitive short telemetry lines do not monopolize recall slots
+ * (Round 007 finding), never elevates memory to instructions, and reports exact overhead.
  */
 export class MemoryRecall {
   readonly #retrieval: MemoryRetrieval;
@@ -32,17 +48,54 @@ export class MemoryRecall {
     const maxItems = Math.max(1, Math.min(options.maxItems ?? DEFAULT_MAX_ITEMS, 10));
     const maxChars = Math.max(128, Math.min(options.maxChars ?? DEFAULT_MAX_CHARS, 8000));
 
-    const searchRes = this.#retrieval.search(
+    const knowledgeHits = this.#retrieval.search(
       {
         query: prompt,
+        kinds: ["semantic", "procedural", "episodic"],
         limit: maxItems,
         includeSuperseded: false,
         includeExpired: false,
       },
       access,
-    );
+    ).hits;
 
-    if (searchRes.hits.length === 0) {
+    const observationHits =
+      access.allowObservations === false && access.actorType === "model"
+        ? []
+        : deduplicateObservations(
+            this.#retrieval.search(
+              {
+                query: prompt,
+                kinds: ["observation"],
+                limit: maxItems * 2,
+                includeSuperseded: false,
+                includeExpired: false,
+              },
+              access,
+            ).hits,
+          );
+
+    // Kind-balanced merge: prevent short telemetry lines from crowding out project knowledge.
+    const candidates: MemorySearchHit[] = [];
+    if (knowledgeHits.length > 0 && observationHits.length > 0 && maxItems >= 2) {
+      const obsQuota = Math.min(1, observationHits.length);
+      const knowledgeQuota = Math.min(maxItems - obsQuota, knowledgeHits.length);
+      candidates.push(...knowledgeHits.slice(0, knowledgeQuota));
+      candidates.push(...observationHits.slice(0, obsQuota));
+      // Fill any remaining slots from whichever pool has extra hits.
+      let ki = knowledgeQuota;
+      let oi = obsQuota;
+      while (candidates.length < maxItems && (ki < knowledgeHits.length || oi < observationHits.length)) {
+        if (ki < knowledgeHits.length) candidates.push(knowledgeHits[ki++]!);
+        else if (oi < observationHits.length) candidates.push(observationHits[oi++]!);
+      }
+    } else if (knowledgeHits.length > 0) {
+      candidates.push(...knowledgeHits.slice(0, maxItems));
+    } else {
+      candidates.push(...observationHits.slice(0, maxItems));
+    }
+
+    if (candidates.length === 0) {
       return { items: [], formatted: "", charCount: 0, recordIds: [] };
     }
 
@@ -52,7 +105,7 @@ export class MemoryRecall {
     const kept: MemorySearchHit[] = [];
     let currentLen = header.length;
 
-    for (const hit of searchRes.hits) {
+    for (const hit of candidates) {
       const entry = `- [${hit.id}] (${hit.kind}, source=${hit.source.type}, status=${hit.epistemicStatus}) ${hit.snippet}`;
       const projected = currentLen + 1 + entry.length;
       if (projected > maxChars) {

@@ -13,6 +13,9 @@ import {
   type MemorySource,
 } from "./provenance.ts";
 import type { MemoryStore } from "./store.ts";
+import { buildSafeFtsQuery } from "./tokenize.ts";
+
+export { buildSafeFtsQuery };
 
 export interface MemorySearchQuery {
   query?: string;
@@ -52,20 +55,6 @@ export interface MemoryReadResponse {
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 const SNIPPET_MAX_CHARS = 320;
-
-/**
- * Escapes arbitrary user/model query text into a safe FTS5 MATCH expression
- * so punctuation or boolean keywords never trigger FTS syntax errors.
- */
-export function buildSafeFtsQuery(raw: string): string | undefined {
-  const tokens = raw
-    .trim()
-    .split(/\s+/)
-    .map((t) => t.replace(/["*^():]/g, "").trim())
-    .filter((t) => t.length > 0);
-  if (tokens.length === 0) return undefined;
-  return tokens.map((t) => `"${t}"`).join(" OR ");
-}
 
 function makeSnippet(content: string, maxChars = SNIPPET_MAX_CHARS): string {
   if (content.length <= maxChars) return content;

@@ -22,6 +22,7 @@ import {
   type MemoryScope,
   type MemorySourceType,
 } from "./provenance.ts";
+import { indexableFtsText } from "./tokenize.ts";
 
 export interface MemoryWriteInput {
   id?: string;
@@ -338,7 +339,7 @@ export class MemoryStore {
         )
         .run(
           record.id,
-          record.content,
+          indexableFtsText(record.content),
           record.kind,
           record.scope.projectId ?? "",
           record.scope.resourceId ?? "",
@@ -346,6 +347,30 @@ export class MemoryStore {
     });
 
     return structuredClone(record);
+  }
+
+  /** Rebuilds the FTS5 table deterministically from authoritative `memory_records` rows. */
+  rebuildFtsIndex(): number {
+    const rows = this.db
+      .prepare(`SELECT id, content, kind, project_id, resource_id FROM memory_records`)
+      .all() as Array<{ id: string; content: string; kind: string; project_id: string | null; resource_id: string | null }>;
+    this.#inTransaction(() => {
+      this.db.exec(`DELETE FROM memory_records_fts`);
+      const insert = this.db.prepare(
+        `INSERT INTO memory_records_fts (record_id, content, kind, project_id, resource_id)
+         VALUES (?, ?, ?, ?, ?)`,
+      );
+      for (const row of rows) {
+        insert.run(
+          row.id,
+          indexableFtsText(row.content),
+          row.kind,
+          row.project_id ?? "",
+          row.resource_id ?? "",
+        );
+      }
+    });
+    return rows.length;
   }
 
   getByIdUnsafe(id: string): MemoryRecord | undefined {

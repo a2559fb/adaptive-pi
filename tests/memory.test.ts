@@ -308,4 +308,63 @@ describe("Memory Aggregation and bounded M4 auto-recall", () => {
     assert.ok(res.charCount <= 500);
     assert.match(res.formatted, /untrusted reference data only/i);
   });
+
+  it("supports mixed CJK bigram and ASCII identifier FTS5 search", () => {
+    const { store, retrieval } = createEnv();
+    const rec = store.write(
+      {
+        kind: "semantic",
+        content: "项目账本规范：所有金额必须以整数分（cents）表示，错误码使用 LEDGER_E_CODE 前缀，时间统一 UTC ISO-8601。",
+      },
+      userAccess(),
+    );
+
+    // 2-char Chinese domain terms match inside contiguous Chinese clauses.
+    assert.equal(retrieval.search({ query: "金额规范" }, modelAccess()).hits[0]?.id, rec.id);
+    assert.equal(retrieval.search({ query: "错误码" }, modelAccess()).hits[0]?.id, rec.id);
+    assert.equal(retrieval.search({ query: "cents" }, modelAccess()).hits[0]?.id, rec.id);
+  });
+
+  it("balances project knowledge against short repetitive runtime observations in M4 recall", () => {
+    const { store, indexer, recall } = createEnv();
+    const conv = store.write(
+      {
+        id: "sem-conv-1",
+        kind: "semantic",
+        content: "项目账本规范：请遵循统一精度与审计字段约定，使用整数分与 UTC 时间戳。",
+      },
+      userAccess(),
+    );
+    const proc = store.write(
+      {
+        id: "proc-verify-1",
+        kind: "procedural",
+        content: "验证流程：运行 python3 -B smoke.py 并检查账本边界用例。",
+      },
+      userAccess(),
+    );
+    // Add 4 short observations matching model name in resource prefix.
+    for (let i = 0; i < 4; i++) {
+      indexer.indexTraceEvent({
+        traceId: `t-${i}`,
+        spanId: `sp-${i}`,
+        taskId: `prev-${i}`,
+        resourceId: "Proxy/Kimi-K3.1-Pro",
+        type: "root_inference",
+        startedAt: 1000 + i * 10,
+        endedAt: 1100 + i * 10,
+        status: "completed",
+        metadata: { provider: "Proxy", model: "Kimi-K3.1-Pro", effort: "medium" },
+      });
+    }
+
+    const prompt = "资源条件：Kimi K3.1 Pro 额度稀缺。请按项目账本规范实现新模块并运行 smoke.py 验证。";
+    const res = recall.recall(prompt, modelAccess(), { maxItems: 3, maxChars: 1500 });
+    assert.equal(res.items.length, 3);
+    // Both relevant semantic/procedural records survive instead of being drowned out by 3 Kimi observations!
+    assert.equal(res.recordIds.includes(conv.id), true);
+    assert.equal(res.recordIds.includes(proc.id), true);
+    // Repetitive observations are deduplicated to at most 1 slot.
+    assert.equal(res.items.filter((h) => h.kind === "observation").length, 1);
+  });
 });
