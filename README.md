@@ -34,7 +34,7 @@ pi -e ./src/extension.ts
 
 | 工具 | 作用 |
 |---|---|
-| `list_models` | 列出 Pi 当前已授权可用的模型资源 |
+| `list_models` | 默认仅列出已授权模型的 `id`；传 `{"verbose":true}` 获取提供商、模型名和能力 |
 | `get_resources` | 查看资源可用槽位与运行时预算快照 |
 | `consult_model` | 单次独立推理，无工具、无工作区访问 |
 | `spawn_agent` | 启动独立 Pi 会话，异步运行，返回 `agentId` |
@@ -42,12 +42,14 @@ pi -e ./src/extension.ts
 | `inspect_agent` | 查看状态、会话、用量、产物与未解决问题 |
 | `cancel_agent` | 取消运行中的 Agent 并等待会话释放 |
 
+`list_models({})` 返回形如 `[{"id":"provider/model"}]` 的数组。旧调用方若依赖 `provider`、`model` 或 `capabilities` 字段，请改用 `list_models({"verbose":true})`。实时可用性和预算仍通过 `get_resources` 获取。
+
 `spawn_agent` 当前支持：
 
 - `workspace: "readonly"`（默认）：仅允许 `read`、`grep`、`find`、`ls`；
-- `workspace: "shared"`：允许显式指定 `read`、`grep`、`find`、`ls`、`bash`、`edit`、`write`，直接使用当前工作区；
+- `workspace: "shared"`：在当前工作区操作，默认仍只有上述只读工具。写入时显式指定工具，例如 `tools: ["read", "edit", "write"]`；
 - `workspace: "isolated"`：明确拒绝，等待 Git Worktree 隔离实现；
-- `allowNetwork: true`：明确拒绝，尚未实现网络隔离；`shared` + `bash` 在 `allowNetwork: false` 时也拒绝；
+- 子会话不支持 `bash` 或 `allowNetwork: true`，因为尚未实现网络隔离。需要运行测试时，可由有权限的父会话执行；
 - 子会话禁用扩展发现（`noExtensions`），不暴露 Adaptive Pi 工具，默认阻止递归创建。
 
 ## 硬约束配置

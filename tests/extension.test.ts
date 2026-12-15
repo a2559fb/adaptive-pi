@@ -48,6 +48,15 @@ describe("Pi extension", () => {
     ]);
   });
 
+  it("advertises the child workspace limits before a caller attempts a spawn", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-ext-"));
+    tempDirs.push(cwd);
+    const loaded = await discoverAndLoadExtensions([extensionPath], cwd);
+    const description = loaded.extensions[0]!.tools.get("spawn_agent")!.definition.description;
+    assert.match(description, /readonly.*shared.*edit.*write/);
+    assert.match(description, /No bash, isolated workspace or allowNetwork:true/);
+  });
+
   it("wires list_models, get_resources and consult_model through the runtime", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-ext-"));
     tempDirs.push(cwd);
@@ -88,8 +97,18 @@ describe("Pi extension", () => {
     const textOf = (toolResult: { content: Array<{ type: string; text?: string }> }) =>
       toolResult.content.map((block) => block.text ?? "").join("");
 
-    const list = await extension.tools.get("list_models")!.definition.execute("t1", {}, undefined, undefined, ctx);
-    assert.match(textOf(list), /demo\/flash/);
+    const list = extension.tools.get("list_models")!.definition;
+    for (const params of [{}, { verbose: false }]) {
+      const compact = await list.execute("t1", params, undefined, undefined, ctx);
+      assert.deepEqual(JSON.parse(textOf(compact)), [{ id: "demo/flash" }]);
+    }
+    const verbose = await list.execute("t1-full", { verbose: true }, undefined, undefined, ctx);
+    assert.deepEqual(JSON.parse(textOf(verbose)), [{
+      id: "demo/flash",
+      provider: "demo",
+      model: "flash",
+      capabilities: modelsToResources([model])[0]!.capabilities,
+    }]);
 
     const resources = await extension.tools.get("get_resources")!.definition.execute("t2", {}, undefined, undefined, ctx);
     const resourcePayload = JSON.parse(textOf(resources)) as {

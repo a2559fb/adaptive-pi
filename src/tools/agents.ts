@@ -26,12 +26,13 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "list_models",
     label: "List Models",
-    description: "List explicitly authorized compute resources. Roles are not assigned to models.",
-    promptSnippet: "List authorized model resources and their capabilities",
-    parameters: Type.Object({}),
-    async execute(_toolCallId, _params, _signal, _onUpdate, ctx) {
-      const runtime = getRuntime(ctx);
-      return result(runtime.listResources().map((resource) => ({
+    description: "List authorized resource IDs. Set verbose for provider, model and capabilities.",
+    promptSnippet: "List authorized model IDs and optional capabilities",
+    parameters: Type.Object({ verbose: Type.Optional(Type.Boolean()) }),
+    async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
+      const resources = getRuntime(ctx).listResources();
+      if (!params.verbose) return result(resources.map(({ id }) => ({ id })));
+      return result(resources.map((resource) => ({
         id: resource.id,
         provider: resource.provider,
         model: resource.model,
@@ -87,7 +88,7 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
     name: "spawn_agent",
     label: "Spawn Agent",
     description:
-      "Start an independent Pi session asynchronously on an explicit authorized resource. Use wait_agents for its result. No fixed role is assigned.",
+      "Start an independent Pi session asynchronously on an explicit authorized resource. Use wait_agents for its result. Default: readonly (read, grep, find, ls). For edits use shared with explicit tools including edit or write. No bash, isolated workspace or allowNetwork:true.",
     promptSnippet: "Spawn an independent agent session on an explicit resource; returns immediately with an agentId",
     parameters: Type.Object({
       resourceId: Type.String({ description: "Authorized resource id from list_models" }),
