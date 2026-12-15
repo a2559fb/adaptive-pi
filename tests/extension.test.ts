@@ -144,5 +144,9 @@ describe("Pi extension", () => {
       executor.spawn({ ...base, workspace: "shared", allowNetwork: false, tools: ["bash"] }),
       PermissionError,
     );
+    await assert.rejects(
+      executor.spawn({ ...base, workspace: "shared", tools: ["bash"] }),
+      PermissionError,
+    );
   });
 });

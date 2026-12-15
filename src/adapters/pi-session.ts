@@ -104,7 +104,8 @@ export class PiExecutor implements ComputeExecutor {
     if (input.allowNetwork === true) {
       throw new PermissionError("Network permission enforcement is not implemented yet");
     }
-    if (input.allowNetwork === false && requestedTools.includes("bash")) {
+    // allowNetwork defaults to false and true was rejected above, so bash is never permitted yet.
+    if (requestedTools.includes("bash")) {
       throw new PermissionError("bash cannot be used when allowNetwork is false because network isolation is unavailable");
     }
 

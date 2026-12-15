@@ -314,6 +314,7 @@ describe("agent lifecycle", () => {
     assert.equal(events.at(-1)?.metadata?.sessionId, "sess-1");
     assert.equal(events.at(-1)?.metadata?.workspace, "shared");
     assert.deepEqual(events.at(-1)?.metadata?.tools, ["read"]);
+    assert.equal("errorName" in (events.at(-1)?.metadata ?? {}), false);
     assert.equal(runtime.budget.active, 0);
   });
 

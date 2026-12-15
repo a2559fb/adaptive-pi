@@ -459,6 +459,7 @@ function assertNonEmpty(value: string, name: string): void {
 }
 
 function errorMetadata(error: unknown): Record<string, unknown> | undefined {
+  if (error === undefined) return undefined;
   if (!(error instanceof Error)) return { errorName: typeof error };
   return {
     errorName: error.name,
