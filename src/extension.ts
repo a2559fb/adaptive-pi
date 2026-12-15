@@ -14,6 +14,7 @@ import type { RuntimeConstraints } from "./resources/budget.ts";
 import { ResourceRegistry, resourceId } from "./resources/registry.ts";
 import { ComputeRuntime } from "./runtime/agent-manager.ts";
 import type { Effort } from "./runtime/executor.ts";
+import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
 import { JsonlTraceRecorder } from "./telemetry/trace.ts";
 import { normalizeUsage } from "./telemetry/usage.ts";
@@ -121,6 +122,7 @@ interface SessionState {
 export default function (pi: ExtensionAPI): void {
   const memoryMode = envMemoryMode();
   const promptMode = envPromptMode();
+  const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
   let state: SessionState | undefined;
 
   const disposeState = async (current: SessionState | undefined): Promise<void> => {
@@ -373,13 +375,39 @@ export default function (pi: ExtensionAPI): void {
     });
   });
 
+  // Optional workspace boundary guard (ADAPTIVE_PI_WORKSPACE_GUARD=1, DESIGN §3, §20.1, §20.4).
+  if (workspaceGuardEnabled) {
+    pi.on("tool_call", (event, ctx) => {
+      const decision = evaluateWorkspaceGuard(
+        ctx.cwd,
+        event.toolName,
+        event.input as Record<string, unknown> | undefined,
+      );
+      if (!decision.block) return;
+      const current = getState(ctx);
+      const now = Date.now();
+      current.runtime.recordExternalEvent({
+        taskId: current.sessionId,
+        ...(ctx.model ? { resourceId: resourceId(ctx.model.provider, ctx.model.id) } : {}),
+        type: "workspace_guard_blocked",
+        startedAt: now,
+        endedAt: now,
+        status: "rejected",
+        metadata: {
+          toolName: event.toolName,
+          reason: decision.reason,
+          sessionId: current.sessionId,
+        },
+      });
+      return { block: true, reason: decision.reason };
+    });
+  }
+
   // Passive natural quality signal recording from test/verification command exit codes (DESIGN §14.1).
   pi.on("tool_result", (event, ctx) => {
     if (event.toolName !== "bash" && event.toolName !== "powershell") return;
     const cmd = typeof event.input?.command === "string" ? event.input.command : "";
-    const looksLikeVerification =
-      /\b(test|pytest|vitest|jest|mocha|unittest|smoke|check|tsc|eslint|mypy|ruff|cargo\s+test|go\s+test|assert)\b/i.test(cmd);
-    if (!looksLikeVerification) return;
+    if (!isVerificationCommand(cmd)) return;
     const current = getState(ctx);
     const git = getGitRepoInfo(ctx.cwd);
     const activeResource = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;

@@ -8,6 +8,7 @@ import type { Model } from "@earendil-works/pi-ai";
 import { discoverAndLoadExtensions, type ExtensionToolContext, type ModelRegistry } from "@earendil-works/pi-coding-agent";
 import { PiExecutor, modelsToResources } from "../src/adapters/pi-session.ts";
 import { PermissionError } from "../src/errors.ts";
+import { evaluateWorkspaceGuard, isVerificationCommand } from "../src/runtime/workspace-guard.ts";
 
 const extensionPath = fileURLToPath(new URL("../src/extension.ts", import.meta.url));
 const tempDirs: string[] = [];
@@ -19,6 +20,7 @@ afterEach(() => {
   delete process.env.ADAPTIVE_PI_ALLOWED_RESOURCES;
   delete process.env.ADAPTIVE_PI_PROMPT_MODE;
   delete process.env.ADAPTIVE_PI_PROJECT_ID;
+  delete process.env.ADAPTIVE_PI_WORKSPACE_GUARD;
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
@@ -370,5 +372,56 @@ describe("Pi extension", () => {
       .map((line) => JSON.parse(line) as { type: string; status: string });
     assert.equal(events.some((e) => e.type === "root_inference" && e.status === "completed"), true);
     assert.equal(events.some((e) => e.type === "evaluation" && e.status === "pass"), true);
+  });
+
+  it("enforces workspace boundary guard when enabled and avoids false test signals on cat smoke.py", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-guard-"));
+    tempDirs.push(cwd);
+
+    // Pure helper checks
+    assert.equal(evaluateWorkspaceGuard(cwd, "read", { path: "ledger.py" }).block, false);
+    assert.equal(evaluateWorkspaceGuard(cwd, "read", { path: "../logs/memory.sqlite" }).block, true);
+    assert.equal(evaluateWorkspaceGuard(cwd, "bash", { command: "python3 -B smoke.py" }).block, false);
+    assert.equal(evaluateWorkspaceGuard(cwd, "bash", { command: "ls -la .." }).block, true);
+    assert.equal(evaluateWorkspaceGuard(cwd, "bash", { command: "find /home/tzx/Documents -maxdepth 2" }).block, true);
+    assert.equal(evaluateWorkspaceGuard(cwd, "bash", { command: "python3 -c 'import sqlite3'" }).block, true);
+    assert.equal(evaluateWorkspaceGuard(cwd, "bash", { command: "env | grep MEM" }).block, true);
+
+    // Verification command detector ignores passive reads like `cat smoke.py`.
+    assert.equal(isVerificationCommand("cat ledger.py && cat smoke.py"), false);
+    assert.equal(isVerificationCommand("python3 -B smoke.py"), true);
+    assert.equal(isVerificationCommand("python3 -c 'from ledger import settle_batch; assert True'"), true);
+
+    // Extension hook integration when ADAPTIVE_PI_WORKSPACE_GUARD=1.
+    const tracePath = join(cwd, "guard-trace.jsonl");
+    process.env.ADAPTIVE_PI_TRACE = tracePath;
+    process.env.ADAPTIVE_PI_MEMORY_DB = ":memory:";
+    process.env.ADAPTIVE_PI_WORKSPACE_GUARD = "1";
+    const loaded = await discoverAndLoadExtensions([extensionPath], cwd);
+    const extension = loaded.extensions[0]!;
+    const toolCall = extension.handlers.get("tool_call")?.[0];
+    assert.ok(toolCall);
+
+    const ctx = {
+      cwd,
+      signal: undefined,
+      model: flashModel,
+      scopedModels: [],
+      modelRegistry: { getAvailable: () => [flashModel] } as unknown as ModelRegistry,
+      sessionManager: { getSessionId: () => "session-guard" },
+    } as unknown as ExtensionToolContext;
+
+    const blocked = (await toolCall!(
+      { type: "tool_call", toolCallId: "tc-1", toolName: "bash", input: { command: "ls -la ../logs" } },
+      ctx,
+    )) as { block?: boolean; reason?: string } | undefined;
+    assert.equal(blocked?.block, true);
+    assert.match(blocked?.reason ?? "", /parent directory/i);
+
+    const allowed = await toolCall!(
+      { type: "tool_call", toolCallId: "tc-2", toolName: "bash", input: { command: "python3 -B smoke.py" } },
+      ctx,
+    );
+    assert.equal(allowed, undefined);
   });
 });
