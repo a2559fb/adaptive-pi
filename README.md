@@ -1,6 +1,6 @@
 # Adaptive Pi
 
-资源感知、经验驱动的异构智能计算运行时。设计文档见 [goal.md](./goal.md)（v0.3 统一记忆架构）。
+资源感知、经验驱动的异构智能计算运行时。设计文档见 [DESIGN.md](./DESIGN.md)（v0.3 统一记忆架构）。
 
 当前代码落地 **Phase 1 — Minimal Compute Runtime** 的基础骨架，基于 Pi Extension + SDK，不 fork Pi：
 
