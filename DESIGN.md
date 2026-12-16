@@ -1,14 +1,14 @@
 # Adaptive Pi
 ## 资源感知、经验驱动的异构智能计算运行时
 
-**技术设计方案 v0.5**
+**技术设计方案 v0.8**
 
-- 文档日期：2026 年 12 月 16 日
-- 文档状态：Implemented Core (Phases 1–3) / Empirical Hardening (Rounds 001–010)
-- 基础框架：Pi
+- 文档日期：2026 年 12 月 17 日
+- 文档状态：Implemented & Empirically Validated (v0.5.x–v0.8 / Gates A–D / Rounds 001–016)
+- 基础框架：Pi（1.10.0）
 - 主要实现参考：Oh My Pi（OMP）
 - 实证实验模型：DeepSeek Flash、Kimi K3.1 Pro（早期基线含 GPT-6.3 Astra）
-- 项目类型：Agent Harness / Adaptive Compute Runtime / Metacognitive Agent System
+- 项目类型：Agent Harness / Adaptive Compute Runtime / Minimal Observable Environment
 
 ---
 
@@ -1160,3 +1160,32 @@ Adaptive Pi 是基于 Pi 的、可观察的异构智能计算与记忆环境。
 系统不强制模型调度、反思或学习，也不预设通用记忆一定能产生元认知。模型可自主使用这些能力，外部策略可调用相同接口。项目以任务质量、稀缺资源消耗、可靠性及实测适应性衡量成功。
 
 Harness 提供能力，Runtime 执行约束，Telemetry 记录事实，Memory 保存可访问的历史，模型自行决定如何利用它们；Evaluation 决定任何新增机制是否值得保留。
+
+---
+
+# 29. v0.5.x–v0.8 架构演进与实证收口（Rounds 012–016）
+
+自基线 v0.5（`a5d8437`）起，项目将重点从能力扩增（Capability Expansion）转向低开销、可靠性与利用率（Efficiency / Reliability / Utilization），新增五项设计约束：**Capture before Consolidation**、**Pay for What Is Used**、**Evidence before Optimization**、**Separate Research from Production**、**Preserve Optionality**，并逐阶段通过 Gate A–D 实证验收：
+
+## 29.1 已实现的核心增量模块（34 个源文件，62 项测试）
+
+| 版本 | 核心提交 | 实现模块与关键不变量 |
+|---|---|---|
+| **v0.5.x** | `0bf0cbf` | `src/config.ts`（`FeatureConfiguration` 将 `telemetry` / `compute` / `memory` / `journal` / `prompt` 独立解耦）；`src/runtime/task-envelope.ts`（跨根会话、子 Agent、`consult` 与 `handoff` 共享的不可重置全局 `TaskEnvelope` 预算与截止时间包络，接入 `before_provider_headers`）。 |
+| **v0.6** | `b83b63a` | `src/memory/journal.ts` 与 `src/adapters/session-journal.ts`（`SessionJournalStore` + 幂等事务性 v0.5→v0.6 SQLite 迁移与 `.v05.bak` 备份；支持 `off\|refs\|indexed`；运行时强校验 `sourceActor`，排除 `thinking` 块，并在自动召回之后捕获用户输入以避免当前会话自召回）；`src/memory/search-diagnostics.ts`（重复查询/无结果诊断 `SearchDiagnostics` 与变更/边界失效缓存）；`src/tools/agents.ts` 支持 `compact` 精简工具暴露。 |
+| **v0.7** | `294b40a` | `MemoryApplicability` 时间有效窗（`effectiveFrom`/`effectiveUntil`/`repositoryRevision`/`branch`）与缓存时间边界重验；`consecutiveNoMatchCount` 连续空检计数；跨供应商 `allowedProviders` 统一权限边界覆盖 `memory_search`、`memory_read`、`journal`、`ContextPack`、`ArtifactRef`、`spawn_agent` 与 `handoff`；`ADAPTIVE_PI_RECALL_DELIVERY=system\|message`（通过 Pi `BeforeAgentStartEventResult.message` 以隔离 `CustomMessage` 投递历史数据，保持受信任 `systemPrompt` 干净）。 |
+| **v0.8** | `5b6db32`+ | 不扩增计算原语（维持 10 个计算工具 + 最多 5 个记忆工具）；扩展 `ResourceRegistry` / `ComputeResource` 真实可观测 `ResourceDescription`（`supportedEfforts`、`toolCapabilities`、`quota`、`cost`、`latency` p50/p90 与历史时延水合），新增 `ADAPTIVE_PI_RESOURCE_DESCRIPTIONS=minimal\|full`、`ADAPTIVE_PI_RESOURCE_METADATA` 与 `ADAPTIVE_PI_RESOURCE_LIMITS`；增强 `MemoryAggregation`（非缓存用量、p90 时延、供应商失败率、返工计数与验收通过率）；依据 Round 016 发现将检索摘要长度上限由 320 放宽至 520 字符（总 `maxChars` 仍严格有界）。 |
+
+## 29.2 阶段退出门槛实证汇总（Gates A–D）
+
+- **Gate A — Round 012（Harness Tax 消融）**：被动遥测静态开销为 **0 Token**（SQLite 写入约 `3.87ms`）；静态首轮增量 95.4% 来自工具 Schema（`+2,165` Token）；在 49 文件仓库 `shopcore-v1` 上完整模式 `H4` 相对原版 Pi 的端到端中位 `I+O` 增量收敛至 **`+10.3%`**。
+- **Gate B — Round 013（Memory Acquisition，3 领域 72 会话，0 次 `memory_write`）**：被动 `Session Journal` 将跨会话规范命中由 `J0` `0/36`（`0/6` 通过）提升至 `J2` `30/36`（`5/6` 按时全过）与 `J3` `36/36`（`6/6` 产物全过），且三会话总 `I+O` 低于 `J0`（`-10.6%` ~ `-12.3%`）。
+- **Gate C — Round 014（Temporal & Adversarial Memory Integrity）**：确定性 8 项安全与时间语义审计 **8/8 PASS**；6 次实时对抗运行全部 `10/10` 通过、0 过期泄漏、0 产物受损；隔离 `CustomMessage` 召回（`G3_recall_msg`）实现 0 guard 拦截与最低 `totalTokens`（`-29.1%` vs `G1_search`）。
+- **Gate D — Round 015（Heterogeneous Compute Awareness，40 次配对运行）**：纯事实标价/额度可见性（无委托指令）使 `R3` 在简单任务保持 `0/2` 克制、在复杂仓库实现 `4/4`（100%）自发委托 `USTC/deepseek-flash`（对比 `R2` `0/6`），但冷启动参数校准失配导致 6/7 子 Agent 失败/超时；程序化 `R5`（Flash-First 级联）稳定节约 `35%–55%` 总费用与 `60%–78%` 稀缺模型 Token。
+- **RQ5 — Round 016（Longitudinal Compute Adaptation，未见 51 文件 `shopcore-v2`）**：由 Round 015 真实遥测构建的冻结经验库通过隔离 `CustomMessage` 自动召回（`L4`）成功向未见任务迁移子 Agent 校准参数（`maxRequests=8`、`maxTokens=35k–40k`、`effort="low"`），消除 `budget_exceeded`、产出全轮唯一成功子 Agent 并使缓存无关的 Kimi 输出 Token 降低 `-34.7%`；但受尾部自测开销与反代缓存重置影响，尚未在端到端总费用上超越程序化级联。
+
+## 29.3 停止与回退决策（§22 架构收口）
+
+依据实证证据与最小核心原则：
+1. **保留**：`FeatureConfiguration` 解耦、全局 `TaskEnvelope`、被动 `Session Journal`、`SearchDiagnostics` 缓存、时间窗与跨供应商统一权限控制、隔离 `CustomMessage` 自动召回、`ResourceDescription` 真实资源描述、以及解耦的可选 `Cascade` / `ContextDistillation` 策略。
+2. **不引入**：不建设独立 `metacognition/`、`experience/`、`learning/` 生产模块、常驻后台记忆整理 Agent、向量数据库、自动提示词改写器或黑盒统计路由器。

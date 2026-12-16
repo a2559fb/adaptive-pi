@@ -66,7 +66,9 @@ export interface MemoryReadResponse {
 
 const DEFAULT_LIMIT = 8;
 const MAX_LIMIT = 50;
-const SNIPPET_MAX_CHARS = 320;
+// Raised from 320 -> 520 (Round 016 finding: 320-char snippets clipped trailing calibration params like effort='low');
+// MemoryRecall still enforces the global maxChars cap strictly.
+const SNIPPET_MAX_CHARS = 520;
 
 function makeSnippet(content: string, maxChars = SNIPPET_MAX_CHARS): string {
   if (content.length <= maxChars) return content;

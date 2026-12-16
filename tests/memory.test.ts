@@ -762,5 +762,26 @@ describe("v0.6 Session Journal, SQLite Migration, and Search Diagnostics", () =>
     assert.equal(eBucket.fail, 1);
     assert.equal(eBucket.passRate, 0.5);
     assert.equal(eBucket.reworkCount, 1);
+
+    // Round 016 fix: 420-char procedural calibration notes survive snippet extraction without mid-parameter truncation.
+    const longProc = store.write(
+      {
+        kind: "procedural",
+        content:
+          "Task-size compute routing heuristic (observed Round 015): On small single-module fixes (<10 files), delegate=0. " +
+          "On large multi-module repositories (30-60 files with docs/ and incident logs), offload readonly codebase & spec mapping " +
+          "to abundant USTC/deepseek-flash using effort='low' and limits.maxTokens>=35000 while keeping final coupled edits on strong model.",
+        evidenceRefs: ["obs:eval:r15-1"],
+      },
+      modelAccess({ projectId: "proj-agg-v08" }),
+    );
+    const rec = new MemoryRecall(new MemoryRetrieval(store)).recall(
+      "multi-module repositories USTC/deepseek-flash effort maxTokens",
+      modelAccess({ projectId: "proj-agg-v08" }),
+      { maxItems: 2, maxChars: 1600 },
+    );
+    assert.equal(rec.recordIds.includes(longProc.id), true);
+    assert.equal(rec.formatted.includes("effort='low'"), true);
+    assert.equal(rec.formatted.includes("limits.maxTokens>=35000"), true);
   });
 });
