@@ -1,5 +1,6 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import type { ComputeExposure } from "../config.ts";
 import type { ComputeRuntime } from "../runtime/agent-manager.ts";
 import { getGitRepoInfo } from "../runtime/worktree.ts";
 import { stringEnum } from "./schema.ts";
@@ -14,11 +15,21 @@ function result(value: unknown): { content: Array<{ type: "text"; text: string }
   return { content: [{ type: "text", text: JSON.stringify(value) }], details };
 }
 
-export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: ExtensionContext) => ComputeRuntime): void {
+export function registerAgentTools(
+  pi: ExtensionAPI,
+  getRuntime: (ctx: ExtensionContext) => ComputeRuntime,
+  exposure: ComputeExposure = "full",
+): void {
+  const compact = exposure === "compact";
+  const desc = (fullText: string, compactText: string): string => (compact ? compactText : fullText);
+
   pi.registerTool({
     name: "list_models",
     label: "List Models",
-    description: "List authorized resource IDs. Set verbose=true for provider, model, and capabilities.",
+    description: desc(
+      "List authorized resource IDs. Set verbose=true for provider, model, and capabilities.",
+      "List authorized models.",
+    ),
     promptSnippet: "List authorized model IDs",
     parameters: Type.Object({ verbose: Type.Optional(Type.Boolean()) }),
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
@@ -38,7 +49,10 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "get_resources",
     label: "Get Resources",
-    description: "Read resource availability, health, budget snapshot, and control state.",
+    description: desc(
+      "Read resource availability, health, budget snapshot, and control state.",
+      "Read resource health, budget, control.",
+    ),
     promptSnippet: "Inspect resource availability, health, and budget",
     parameters: Type.Object({}),
     async execute(_toolCallId, _params, _signal, _onUpdate, ctx) {
@@ -55,7 +69,10 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "consult_model",
     label: "Consult Model",
-    description: "Single independent model inference with no tools or workspace access.",
+    description: desc(
+      "Single independent model inference with no tools or workspace access.",
+      "Single model inference (no tools).",
+    ),
     promptSnippet: "Consult an authorized model without tools",
     parameters: Type.Object({
       resourceId: Type.String(),
@@ -85,8 +102,10 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
   pi.registerTool({
     name: "spawn_agent",
     label: "Spawn Agent",
-    description:
+    description: desc(
       "Start an async Pi session on resourceId; use wait_agents for results. Default: readonly (read, grep, find, ls). For edits use isolated (Git worktree) or shared with explicit edit/write tools. No bash or allowNetwork:true.",
+      "Async child agent (readonly|isolated|shared; edit/write explicit; no bash/net).",
+    ),
     promptSnippet: "Spawn async child agent session",
     parameters: Type.Object({
       resourceId: Type.String(),
@@ -103,10 +122,14 @@ export function registerAgentTools(pi: ExtensionAPI, getRuntime: (ctx: Extension
           contextPackId: Type.Optional(Type.String()),
         }),
       ),
-      limits: Type.Optional(
+        limits: Type.Optional(
         Type.Object({
           maxRequests: Type.Optional(Type.Number({ minimum: 1 })),
-          maxTokens: Type.Optional(Type.Number({ minimum: 1, description: "Non-cached I+O token cap (excludes cacheRead)" })),
+          maxTokens: Type.Optional(
+            compact
+              ? Type.Number({ minimum: 1 })
+              : Type.Number({ minimum: 1, description: "Non-cached I+O token cap (excludes cacheRead)" }),
+          ),
           timeoutMs: Type.Optional(Type.Number({ minimum: 1 })),
         }),
       ),

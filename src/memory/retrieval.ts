@@ -12,10 +12,16 @@ import {
   type MemoryScope,
   type MemorySource,
 } from "./provenance.ts";
+import { JOURNAL_ID_PREFIX } from "./journal.ts";
+import {
+  SearchDiagnosticsTracker,
+  type SearchDiagnostics,
+} from "./search-diagnostics.ts";
 import type { MemoryStore } from "./store.ts";
 import { buildSafeFtsQuery } from "./tokenize.ts";
 
 export { buildSafeFtsQuery };
+export type { SearchDiagnostics };
 
 export interface MemorySearchQuery {
   query?: string;
@@ -25,6 +31,8 @@ export interface MemorySearchQuery {
   limit?: number;
   includeSuperseded?: boolean;
   includeExpired?: boolean;
+  /** Internal flag: set false for background recall so manual search diagnostics remain accurate. */
+  recordDiagnostics?: boolean;
 }
 
 export interface MemorySearchHit {
@@ -44,6 +52,7 @@ export interface MemorySearchResponse {
   hits: MemorySearchHit[];
   totalReturned: number;
   truncated: boolean;
+  diagnostics: SearchDiagnostics;
 }
 
 export interface MemoryReadResponse {
@@ -64,16 +73,40 @@ function makeSnippet(content: string, maxChars = SNIPPET_MAX_CHARS): string {
 export class MemoryRetrieval {
   readonly #store: MemoryStore;
   readonly #now: () => number;
+  readonly #diagnostics: SearchDiagnosticsTracker;
 
-  constructor(store: MemoryStore, now: () => number = Date.now) {
+  constructor(store: MemoryStore, now: () => number = Date.now, diagnostics?: SearchDiagnosticsTracker) {
     this.#store = store;
     this.#now = now;
+    this.#diagnostics = diagnostics ?? new SearchDiagnosticsTracker();
   }
 
   search(query: MemorySearchQuery, access: MemoryAccessContext): MemorySearchResponse {
     const limit = Math.max(1, Math.min(query.limit ?? DEFAULT_LIMIT, MAX_LIMIT));
-    const fetchLimit = limit * 4;
+    const indexRevision = this.#store.indexRevision;
+    const recordDiag = query.recordDiagnostics !== false;
+
     const now = this.#now();
+    const cached = this.#diagnostics.getCached(query, access, indexRevision, now);
+    if (cached) {
+      const diagnostics = recordDiag
+        ? this.#diagnostics.recordAndDiagnose(query, access, indexRevision, cached.hits, cached.truncated)
+        : {
+            indexRevision,
+            returnedCount: cached.hits.length,
+            newResultCount: cached.hits.length,
+            truncated: cached.truncated,
+            searchStatus: (cached.hits.length > 0 ? "matched" : "no_match") as "matched" | "no_match",
+          };
+      return {
+        hits: cached.hits,
+        totalReturned: cached.hits.length,
+        truncated: cached.truncated,
+        diagnostics,
+      };
+    }
+
+    const fetchLimit = limit * 4;
 
     const conditions: string[] = [];
     const params: Array<string | number> = [];
@@ -99,7 +132,10 @@ export class MemoryRetrieval {
         (kind) => !(kind === "observation" && access.allowObservations === false && access.actorType === "model"),
       );
       if (allowedKinds.length === 0) {
-        return { hits: [], totalReturned: 0, truncated: false };
+        const emptyDiag = recordDiag
+          ? this.#diagnostics.recordAndDiagnose(query, access, indexRevision, [], false)
+          : { indexRevision, returnedCount: 0, newResultCount: 0, truncated: false, searchStatus: "no_match" as const };
+        return { hits: [], totalReturned: 0, truncated: false, diagnostics: emptyDiag };
       }
       conditions.push(`r.kind IN (${allowedKinds.map(() => "?").join(", ")})`);
       params.push(...allowedKinds);
@@ -165,14 +201,18 @@ export class MemoryRetrieval {
       });
     }
 
+    // Unified Session Journal search (v0.6, Roadmap §7.6):
+    // Surface authorized raw session history alongside structured memory via the exact same API.
+    const journalHits = this.#store.journal.search(query, access, limit);
+    const combinedRaw = journalHits.length > 0 ? [...rawHits, ...journalHits] : rawHits;
+
     // Round 008b optimization: on broad untyped text queries (kinds omitted), cap raw observation
-    // noise when editable knowledge hits already matched, so telemetry spans do not inflate tool
-    // output unnecessarily. Explicit kinds=['observation'] still returns full observations.
-    let orderedHits = rawHits;
+    // noise when editable knowledge or session journal hits already matched.
+    let orderedHits = combinedRaw;
     const explicitKinds = query.kinds !== undefined && query.kinds.length > 0;
     if (!explicitKinds && ftsExpr) {
-      const knowledge = rawHits.filter((h) => h.kind !== "observation");
-      const observations = rawHits.filter((h) => h.kind === "observation");
+      const knowledge = combinedRaw.filter((h) => h.kind !== "observation");
+      const observations = combinedRaw.filter((h) => h.kind === "observation");
       if (knowledge.length > 0 && observations.length > 0) {
         const obsCap = Math.min(2, Math.max(1, Math.floor(limit / 3)));
         orderedHits = [...knowledge, ...observations.slice(0, obsCap)];
@@ -181,15 +221,29 @@ export class MemoryRetrieval {
 
     const truncated = orderedHits.length > limit;
     const hits = orderedHits.slice(0, limit);
+    this.#diagnostics.setCached(query, access, indexRevision, { hits, truncated });
+    const diagnostics = recordDiag
+      ? this.#diagnostics.recordAndDiagnose(query, access, indexRevision, hits, truncated)
+      : {
+          indexRevision,
+          returnedCount: hits.length,
+          newResultCount: hits.length,
+          truncated,
+          searchStatus: (hits.length > 0 ? "matched" : "no_match") as "matched" | "no_match",
+        };
 
     return {
       hits,
       totalReturned: hits.length,
       truncated,
+      diagnostics,
     };
   }
 
   read(id: string, access: MemoryAccessContext): MemoryReadResponse {
+    if (id.startsWith(JOURNAL_ID_PREFIX)) {
+      return this.#store.journal.readAsMemory(id, access);
+    }
     const record = this.#store.getByIdUnsafe(id);
     if (!record) {
       throw new RuntimeError("memory_not_found", `Unknown memory record: ${id}`);

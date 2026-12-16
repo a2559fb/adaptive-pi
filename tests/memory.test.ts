@@ -1,8 +1,10 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { SessionJournalCapture } from "../src/adapters/session-journal.ts";
 import { MemoryAuthorityError, PermissionError } from "../src/errors.ts";
 import { MemoryAggregation } from "../src/memory/aggregation.ts";
 import { DeterministicIndexer } from "../src/memory/indexing.ts";
@@ -483,5 +485,138 @@ describe("Memory Aggregation and bounded M4 auto-recall", () => {
     assert.equal(wide.items.filter((h) => h.source.type === "external").length, 1);
     assert.match(wide.formatted, /source=model, status=hypothesis, evidence=none/);
     assert.match(wide.formatted, /source=external, status=unknown, evidence=none/);
+  });
+});
+
+describe("v0.6 Session Journal, SQLite Migration, and Search Diagnostics", () => {
+  it("migrates a legacy v0.5 SQLite database idempotently with pre-migration backup and preserves records", () => {
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-mig-"));
+    tempDirs.push(dir);
+    const dbPath = join(dir, "legacy-v05.sqlite");
+
+    // Create a genuine legacy v0.5 schema WITHOUT schema_migrations or journal_entries.
+    const legacy = new DatabaseSync(dbPath);
+    legacy.exec(`
+      CREATE TABLE memory_records (
+        id TEXT PRIMARY KEY, kind TEXT NOT NULL, content TEXT NOT NULL,
+        source_type TEXT NOT NULL, actor_id TEXT, event_ref TEXT,
+        epistemic_status TEXT NOT NULL, project_id TEXT, session_id TEXT,
+        resource_id TEXT, allowed_providers TEXT, evidence_refs TEXT NOT NULL DEFAULT '[]',
+        created_at INTEGER NOT NULL, valid_until INTEGER, revision_of TEXT,
+        supersedes TEXT, status TEXT NOT NULL DEFAULT 'active', metadata_json TEXT
+      );
+      CREATE VIRTUAL TABLE memory_records_fts USING fts5(record_id UNINDEXED, content, kind, project_id, resource_id);
+      INSERT INTO memory_records (id, kind, content, source_type, epistemic_status, project_id, evidence_refs, created_at, status)
+        VALUES ('legacy-1', 'semantic', 'Legacy v05 ADR rule preserved', 'user', 'reported', 'proj-alpha', '["adr:001"]', 1000, 'active');
+      INSERT INTO memory_records_fts (record_id, content, kind, project_id, resource_id)
+        VALUES ('legacy-1', 'Legacy v05 ADR rule preserved', 'semantic', 'proj-alpha', '');
+    `);
+    legacy.close();
+
+    // Opening with v0.6 MemoryStore backs up and migrates cleanly.
+    const migrated = new MemoryStore(dbPath);
+    openStores.push(migrated);
+    assert.equal(existsSync(`${dbPath}.v05.bak`), true);
+    const retrieval = new MemoryRetrieval(migrated);
+    const hit = retrieval.search({ query: "Legacy v05 ADR" }, modelAccess());
+    assert.equal(hit.totalReturned, 1);
+    assert.equal(hit.hits[0]?.id, "legacy-1");
+
+    // Re-opening is idempotent.
+    migrated.close();
+    const reopened = new MemoryStore(dbPath);
+    openStores.push(reopened);
+    const vRow = reopened.db.prepare("SELECT MAX(version) AS v FROM schema_migrations").get() as { v: number };
+    assert.equal(vRow.v, 2);
+  });
+
+  it("captures, deduplicates, isolates, searches, and purges Session Journal entries without leaking thinking blocks", () => {
+    let clock = 50_000;
+    const { dbPath, store, retrieval } = createEnv("proj-alpha", () => clock);
+    const capture = new SessionJournalCapture(store.journal, "indexed");
+    const jctx = { projectId: "proj-alpha", sessionId: "sess-1", workspaceId: "/tmp/w1" };
+
+    // Capture user prompt + duplicate call (should deduplicate).
+    const u1 = capture.captureUserPrompt(jctx, "Acme v4 规范：使用银行家舍入与 acme.v4 校验和，切勿泄露 sk-secret1234567890abcdef");
+    const u1Dup = capture.captureUserPrompt(jctx, "Acme v4 规范：使用银行家舍入与 acme.v4 校验和，切勿泄露 sk-secret1234567890abcdef");
+    assert.ok(u1);
+    assert.equal(u1Dup?.id, u1.id);
+    assert.equal(u1.searchableText?.includes("sk-secret1234567890abcdef"), false);
+
+    // Capture assistant message: keeps visible text, drops thinking blocks!
+    const a1 = capture.captureAssistantMessage(jctx, [
+      { type: "thinking", text: "HIDDEN_CHAIN_OF_THOUGHT_SECRET" },
+      { type: "text", text: "Implemented acme.v4 refunds module and verified." },
+    ]);
+    assert.ok(a1);
+    assert.equal(a1.searchableText?.includes("HIDDEN_CHAIN_OF_THOUGHT_SECRET"), false);
+    assert.equal(a1.searchableText?.includes("acme.v4"), true);
+
+    // Unified memory_search + memory_read surfaces journal entries with accurate provenance.
+    const hits = retrieval.search({ query: "银行家舍入 acme.v4" }, modelAccess({ sessionId: "sess-2" }));
+    assert.ok(hits.hits.some((h) => h.id === `journal:${u1.id}` && h.source.type === "user" && h.epistemicStatus === "reported"));
+    const full = retrieval.read(`journal:${u1.id}`, modelAccess({ sessionId: "sess-2" }));
+    assert.equal(full.record.source.type, "user");
+    assert.equal(full.record.epistemicStatus, "reported");
+
+    // Project isolation & provider allowlist enforced.
+    assert.equal(retrieval.search({ query: "acme.v4" }, modelAccess({ projectId: "proj-beta" })).totalReturned, 0);
+    assert.throws(() => retrieval.read(`journal:${u1.id}`, modelAccess({ projectId: "proj-beta" })), PermissionError);
+
+    // Models cannot delete journal entries; user deletion propagates cleanly across FTS and cache.
+    assert.throws(() => store.deleteRecord(`journal:${u1.id}`, modelAccess()), MemoryAuthorityError);
+    assert.equal(store.deleteRecord(`journal:${u1.id}`, userAccess()), true);
+    assert.equal(
+      retrieval.search({ query: "银行家舍入" }, modelAccess({ sessionId: "sess-2" })).hits.some((h) => h.id === `journal:${u1.id}`),
+      false,
+    );
+
+    // Retention expiry purges expired journal entries cleanly.
+    const exp = capture.captureUserPrompt({ ...jctx, sessionId: "sess-exp", retentionUntil: clock + 100 }, "ExpiringToken887766");
+    assert.ok(exp);
+    clock += 200;
+    assert.equal(retrieval.search({ query: "ExpiringToken887766" }, modelAccess()).totalReturned, 0);
+    assert.equal(store.purgeExpired(userAccess(), clock), 1);
+
+    // Persistence across restart verified.
+    store.close();
+    const reopened = new MemoryStore(dbPath);
+    openStores.push(reopened);
+    const reopenedRet = new MemoryRetrieval(reopened);
+    assert.equal(reopenedRet.search({ query: "Implemented acme.v4" }, modelAccess()).totalReturned, 1);
+  });
+
+  it("reports repeated queries, zero new results, and invalidates scoped search cache on mutations", () => {
+    const { store, retrieval } = createEnv();
+    const r1 = store.write({ kind: "semantic", content: "UniqueAlphaRule for cache diagnostics" }, userAccess());
+
+    const first = retrieval.search({ query: "UniqueAlphaRule" }, modelAccess());
+    assert.equal(first.diagnostics.searchStatus, "matched");
+    assert.equal(first.diagnostics.newResultCount, 1);
+    assert.equal(first.diagnostics.repeatedQuery, undefined);
+
+    // Repeating exact query at same indexRevision reports repeatedQuery=true and newResultCount=0.
+    const second = retrieval.search({ query: "UniqueAlphaRule" }, modelAccess());
+    assert.equal(second.diagnostics.repeatedQuery, true);
+    assert.equal(second.diagnostics.newResultCount, 0);
+    assert.equal(second.diagnostics.indexRevision, first.diagnostics.indexRevision);
+
+    // Unmatched query reports searchStatus=no_match.
+    const miss = retrieval.search({ query: "NonExistentTokenXYZ" }, modelAccess());
+    assert.equal(miss.diagnostics.searchStatus, "no_match");
+    assert.equal(miss.diagnostics.newResultCount, 0);
+
+    // Mutating store bumps indexRevision and invalidates cache immediately.
+    const r2 = store.write({ kind: "semantic", content: "UniqueAlphaRule second addition" }, userAccess());
+    const third = retrieval.search({ query: "UniqueAlphaRule" }, modelAccess());
+    assert.notEqual(third.diagnostics.indexRevision, first.diagnostics.indexRevision);
+    assert.equal(third.totalReturned, 2);
+    assert.equal(third.hits.some((h) => h.id === r2.id), true);
+
+    // Deleting r1 invalidates cache so deleted record never resurfaces from cache.
+    store.deleteRecord(r1.id, userAccess());
+    const fourth = retrieval.search({ query: "UniqueAlphaRule" }, modelAccess());
+    assert.equal(fourth.totalReturned, 1);
+    assert.equal(fourth.hits[0]?.id, r2.id);
   });
 });

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
+import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
 import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
 import { ArtifactStore } from "./context/context-pack.ts";
 import { RuntimeError } from "./errors.ts";
@@ -149,6 +150,7 @@ interface SessionState {
   executor: PiExecutor;
   artifacts: ArtifactStore;
   memoryStore: MemoryStore;
+  journalCapture: SessionJournalCapture;
   indexer: DeterministicIndexer;
   retrieval: MemoryRetrieval;
   aggregation: MemoryAggregation;
@@ -184,6 +186,7 @@ export default function (pi: ExtensionAPI): void {
     const artifactsDir = resolve(ctx.cwd, join(".adaptive-pi", "artifacts"));
 
     const memoryStore = new MemoryStore(dbPath);
+    const journalCapture = new SessionJournalCapture(memoryStore.journal, features.memory.journal);
     const indexer = new DeterministicIndexer({ store: memoryStore, projectId, tracePath });
     const retrieval = new MemoryRetrieval(memoryStore);
     const aggregation = new MemoryAggregation(memoryStore);
@@ -304,6 +307,7 @@ export default function (pi: ExtensionAPI): void {
       executor,
       artifacts,
       memoryStore,
+      journalCapture,
       indexer,
       retrieval,
       aggregation,
@@ -336,9 +340,19 @@ export default function (pi: ExtensionAPI): void {
   };
 
   if (features.compute.enabled) {
-    registerAgentTools(pi, getRuntime);
+    registerAgentTools(pi, getRuntime, features.compute.exposure);
   }
   registerMemoryTools(pi, memoryMode, getMemoryBundle);
+
+  const journalContextFor = (current: SessionState, cwd: string): JournalSessionContext => {
+    const git = getGitRepoInfo(cwd);
+    return {
+      projectId: current.projectId,
+      sessionId: current.sessionId,
+      workspaceId: cwd,
+      ...(git?.revision === undefined ? {} : { repositoryRevision: git.revision }),
+    };
+  };
 
   // Enforce global TaskEnvelope on root provider requests when configured (Roadmap §5.4).
   pi.on("before_provider_headers", (_event, ctx) => {
@@ -390,6 +404,11 @@ export default function (pi: ExtensionAPI): void {
       }
     }
 
+    // Passive Session Journal capture AFTER recall so the current prompt never self-recalls (v0.6, §7.3).
+    if (features.memory.journal !== "off" && event.messageType === "user" && event.prompt.trim().length > 0) {
+      current.journalCapture.captureUserPrompt(journalContextFor(current, ctx.cwd), event.prompt);
+    }
+
     if (sections.length === 0) return;
     return {
       systemPrompt: `${event.systemPrompt}\n\n${sections.join("\n\n")}`,
@@ -404,11 +423,15 @@ export default function (pi: ExtensionAPI): void {
       provider?: string;
       model?: string;
       stopReason?: string;
+      content?: Array<{ type?: string; text?: string }>;
       usage?: Parameters<typeof normalizeUsage>[0];
       durationMs?: number;
       timestamp?: number;
     };
     if (msg.role !== "assistant" || !msg.provider || !msg.model) return;
+    if (features.memory.journal !== "off" && Array.isArray(msg.content)) {
+      current.journalCapture.captureAssistantMessage(journalContextFor(current, ctx.cwd), msg.content);
+    }
     const endedAt = msg.timestamp ?? Date.now();
     const startedAt = msg.durationMs !== undefined ? Math.max(0, endedAt - msg.durationMs) : endedAt;
     const status = msg.stopReason === "error" ? "failed" : msg.stopReason === "aborted" ? "cancelled" : "completed";
@@ -465,11 +488,33 @@ export default function (pi: ExtensionAPI): void {
 
   // Passive natural quality signal recording from test/verification command exit codes (DESIGN §14.1).
   pi.on("tool_result", (event, ctx) => {
+    const current = getState(ctx);
+    if (features.memory.journal !== "off") {
+      if (event.toolName === "write" || event.toolName === "edit") {
+        const targetPath = typeof event.input?.path === "string" ? event.input.path : "unknown";
+        current.journalCapture.captureToolSummary(
+          journalContextFor(current, ctx.cwd),
+          event.toolCallId,
+          event.toolName,
+          `${event.isError ? "failed" : "updated"} ${targetPath}`,
+          [targetPath],
+        );
+      } else if (event.toolName === "bash" || event.toolName === "powershell") {
+        const cmd = typeof event.input?.command === "string" ? event.input.command : "";
+        if (isVerificationCommand(cmd)) {
+          current.journalCapture.captureToolSummary(
+            journalContextFor(current, ctx.cwd),
+            event.toolCallId,
+            event.toolName,
+            `${event.isError ? "fail" : "pass"} ${summarizeShellCriterionRef(cmd)}`,
+          );
+        }
+      }
+    }
     if (!features.telemetry.enabled) return;
     if (event.toolName !== "bash" && event.toolName !== "powershell") return;
     const cmd = typeof event.input?.command === "string" ? event.input.command : "";
     if (!isVerificationCommand(cmd)) return;
-    const current = getState(ctx);
     const git = getGitRepoInfo(ctx.cwd);
     const activeResource = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
     current.runtime.recordEvaluation(

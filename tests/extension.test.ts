@@ -532,5 +532,50 @@ describe("Pi extension", () => {
     const h2 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
     assert.equal(h2.tools.size, 10);
     assert.equal([...h2.tools.keys()].some((k) => k.startsWith("memory_")), false);
+
+    // Compact exposure keeps all 10 tools with strictly shorter serialized schema.
+    const fullSize = JSON.stringify([...h2.tools.values()].map((t) => ({ d: t.definition.description, p: t.definition.parameters }))).length;
+    process.env.ADAPTIVE_PI_COMPUTE_MODE = "compact";
+    const h2Compact = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    assert.equal(h2Compact.tools.size, 10);
+    const compactSize = JSON.stringify([...h2Compact.tools.values()].map((t) => ({ d: t.definition.description, p: t.definition.parameters }))).length;
+    assert.ok(compactSize < fullSize, `Expected compact (${compactSize}) < full (${fullSize})`);
+  });
+
+  it("captures user prompts into Session Journal AFTER auto-recall so current session never self-recalls", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-journal-ext-"));
+    tempDirs.push(cwd);
+    const dbPath = join(cwd, "journal-ext.sqlite");
+    process.env.ADAPTIVE_PI_MEMORY_DB = dbPath;
+    process.env.ADAPTIVE_PI_PROJECT_ID = "proj-jext";
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "auto_recall";
+    process.env.ADAPTIVE_PI_JOURNAL_MODE = "indexed";
+
+    const ext = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const beforeStart = ext.handlers.get("before_agent_start")![0]!;
+    const makeCtx = (sessionId: string) =>
+      ({
+        cwd,
+        signal: undefined,
+        model: flashModel,
+        scopedModels: [],
+        modelRegistry: { getAvailable: () => [flashModel] } as unknown as ModelRegistry,
+        sessionManager: { getSessionId: () => sessionId },
+      }) as unknown as ExtensionToolContext;
+
+    // Session 1: empty DB -> recall must NOT self-recall S1's prompt, then S1 prompt gets captured.
+    const s1Res = (await beforeStart(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Establish Gateway v2 protocol gw.v2 with GW_KEY_BETA", messageType: "user" },
+      makeCtx("sess-1"),
+    )) as { systemPrompt?: string } | undefined;
+    assert.equal(s1Res?.systemPrompt?.includes("GW_KEY_BETA"), false);
+
+    // Session 2: auto-recall surfaces S1's captured user prompt automatically!
+    const s2Res = (await beforeStart(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Implement new Gateway module using latest gw.v2 protocol", messageType: "user" },
+      makeCtx("sess-2"),
+    )) as { systemPrompt?: string } | undefined;
+    assert.equal(s2Res?.systemPrompt?.includes("GW_KEY_BETA"), true);
+    assert.match(s2Res?.systemPrompt ?? "", /source=user, status=reported, evidence=journal:/);
   });
 });

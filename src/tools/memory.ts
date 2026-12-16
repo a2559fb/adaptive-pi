@@ -105,6 +105,9 @@ export function registerMemoryTools(
         status: "completed",
         metadata: {
           returnedCount: res.totalReturned,
+          newResultCount: res.diagnostics.newResultCount,
+          searchStatus: res.diagnostics.searchStatus,
+          ...(res.diagnostics.repeatedQuery ? { repeatedQuery: true } : {}),
           truncated: res.truncated,
           charCount: out.charCount,
           sessionId: ctx.sessionManager.getSessionId(),

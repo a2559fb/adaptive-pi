@@ -22,6 +22,11 @@ import {
   type MemoryScope,
   type MemorySourceType,
 } from "./provenance.ts";
+import {
+  JOURNAL_ID_PREFIX,
+  SessionJournalStore,
+  migrateMemoryStoreSchema,
+} from "./journal.ts";
 import { indexableFtsText } from "./tokenize.ts";
 
 export interface MemoryWriteInput {
@@ -113,7 +118,9 @@ function rowToRecord(row: RawMemoryRow): MemoryRecord {
 export class MemoryStore {
   readonly dbPath: string;
   readonly db: DatabaseSync;
+  readonly journal: SessionJournalStore;
   readonly #now: () => number;
+  #revisionCounter = 0;
 
   constructor(dbPath: string, options?: { now?: () => number }) {
     this.dbPath = dbPath;
@@ -123,6 +130,22 @@ export class MemoryStore {
     }
     this.db = new DatabaseSync(dbPath);
     this.#initSchema();
+    migrateMemoryStoreSchema(this.db, dbPath, this.#now);
+    this.journal = new SessionJournalStore(this.db, {
+      now: this.#now,
+      onMutate: () => {
+        this.bumpIndexRevision();
+      },
+    });
+  }
+
+  get indexRevision(): string {
+    return `rev-${this.#revisionCounter}`;
+  }
+
+  bumpIndexRevision(): string {
+    this.#revisionCounter += 1;
+    return this.indexRevision;
   }
 
   #initSchema(): void {
@@ -346,6 +369,7 @@ export class MemoryStore {
         );
     });
 
+    this.bumpIndexRevision();
     return structuredClone(record);
   }
 
@@ -488,6 +512,7 @@ export class MemoryStore {
     }
 
     const updatedTarget = this.getByIdUnsafe(target.id)!;
+    this.bumpIndexRevision();
     return {
       target: updatedTarget,
       ...(replacement === undefined ? {} : { replacement }),
@@ -539,6 +564,9 @@ export class MemoryStore {
    */
   deleteRecord(id: string, access: MemoryAccessContext): boolean {
     assertCanDeleteRecord(access);
+    if (id.startsWith(JOURNAL_ID_PREFIX)) {
+      return this.journal.deleteEntry(id, access);
+    }
     let deleted = false;
     this.#inTransaction(() => {
       const info = this.db.prepare(`DELETE FROM memory_records WHERE id = ?`).run(id);
@@ -547,10 +575,11 @@ export class MemoryStore {
       this.db.prepare(`DELETE FROM memory_links WHERE from_id = ? OR to_id = ?`).run(id, id);
       this.db.prepare(`DELETE FROM memory_revisions WHERE target_id = ?`).run(id);
     });
+    if (deleted) this.bumpIndexRevision();
     return deleted;
   }
 
-  /** Retention cleanup: purges expired records and propagates deletion across all indexes. */
+  /** Retention cleanup: purges expired records & journal entries and propagates deletion across all indexes. */
   purgeExpired(access: MemoryAccessContext, now = this.#now()): number {
     assertCanDeleteRecord(access);
     const expired = this.db
@@ -566,14 +595,19 @@ export class MemoryStore {
         count += 1;
       }
     });
-    return count;
+    if (count > 0) this.bumpIndexRevision();
+    const journalPurged = this.journal.purgeExpired(access, now);
+    return count + journalPurged;
   }
 
-  /** Authorized project-level wipe including indexes and derived evidence (DESIGN §20.4). */
+  /** Authorized project-level wipe including indexes, journal entries, and derived evidence (DESIGN §20.4). */
   deleteProjectData(projectId: string, access: MemoryAccessContext): number {
     assertCanDeleteRecord(access);
     const rows = this.db
       .prepare(`SELECT id FROM memory_records WHERE project_id = ?`)
+      .all(projectId) as Array<{ id: string }>;
+    const journalRows = this.db
+      .prepare(`SELECT id FROM journal_entries WHERE project_id = ?`)
       .all(projectId) as Array<{ id: string }>;
     this.#inTransaction(() => {
       for (const { id } of rows) {
@@ -581,6 +615,10 @@ export class MemoryStore {
         this.db.prepare(`DELETE FROM memory_links WHERE from_id = ? OR to_id = ?`).run(id, id);
         this.db.prepare(`DELETE FROM memory_revisions WHERE target_id = ?`).run(id);
       }
+      for (const { id } of journalRows) {
+        this.db.prepare(`DELETE FROM journal_entries_fts WHERE entry_id = ?`).run(id);
+      }
+      this.db.prepare(`DELETE FROM journal_entries WHERE project_id = ?`).run(projectId);
       this.db.prepare(`DELETE FROM memory_records WHERE project_id = ?`).run(projectId);
       this.db.prepare(`DELETE FROM event_index WHERE project_id = ?`).run(projectId);
       this.db.prepare(`DELETE FROM artifact_index WHERE project_id = ?`).run(projectId);

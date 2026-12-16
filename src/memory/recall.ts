@@ -71,6 +71,7 @@ export class MemoryRecall {
         limit: Math.min(maxItems * 4, 24),
         includeSuperseded: false,
         includeExpired: false,
+        recordDiagnostics: false,
       },
       access,
     ).hits;
@@ -87,6 +88,7 @@ export class MemoryRecall {
                 limit: maxItems * 2,
                 includeSuperseded: false,
                 includeExpired: false,
+                recordDiagnostics: false,
               },
               access,
             ).hits,
