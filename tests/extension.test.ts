@@ -19,6 +19,10 @@ afterEach(() => {
   delete process.env.ADAPTIVE_PI_MEMORY_DB;
   delete process.env.ADAPTIVE_PI_MEMORY_MODE;
   delete process.env.ADAPTIVE_PI_MEMORY_ARCHIVAL;
+  delete process.env.ADAPTIVE_PI_COMPUTE_MODE;
+  delete process.env.ADAPTIVE_PI_TELEMETRY_MODE;
+  delete process.env.ADAPTIVE_PI_TELEMETRY_INDEX;
+  delete process.env.ADAPTIVE_PI_JOURNAL_MODE;
   delete process.env.ADAPTIVE_PI_ALLOWED_RESOURCES;
   delete process.env.ADAPTIVE_PI_PROMPT_MODE;
   delete process.env.ADAPTIVE_PI_PROJECT_ID;
@@ -475,5 +479,58 @@ describe("Pi extension", () => {
       ctx,
     )) as { systemPrompt?: string } | undefined;
     assert.equal(offMemRes?.systemPrompt?.includes(ARCHIVAL_HINT_PROMPT), false);
+  });
+
+  it("decouples telemetry, compute, memory, and prompt dimensions cleanly for H1–H5 ablation", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-h1-"));
+    tempDirs.push(cwd);
+    const tracePath = join(cwd, "h1-trace.jsonl");
+
+    // H1: telemetry ONLY (compute=off, memory=off, prompt=off) -> 0 tools registered, no prompt mutation, telemetry still active.
+    process.env.ADAPTIVE_PI_TRACE = tracePath;
+    process.env.ADAPTIVE_PI_MEMORY_DB = ":memory:";
+    process.env.ADAPTIVE_PI_COMPUTE_MODE = "off";
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "off";
+    process.env.ADAPTIVE_PI_PROMPT_MODE = "off";
+    const h1 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    assert.equal(h1.tools.size, 0);
+
+    const ctx = {
+      cwd,
+      signal: undefined,
+      model: flashModel,
+      thinkingLevel: "medium",
+      scopedModels: [],
+      modelRegistry: { getAvailable: () => [flashModel] } as unknown as ModelRegistry,
+      sessionManager: { getSessionId: () => "session-h1" },
+    } as unknown as ExtensionToolContext;
+    const beforeRes = await h1.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "hello", messageType: "user" },
+      ctx,
+    );
+    assert.equal(beforeRes, undefined);
+    await h1.handlers.get("message_end")![0]!(
+      {
+        type: "message_end",
+        message: {
+          role: "assistant",
+          provider: "demo",
+          model: "flash",
+          stopReason: "stop",
+          usage: { input: 50, output: 10, cacheRead: 0, cacheWrite: 0, totalTokens: 60 },
+          durationMs: 12,
+          timestamp: Date.now(),
+        },
+      },
+      ctx,
+    );
+    const trace = readFileSync(tracePath, "utf8");
+    assert.match(trace, /"type":"root_inference"/);
+
+    // H2: compute=full, memory=off, prompt=off -> 10 compute tools, 0 memory tools, no prompt mutation.
+    process.env.ADAPTIVE_PI_COMPUTE_MODE = "full";
+    const h2 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    assert.equal(h2.tools.size, 10);
+    assert.equal([...h2.tools.keys()].some((k) => k.startsWith("memory_")), false);
   });
 });

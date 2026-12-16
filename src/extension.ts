@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
+import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
 import { ArtifactStore } from "./context/context-pack.ts";
 import { RuntimeError } from "./errors.ts";
 import { MemoryAggregation } from "./memory/aggregation.ts";
@@ -14,12 +15,13 @@ import type { RuntimeConstraints } from "./resources/budget.ts";
 import { ResourceRegistry, resourceId } from "./resources/registry.ts";
 import { ComputeRuntime } from "./runtime/agent-manager.ts";
 import type { Effort } from "./runtime/executor.ts";
+import { TaskEnvelopeTracker } from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
 import { JsonlTraceRecorder } from "./telemetry/trace.ts";
 import { normalizeUsage } from "./telemetry/usage.ts";
 import { registerAgentTools } from "./tools/agents.ts";
-import { registerMemoryTools, type MemoryMode, type MemoryToolBundle } from "./tools/memory.ts";
+import { registerMemoryTools, type MemoryToolBundle } from "./tools/memory.ts";
 
 /** Default additive system prompt (DESIGN §19.1): capability & authority boundary only, no forced cognitive loop. */
 export const DEFAULT_ADDITIVE_PROMPT = [
@@ -45,8 +47,6 @@ export function summarizeShellCriterionRef(command: string): string {
   const compact = stripped.length > 80 ? `${stripped.slice(0, 77)}...` : stripped;
   return `shell:${compact || "command"}`;
 }
-
-const VALID_MEMORY_MODES = new Set<MemoryMode>(["off", "knowledge", "observations", "full", "auto_recall"]);
 
 function envInteger(name: string, fallback: number, minimum: number): number {
   const raw = process.env[name];
@@ -79,31 +79,35 @@ function envAllowedResources(): string[] | undefined {
   return ids.length > 0 ? ids : undefined;
 }
 
-function envMemoryMode(): MemoryMode {
-  const raw = (process.env.ADAPTIVE_PI_MEMORY_MODE ?? "full").trim() as MemoryMode;
-  if (!VALID_MEMORY_MODES.has(raw)) {
-    throw new RuntimeError(
-      "invalid_config",
-      `ADAPTIVE_PI_MEMORY_MODE must be one of: ${[...VALID_MEMORY_MODES].join(", ")}`,
-    );
+function envelopeFromEnv(taskId: string): TaskEnvelopeTracker | undefined {
+  const deadlineMs = envPositiveNumber("ADAPTIVE_PI_DEADLINE_MS");
+  const maxTotalTokens = envPositiveNumber("ADAPTIVE_PI_MAX_TOTAL_TOKENS");
+  const maxNonCachedTokens = envPositiveNumber("ADAPTIVE_PI_MAX_NON_CACHED_TOKENS");
+  const maxCostUsd = envPositiveNumber("ADAPTIVE_PI_ENVELOPE_MAX_COST_USD");
+  const maxRequestsRaw = process.env.ADAPTIVE_PI_ENVELOPE_MAX_REQUESTS;
+  const maxRequests =
+    maxRequestsRaw !== undefined && maxRequestsRaw !== "" ? envInteger("ADAPTIVE_PI_ENVELOPE_MAX_REQUESTS", 64, 1) : undefined;
+  if (
+    deadlineMs === undefined &&
+    maxTotalTokens === undefined &&
+    maxNonCachedTokens === undefined &&
+    maxCostUsd === undefined &&
+    maxRequests === undefined
+  ) {
+    return undefined;
   }
-  return raw;
-}
-
-function envPromptMode(): "default" | "off" {
-  const raw = (process.env.ADAPTIVE_PI_PROMPT_MODE ?? "default").trim();
-  if (raw !== "default" && raw !== "off") {
-    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_PROMPT_MODE must be 'default' or 'off'");
-  }
-  return raw;
-}
-
-function envArchivalMode(): "off" | "hint" {
-  const raw = (process.env.ADAPTIVE_PI_MEMORY_ARCHIVAL ?? "off").trim();
-  if (raw !== "off" && raw !== "hint") {
-    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_MEMORY_ARCHIVAL must be 'off' or 'hint'");
-  }
-  return raw;
+  const startedAt = Date.now();
+  return new TaskEnvelopeTracker({
+    taskId,
+    startedAt,
+    ...(deadlineMs === undefined ? {} : { deadlineAt: startedAt + deadlineMs }),
+    limits: {
+      ...(maxRequests === undefined ? {} : { maxRequests }),
+      ...(maxTotalTokens === undefined ? {} : { maxTotalTokens }),
+      ...(maxNonCachedTokens === undefined ? {} : { maxNonCachedTokens }),
+      ...(maxCostUsd === undefined ? {} : { maxCostUsd }),
+    },
+  });
 }
 
 function deriveProjectId(cwd: string): string {
@@ -152,9 +156,8 @@ interface SessionState {
 }
 
 export default function (pi: ExtensionAPI): void {
-  const memoryMode = envMemoryMode();
-  const promptMode = envPromptMode();
-  const archivalMode = envArchivalMode();
+  const features: FeatureConfiguration = loadFeatureConfiguration();
+  const memoryMode = features.memory.mode;
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
   let state: SessionState | undefined;
 
@@ -186,7 +189,9 @@ export default function (pi: ExtensionAPI): void {
     const aggregation = new MemoryAggregation(memoryStore);
     const recall = new MemoryRecall(retrieval);
     const artifacts = new ArtifactStore(artifactsDir, {
-      onRegister: (artifact) => indexer.indexArtifact(artifact),
+      onRegister: (artifact) => {
+        if (features.telemetry.indexObservations) indexer.indexArtifact(artifact);
+      },
     });
 
     const { executor, resources } = runtimeExecutorFromContext(ctx, {
@@ -195,12 +200,14 @@ export default function (pi: ExtensionAPI): void {
     });
 
     const allowObservations = memoryMode !== "knowledge" && memoryMode !== "off";
+    const envelope = envelopeFromEnv(sessionId);
 
     const runtime = new ComputeRuntime({
       registry: new ResourceRegistry(resources),
       executor,
       trace: new JsonlTraceRecorder(tracePath),
       constraints: constraintsFromEnv(),
+      ...(envelope === undefined ? {} : { envelope }),
       artifacts,
       onSetEffort: (effort: Effort) => {
         let prev: Effort | undefined;
@@ -240,8 +247,11 @@ export default function (pi: ExtensionAPI): void {
           return undefined;
         }
       },
-      onTraceEvent: (event) => indexer.indexTraceEvent(event),
+      onTraceEvent: (event) => {
+        if (features.telemetry.indexObservations) indexer.indexTraceEvent(event);
+      },
       onEvaluation: (evaluation) => {
+        if (!features.telemetry.indexObservations) return;
         const activeId = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
         indexer.indexEvaluation(evaluation, {
           sessionId,
@@ -325,22 +335,31 @@ export default function (pi: ExtensionAPI): void {
     };
   };
 
-  registerAgentTools(pi, getRuntime);
+  if (features.compute.enabled) {
+    registerAgentTools(pi, getRuntime);
+  }
   registerMemoryTools(pi, memoryMode, getMemoryBundle);
+
+  // Enforce global TaskEnvelope on root provider requests when configured (Roadmap §5.4).
+  pi.on("before_provider_headers", (_event, ctx) => {
+    const current = getState(ctx);
+    const activeRes = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
+    current.runtime.envelope?.assertWithinLimits(activeRes, "root");
+  });
 
   // Additive neutral capability prompt (§19.1) + optional bounded M4 auto-recall (§10, §21.3).
   pi.on("before_agent_start", (event, ctx) => {
-    // Eagerly initialize session state so passive background telemetry is identical across M0–M4 (DESIGN §21.3).
+    // Eagerly initialize session state so passive background telemetry is identical across H1–H5 & M0–M4.
     const current = getState(ctx);
     const sections: string[] = [];
-    if (promptMode === "default") {
+    if (features.prompt.capabilityDescription) {
       sections.push(DEFAULT_ADDITIVE_PROMPT);
-      if (memoryMode !== "off" && archivalMode === "hint") {
+      if (features.prompt.archivalHint) {
         sections.push(ARCHIVAL_HINT_PROMPT);
       }
     }
 
-    if (memoryMode === "auto_recall" && event.messageType === "user" && event.prompt.trim().length > 0) {
+    if (features.memory.recall && event.messageType === "user" && event.prompt.trim().length > 0) {
       const startedAt = Date.now();
       const maxItems = envInteger("ADAPTIVE_PI_RECALL_MAX_ITEMS", 3, 1);
       const maxChars = envInteger("ADAPTIVE_PI_RECALL_MAX_CHARS", 1500, 128);
@@ -393,13 +412,18 @@ export default function (pi: ExtensionAPI): void {
     const endedAt = msg.timestamp ?? Date.now();
     const startedAt = msg.durationMs !== undefined ? Math.max(0, endedAt - msg.durationMs) : endedAt;
     const status = msg.stopReason === "error" ? "failed" : msg.stopReason === "aborted" ? "cancelled" : "completed";
+    const resId = resourceId(msg.provider, msg.model);
+    const usage = normalizeUsage(msg.usage, msg.durationMs);
+    current.runtime.envelope?.recordRequest(resId, "root");
+    current.runtime.envelope?.recordUsage(resId, usage);
+    if (!features.telemetry.enabled) return;
     current.runtime.recordExternalEvent({
       taskId: current.sessionId,
-      resourceId: resourceId(msg.provider, msg.model),
+      resourceId: resId,
       type: "root_inference",
       startedAt,
       endedAt,
-      usage: normalizeUsage(msg.usage, msg.durationMs),
+      usage,
       status,
       metadata: {
         provider: msg.provider,
@@ -441,6 +465,7 @@ export default function (pi: ExtensionAPI): void {
 
   // Passive natural quality signal recording from test/verification command exit codes (DESIGN §14.1).
   pi.on("tool_result", (event, ctx) => {
+    if (!features.telemetry.enabled) return;
     if (event.toolName !== "bash" && event.toolName !== "powershell") return;
     const cmd = typeof event.input?.command === "string" ? event.input.command : "";
     if (!isVerificationCommand(cmd)) return;

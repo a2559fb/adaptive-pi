@@ -17,6 +17,7 @@ import { ArtifactStore } from "../src/context/context-pack.ts";
 import { ResourceRegistry, type ComputeResource } from "../src/resources/registry.ts";
 import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
 import type { ComputeExecutor, ConsultInput, SpawnInput } from "../src/runtime/executor.ts";
+import { TaskEnvelopeTracker } from "../src/runtime/task-envelope.ts";
 import { JsonlTraceRecorder, summarizeTrace } from "../src/telemetry/trace.ts";
 import { nonCachedTokens, normalizeUsage, type UsageRecord } from "../src/telemetry/usage.ts";
 
@@ -693,5 +694,75 @@ describe("Phase 2 observable runtime, control, and experiment-driven fixes", () 
     await runtime.consult({ resourceId: "demo/flash", prompt: "turn 2" });
     await assert.rejects(runtime.consult({ resourceId: "demo/flash", prompt: "turn 3" }), BudgetExceededError);
     assert.equal(calls, 2);
+  });
+
+  it("shares a single TaskEnvelope across root turns, consults, spawns, and handoffs without resetting budget", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-env-"));
+    tempDirs.push(dir);
+    let clock = 10_000;
+    const envelope = new TaskEnvelopeTracker(
+      {
+        taskId: "task-global",
+        startedAt: clock,
+        deadlineAt: clock + 500,
+        limits: {
+          maxRequests: 5,
+          maxNonCachedTokens: 300,
+          resourceLimits: { "demo/pro": { maxRequests: 1 } },
+        },
+      },
+      () => clock,
+    );
+
+    const runtime = new ComputeRuntime({
+      registry: new ResourceRegistry([resource("demo/flash"), resource("demo/pro")]),
+      executor: {
+        async consult({ resource: res }) {
+          return {
+            summary: `from ${res.id}`,
+            usage: { inputTokens: 80, outputTokens: 20, cacheReadTokens: 5_000, cacheWriteTokens: 0, totalTokens: 5_100 },
+          };
+        },
+        async spawn() {
+          throw new Error("unused");
+        },
+      },
+      trace: new JsonlTraceRecorder(join(dir, "trace.jsonl")),
+      envelope,
+      now: () => clock,
+    });
+
+    // Root turn consumes 100 non-cached tokens.
+    envelope.recordRequest("demo/flash", "root");
+    envelope.recordUsage("demo/flash", { inputTokens: 70, outputTokens: 30, cacheReadTokens: 1000, totalTokens: 1100 });
+    // Consult on scarce demo/pro consumes 100 non-cached tokens (total 200) and uses demo/pro's 1 request cap.
+    await runtime.consult({ resourceId: "demo/pro", prompt: "check" });
+    assert.equal(envelope.snapshot().requests, 2);
+    assert.equal(envelope.snapshot().nonCachedTokens, 200);
+    // Second consult on demo/pro hits per-resource cap.
+    await assert.rejects(runtime.consult({ resourceId: "demo/pro", prompt: "again" }), BudgetExceededError);
+
+    // Handoff succeeds while under global cap and NEVER resets accumulated envelope consumption.
+    runtime.control.initializeController("task-global", "demo/flash");
+    await runtime.handoff({
+      taskId: "task-global",
+      targetResourceId: "demo/flash",
+      objective: "continue work",
+      expectedControlVersion: 1,
+    });
+    assert.equal(envelope.snapshot().nonCachedTokens, 200);
+
+    // Next consult on demo/flash brings nonCachedTokens to 300 -> subsequent call blocked.
+    await runtime.consult({ resourceId: "demo/flash", prompt: "step 2" });
+    await assert.rejects(runtime.consult({ resourceId: "demo/flash", prompt: "step 3" }), BudgetExceededError);
+
+    // Deadline expiry rejects via TimeoutError.
+    const timedEnvelope = new TaskEnvelopeTracker(
+      { taskId: "task-dl", startedAt: clock, deadlineAt: clock + 100, limits: {} },
+      () => clock,
+    );
+    assert.equal(timedEnvelope.capTimeoutMs(500), 100);
+    clock += 120;
+    assert.throws(() => timedEnvelope.capTimeoutMs(500), TimeoutError);
   });
 });

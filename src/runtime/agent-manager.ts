@@ -30,6 +30,7 @@ import {
   type HandoffResult,
   type TaskControlState,
 } from "./handoff.ts";
+import type { TaskEnvelopeTracker } from "./task-envelope.ts";
 
 export type AgentStatus = "running" | "completed" | "failed" | "blocked" | "cancelled" | "timeout";
 
@@ -107,6 +108,7 @@ export interface ComputeRuntimeOptions {
   executor: ComputeExecutor;
   trace: TraceRecorder;
   constraints?: RuntimeConstraints;
+  envelope?: TaskEnvelopeTracker;
   artifacts?: ArtifactStore;
   control?: TaskControlManager;
   now?: () => number;
@@ -138,6 +140,7 @@ interface ManagedAgent {
 
 export class ComputeRuntime {
   readonly budget: RuntimeBudget;
+  readonly envelope?: TaskEnvelopeTracker;
   readonly control: TaskControlManager;
   readonly artifacts?: ArtifactStore;
   readonly #registry: ResourceRegistry;
@@ -160,6 +163,7 @@ export class ComputeRuntime {
     this.#trace = options.trace;
     this.#now = options.now ?? Date.now;
     this.control = options.control ?? new TaskControlManager(this.#now);
+    if (options.envelope) this.envelope = options.envelope;
     if (options.artifacts) this.artifacts = options.artifacts;
     if (options.onSetEffort) this.#onSetEffort = options.onSetEffort;
     if (options.onHandoff) this.#onHandoff = options.onHandoff;
@@ -277,6 +281,8 @@ export class ComputeRuntime {
     assertNonEmpty(request.objective, "objective");
     assertNonEmpty(request.taskId, "taskId");
     const targetResource = this.#resolveResource(request.targetResourceId);
+    // Handoff shares the active global TaskEnvelope and never resets budget or deadline (§5.4).
+    this.envelope?.assertWithinLimits(targetResource.id, "root");
     const startedAt = this.#now();
     const traceId = randomUUID();
     const spanId = randomUUID();
@@ -349,6 +355,7 @@ export class ComputeRuntime {
     assertNonEmpty(request.prompt, "prompt");
     const resource = this.#resolveResource(request.resourceId);
     if (request.signal?.aborted) throw new CancelledError();
+    this.envelope?.assertWithinLimits(resource.id, "child");
 
     const timeoutMs = this.#timeout(request.timeoutMs);
     const controller = new AbortController();
@@ -381,6 +388,7 @@ export class ComputeRuntime {
       request.signal?.removeEventListener("abort", onExternalAbort);
       throw error;
     }
+    this.envelope?.recordRequest(resource.id, "child");
 
     const traceId = randomUUID();
     const spanId = randomUUID();
@@ -433,6 +441,7 @@ export class ComputeRuntime {
     }
 
     this.budget.settleReservation(reservation, result?.usage);
+    this.envelope?.recordUsage(resource.id, result?.usage);
     this.budget.release();
 
     if (failure) {
@@ -474,6 +483,7 @@ export class ComputeRuntime {
     assertNonEmpty(request.objective, "objective");
     const resource = this.#resolveResource(request.resourceId);
     if (request.signal?.aborted) throw new CancelledError();
+    this.envelope?.assertWithinLimits(resource.id, "agent");
     if (request.limits?.maxRequests !== undefined && (!Number.isInteger(request.limits.maxRequests) || request.limits.maxRequests <= 0)) {
       throw new RuntimeError("invalid_argument", "limits.maxRequests must be a positive integer");
     }
@@ -572,6 +582,7 @@ export class ComputeRuntime {
       this.budget.abortStart("spawn", reservation);
       throw error;
     }
+    this.envelope?.recordRequest(resource.id, "agent");
 
     const controller = new AbortController();
     const managed: ManagedAgent = { view, controller, timedOut: false, done: Promise.resolve() };
@@ -612,7 +623,11 @@ export class ComputeRuntime {
           ...(resolvedContextText === undefined ? {} : { resolvedContextText }),
           ...(request.limits === undefined ? {} : { limits: request.limits }),
           signal: controller.signal,
-          claimRequest: () => this.budget.chargeRequest(),
+          claimRequest: () => {
+            this.envelope?.assertWithinLimits(resource.id, "child");
+            this.budget.chargeRequest();
+            this.envelope?.recordRequest(resource.id, "child");
+          },
           onSession: (id) => {
             sessionId = id;
             view.sessionId = id;
@@ -650,6 +665,7 @@ export class ComputeRuntime {
         // Preserve partial settled usage even on timeout/cancel/failure (Rounds 004-006, DESIGN §13.1, §20.3).
         const settledUsage = failure ? partialUsage : usage;
         this.budget.settleReservation(reservation, settledUsage);
+        this.envelope?.recordUsage(resource.id, settledUsage);
         this.budget.release();
       }
 
@@ -887,7 +903,8 @@ export class ComputeRuntime {
     if (requested !== undefined && (!Number.isFinite(requested) || requested <= 0)) {
       throw new RuntimeError("invalid_argument", "timeoutMs must be positive");
     }
-    return Math.min(requested ?? this.budget.constraints.defaultTimeoutMs, this.budget.constraints.defaultTimeoutMs);
+    const base = Math.min(requested ?? this.budget.constraints.defaultTimeoutMs, this.budget.constraints.defaultTimeoutMs);
+    return this.envelope ? this.envelope.capTimeoutMs(base) : base;
   }
 }
 

@@ -1,0 +1,97 @@
+import { RuntimeError } from "./errors.ts";
+import type { MemoryMode } from "./tools/memory.ts";
+
+export type ComputeExposure = "full" | "compact";
+export type JournalMode = "off" | "refs" | "indexed";
+
+/**
+ * Decoupled internal feature configuration (v0.5.x / v0.6 Roadmap §6.3).
+ * Preserves full backward compatibility with all existing ADAPTIVE_PI_* env vars while
+ * allowing telemetry, compute exposure, memory modes, recall, journal, and prompts
+ * to be toggled independently for clean Harness Tax ablation (Round 012 H0–H5).
+ */
+export interface FeatureConfiguration {
+  telemetry: {
+    enabled: boolean;
+    indexObservations: boolean;
+  };
+  compute: {
+    enabled: boolean;
+    exposure: ComputeExposure;
+  };
+  memory: {
+    enabled: boolean;
+    mode: MemoryMode;
+    recall: boolean;
+    journal: JournalMode;
+  };
+  prompt: {
+    capabilityDescription: boolean;
+    archivalHint: boolean;
+  };
+}
+
+const VALID_MEMORY_MODES = new Set<MemoryMode>(["off", "knowledge", "observations", "full", "auto_recall"]);
+const VALID_COMPUTE_MODES = new Set(["off", "full", "compact"]);
+const VALID_JOURNAL_MODES = new Set<JournalMode>(["off", "refs", "indexed"]);
+
+export function loadFeatureConfiguration(env: Record<string, string | undefined> = process.env): FeatureConfiguration {
+  const telemetryRaw = (env.ADAPTIVE_PI_TELEMETRY_MODE ?? "on").trim();
+  if (telemetryRaw !== "on" && telemetryRaw !== "off") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_TELEMETRY_MODE must be 'on' or 'off'");
+  }
+  const indexRaw = (env.ADAPTIVE_PI_TELEMETRY_INDEX ?? "1").trim();
+  if (indexRaw !== "1" && indexRaw !== "0") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_TELEMETRY_INDEX must be '1' or '0'");
+  }
+
+  const computeRaw = (env.ADAPTIVE_PI_COMPUTE_MODE ?? "full").trim();
+  if (!VALID_COMPUTE_MODES.has(computeRaw)) {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_COMPUTE_MODE must be 'off', 'full', or 'compact'");
+  }
+
+  const memoryRaw = (env.ADAPTIVE_PI_MEMORY_MODE ?? "full").trim() as MemoryMode;
+  if (!VALID_MEMORY_MODES.has(memoryRaw)) {
+    throw new RuntimeError(
+      "invalid_config",
+      `ADAPTIVE_PI_MEMORY_MODE must be one of: ${[...VALID_MEMORY_MODES].join(", ")}`,
+    );
+  }
+
+  const journalRaw = (env.ADAPTIVE_PI_JOURNAL_MODE ?? "off").trim() as JournalMode;
+  if (!VALID_JOURNAL_MODES.has(journalRaw)) {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_JOURNAL_MODE must be 'off', 'refs', or 'indexed'");
+  }
+
+  const promptRaw = (env.ADAPTIVE_PI_PROMPT_MODE ?? "default").trim();
+  if (promptRaw !== "default" && promptRaw !== "off") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_PROMPT_MODE must be 'default' or 'off'");
+  }
+
+  const archivalRaw = (env.ADAPTIVE_PI_MEMORY_ARCHIVAL ?? "off").trim();
+  if (archivalRaw !== "off" && archivalRaw !== "hint") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_MEMORY_ARCHIVAL must be 'off' or 'hint'");
+  }
+
+  const memoryEnabled = memoryRaw !== "off";
+  return {
+    telemetry: {
+      enabled: telemetryRaw === "on",
+      indexObservations: telemetryRaw === "on" && indexRaw === "1",
+    },
+    compute: {
+      enabled: computeRaw !== "off",
+      exposure: computeRaw === "compact" ? "compact" : "full",
+    },
+    memory: {
+      enabled: memoryEnabled,
+      mode: memoryRaw,
+      recall: memoryRaw === "auto_recall",
+      journal: journalRaw,
+    },
+    prompt: {
+      capabilityDescription: promptRaw === "default",
+      archivalHint: promptRaw === "default" && memoryEnabled && archivalRaw === "hint",
+    },
+  };
+}
