@@ -676,4 +676,91 @@ describe("v0.6 Session Journal, SQLite Migration, and Search Diagnostics", () =>
     assert.equal(retrieval.search({ query: "ConflictTopicAlpha" }, modelAccess()).totalReturned, 0);
     assert.equal(retrieval.search({ query: "FutureRule2099" }, modelAccess()).hits[0]?.id, future.id);
   });
+
+  it("aggregates v0.8 latency percentiles, failure rates, rework counts, and evaluation pass rates (§11.4)", () => {
+    const store = new MemoryStore(":memory:");
+    const indexer = new DeterministicIndexer({ store, projectId: "proj-agg-v08" });
+    const agg = new MemoryAggregation(store);
+
+    // Task 1: flash fails once (rate_limit) then succeeds on retry -> 1 rework task, 1 provider failure.
+    indexer.indexTraceEvent({
+      traceId: "tr-1",
+      spanId: "sp-1",
+      taskId: "task-1",
+      resourceId: "USTC/flash",
+      type: "spawn",
+      startedAt: 1_000,
+      endedAt: 1_500,
+      status: "failed",
+      metadata: { provider: "USTC", model: "flash", failureCategory: "rate_limit" },
+    });
+    indexer.indexTraceEvent({
+      traceId: "tr-1",
+      spanId: "sp-2",
+      taskId: "task-1",
+      resourceId: "USTC/flash",
+      type: "spawn",
+      startedAt: 2_000,
+      endedAt: 3_000,
+      status: "completed",
+      usage: { inputTokens: 1000, outputTokens: 500, cacheReadTokens: 4000, totalTokens: 5500 },
+      metadata: { provider: "USTC", model: "flash" },
+    });
+    indexer.indexTraceEvent({
+      traceId: "tr-2",
+      spanId: "sp-3",
+      taskId: "task-2",
+      resourceId: "USTC/flash",
+      type: "spawn",
+      startedAt: 4_000,
+      endedAt: 6_000,
+      status: "completed",
+      usage: { inputTokens: 2000, outputTokens: 1000, totalTokens: 3000 },
+      metadata: { provider: "USTC", model: "flash" },
+    });
+
+    const evStats = agg.aggregate({ dataset: "events", groupBy: "resourceId" }, modelAccess({ projectId: "proj-agg-v08" }));
+    const bucket = evStats.buckets[0] as import("../src/memory/aggregation.ts").EventAggregateBucket;
+    assert.equal(bucket.groupKey, "USTC/flash");
+    assert.equal(bucket.count, 3);
+    assert.equal(bucket.providerFailureCount, 1);
+    assert.equal(bucket.failureRate, 0.3333);
+    assert.equal(bucket.reworkCount, 1);
+    assert.equal(bucket.nonCachedTokensSum, 4500);
+    assert.equal(bucket.p90DurationMs, 2000);
+
+    // Latency samples helper only collects completed invocations.
+    const samples = agg.resourceLatencySamples({ projectId: "proj-agg-v08" });
+    assert.deepEqual(samples.get("USTC/flash")?.sort((a, b) => a - b), [1000, 2000]);
+
+    // Evaluation aggregation reports passRate and reworkCount objectively.
+    indexer.indexEvaluation(
+      {
+        id: "ev-1",
+        targetId: "task-1",
+        outcome: "fail",
+        source: "test",
+        observedAt: 2_500,
+        evidenceRefs: ["log:1"],
+      },
+      { resourceId: "USTC/flash" },
+    );
+    indexer.indexEvaluation(
+      {
+        id: "ev-2",
+        targetId: "task-1",
+        outcome: "pass",
+        source: "test",
+        observedAt: 3_500,
+        evidenceRefs: ["log:2"],
+      },
+      { resourceId: "USTC/flash" },
+    );
+    const evalStats = agg.aggregate({ dataset: "evaluations", groupBy: "resourceId" }, modelAccess({ projectId: "proj-agg-v08" }));
+    const eBucket = evalStats.buckets[0] as import("../src/memory/aggregation.ts").EvaluationAggregateBucket;
+    assert.equal(eBucket.pass, 1);
+    assert.equal(eBucket.fail, 1);
+    assert.equal(eBucket.passRate, 0.5);
+    assert.equal(eBucket.reworkCount, 1);
+  });
 });

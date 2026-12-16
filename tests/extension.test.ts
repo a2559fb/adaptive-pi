@@ -20,6 +20,9 @@ afterEach(() => {
   delete process.env.ADAPTIVE_PI_MEMORY_MODE;
   delete process.env.ADAPTIVE_PI_MEMORY_ARCHIVAL;
   delete process.env.ADAPTIVE_PI_RECALL_DELIVERY;
+  delete process.env.ADAPTIVE_PI_RESOURCE_DESCRIPTIONS;
+  delete process.env.ADAPTIVE_PI_RESOURCE_METADATA;
+  delete process.env.ADAPTIVE_PI_RESOURCE_LIMITS;
   delete process.env.ADAPTIVE_PI_COMPUTE_MODE;
   delete process.env.ADAPTIVE_PI_TELEMETRY_MODE;
   delete process.env.ADAPTIVE_PI_TELEMETRY_INDEX;
@@ -168,11 +171,16 @@ describe("Pi extension", () => {
       assert.deepEqual(JSON.parse(textOf(compact)), [{ id: "demo/flash" }]);
     }
     const verbose = await list.execute("t1-full", { verbose: true }, undefined, undefined, ctx);
+    const expectedFlash = modelsToResources([flashModel])[0]!;
     assert.deepEqual(JSON.parse(textOf(verbose)), [{
       id: "demo/flash",
       provider: "demo",
       model: "flash",
-      capabilities: modelsToResources([flashModel])[0]!.capabilities,
+      capabilities: expectedFlash.capabilities,
+      supportedEfforts: expectedFlash.supportedEfforts,
+      toolCapabilities: expectedFlash.toolCapabilities,
+      quota: expectedFlash.quota,
+      cost: expectedFlash.cost,
     }]);
 
     const resources = await extension.tools.get("get_resources")!.definition.execute("t2", {}, undefined, undefined, ctx);
@@ -590,5 +598,93 @@ describe("Pi extension", () => {
     assert.equal(s3Res?.systemPrompt?.includes("GW_KEY_BETA"), false);
     assert.equal(s3Res?.message?.customType, "adaptive-pi-memory-recall");
     assert.equal(s3Res?.message?.content.includes("GW_KEY_BETA"), true);
+  });
+
+  it("exposes v0.8 ResourceDescription with overrides, envelope limits, observed latency, and minimal ablation mode", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-ext-v08-"));
+    tempDirs.push(cwd);
+    const dbPath = join(cwd, "memory.sqlite");
+    process.env.ADAPTIVE_PI_MEMORY_DB = dbPath;
+    process.env.ADAPTIVE_PI_PROJECT_ID = "proj-v08";
+    process.env.ADAPTIVE_PI_RESOURCE_METADATA = JSON.stringify({
+      "demo/flash": {
+        quota: { type: "subscription", status: "abundant", confidence: "estimated" },
+        cost: { basis: "relative_tier", estimated: true, inputPer1MUsd: 0.14, outputPer1MUsd: 0.28 },
+      },
+      "demo/pro": {
+        quota: { type: "subscription", status: "scarce", confidence: "estimated" },
+        cost: { basis: "relative_tier", estimated: true, inputPer1MUsd: 3.0, outputPer1MUsd: 12.0 },
+      },
+    });
+    process.env.ADAPTIVE_PI_RESOURCE_LIMITS = JSON.stringify({
+      "demo/pro": { maxRequests: 4, maxNonCachedTokens: 20_000 },
+    });
+
+    const ext = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const ctx = {
+      cwd,
+      signal: undefined,
+      model: proModel,
+      scopedModels: [],
+      modelRegistry: { getAvailable: () => [flashModel, proModel] } as unknown as ModelRegistry,
+      sessionManager: { getSessionId: () => "sess-v08-1" },
+    } as unknown as ExtensionToolContext;
+
+    // Simulate a completed root_inference to populate live observed latency & envelope usage.
+    const onMessageEnd = ext.handlers.get("message_end")![0]!;
+    await onMessageEnd(
+      {
+        type: "message_end",
+        message: {
+          role: "assistant",
+          provider: "demo",
+          model: "pro",
+          stopReason: "stop",
+          durationMs: 1450,
+          usage: { input: 3000, output: 1000, totalTokens: 4000 },
+          timestamp: Date.now(),
+        },
+      },
+      ctx,
+    );
+
+    const resFull = JSON.parse(
+      textOf(await ext.tools.get("get_resources")!.definition.execute("g1", {}, undefined, undefined, ctx)),
+    ) as {
+      resources: Array<{
+        id: string;
+        supportedEfforts?: string[];
+        toolCapabilities?: string[];
+        quota: { status?: string; remaining?: number; confidence: string };
+        cost?: { basis: string; inputPer1MUsd?: number };
+        latency?: { p50Ms?: number; p90Ms?: number; sampleSize: number; source?: string };
+      }>;
+      envelope?: { limits: { resourceLimits?: Record<string, { maxNonCachedTokens?: number }> } };
+    };
+    const proDesc = resFull.resources.find((r) => r.id === "demo/pro")!;
+    const flashDesc = resFull.resources.find((r) => r.id === "demo/flash")!;
+    assert.equal(flashDesc.quota.status, "abundant");
+    assert.equal(flashDesc.cost?.inputPer1MUsd, 0.14);
+    assert.equal(proDesc.quota.remaining, 16_000);
+    assert.equal(proDesc.quota.confidence, "exact");
+    assert.equal(proDesc.latency?.p50Ms, 1450);
+    assert.equal(proDesc.latency?.sampleSize, 1);
+    assert.equal(proDesc.latency?.source, "observed");
+    assert.equal(proDesc.toolCapabilities?.includes("bash"), false);
+    assert.equal(resFull.envelope?.limits.resourceLimits?.["demo/pro"]?.maxNonCachedTokens, 20_000);
+
+    // Minimal mode (R2 ablation) hides cost, latency, quota status/remaining, and envelope snapshot.
+    process.env.ADAPTIVE_PI_RESOURCE_DESCRIPTIONS = "minimal";
+    const minExt = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const resMin = JSON.parse(
+      textOf(await minExt.tools.get("get_resources")!.definition.execute("g2", {}, undefined, undefined, ctx)),
+    ) as {
+      resources: Array<{ id: string; cost?: unknown; latency?: unknown; quota: { status?: string; confidence: string } }>;
+      envelope?: unknown;
+    };
+    assert.equal(resMin.envelope, undefined);
+    assert.equal(resMin.resources[0]?.cost, undefined);
+    assert.equal(resMin.resources[0]?.latency, undefined);
+    assert.equal(resMin.resources[0]?.quota.confidence, "unknown");
   });
 });

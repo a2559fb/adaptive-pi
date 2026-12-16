@@ -183,14 +183,55 @@ export class ComputeRuntime {
   }
 
   listResources(): ComputeResource[] {
-    return this.#registry.list().map((resource) => ({
-      ...resource,
-      availability: {
-        ...resource.availability,
-        concurrencyLimit: this.budget.constraints.maxConcurrency,
-        availableSlots: Math.max(0, this.budget.constraints.maxConcurrency - this.budget.active),
-      },
-    }));
+    const envSnap = this.envelope?.snapshot();
+    return this.#registry.list().map((resource) => {
+      const projected: ComputeResource = {
+        ...resource,
+        availability: {
+          ...resource.availability,
+          concurrencyLimit: this.budget.constraints.maxConcurrency,
+          availableSlots: Math.max(0, this.budget.constraints.maxConcurrency - this.budget.active),
+        },
+      };
+      // Truthfully reflect active per-resource TaskEnvelope limits when quota isn't explicitly overridden.
+      const rLim = envSnap?.limits.resourceLimits?.[resource.id];
+      if (rLim && !projected.quota.simulated) {
+        const rUse = envSnap.byResource[resource.id];
+        if (rLim.maxNonCachedTokens !== undefined) {
+          const remaining = Math.max(0, rLim.maxNonCachedTokens - (rUse?.nonCachedTokens ?? 0));
+          const ratio = rLim.maxNonCachedTokens > 0 ? remaining / rLim.maxNonCachedTokens : 0;
+          projected.quota = {
+            type: "token",
+            remaining,
+            status: remaining <= 0 ? "exhausted" : ratio <= 0.25 ? "scarce" : "limited",
+            confidence: (rUse?.unknownTokenEvents ?? 0) > 0 ? "estimated" : "exact",
+          };
+        } else if (rLim.maxTotalTokens !== undefined) {
+          const remaining = Math.max(0, rLim.maxTotalTokens - (rUse?.totalTokens ?? 0));
+          const ratio = rLim.maxTotalTokens > 0 ? remaining / rLim.maxTotalTokens : 0;
+          projected.quota = {
+            type: "token",
+            remaining,
+            status: remaining <= 0 ? "exhausted" : ratio <= 0.25 ? "scarce" : "limited",
+            confidence: (rUse?.unknownTokenEvents ?? 0) > 0 ? "estimated" : "exact",
+          };
+        } else if (rLim.maxRequests !== undefined) {
+          const remaining = Math.max(0, rLim.maxRequests - (rUse?.requests ?? 0));
+          const ratio = rLim.maxRequests > 0 ? remaining / rLim.maxRequests : 0;
+          projected.quota = {
+            type: "request",
+            remaining,
+            status: remaining <= 0 ? "exhausted" : ratio <= 0.25 ? "scarce" : "limited",
+            confidence: "exact",
+          };
+        }
+      }
+      return projected;
+    });
+  }
+
+  recordResourceLatency(resourceId: string, durationMs: number | undefined): void {
+    this.#registry.recordLatency(resourceId, durationMs);
   }
 
   stats(): BudgetSnapshot {
@@ -486,12 +527,13 @@ export class ComputeRuntime {
     }
 
     const completed = result!;
-    this.#registry.recordSuccess(resource.id);
+    const endedAt = this.#now();
+    this.#registry.recordSuccess(resource.id, completed.usage.durationMs ?? Math.max(0, endedAt - startedAt));
     this.#onChildUsage?.(resource, completed.usage, "consult");
     this.#emitTrace({
       ...baseEvent,
       status: "completed",
-      endedAt: this.#now(),
+      endedAt,
       usage: completed.usage,
       metadata: configMetadata,
     });
@@ -711,7 +753,7 @@ export class ComputeRuntime {
         unresolvedIssues = [...unresolvedIssues, safeErrorMessage(failure)];
         if (classified) this.#registry.recordFailure(resource.id, classified);
       } else {
-        this.#registry.recordSuccess(resource.id);
+        this.#registry.recordSuccess(resource.id, effectiveUsage?.durationMs ?? Math.max(0, endedAt - startedAt));
       }
 
       if (effectiveUsage) {

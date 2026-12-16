@@ -33,12 +33,19 @@ export interface EventAggregateBucket {
   cancelled: number;
   rejected: number;
   unknownStatus: number;
+  providerFailureCount: number;
+  failureRate?: number;
+  reworkCount: number;
   knownUsageCount: number;
   missingUsageCount: number;
   incompleteUsageCount: number;
   totalTokensSum?: number;
+  nonCachedTokensSum?: number;
+  medianTotalTokens?: number;
+  medianNonCachedTokens?: number;
   costUsdSum?: number;
   medianDurationMs?: number;
+  p90DurationMs?: number;
   p95DurationMs?: number;
   smallSampleWarning: boolean;
   sampleRefs?: string[];
@@ -51,6 +58,8 @@ export interface EvaluationAggregateBucket {
   partial: number;
   fail: number;
   unknown: number;
+  passRate?: number;
+  reworkCount: number;
   smallSampleWarning: boolean;
   sampleRefs?: string[];
 }
@@ -109,6 +118,49 @@ export class MemoryAggregation {
 
   constructor(store: MemoryStore) {
     this.#store = store;
+  }
+
+  /**
+   * Read recent completed invocation latencies per resource_id from objective `event_index`
+   * so `ResourceRegistry` can expose truthful historical p50/p90 latency without a separate DB (v0.8, §11.2).
+   */
+  resourceLatencySamples(scope?: { projectId?: string; maxPerResource?: number }): Map<string, number[]> {
+    const maxPerResource = Math.max(1, Math.min(scope?.maxPerResource ?? 200, 500));
+    const conditions = [
+      "status = 'completed'",
+      "resource_id IS NOT NULL",
+      "duration_ms IS NOT NULL",
+      "duration_ms >= 0",
+      "type NOT LIKE 'memory_%'",
+      "type != 'evaluation'",
+      "type != 'workspace_guard_blocked'",
+    ];
+    const params: Array<string | number> = [];
+    if (scope?.projectId !== undefined) {
+      conditions.push("project_id = ?");
+      params.push(scope.projectId);
+    }
+    const rows = this.#store.db
+      .prepare(
+        `SELECT resource_id, duration_ms
+         FROM event_index
+         WHERE ${conditions.join(" AND ")}
+         ORDER BY started_at DESC`,
+      )
+      .all(...params) as Array<{ resource_id: string; duration_ms: number }>;
+
+    const out = new Map<string, number[]>();
+    for (const row of rows) {
+      let arr = out.get(row.resource_id);
+      if (!arr) {
+        arr = [];
+        out.set(row.resource_id, arr);
+      }
+      if (arr.length < maxPerResource) {
+        arr.push(row.duration_ms);
+      }
+    }
+    return out;
   }
 
   aggregate(query: MemoryAggregateQuery, access: MemoryAccessContext): MemoryAggregateResult {
@@ -185,7 +237,8 @@ export class MemoryAggregation {
     }
 
     const sql = `
-      SELECT span_id, trace_id, ${col} AS grp, status, duration_ms, total_tokens, cost_usd, usage_incomplete
+      SELECT span_id, trace_id, task_id, type, ${col} AS grp, status, failure_category,
+             duration_ms, input_tokens, output_tokens, cache_write_tokens, total_tokens, cost_usd, usage_incomplete
       FROM event_index
       WHERE ${conditions.join(" AND ")}
       ORDER BY started_at DESC
@@ -194,9 +247,15 @@ export class MemoryAggregation {
     const rows = this.#store.db.prepare(sql).all(...params) as Array<{
       span_id: string;
       trace_id: string;
+      task_id: string;
+      type: string;
       grp: string | null;
       status: string;
+      failure_category: string | null;
       duration_ms: number | null;
+      input_tokens: number | null;
+      output_tokens: number | null;
+      cache_write_tokens: number | null;
       total_tokens: number | null;
       cost_usd: number | null;
       usage_incomplete: number;
@@ -212,14 +271,20 @@ export class MemoryAggregation {
         cancelled: number;
         rejected: number;
         unknownStatus: number;
+        providerFailureCount: number;
         knownUsageCount: number;
         missingUsageCount: number;
         incompleteUsageCount: number;
         tokensSum: number;
         hasTokens: boolean;
+        tokenSamples: number[];
+        nonCachedSum: number;
+        hasNonCached: boolean;
+        nonCachedSamples: number[];
         costSum: number;
         hasCost: boolean;
         durations: number[];
+        taskOutcomes: Map<string, { attempts: number; hadFailure: boolean }>;
         sampleRefs: string[];
       }
     >();
@@ -229,24 +294,34 @@ export class MemoryAggregation {
 
     for (const row of rows) {
       const key = row.grp ?? "(unknown)";
-      const entry = grouped.get(key) ?? {
-        count: 0,
-        completed: 0,
-        failed: 0,
-        timeout: 0,
-        cancelled: 0,
-        rejected: 0,
-        unknownStatus: 0,
-        knownUsageCount: 0,
-        missingUsageCount: 0,
-        incompleteUsageCount: 0,
-        tokensSum: 0,
-        hasTokens: false,
-        costSum: 0,
-        hasCost: false,
-        durations: [],
-        sampleRefs: [],
-      };
+      let entry = grouped.get(key);
+      if (!entry) {
+        entry = {
+          count: 0,
+          completed: 0,
+          failed: 0,
+          timeout: 0,
+          cancelled: 0,
+          rejected: 0,
+          unknownStatus: 0,
+          providerFailureCount: 0,
+          knownUsageCount: 0,
+          missingUsageCount: 0,
+          incompleteUsageCount: 0,
+          tokensSum: 0,
+          hasTokens: false,
+          tokenSamples: [],
+          nonCachedSum: 0,
+          hasNonCached: false,
+          nonCachedSamples: [],
+          costSum: 0,
+          hasCost: false,
+          durations: [],
+          taskOutcomes: new Map(),
+          sampleRefs: [],
+        };
+        grouped.set(key, entry);
+      }
       entry.count += 1;
       if (row.status === "completed") entry.completed += 1;
       else if (row.status === "failed") entry.failed += 1;
@@ -258,6 +333,20 @@ export class MemoryAggregation {
         unknownCount += 1;
       }
 
+      if (row.failure_category !== null && row.failure_category.length > 0) {
+        entry.providerFailureCount += 1;
+      }
+
+      // Track objective rework: non-root compute/delegation attempts on the same task_id with at least one failure/timeout/cancel + retry.
+      if (row.type !== "root_inference" && row.type !== "evaluation" && row.type !== "workspace_guard_blocked") {
+        const taskStat = entry.taskOutcomes.get(row.task_id) ?? { attempts: 0, hadFailure: false };
+        taskStat.attempts += 1;
+        if (row.status === "failed" || row.status === "timeout" || row.status === "cancelled") {
+          taskStat.hadFailure = true;
+        }
+        entry.taskOutcomes.set(row.task_id, taskStat);
+      }
+
       if (row.usage_incomplete === 1) entry.incompleteUsageCount += 1;
       if (row.total_tokens === null) {
         entry.missingUsageCount += 1;
@@ -266,6 +355,13 @@ export class MemoryAggregation {
         entry.knownUsageCount += 1;
         entry.tokensSum += row.total_tokens;
         entry.hasTokens = true;
+        entry.tokenSamples.push(row.total_tokens);
+      }
+      if (row.input_tokens !== null && row.output_tokens !== null) {
+        const nc = row.input_tokens + row.output_tokens + (row.cache_write_tokens ?? 0);
+        entry.nonCachedSum += nc;
+        entry.hasNonCached = true;
+        entry.nonCachedSamples.push(nc);
       }
       if (row.cost_usd !== null) {
         entry.costSum += row.cost_usd;
@@ -277,7 +373,6 @@ export class MemoryAggregation {
       if (includeSampleRefs && entry.sampleRefs.length < 2) {
         entry.sampleRefs.push(`obs:span:${row.span_id}`);
       }
-      grouped.set(key, entry);
     }
 
     const buckets: EventAggregateBucket[] = [...grouped.entries()]
@@ -285,8 +380,18 @@ export class MemoryAggregation {
       .slice(0, limit)
       .map(([groupKey, g]) => {
         const sortedDurations = [...g.durations].sort((a, b) => a - b);
+        const sortedTokens = [...g.tokenSamples].sort((a, b) => a - b);
+        const sortedNonCached = [...g.nonCachedSamples].sort((a, b) => a - b);
         const medianDurationMs = percentile(sortedDurations, 0.5);
+        const p90DurationMs = percentile(sortedDurations, 0.9);
         const p95DurationMs = percentile(sortedDurations, 0.95);
+        const medianTotalTokens = percentile(sortedTokens, 0.5);
+        const medianNonCachedTokens = percentile(sortedNonCached, 0.5);
+        let reworkCount = 0;
+        for (const stat of g.taskOutcomes.values()) {
+          if (stat.hadFailure && stat.attempts >= 2) reworkCount += 1;
+        }
+        const failureRate = g.count > 0 ? Number(((g.failed + g.timeout) / g.count).toFixed(4)) : undefined;
         return {
           groupKey,
           count: g.count,
@@ -296,12 +401,19 @@ export class MemoryAggregation {
           cancelled: g.cancelled,
           rejected: g.rejected,
           unknownStatus: g.unknownStatus,
+          providerFailureCount: g.providerFailureCount,
+          ...(failureRate === undefined ? {} : { failureRate }),
+          reworkCount,
           knownUsageCount: g.knownUsageCount,
           missingUsageCount: g.missingUsageCount,
           incompleteUsageCount: g.incompleteUsageCount,
           ...(g.hasTokens ? { totalTokensSum: g.tokensSum } : {}),
+          ...(g.hasNonCached ? { nonCachedTokensSum: g.nonCachedSum } : {}),
+          ...(medianTotalTokens === undefined ? {} : { medianTotalTokens }),
+          ...(medianNonCachedTokens === undefined ? {} : { medianNonCachedTokens }),
           ...(g.hasCost ? { costUsdSum: Number(g.costSum.toFixed(6)) } : {}),
           ...(medianDurationMs === undefined ? {} : { medianDurationMs }),
+          ...(p90DurationMs === undefined ? {} : { p90DurationMs }),
           ...(p95DurationMs === undefined ? {} : { p95DurationMs }),
           smallSampleWarning: g.count < SMALL_SAMPLE_THRESHOLD,
           ...(includeSampleRefs ? { sampleRefs: g.sampleRefs } : {}),
@@ -364,7 +476,7 @@ export class MemoryAggregation {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const sql = `
-      SELECT id, ${col} AS grp, outcome
+      SELECT id, target_id, ${col} AS grp, outcome
       FROM evaluations
       ${where}
       ORDER BY observed_at DESC
@@ -372,26 +484,40 @@ export class MemoryAggregation {
 
     const rows = this.#store.db.prepare(sql).all(...params) as Array<{
       id: string;
+      target_id: string;
       grp: string | null;
       outcome: string;
     }>;
 
     const grouped = new Map<
       string,
-      { count: number; pass: number; partial: number; fail: number; unknown: number; sampleRefs: string[] }
+      {
+        count: number;
+        pass: number;
+        partial: number;
+        fail: number;
+        unknown: number;
+        targetOutcomes: Map<string, { attempts: number; hadNegative: boolean }>;
+        sampleRefs: string[];
+      }
     >();
     let unknownCount = 0;
 
     for (const row of rows) {
       const key = row.grp ?? "(unknown)";
-      const entry = grouped.get(key) ?? {
-        count: 0,
-        pass: 0,
-        partial: 0,
-        fail: 0,
-        unknown: 0,
-        sampleRefs: [],
-      };
+      let entry = grouped.get(key);
+      if (!entry) {
+        entry = {
+          count: 0,
+          pass: 0,
+          partial: 0,
+          fail: 0,
+          unknown: 0,
+          targetOutcomes: new Map(),
+          sampleRefs: [],
+        };
+        grouped.set(key, entry);
+      }
       entry.count += 1;
       if (row.outcome === "pass") entry.pass += 1;
       else if (row.outcome === "partial") entry.partial += 1;
@@ -400,25 +526,38 @@ export class MemoryAggregation {
         entry.unknown += 1;
         unknownCount += 1;
       }
+      const targetStat = entry.targetOutcomes.get(row.target_id) ?? { attempts: 0, hadNegative: false };
+      targetStat.attempts += 1;
+      if (row.outcome === "fail" || row.outcome === "partial") targetStat.hadNegative = true;
+      entry.targetOutcomes.set(row.target_id, targetStat);
       if (includeSampleRefs && entry.sampleRefs.length < 2) {
         entry.sampleRefs.push(`obs:eval:${row.id}`);
       }
-      grouped.set(key, entry);
     }
 
     const buckets: EvaluationAggregateBucket[] = [...grouped.entries()]
       .sort((a, b) => b[1].count - a[1].count)
       .slice(0, limit)
-      .map(([groupKey, g]) => ({
-        groupKey,
-        count: g.count,
-        pass: g.pass,
-        partial: g.partial,
-        fail: g.fail,
-        unknown: g.unknown,
-        smallSampleWarning: g.count < SMALL_SAMPLE_THRESHOLD,
-        ...(includeSampleRefs ? { sampleRefs: g.sampleRefs } : {}),
-      }));
+      .map(([groupKey, g]) => {
+        const decided = g.pass + g.partial + g.fail;
+        const passRate = decided > 0 ? Number((g.pass / decided).toFixed(4)) : undefined;
+        let reworkCount = 0;
+        for (const stat of g.targetOutcomes.values()) {
+          if (stat.hadNegative && stat.attempts >= 2) reworkCount += 1;
+        }
+        return {
+          groupKey,
+          count: g.count,
+          pass: g.pass,
+          partial: g.partial,
+          fail: g.fail,
+          unknown: g.unknown,
+          ...(passRate === undefined ? {} : { passRate }),
+          reworkCount,
+          smallSampleWarning: g.count < SMALL_SAMPLE_THRESHOLD,
+          ...(includeSampleRefs ? { sampleRefs: g.sampleRefs } : {}),
+        };
+      });
 
     return {
       dataset: "evaluations",

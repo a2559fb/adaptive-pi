@@ -842,4 +842,25 @@ describe("Phase 2 observable runtime, control, and experiment-driven fixes", () 
     const [done] = await runtime.wait([okAgent.agentId]);
     assert.equal(done?.status, "completed");
   });
+
+  it("tracks observed p50/p90 latency and preserves simulated latency overrides on ResourceRegistry (v0.8 §11.2)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-v08-lat-"));
+    tempDirs.push(dir);
+    const base = [resource("USTC/flash"), resource("Proxy/pro")];
+    base[1]!.latency = { p50Ms: 9000, p90Ms: 15000, sampleSize: 10, source: "configured", simulated: true };
+    const registry = new ResourceRegistry(base);
+    registry.hydrateLatencies(new Map([["USTC/flash", [400, 500, 600, 700, 1200]]]));
+    registry.recordLatency("USTC/flash", 800);
+    registry.recordLatency("Proxy/pro", 100);
+
+    const flash = registry.get("USTC/flash");
+    const pro = registry.get("Proxy/pro");
+    assert.equal(flash.latency?.sampleSize, 6);
+    assert.equal(flash.latency?.p50Ms, 600);
+    assert.equal(flash.latency?.p90Ms, 1200);
+    assert.equal(flash.latency?.source, "observed");
+    // Simulated experimental latency is preserved rather than silently overwritten.
+    assert.equal(pro.latency?.simulated, true);
+    assert.equal(pro.latency?.p50Ms, 9000);
+  });
 });

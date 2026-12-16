@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
@@ -13,10 +14,15 @@ import { MemoryRecall } from "./memory/recall.ts";
 import { MemoryRetrieval } from "./memory/retrieval.ts";
 import { MemoryStore } from "./memory/store.ts";
 import type { RuntimeConstraints } from "./resources/budget.ts";
-import { ResourceRegistry, resourceId } from "./resources/registry.ts";
+import {
+  applyResourceMetadataOverrides,
+  ResourceRegistry,
+  resourceId,
+  type ResourceMetadataOverride,
+} from "./resources/registry.ts";
 import { ComputeRuntime } from "./runtime/agent-manager.ts";
 import type { Effort } from "./runtime/executor.ts";
-import { TaskEnvelopeTracker } from "./runtime/task-envelope.ts";
+import { TaskEnvelopeTracker, type ResourceLimit } from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
 import { JsonlTraceRecorder } from "./telemetry/trace.ts";
@@ -80,6 +86,28 @@ function envAllowedResources(): string[] | undefined {
   return ids.length > 0 ? ids : undefined;
 }
 
+function parseJsonObjectEnv<T>(name: string): Record<string, T> | undefined {
+  const raw = process.env[name]?.trim();
+  if (!raw) return undefined;
+  let text = raw;
+  if (raw.startsWith("@")) {
+    try {
+      text = readFileSync(raw.slice(1), "utf8");
+    } catch (error) {
+      throw new RuntimeError("invalid_config", `${name} file could not be read: ${String(error)}`);
+    }
+  }
+  try {
+    const parsed = JSON.parse(text) as unknown;
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      throw new Error("expected JSON object");
+    }
+    return parsed as Record<string, T>;
+  } catch (error) {
+    throw new RuntimeError("invalid_config", `${name} must be a valid JSON object: ${String(error)}`);
+  }
+}
+
 function envelopeFromEnv(taskId: string): TaskEnvelopeTracker | undefined {
   const deadlineMs = envPositiveNumber("ADAPTIVE_PI_DEADLINE_MS");
   const maxTotalTokens = envPositiveNumber("ADAPTIVE_PI_MAX_TOTAL_TOKENS");
@@ -88,12 +116,14 @@ function envelopeFromEnv(taskId: string): TaskEnvelopeTracker | undefined {
   const maxRequestsRaw = process.env.ADAPTIVE_PI_ENVELOPE_MAX_REQUESTS;
   const maxRequests =
     maxRequestsRaw !== undefined && maxRequestsRaw !== "" ? envInteger("ADAPTIVE_PI_ENVELOPE_MAX_REQUESTS", 64, 1) : undefined;
+  const resourceLimits = parseJsonObjectEnv<ResourceLimit>("ADAPTIVE_PI_RESOURCE_LIMITS");
   if (
     deadlineMs === undefined &&
     maxTotalTokens === undefined &&
     maxNonCachedTokens === undefined &&
     maxCostUsd === undefined &&
-    maxRequests === undefined
+    maxRequests === undefined &&
+    resourceLimits === undefined
   ) {
     return undefined;
   }
@@ -107,6 +137,7 @@ function envelopeFromEnv(taskId: string): TaskEnvelopeTracker | undefined {
       ...(maxTotalTokens === undefined ? {} : { maxTotalTokens }),
       ...(maxNonCachedTokens === undefined ? {} : { maxNonCachedTokens }),
       ...(maxCostUsd === undefined ? {} : { maxCostUsd }),
+      ...(resourceLimits === undefined ? {} : { resourceLimits }),
     },
   });
 }
@@ -197,16 +228,22 @@ export default function (pi: ExtensionAPI): void {
       },
     });
 
-    const { executor, resources } = runtimeExecutorFromContext(ctx, {
+    const { executor, resources: rawResources } = runtimeExecutorFromContext(ctx, {
       allowedResources: envAllowedResources(),
       artifacts,
     });
+    const metadataOverrides = parseJsonObjectEnv<ResourceMetadataOverride>("ADAPTIVE_PI_RESOURCE_METADATA");
+    const resources = applyResourceMetadataOverrides(rawResources, metadataOverrides);
 
     const allowObservations = memoryMode !== "knowledge" && memoryMode !== "off";
     const envelope = envelopeFromEnv(sessionId);
+    const registry = new ResourceRegistry(resources);
+    if (allowObservations && features.compute.resourceDescriptions === "full") {
+      registry.hydrateLatencies(aggregation.resourceLatencySamples({ projectId }));
+    }
 
     const runtime = new ComputeRuntime({
-      registry: new ResourceRegistry(resources),
+      registry,
       executor,
       trace: new JsonlTraceRecorder(tracePath),
       constraints: constraintsFromEnv(),
@@ -340,7 +377,7 @@ export default function (pi: ExtensionAPI): void {
   };
 
   if (features.compute.enabled) {
-    registerAgentTools(pi, getRuntime, features.compute.exposure);
+    registerAgentTools(pi, getRuntime, features.compute.exposure, features.compute.resourceDescriptions);
   }
   registerMemoryTools(pi, memoryMode, getMemoryBundle);
 
@@ -451,6 +488,9 @@ export default function (pi: ExtensionAPI): void {
     const status = msg.stopReason === "error" ? "failed" : msg.stopReason === "aborted" ? "cancelled" : "completed";
     const resId = resourceId(msg.provider, msg.model);
     const usage = normalizeUsage(msg.usage, msg.durationMs);
+    if (status === "completed") {
+      current.runtime.recordResourceLatency(resId, usage.durationMs ?? msg.durationMs);
+    }
     current.runtime.envelope?.recordRequest(resId, "root");
     current.runtime.envelope?.recordUsage(resId, usage);
     if (!features.telemetry.enabled) return;

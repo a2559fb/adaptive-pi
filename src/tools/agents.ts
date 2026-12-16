@@ -1,6 +1,7 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import type { ComputeExposure } from "../config.ts";
+import type { ComputeExposure, ResourceDescriptionMode } from "../config.ts";
+import { stripToMinimalResource } from "../resources/registry.ts";
 import type { ComputeRuntime } from "../runtime/agent-manager.ts";
 import { getGitRepoInfo } from "../runtime/worktree.ts";
 import { stringEnum } from "./schema.ts";
@@ -19,8 +20,10 @@ export function registerAgentTools(
   pi: ExtensionAPI,
   getRuntime: (ctx: ExtensionContext) => ComputeRuntime,
   exposure: ComputeExposure = "full",
+  resourceDescriptions: ResourceDescriptionMode = "full",
 ): void {
   const compact = exposure === "compact";
+  const minimalDesc = resourceDescriptions === "minimal";
   const desc = (fullText: string, compactText: string): string => (compact ? compactText : fullText);
 
   pi.registerTool({
@@ -36,12 +39,21 @@ export function registerAgentTools(
       const resources = getRuntime(ctx).listResources();
       if (!params.verbose) return result(resources.map(({ id }) => ({ id })));
       return result(
-        resources.map((resource) => ({
-          id: resource.id,
-          provider: resource.provider,
-          model: resource.model,
-          capabilities: resource.capabilities,
-        })),
+        resources.map((raw) => {
+          const resource = minimalDesc ? stripToMinimalResource(raw) : raw;
+          return {
+            id: resource.id,
+            provider: resource.provider,
+            model: resource.model,
+            ...(resource.revision === undefined ? {} : { revision: resource.revision }),
+            capabilities: resource.capabilities,
+            ...(resource.supportedEfforts === undefined ? {} : { supportedEfforts: resource.supportedEfforts }),
+            ...(resource.toolCapabilities === undefined ? {} : { toolCapabilities: resource.toolCapabilities }),
+            ...(minimalDesc ? {} : { quota: resource.quota }),
+            ...(resource.cost === undefined ? {} : { cost: resource.cost }),
+            ...(resource.latency === undefined ? {} : { latency: resource.latency }),
+          };
+        }),
       );
     },
   });
@@ -50,17 +62,22 @@ export function registerAgentTools(
     name: "get_resources",
     label: "Get Resources",
     description: desc(
-      "Read resource availability, health, budget snapshot, and control state.",
-      "Read resource health, budget, control.",
+      "Read resource availability, health, quota, cost, latency, budget snapshot, and control state.",
+      "Read resource health, quota, budget, control.",
     ),
     promptSnippet: "Inspect resource availability, health, and budget",
     parameters: Type.Object({}),
     async execute(_toolCallId, _params, _signal, _onUpdate, ctx) {
       const runtime = getRuntime(ctx);
       const taskId = ctx.sessionManager.getSessionId();
+      const resources = runtime
+        .listResources()
+        .map((resource) => (minimalDesc ? stripToMinimalResource(resource) : resource));
+      const envelope = !minimalDesc && runtime.envelope ? runtime.envelope.snapshot() : undefined;
       return result({
-        resources: runtime.listResources(),
+        resources,
         budget: runtime.stats(),
+        ...(envelope === undefined ? {} : { envelope }),
         control: runtime.getControlState(taskId),
       });
     },

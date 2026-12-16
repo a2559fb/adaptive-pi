@@ -34,22 +34,52 @@ import { mergeUsage, nonCachedTokens, normalizeUsage, type UsageRecord } from ".
 
 const READONLY_TOOLS = ["read", "grep", "find", "ls"] as const;
 const WRITABLE_TOOLS = ["read", "grep", "find", "ls", "bash", "edit", "write"] as const;
+const CHILD_TOOL_CAPABILITIES = ["read", "grep", "find", "ls", "edit", "write"] as const;
+const ALL_EFFORTS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
+
+export function inferSupportedEfforts(model: Pick<Model<any>, "reasoning" | "thinkingLevelMap">): string[] {
+  if (!model.reasoning) return ["off"];
+  const map = model.thinkingLevelMap;
+  if (!map) return [...ALL_EFFORTS];
+  return ALL_EFFORTS.filter((level) => map[level] !== null);
+}
 
 export function modelsToResources(models: readonly Model<any>[]): ComputeResource[] {
-  return models.map((model) => ({
-    id: resourceId(model.provider, model.id),
-    provider: model.provider,
-    model: model.id,
-    harness: "pi",
-    capabilities: {
-      contextWindow: model.contextWindow,
-      maxOutputTokens: model.maxTokens,
-      modalities: [...model.input],
-      toolCalling: true,
-    },
-    availability: { state: "available" },
-    quota: { type: "subscription", confidence: "unknown" },
-  }));
+  return models.map((model) => {
+    const cost = model.cost;
+    const hasPricing =
+      cost !== undefined &&
+      (cost.input > 0 || cost.output > 0 || cost.cacheRead > 0 || cost.cacheWrite > 0);
+    return {
+      id: resourceId(model.provider, model.id),
+      provider: model.provider,
+      model: model.id,
+      supportedEfforts: inferSupportedEfforts(model),
+      harness: "pi",
+      capabilities: {
+        contextWindow: model.contextWindow,
+        maxOutputTokens: model.maxTokens,
+        modalities: [...model.input],
+        toolCalling: true,
+      },
+      toolCapabilities: [...CHILD_TOOL_CAPABILITIES],
+      availability: { state: "available" },
+      quota: { type: "subscription", status: "unknown", confidence: "unknown" },
+      cost: hasPricing
+        ? {
+            basis: "usd_per_1m_tokens",
+            estimated: false,
+            inputPer1MUsd: cost.input,
+            outputPer1MUsd: cost.output,
+            cacheReadPer1MUsd: cost.cacheRead,
+            cacheWritePer1MUsd: cost.cacheWrite,
+          }
+        : {
+            basis: "unknown",
+            estimated: true,
+          },
+    };
+  });
 }
 
 export class PiExecutor implements ComputeExecutor {

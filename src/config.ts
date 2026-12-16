@@ -2,14 +2,15 @@ import { RuntimeError } from "./errors.ts";
 import type { MemoryMode } from "./tools/memory.ts";
 
 export type ComputeExposure = "full" | "compact";
+export type ResourceDescriptionMode = "minimal" | "full";
 export type JournalMode = "off" | "refs" | "indexed";
 export type RecallDelivery = "system" | "message";
 
 /**
- * Decoupled internal feature configuration (v0.5.x / v0.6 Roadmap §6.3).
+ * Decoupled internal feature configuration (v0.5.x–v0.8 Roadmap §6.3, §11.2).
  * Preserves full backward compatibility with all existing ADAPTIVE_PI_* env vars while
- * allowing telemetry, compute exposure, memory modes, recall, journal, and prompts
- * to be toggled independently for clean Harness Tax ablation (Round 012 H0–H5).
+ * allowing telemetry, compute exposure, resource descriptions, memory modes, recall,
+ * journal, and prompts to be toggled independently for clean ablations.
  */
 export interface FeatureConfiguration {
   telemetry: {
@@ -19,6 +20,7 @@ export interface FeatureConfiguration {
   compute: {
     enabled: boolean;
     exposure: ComputeExposure;
+    resourceDescriptions: ResourceDescriptionMode;
   };
   memory: {
     enabled: boolean;
@@ -80,6 +82,11 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
     throw new RuntimeError("invalid_config", "ADAPTIVE_PI_RECALL_DELIVERY must be 'system' or 'message'");
   }
 
+  const resDescRaw = (env.ADAPTIVE_PI_RESOURCE_DESCRIPTIONS ?? "full").trim() as ResourceDescriptionMode;
+  if (resDescRaw !== "minimal" && resDescRaw !== "full") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_RESOURCE_DESCRIPTIONS must be 'minimal' or 'full'");
+  }
+
   const memoryEnabled = memoryRaw !== "off";
   return {
     telemetry: {
@@ -89,6 +96,7 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
     compute: {
       enabled: computeRaw !== "off",
       exposure: computeRaw === "compact" ? "compact" : "full",
+      resourceDescriptions: resDescRaw,
     },
     memory: {
       enabled: memoryEnabled,

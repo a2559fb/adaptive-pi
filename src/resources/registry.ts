@@ -8,12 +8,33 @@ export interface ResourceFailureInfo {
   consecutiveFailures: number;
 }
 
+export interface ResourceLatencyInfo {
+  p50Ms?: number;
+  p90Ms?: number;
+  sampleSize: number;
+  source?: "observed" | "configured";
+  simulated?: boolean;
+}
+
+export interface ResourceCostInfo {
+  basis: string;
+  estimated: boolean;
+  simulated?: boolean;
+  inputPer1MUsd?: number;
+  outputPer1MUsd?: number;
+  cacheReadPer1MUsd?: number;
+  cacheWritePer1MUsd?: number;
+}
+
+export type ResourceQuotaStatus = "abundant" | "limited" | "scarce" | "exhausted" | "unknown";
+
 export interface ComputeResource {
   id: string;
   provider: string;
   model: string;
   revision?: string;
   effort?: string;
+  supportedEfforts?: string[];
   harness: string;
   capabilities: {
     contextWindow: number;
@@ -21,6 +42,7 @@ export interface ComputeResource {
     modalities: string[];
     toolCalling: boolean;
   };
+  toolCapabilities?: string[];
   availability: {
     state: "available" | "degraded" | "offline";
     concurrencyLimit?: number;
@@ -29,9 +51,24 @@ export interface ComputeResource {
   };
   quota: {
     type: "token" | "request" | "subscription";
+    status?: ResourceQuotaStatus;
     remaining?: number;
     confidence: "exact" | "estimated" | "unknown";
+    simulated?: boolean;
   };
+  latency?: ResourceLatencyInfo;
+  cost?: ResourceCostInfo;
+  notes?: string;
+}
+
+export interface ResourceMetadataOverride {
+  revision?: string;
+  supportedEfforts?: string[];
+  toolCapabilities?: string[];
+  quota?: Partial<ComputeResource["quota"]>;
+  latency?: ResourceLatencyInfo;
+  cost?: ResourceCostInfo;
+  notes?: string;
 }
 
 export interface ResourceRegistryOptions {
@@ -65,9 +102,55 @@ export function filterResourcesByAllowlist(
   return resources.filter((resource) => allowed.has(resource.id)).map((r) => structuredClone(r));
 }
 
+const MAX_LATENCY_SAMPLES = 200;
+
+function latencyPercentile(sorted: readonly number[], p: number): number | undefined {
+  if (sorted.length === 0) return undefined;
+  const idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * p) - 1));
+  return sorted[idx];
+}
+
+export function applyResourceMetadataOverrides(
+  resources: readonly ComputeResource[],
+  overrides: Readonly<Record<string, ResourceMetadataOverride>> | undefined,
+): ComputeResource[] {
+  if (!overrides) return resources.map((r) => structuredClone(r));
+  return resources.map((resource) => {
+    const copy = structuredClone(resource);
+    const patch = overrides[resource.id];
+    if (!patch) return copy;
+    if (patch.revision !== undefined) copy.revision = patch.revision;
+    if (patch.supportedEfforts !== undefined) copy.supportedEfforts = [...patch.supportedEfforts];
+    if (patch.toolCapabilities !== undefined) copy.toolCapabilities = [...patch.toolCapabilities];
+    if (patch.quota !== undefined) {
+      copy.quota = { ...copy.quota, ...patch.quota };
+    }
+    if (patch.latency !== undefined) {
+      copy.latency = { ...patch.latency };
+    }
+    if (patch.cost !== undefined) {
+      copy.cost = { ...patch.cost };
+    }
+    if (patch.notes !== undefined) copy.notes = patch.notes;
+    return copy;
+  });
+}
+
+export function stripToMinimalResource(resource: ComputeResource): ComputeResource {
+  const copy = structuredClone(resource);
+  delete copy.supportedEfforts;
+  delete copy.toolCapabilities;
+  delete copy.latency;
+  delete copy.cost;
+  delete copy.notes;
+  copy.quota = { type: copy.quota.type, confidence: "unknown" };
+  return copy;
+}
+
 export class ResourceRegistry {
   readonly #resources = new Map<string, ComputeResource>();
   readonly #health = new Map<string, HealthState>();
+  readonly #latencySamples = new Map<string, number[]>();
   readonly #now: () => number;
   readonly #degradedCooldownMs: number;
   readonly #degradeThreshold: number;
@@ -120,7 +203,30 @@ export class ResourceRegistry {
     }
   }
 
-  recordSuccess(id: string): void {
+  recordLatency(id: string, durationMs: number | undefined): void {
+    if (durationMs === undefined || !Number.isFinite(durationMs) || durationMs < 0) return;
+    if (!this.#resources.has(id)) return;
+    let list = this.#latencySamples.get(id);
+    if (!list) {
+      list = [];
+      this.#latencySamples.set(id, list);
+    }
+    list.push(Math.round(durationMs));
+    if (list.length > MAX_LATENCY_SAMPLES) {
+      list.splice(0, list.length - MAX_LATENCY_SAMPLES);
+    }
+  }
+
+  hydrateLatencies(samplesByResource: ReadonlyMap<string, readonly number[]>): void {
+    for (const [id, samples] of samplesByResource) {
+      if (!this.#resources.has(id)) continue;
+      for (const sample of samples) {
+        this.recordLatency(id, sample);
+      }
+    }
+  }
+
+  recordSuccess(id: string, durationMs?: number): void {
     const resource = this.#resources.get(id);
     const health = this.#health.get(id);
     if (!resource || !health) return;
@@ -129,6 +235,9 @@ export class ResourceRegistry {
     health.recoveredAt = this.#now();
     if (!health.manualOffline) {
       resource.availability.state = "available";
+    }
+    if (durationMs !== undefined) {
+      this.recordLatency(id, durationMs);
     }
   }
 
@@ -158,21 +267,36 @@ export class ResourceRegistry {
   #project(resource: ComputeResource): ComputeResource {
     const copy = structuredClone(resource);
     const health = this.#health.get(resource.id);
-    if (!health) return copy;
-
-    if (!health.manualOffline && health.lastFailure) {
-      const elapsed = this.#now() - health.lastFailure.observedAt;
-      const transient =
-        health.lastFailure.category !== "auth_error" && health.lastFailure.category !== "protocol_error";
-      if (transient && elapsed >= this.#degradedCooldownMs && copy.availability.state !== "available") {
-        // Cooldown expired: allow probe request while still exposing the recent failure info.
-        copy.availability.state = "degraded";
-        if (elapsed >= this.#degradedCooldownMs * 2) {
-          copy.availability.state = "available";
+    if (health) {
+      if (!health.manualOffline && health.lastFailure) {
+        const elapsed = this.#now() - health.lastFailure.observedAt;
+        const transient =
+          health.lastFailure.category !== "auth_error" && health.lastFailure.category !== "protocol_error";
+        if (transient && elapsed >= this.#degradedCooldownMs && copy.availability.state !== "available") {
+          // Cooldown expired: allow probe request while still exposing the recent failure info.
+          copy.availability.state = "degraded";
+          if (elapsed >= this.#degradedCooldownMs * 2) {
+            copy.availability.state = "available";
+          }
         }
+        copy.availability.recentFailure = { ...health.lastFailure };
       }
-      copy.availability.recentFailure = { ...health.lastFailure };
     }
+
+    // Project real observed latency (p50/p90/sampleSize) unless an explicit simulated latency was configured.
+    const samples = this.#latencySamples.get(resource.id);
+    if (!copy.latency?.simulated && samples && samples.length > 0) {
+      const sorted = [...samples].sort((a, b) => a - b);
+      const p50Ms = latencyPercentile(sorted, 0.5);
+      const p90Ms = latencyPercentile(sorted, 0.9);
+      copy.latency = {
+        ...(p50Ms === undefined ? {} : { p50Ms }),
+        ...(p90Ms === undefined ? {} : { p90Ms }),
+        sampleSize: sorted.length,
+        source: "observed",
+      };
+    }
+
     return copy;
   }
 }
