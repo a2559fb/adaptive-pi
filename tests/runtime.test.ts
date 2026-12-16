@@ -27,10 +27,11 @@ afterEach(() => {
 });
 
 function resource(id = "demo/flash", state: ComputeResource["availability"]["state"] = "available"): ComputeResource {
+  const [provider = "demo", model = "flash"] = id.split("/");
   return {
     id,
-    provider: "demo",
-    model: "flash",
+    provider,
+    model,
     harness: "pi",
     capabilities: { contextWindow: 32_000, maxOutputTokens: 2_000, modalities: ["text"], toolCalling: true },
     availability: { state },
@@ -764,5 +765,81 @@ describe("Phase 2 observable runtime, control, and experiment-driven fixes", () 
     assert.equal(timedEnvelope.capTimeoutMs(500), 100);
     clock += 120;
     assert.throws(() => timedEnvelope.capTimeoutMs(500), TimeoutError);
+  });
+
+  it("enforces allowedProviders on ContextPack and ArtifactRef across spawn_agent and handoff (v0.7 §10.2)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-xprov-"));
+    tempDirs.push(dir);
+    const artifacts = new ArtifactStore(join(dir, "artifacts"));
+    const { pack } = artifacts.saveContextPack({
+      repositoryRevision: "abc123",
+      relevantFiles: [{ path: "secret.py" }],
+      relevantSymbols: [],
+      findings: [{ claim: "Proprietary logic", evidenceRefs: ["file:secret.py"] }],
+      constraints: [],
+      hypotheses: [],
+      unknowns: [],
+      omittedAreas: [],
+      allowedProviders: ["Proxy"],
+    });
+    const restrictedArtifact = artifacts.writeTextArtifact({
+      id: "art-proxy-only",
+      kind: "report",
+      filename: "restricted.txt",
+      content: "proxy-only notes",
+      allowedProviders: ["Proxy"],
+    });
+
+    const runtime = new ComputeRuntime({
+      registry: new ResourceRegistry([resource("USTC/flash"), resource("Proxy/pro")]),
+      executor: {
+        async consult() {
+          throw new Error("unused");
+        },
+        async spawn({ resource: res }) {
+          return { sessionId: "s", summary: `ok ${res.id}`, artifacts: [], evidence: [], unresolvedIssues: [], usage: usage(10) };
+        },
+      },
+      trace: new JsonlTraceRecorder(join(dir, "trace.jsonl")),
+      artifacts,
+    });
+
+    // Disallowed provider USTC is blocked on spawn (contextPackId AND artifactRefs) AND handoff!
+    assert.throws(
+      () => runtime.spawn({ resourceId: "USTC/flash", objective: "read", context: { contextPackId: pack.id } }),
+      PermissionError,
+    );
+    assert.throws(
+      () => runtime.spawn({ resourceId: "USTC/flash", objective: "read", context: { artifactRefs: [restrictedArtifact.id] } }),
+      PermissionError,
+    );
+    runtime.control.initializeController("task-xprov", "Proxy/pro");
+    await assert.rejects(
+      runtime.handoff({
+        taskId: "task-xprov",
+        targetResourceId: "USTC/flash",
+        objective: "leak pack",
+        contextPackId: pack.id,
+      }),
+      PermissionError,
+    );
+    await assert.rejects(
+      runtime.handoff({
+        taskId: "task-xprov",
+        targetResourceId: "USTC/flash",
+        objective: "leak art",
+        artifactRefs: [restrictedArtifact.id],
+      }),
+      PermissionError,
+    );
+
+    // Authorized provider Proxy succeeds cleanly.
+    const okAgent = runtime.spawn({
+      resourceId: "Proxy/pro",
+      objective: "allowed",
+      context: { contextPackId: pack.id, artifactRefs: [restrictedArtifact.id] },
+    });
+    const [done] = await runtime.wait([okAgent.agentId]);
+    assert.equal(done?.status, "completed");
   });
 });

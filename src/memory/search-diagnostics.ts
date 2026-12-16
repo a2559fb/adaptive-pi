@@ -13,6 +13,7 @@ export interface SearchDiagnostics {
   returnedCount: number;
   newResultCount: number;
   repeatedQuery?: boolean;
+  consecutiveNoMatchCount?: number;
   truncated: boolean;
   searchStatus: SearchStatus;
 }
@@ -20,12 +21,14 @@ export interface SearchDiagnostics {
 interface CachedSearchValue {
   hits: MemorySearchHit[];
   truncated: boolean;
+  revalidateAt?: number;
 }
 
 interface SessionScopeTracker {
   revision: string;
   seenQueryHashes: Set<string>;
   seenHitIds: Set<string>;
+  consecutiveNoMatch: number;
 }
 
 function scopeKeyOf(access: MemoryAccessContext): string {
@@ -75,12 +78,16 @@ export class SearchDiagnosticsTracker {
     const key = this.#cacheKey(query, access, indexRevision);
     const hit = this.#cache.get(key);
     if (!hit) return undefined;
-    // Validity check (Roadmap §8.4): never serve expired records from cache when clock advances.
-    if (!query.includeExpired && hit.hits.some((h) => h.validUntil !== undefined && h.validUntil <= now)) {
+    // Validity check (Roadmap §8.4, §9.2): invalidate once clock reaches next expiration or future activation.
+    if (!query.includeExpired && hit.revalidateAt !== undefined && now >= hit.revalidateAt) {
       this.#cache.delete(key);
       return undefined;
     }
-    return { hits: structuredClone(hit.hits), truncated: hit.truncated };
+    return {
+      hits: structuredClone(hit.hits),
+      truncated: hit.truncated,
+      ...(hit.revalidateAt === undefined ? {} : { revalidateAt: hit.revalidateAt }),
+    };
   }
 
   setCached(
@@ -94,7 +101,11 @@ export class SearchDiagnosticsTracker {
       const oldest = this.#cache.keys().next().value;
       if (oldest !== undefined) this.#cache.delete(oldest);
     }
-    this.#cache.set(key, { hits: structuredClone(value.hits), truncated: value.truncated });
+    this.#cache.set(key, {
+      hits: structuredClone(value.hits),
+      truncated: value.truncated,
+      ...(value.revalidateAt === undefined ? {} : { revalidateAt: value.revalidateAt }),
+    });
   }
 
   recordAndDiagnose(
@@ -111,6 +122,7 @@ export class SearchDiagnosticsTracker {
         revision: indexRevision,
         seenQueryHashes: new Set<string>(),
         seenHitIds: new Set<string>(),
+        consecutiveNoMatch: 0,
       };
       this.#sessions.set(sessionScopeKey, tracker);
     }
@@ -127,11 +139,18 @@ export class SearchDiagnosticsTracker {
       }
     }
 
+    if (hits.length === 0) {
+      tracker.consecutiveNoMatch += 1;
+    } else {
+      tracker.consecutiveNoMatch = 0;
+    }
+
     return {
       indexRevision,
       returnedCount: hits.length,
       newResultCount,
       ...(repeatedQuery ? { repeatedQuery: true } : {}),
+      ...(tracker.consecutiveNoMatch > 0 ? { consecutiveNoMatchCount: tracker.consecutiveNoMatch } : {}),
       truncated,
       searchStatus: hits.length > 0 ? "matched" : "no_match",
     };

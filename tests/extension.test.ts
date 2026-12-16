@@ -19,6 +19,7 @@ afterEach(() => {
   delete process.env.ADAPTIVE_PI_MEMORY_DB;
   delete process.env.ADAPTIVE_PI_MEMORY_MODE;
   delete process.env.ADAPTIVE_PI_MEMORY_ARCHIVAL;
+  delete process.env.ADAPTIVE_PI_RECALL_DELIVERY;
   delete process.env.ADAPTIVE_PI_COMPUTE_MODE;
   delete process.env.ADAPTIVE_PI_TELEMETRY_MODE;
   delete process.env.ADAPTIVE_PI_TELEMETRY_INDEX;
@@ -574,8 +575,20 @@ describe("Pi extension", () => {
     const s2Res = (await beforeStart(
       { type: "before_agent_start", systemPrompt: "BASE", prompt: "Implement new Gateway module using latest gw.v2 protocol", messageType: "user" },
       makeCtx("sess-2"),
-    )) as { systemPrompt?: string } | undefined;
+    )) as { systemPrompt?: string; message?: { customType: string; content: string } } | undefined;
     assert.equal(s2Res?.systemPrompt?.includes("GW_KEY_BETA"), true);
-    assert.match(s2Res?.systemPrompt ?? "", /source=user, status=reported, evidence=journal:/);
+    assert.match(s2Res?.systemPrompt ?? "", /source=user, status=reported,.*evidence=journal:/);
+
+    // v0.7 ADAPTIVE_PI_RECALL_DELIVERY=message isolates recalled history out of systemPrompt into a CustomMessage.
+    process.env.ADAPTIVE_PI_RECALL_DELIVERY = "message";
+    const msgExt = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const msgBeforeStart = msgExt.handlers.get("before_agent_start")![0]!;
+    const s3Res = (await msgBeforeStart(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Verify gw.v2 protocol contract", messageType: "user" },
+      makeCtx("sess-3"),
+    )) as { systemPrompt?: string; message?: { customType: string; content: string } } | undefined;
+    assert.equal(s3Res?.systemPrompt?.includes("GW_KEY_BETA"), false);
+    assert.equal(s3Res?.message?.customType, "adaptive-pi-memory-recall");
+    assert.equal(s3Res?.message?.content.includes("GW_KEY_BETA"), true);
   });
 });

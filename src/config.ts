@@ -3,6 +3,7 @@ import type { MemoryMode } from "./tools/memory.ts";
 
 export type ComputeExposure = "full" | "compact";
 export type JournalMode = "off" | "refs" | "indexed";
+export type RecallDelivery = "system" | "message";
 
 /**
  * Decoupled internal feature configuration (v0.5.x / v0.6 Roadmap §6.3).
@@ -23,6 +24,7 @@ export interface FeatureConfiguration {
     enabled: boolean;
     mode: MemoryMode;
     recall: boolean;
+    recallDelivery: RecallDelivery;
     journal: JournalMode;
   };
   prompt: {
@@ -73,6 +75,11 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
     throw new RuntimeError("invalid_config", "ADAPTIVE_PI_MEMORY_ARCHIVAL must be 'off' or 'hint'");
   }
 
+  const recallDeliveryRaw = (env.ADAPTIVE_PI_RECALL_DELIVERY ?? "system").trim() as RecallDelivery;
+  if (recallDeliveryRaw !== "system" && recallDeliveryRaw !== "message") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_RECALL_DELIVERY must be 'system' or 'message'");
+  }
+
   const memoryEnabled = memoryRaw !== "off";
   return {
     telemetry: {
@@ -87,6 +94,7 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
       enabled: memoryEnabled,
       mode: memoryRaw,
       recall: memoryRaw === "auto_recall",
+      recallDelivery: recallDeliveryRaw,
       journal: journalRaw,
     },
     prompt: {

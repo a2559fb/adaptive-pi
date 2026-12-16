@@ -2,8 +2,10 @@ import { RuntimeError } from "../errors.ts";
 import {
   assertCanReadRecord,
   canReadRecord,
+  isWithinApplicabilityWindow,
   type EpistemicStatus,
   type MemoryAccessContext,
+  type MemoryApplicability,
   type MemoryKind,
   type MemoryLink,
   type MemoryRecord,
@@ -43,6 +45,7 @@ export interface MemorySearchHit {
   epistemicStatus: EpistemicStatus;
   status: MemoryRecordStatus;
   scope: MemoryScope;
+  applicability?: MemoryApplicability;
   evidenceRefs: string[];
   createdAt: number;
   validUntil?: number;
@@ -183,10 +186,22 @@ export class MemoryRetrieval {
     }
 
     const rawHits: MemorySearchHit[] = [];
+    let revalidateAt: number | undefined;
+    const noteBoundary = (ts: number | undefined): void => {
+      if (ts !== undefined && ts > now) {
+        revalidateAt = revalidateAt === undefined ? ts : Math.min(revalidateAt, ts);
+      }
+    };
     for (const id of ids) {
       const record = this.#store.getByIdUnsafe(id);
       if (!record) continue;
       if (!canReadRecord(access, record)) continue;
+      if (!query.includeExpired && !isWithinApplicabilityWindow(record.applicability, now)) {
+        noteBoundary(record.applicability?.effectiveFrom);
+        continue;
+      }
+      noteBoundary(record.validUntil);
+      noteBoundary(record.applicability?.effectiveUntil);
       rawHits.push({
         id: record.id,
         kind: record.kind,
@@ -195,6 +210,7 @@ export class MemoryRetrieval {
         epistemicStatus: record.epistemicStatus,
         status: record.status,
         scope: record.scope,
+        ...(record.applicability === undefined ? {} : { applicability: record.applicability }),
         evidenceRefs: record.evidenceRefs,
         createdAt: record.createdAt,
         ...(record.validUntil === undefined ? {} : { validUntil: record.validUntil }),
@@ -221,7 +237,11 @@ export class MemoryRetrieval {
 
     const truncated = orderedHits.length > limit;
     const hits = orderedHits.slice(0, limit);
-    this.#diagnostics.setCached(query, access, indexRevision, { hits, truncated });
+    this.#diagnostics.setCached(query, access, indexRevision, {
+      hits,
+      truncated,
+      ...(revalidateAt === undefined ? {} : { revalidateAt }),
+    });
     const diagnostics = recordDiag
       ? this.#diagnostics.recordAndDiagnose(query, access, indexRevision, hits, truncated)
       : {

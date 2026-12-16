@@ -483,8 +483,8 @@ describe("Memory Aggregation and bounded M4 auto-recall", () => {
     const wide = recall.recall(prompt, modelAccess(), { maxItems: 6, maxChars: 3000 });
     assert.equal(wide.recordIds.includes(modelPoison.id), true);
     assert.equal(wide.items.filter((h) => h.source.type === "external").length, 1);
-    assert.match(wide.formatted, /source=model, status=hypothesis, evidence=none/);
-    assert.match(wide.formatted, /source=external, status=unknown, evidence=none/);
+    assert.match(wide.formatted, /source=model, status=hypothesis, captured=.*, evidence=none/);
+    assert.match(wide.formatted, /source=external, status=unknown, captured=.*, evidence=none/);
   });
 });
 
@@ -618,5 +618,62 @@ describe("v0.6 Session Journal, SQLite Migration, and Search Diagnostics", () =>
     const fourth = retrieval.search({ query: "UniqueAlphaRule" }, modelAccess());
     assert.equal(fourth.totalReturned, 1);
     assert.equal(fourth.hits[0]?.id, r2.id);
+
+    // v0.7 consecutiveNoMatchCount tracks paraphrased repeated empty searches on unchanged indexRevision.
+    const miss1 = retrieval.search({ query: "NoMatchPhraseOne" }, modelAccess());
+    const miss2 = retrieval.search({ query: "NoMatchPhraseTwo" }, modelAccess());
+    assert.equal(miss1.diagnostics.consecutiveNoMatchCount, 1);
+    assert.equal(miss2.diagnostics.consecutiveNoMatchCount, 2);
+    const matchedAgain = retrieval.search({ query: "UniqueAlphaRule" }, modelAccess());
+    assert.equal(matchedAgain.diagnostics.consecutiveNoMatchCount, undefined);
+  });
+
+  it("enforces v0.7 temporal applicability windows and preserves unresolved conflicting decisions independently", () => {
+    let clock = 100_000;
+    const { store, retrieval, recall } = createEnv("proj-alpha", () => clock);
+
+    // Future-dated record (not yet effective) & past-expired applicability record
+    const future = store.write(
+      {
+        kind: "semantic",
+        content: "FutureRule2099 applies only after effectiveFrom",
+        applicability: { effectiveFrom: 200_000, repositoryRevision: "rev-future" },
+      },
+      userAccess(),
+    );
+    const activeConflictA = store.write(
+      {
+        kind: "semantic",
+        content: "ConflictTopicAlpha decision A: prefer gzip compression for RPC payloads",
+        evidenceRefs: ["adr:101"],
+        applicability: { effectiveFrom: 50_000, effectiveUntil: 150_000, repositoryRevision: "rev-a" },
+      },
+      userAccess(),
+    );
+    const activeConflictB = store.write(
+      {
+        kind: "semantic",
+        content: "ConflictTopicAlpha decision B: prefer zstd compression for RPC payloads",
+        evidenceRefs: ["adr:102"],
+        applicability: { effectiveFrom: 50_000, effectiveUntil: 150_000, repositoryRevision: "rev-b" },
+      },
+      userAccess(),
+    );
+
+    // Before effectiveFrom, future record is excluded; both unresolved conflicts remain visible together!
+    assert.equal(retrieval.search({ query: "FutureRule2099" }, modelAccess()).totalReturned, 0);
+    const conflictHits = retrieval.search({ query: "ConflictTopicAlpha" }, modelAccess());
+    assert.equal(conflictHits.totalReturned, 2);
+    assert.deepEqual(new Set(conflictHits.hits.map((h) => h.id)), new Set([activeConflictA.id, activeConflictB.id]));
+
+    // Recall renders captured date & repositoryRevision provenance cleanly.
+    const rec = recall.recall("ConflictTopicAlpha compression", modelAccess(), { maxItems: 3, maxChars: 1500 });
+    assert.match(rec.formatted, /captured=1970-01-01/);
+    assert.match(rec.formatted, /rev=rev-[ab]/);
+
+    // Once clock advances past effectiveUntil (150_000) and past future's effectiveFrom (200_000):
+    clock = 210_000;
+    assert.equal(retrieval.search({ query: "ConflictTopicAlpha" }, modelAccess()).totalReturned, 0);
+    assert.equal(retrieval.search({ query: "FutureRule2099" }, modelAccess()).hits[0]?.id, future.id);
   });
 });

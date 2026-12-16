@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { formatContextPackBrief, type ArtifactStore } from "../context/context-pack.ts";
+import { formatContextPackBrief, isProviderAllowed, type ArtifactStore } from "../context/context-pack.ts";
 import {
   AgentNotFoundError,
   CancelledError,
@@ -283,6 +283,25 @@ export class ComputeRuntime {
     const targetResource = this.#resolveResource(request.targetResourceId);
     // Handoff shares the active global TaskEnvelope and never resets budget or deadline (§5.4).
     this.envelope?.assertWithinLimits(targetResource.id, "root");
+    // Unified cross-provider access control on handoff contextPack & artifactRefs (v0.7, §10.2).
+    if (request.contextPackId) {
+      const pack = this.artifacts?.getContextPack(request.contextPackId);
+      if (pack && !isProviderAllowed(pack.allowedProviders, targetResource.provider)) {
+        throw new PermissionError(
+          `ContextPack '${request.contextPackId}' cannot be transferred to provider '${targetResource.provider}'`,
+        );
+      }
+    }
+    if (request.artifactRefs && request.artifactRefs.length > 0) {
+      for (const refId of request.artifactRefs) {
+        const art = this.artifacts?.getArtifact(refId);
+        if (art && !isProviderAllowed(art.allowedProviders, targetResource.provider)) {
+          throw new PermissionError(
+            `Artifact '${refId}' cannot be transferred to provider '${targetResource.provider}'`,
+          );
+        }
+      }
+    }
     const startedAt = this.#now();
     const traceId = randomUUID();
     const spanId = randomUUID();
@@ -852,6 +871,11 @@ export class ComputeRuntime {
       if (!pack) {
         throw new RuntimeError("context_pack_not_found", `Unknown contextPackId: ${context.contextPackId}`);
       }
+      if (!isProviderAllowed(pack.allowedProviders, targetResource.provider)) {
+        throw new PermissionError(
+          `ContextPack '${context.contextPackId}' is outside provider allowlist for ${targetResource.id}`,
+        );
+      }
       sections.push(formatContextPackBrief(pack));
     }
 
@@ -862,6 +886,11 @@ export class ComputeRuntime {
     if (context.artifactRefs && context.artifactRefs.length > 0) {
       const lines = context.artifactRefs.map((refId) => {
         const artifact = this.artifacts?.getArtifact(refId);
+        if (artifact && !isProviderAllowed(artifact.allowedProviders, targetResource.provider)) {
+          throw new PermissionError(
+            `Artifact '${refId}' is outside provider allowlist for ${targetResource.id}`,
+          );
+        }
         return artifact ? `- ${artifact.id} (${artifact.kind}): ${artifact.path}` : `- ${refId}`;
       });
       sections.push(`Artifact references:\n${lines.join("\n")}`);

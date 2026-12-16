@@ -366,6 +366,9 @@ export default function (pi: ExtensionAPI): void {
     // Eagerly initialize session state so passive background telemetry is identical across H1–H5 & M0–M4.
     const current = getState(ctx);
     const sections: string[] = [];
+    let recalledDataMessage:
+      | { customType: string; content: string; display: boolean; details?: unknown }
+      | undefined;
     if (features.prompt.capabilityDescription) {
       sections.push(DEFAULT_ADDITIVE_PROMPT);
       if (features.prompt.archivalHint) {
@@ -396,11 +399,21 @@ export default function (pi: ExtensionAPI): void {
           itemCount: recalled.items.length,
           charCount: recalled.charCount,
           recordIds: recalled.recordIds,
+          delivery: features.memory.recallDelivery,
           sessionId: current.sessionId,
         },
       });
       if (recalled.formatted.length > 0) {
-        sections.push(recalled.formatted);
+        if (features.memory.recallDelivery === "message") {
+          recalledDataMessage = {
+            customType: "adaptive-pi-memory-recall",
+            content: recalled.formatted,
+            display: false,
+            details: { recordIds: recalled.recordIds, charCount: recalled.charCount },
+          };
+        } else {
+          sections.push(recalled.formatted);
+        }
       }
     }
 
@@ -409,9 +422,10 @@ export default function (pi: ExtensionAPI): void {
       current.journalCapture.captureUserPrompt(journalContextFor(current, ctx.cwd), event.prompt);
     }
 
-    if (sections.length === 0) return;
+    if (sections.length === 0 && !recalledDataMessage) return;
     return {
-      systemPrompt: `${event.systemPrompt}\n\n${sections.join("\n\n")}`,
+      ...(sections.length > 0 ? { systemPrompt: `${event.systemPrompt}\n\n${sections.join("\n\n")}` } : {}),
+      ...(recalledDataMessage ? { message: recalledDataMessage } : {}),
     };
   });
 

@@ -19,6 +19,22 @@ export interface MemoryScope {
   allowedProviders?: string[];
 }
 
+/**
+ * Structured temporal & environment applicability (v0.7, Roadmap §9.2).
+ * Separates provenance/epistemic status from where and when a record applies without
+ * collapsing them into a single trust score.
+ */
+export interface MemoryApplicability {
+  projectId?: string;
+  repositoryRevision?: string;
+  branch?: string;
+  resourceId?: string;
+  providerId?: string;
+  effectiveFrom?: number;
+  effectiveUntil?: number;
+  context?: string;
+}
+
 export interface MemoryRecord {
   id: string;
   kind: MemoryKind;
@@ -26,6 +42,7 @@ export interface MemoryRecord {
   source: MemorySource;
   epistemicStatus: EpistemicStatus;
   scope: MemoryScope;
+  applicability?: MemoryApplicability;
   evidenceRefs: string[];
   createdAt: number;
   validUntil?: number;
@@ -33,6 +50,13 @@ export interface MemoryRecord {
   supersedes?: string[];
   status: MemoryRecordStatus;
   metadata?: Record<string, unknown>;
+}
+
+export function isWithinApplicabilityWindow(applicability: MemoryApplicability | undefined, now: number): boolean {
+  if (!applicability) return true;
+  if (applicability.effectiveFrom !== undefined && now < applicability.effectiveFrom) return false;
+  if (applicability.effectiveUntil !== undefined && now >= applicability.effectiveUntil) return false;
+  return true;
 }
 
 export interface MemoryLink {

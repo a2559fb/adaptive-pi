@@ -45,6 +45,8 @@ export interface ContextPack {
   hypotheses: string[];
   unknowns: string[];
   omittedAreas: string[];
+  /** Optional provider allowlist restricting cross-provider transmission (v0.7, Roadmap §10.2). */
+  allowedProviders?: string[];
   createdAt: number;
 }
 
@@ -62,8 +64,15 @@ export interface ArtifactRef {
   byteLength?: number;
   taskId?: string;
   sessionId?: string;
+  allowedProviders?: string[];
   createdAt: number;
   metadata?: Record<string, unknown>;
+}
+
+export function isProviderAllowed(allowedProviders: readonly string[] | undefined, provider: string | undefined): boolean {
+  if (!allowedProviders || allowedProviders.length === 0) return true;
+  if (!provider) return false;
+  return allowedProviders.includes(provider);
 }
 
 function sha256(content: string | Buffer): string {
@@ -146,6 +155,7 @@ export class ArtifactStore {
     revision?: string;
     taskId?: string;
     sessionId?: string;
+    allowedProviders?: string[];
     metadata?: Record<string, unknown>;
   }): ArtifactRef {
     mkdirSync(this.baseDir, { recursive: true });
@@ -163,6 +173,7 @@ export class ArtifactStore {
       ...(options.revision === undefined ? {} : { revision: options.revision }),
       ...(options.taskId === undefined ? {} : { taskId: options.taskId }),
       ...(options.sessionId === undefined ? {} : { sessionId: options.sessionId }),
+      ...(options.allowedProviders === undefined ? {} : { allowedProviders: [...options.allowedProviders] }),
       ...(options.metadata === undefined ? {} : { metadata: structuredClone(options.metadata) }),
     };
     this.#artifacts.set(ref.id, ref);
@@ -220,6 +231,7 @@ export class ArtifactStore {
       hypotheses: [...input.hypotheses],
       unknowns: [...input.unknowns],
       omittedAreas: [...input.omittedAreas],
+      ...(input.allowedProviders === undefined ? {} : { allowedProviders: [...input.allowedProviders] }),
       createdAt: input.createdAt ?? Date.now(),
     };
     this.#contextPacks.set(pack.id, pack);
@@ -231,6 +243,7 @@ export class ArtifactStore {
       revision: pack.repositoryRevision,
       ...(meta?.taskId === undefined ? {} : { taskId: meta.taskId }),
       ...(meta?.sessionId === undefined ? {} : { sessionId: meta.sessionId }),
+      ...(pack.allowedProviders === undefined ? {} : { allowedProviders: pack.allowedProviders }),
     });
     return { pack: structuredClone(pack), artifact };
   }

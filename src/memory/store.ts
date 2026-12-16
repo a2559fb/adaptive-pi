@@ -14,6 +14,7 @@ import {
   redactSensitiveText,
   type EpistemicStatus,
   type MemoryAccessContext,
+  type MemoryApplicability,
   type MemoryKind,
   type MemoryLink,
   type MemoryRecord,
@@ -35,6 +36,7 @@ export interface MemoryWriteInput {
   content: string;
   epistemicStatus?: EpistemicStatus;
   scope?: MemoryScope;
+  applicability?: MemoryApplicability;
   evidenceRefs?: string[];
   eventRef?: string;
   validUntil?: number;
@@ -90,6 +92,11 @@ function rowToRecord(row: RawMemoryRow): MemoryRecord {
     ...(row.resource_id === null ? {} : { resourceId: row.resource_id }),
     ...(row.allowed_providers === null ? {} : { allowedProviders: JSON.parse(row.allowed_providers) as string[] }),
   };
+  const parsedMetadata = row.metadata_json === null ? undefined : (JSON.parse(row.metadata_json) as Record<string, unknown>);
+  const applicability =
+    parsedMetadata && typeof parsedMetadata._applicability === "object" && parsedMetadata._applicability !== null
+      ? (parsedMetadata._applicability as MemoryApplicability)
+      : undefined;
   return {
     id: row.id,
     kind: row.kind,
@@ -101,13 +108,14 @@ function rowToRecord(row: RawMemoryRow): MemoryRecord {
     },
     epistemicStatus: row.epistemic_status,
     scope,
+    ...(applicability === undefined ? {} : { applicability }),
     evidenceRefs: JSON.parse(row.evidence_refs) as string[],
     createdAt: row.created_at,
     ...(row.valid_until === null ? {} : { validUntil: row.valid_until }),
     ...(row.revision_of === null ? {} : { revisionOf: row.revision_of }),
     ...(row.supersedes === null ? {} : { supersedes: JSON.parse(row.supersedes) as string[] }),
     status: row.status,
-    ...(row.metadata_json === null ? {} : { metadata: JSON.parse(row.metadata_json) as Record<string, unknown> }),
+    ...(parsedMetadata === undefined ? {} : { metadata: parsedMetadata }),
   };
 }
 
@@ -309,6 +317,14 @@ export class MemoryStore {
     const createdAt = input.createdAt ?? this.#now();
     const evidenceRefs = [...(input.evidenceRefs ?? [])];
 
+    const storedMetadata: Record<string, unknown> | undefined =
+      input.metadata !== undefined || input.applicability !== undefined
+        ? {
+            ...(input.metadata === undefined ? {} : structuredClone(input.metadata)),
+            ...(input.applicability === undefined ? {} : { _applicability: structuredClone(input.applicability) }),
+          }
+        : undefined;
+
     const record: MemoryRecord = {
       id,
       kind: input.kind,
@@ -316,13 +332,14 @@ export class MemoryStore {
       source,
       epistemicStatus,
       scope,
+      ...(input.applicability === undefined ? {} : { applicability: structuredClone(input.applicability) }),
       evidenceRefs,
       createdAt,
       ...(input.validUntil === undefined ? {} : { validUntil: input.validUntil }),
       ...(input.revisionOf === undefined ? {} : { revisionOf: input.revisionOf }),
       ...(input.supersedes === undefined ? {} : { supersedes: [...input.supersedes] }),
       status: "active",
-      ...(input.metadata === undefined ? {} : { metadata: structuredClone(input.metadata) }),
+      ...(storedMetadata === undefined ? {} : { metadata: storedMetadata }),
     };
 
     this.#inTransaction(() => {
