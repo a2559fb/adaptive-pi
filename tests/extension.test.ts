@@ -913,4 +913,41 @@ describe("Pi extension", () => {
     assert.equal(hOut.activeController, "demo/worker");
     assert.match(hOut.controlNote, /do not call wait_agents or inspect_agent on handoffId/i);
   });
+
+  it("validates clean empty-env defaults, compact compute mode, and D0/D1 empty-history behavior (Round 022 §3 #4)", async () => {
+    const { loadFeatureConfiguration } = await import("../src/config.ts");
+    const emptyCfg = loadFeatureConfiguration({});
+    assert.equal(emptyCfg.memory.mode, "full");
+    assert.equal(emptyCfg.memory.journal, "off");
+    assert.equal(emptyCfg.memory.disclosure, "off");
+    assert.equal(emptyCfg.compute.enabled, true);
+    assert.equal(emptyCfg.compute.exposure, "full");
+    assert.equal(emptyCfg.telemetry.enabled, true);
+
+    const compactCfg = loadFeatureConfiguration({ ADAPTIVE_PI_COMPUTE_MODE: "compact" });
+    assert.equal(compactCfg.compute.exposure, "compact");
+
+    // Empty history DB with D1 (counts) produces zero extra user/custom messages because readable history is empty.
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-empty-cfg-"));
+    tempDirs.push(cwd);
+    process.env.ADAPTIVE_PI_TRACE = join(cwd, "trace.jsonl");
+    process.env.ADAPTIVE_PI_MEMORY_DB = ":memory:";
+    process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE = "counts";
+    const loaded = await discoverAndLoadExtensions([extensionPath], cwd);
+    const ext = loaded.extensions[0]!;
+    const beforeHandlers = ext.handlers.get("before_agent_start") ?? [];
+    const ctx = {
+      cwd,
+      signal: undefined,
+      model: flashModel,
+      scopedModels: [],
+      modelRegistry: { getAvailable: () => [flashModel] } as unknown as ModelRegistry,
+      sessionManager: { getSessionId: () => "empty-d1-session" },
+    } as unknown as ExtensionToolContext;
+    const res = (await beforeHandlers[0]!(
+      { type: "before_agent_start", messageType: "user", prompt: "Fix bug", systemPrompt: "BASE" },
+      ctx,
+    )) as { message?: unknown } | undefined;
+    assert.equal(res?.message, undefined, "D1 with no readable history must not inject a history message");
+  });
 });

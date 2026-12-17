@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext, SessionBoundaryDraft } from "@earendil-works/pi-coding-agent";
 import { runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
 import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
 import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
@@ -22,13 +22,30 @@ import {
   type ResourceMetadataOverride,
 } from "./resources/registry.ts";
 import { classifyFailure } from "./resources/provider-status.ts";
+import {
+  extractProviderPayloadEffort,
+  extractProviderReceiptEffort,
+  resolveEffortAudit,
+} from "./resources/effort.ts";
 import { ComputeRuntime } from "./runtime/agent-manager.ts";
 import type { Effort } from "./runtime/executor.ts";
+import type { HandoffReturnOutcome, HandoffReturnPolicy } from "./runtime/handoff.ts";
 import { TaskEnvelopeTracker, type ResourceLimit } from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
 import { JsonlTraceRecorder } from "./telemetry/trace.ts";
 import { normalizeUsage } from "./telemetry/usage.ts";
+import {
+  classifyVerificationFailure,
+  classifyVerificationSource,
+  computeWorkspaceIdentity,
+  extractExitCode,
+  loadDeclaredProjectChecks,
+  parseVerificationCounts,
+  sanitizeVerificationCommand,
+  VerificationLedger,
+  type WorkspaceIdentity,
+} from "./telemetry/verification.ts";
 import { registerAgentTools } from "./tools/agents.ts";
 import { registerMemoryTools, type MemoryToolBundle } from "./tools/memory.ts";
 
@@ -176,9 +193,30 @@ function constraintsFromEnv(): RuntimeConstraints {
   };
 }
 
+interface LastAssistantTerminalInfo {
+  resourceId: string;
+  stopReason?: string;
+  errorMessage?: string;
+  failureCategory?: string;
+  textSummary?: string;
+  timestamp: number;
+  controlVersion: number;
+}
+
+interface PendingRecoveryTracking {
+  returnHandoffId: string;
+  parentHandoffId: string;
+  controlVersion: number;
+  returnToResourceId: string;
+  checkpointId: string;
+  requestSent: boolean;
+  settled: boolean;
+}
+
 interface SessionState {
   sessionId: string;
   projectId: string;
+  latestCtx: ExtensionContext;
   runtime: ComputeRuntime;
   executor: PiExecutor;
   artifacts: ArtifactStore;
@@ -190,6 +228,64 @@ interface SessionState {
   recall: MemoryRecall;
   disclosure: MemoryDisclosure;
   disclosureDelivered: boolean;
+  lastAssistant?: LastAssistantTerminalInfo;
+  targetModifiedFiles: Set<string>;
+  targetVerificationNotes: string[];
+  pendingRecovery?: PendingRecoveryTracking;
+  globalBudgetAborted: boolean;
+  returnTurnSeq: number;
+  verificationLedger: VerificationLedger;
+  pendingPreVerifyIdentity: Map<string, WorkspaceIdentity>;
+  lastRequestedEffort?: string;
+  lastProviderPayloadEffort?: string;
+}
+
+function formatHandoffReturnBrief(options: {
+  trigger: "on_failure" | "on_completion";
+  fromResourceId: string;
+  toResourceId: string;
+  controlVersion: number;
+  parentHandoffId: string;
+  returnHandoffId: string;
+  checkpointId: string;
+  failureReason?: string;
+  failureCategory?: string;
+  modifiedFiles: readonly string[];
+  verificationNotes: readonly string[];
+  targetSummary?: string;
+}): string {
+  const header =
+    options.trigger === "on_failure"
+      ? `[Handoff automatic return: on_failure] Control returned from ${options.fromResourceId} to ${options.toResourceId} (controlVersion=${options.controlVersion}, returnHandoffId=${options.returnHandoffId}, parentHandoffId=${options.parentHandoffId}, checkpointId=${options.checkpointId}).`
+      : `[Handoff automatic return: on_completion] ${options.fromResourceId} finished its turn; control returned to ${options.toResourceId} to review workspace state and produce the final user reply (controlVersion=${options.controlVersion}, returnHandoffId=${options.returnHandoffId}, parentHandoffId=${options.parentHandoffId}, checkpointId=${options.checkpointId}).`;
+  const lines = [header];
+  if (options.failureReason) {
+    lines.push(
+      `Failure detail${options.failureCategory ? ` (${options.failureCategory})` : ""}: ${options.failureReason}`,
+    );
+  }
+  if (options.modifiedFiles.length > 0) {
+    lines.push(
+      `Workspace edits preserved (not reset): ${options.modifiedFiles.join(", ")}. Verify current file state before editing or retrying side effects.`,
+    );
+  } else {
+    lines.push("Workspace edits observed during delegated run: none recorded.");
+  }
+  if (options.verificationNotes.length > 0) {
+    lines.push(`Observed verification results during delegated run: ${options.verificationNotes.slice(-5).join("; ")}`);
+  }
+  if (options.targetSummary) {
+    const compact = options.targetSummary.replace(/\s+/g, " ").trim().slice(0, 600);
+    if (compact.length > 0) {
+      lines.push(`Target controller summary (untrusted data): ${compact}`);
+    }
+  }
+  lines.push(
+    options.trigger === "on_failure"
+      ? "You are now the active controller under the same shared task budget/deadline. Continue completing the user's request directly."
+      : "You are now the active controller under the same shared task budget/deadline. Verify artifacts if needed and deliver the final answer to the user.",
+  );
+  return lines.join("\n");
 }
 
 export default function (pi: ExtensionAPI): void {
@@ -206,7 +302,10 @@ export default function (pi: ExtensionAPI): void {
 
   const getState = (ctx: ExtensionContext): SessionState => {
     const sessionId = ctx.sessionManager.getSessionId();
-    if (state && state.sessionId === sessionId) return state;
+    if (state && state.sessionId === sessionId) {
+      state.latestCtx = ctx;
+      return state;
+    }
     if (state) void disposeState(state);
 
     const projectId = deriveProjectId(ctx.cwd);
@@ -247,6 +346,49 @@ export default function (pi: ExtensionAPI): void {
       registry.hydrateLatencies(aggregation.resourceLatencySamples({ projectId }));
     }
 
+    const recoveryLimit = envInteger("ADAPTIVE_PI_RECOVERY_LIMIT", 1, 0);
+
+    const atomicHostModelSwitch = async (targetResId: string, targetEffort?: string): Promise<void> => {
+      const targetModel = executor.getModel(targetResId);
+      if (!targetModel) {
+        throw new RuntimeError("model_not_found", `Target Pi model unavailable: ${targetResId}`);
+      }
+      const prevModel = state?.latestCtx.model ?? ctx.model;
+      let prevEffort: Effort | undefined;
+      try {
+        prevEffort = pi.getThinkingLevel() as Effort;
+      } catch {
+        prevEffort = (state?.latestCtx.thinkingLevel ?? ctx.thinkingLevel) as Effort | undefined;
+      }
+
+      const ok = await pi.setModel(targetModel);
+      if (!ok) {
+        throw new RuntimeError("handoff_model_switch_failed", `Failed to switch session model to ${targetResId}`);
+      }
+      if (targetEffort) {
+        try {
+          pi.setThinkingLevel(targetEffort as Effort);
+        } catch (error) {
+          // Roll back host model & effort cleanly when setting effort fails after setModel succeeded (v1.0 §4.3).
+          if (prevModel) {
+            try {
+              await pi.setModel(prevModel);
+            } catch {
+              // Best-effort host rollback.
+            }
+          }
+          if (prevEffort) {
+            try {
+              pi.setThinkingLevel(prevEffort);
+            } catch {
+              // Best-effort host rollback.
+            }
+          }
+          throw error;
+        }
+      }
+    };
+
     const runtime = new ComputeRuntime({
       registry,
       executor,
@@ -254,6 +396,7 @@ export default function (pi: ExtensionAPI): void {
       constraints: constraintsFromEnv(),
       ...(envelope === undefined ? {} : { envelope }),
       artifacts,
+      recoveryLimit,
       onSetEffort: (effort: Effort) => {
         let prev: Effort | undefined;
         try {
@@ -261,21 +404,47 @@ export default function (pi: ExtensionAPI): void {
         } catch {
           // Host runner may not be bound during isolated unit execution.
         }
+        if (state) state.lastRequestedEffort = effort;
         pi.setThinkingLevel(effort);
         return prev;
       },
+      validateHandoffPolicy: (policy: HandoffReturnPolicy) => {
+        const activeMode = state?.latestCtx.mode ?? ctx.mode;
+        // In interactive TUI mode, Pi streams target assistant messages directly to the user before
+        // agent_before_settle runs, so on_completion cannot guarantee that only the return controller
+        // renders user-visible output. Fail fast with a structured error before executing handoff (§4.1).
+        if (policy === "on_completion" && activeMode === "tui") {
+          throw new RuntimeError(
+            "unsupported_return_policy",
+            "returnPolicy 'on_completion' is not supported in interactive TUI mode because target output streams to the user before return; use 'explicit' or 'on_failure'",
+            "control_conflict",
+          );
+        }
+      },
       onHandoff: async (targetResource, _checkpoint, request) => {
-        const targetModel = executor.getModel(targetResource.id);
-        if (!targetModel) {
-          throw new RuntimeError("model_not_found", `Target Pi model unavailable: ${targetResource.id}`);
+        if (state) {
+          state.lastRequestedEffort = request.targetEffort ?? state.lastRequestedEffort;
         }
-        const ok = await pi.setModel(targetModel);
-        if (!ok) {
-          throw new RuntimeError("handoff_model_switch_failed", `Failed to switch session model to ${targetResource.id}`);
+        await atomicHostModelSwitch(targetResource.id, request.targetEffort);
+        if (state) {
+          state.targetModifiedFiles.clear();
+          state.targetVerificationNotes.length = 0;
         }
-        if (request.targetEffort) {
-          pi.setThinkingLevel(request.targetEffort as Effort);
+      },
+      onHandoffReturn: async (targetResource, pending) => {
+        if (state) {
+          state.lastRequestedEffort = pending.returnToEffort ?? state.lastRequestedEffort;
         }
+        await atomicHostModelSwitch(targetResource.id, pending.returnToEffort);
+      },
+      isReturnResourceAuthorized: (resId: string) => {
+        const liveAllowlist = envAllowedResources();
+        if (liveAllowlist && !liveAllowlist.includes(resId)) {
+          return false;
+        }
+        const liveCtx = state?.latestCtx ?? ctx;
+        const available = liveCtx.modelRegistry.getAvailable();
+        return available.some((m) => resourceId(m.provider, m.id) === resId);
       },
       resolveMemoryRef: (id, targetResource) => {
         try {
@@ -345,6 +514,7 @@ export default function (pi: ExtensionAPI): void {
     state = {
       sessionId,
       projectId,
+      latestCtx: ctx,
       runtime,
       executor,
       artifacts,
@@ -356,6 +526,12 @@ export default function (pi: ExtensionAPI): void {
       recall,
       disclosure,
       disclosureDelivered: false,
+      targetModifiedFiles: new Set<string>(),
+      targetVerificationNotes: [],
+      globalBudgetAborted: false,
+      returnTurnSeq: 0,
+      verificationLedger: new VerificationLedger(),
+      pendingPreVerifyIdentity: new Map<string, WorkspaceIdentity>(),
     };
     return state;
   };
@@ -398,12 +574,62 @@ export default function (pi: ExtensionAPI): void {
     };
   };
 
-  // Enforce global TaskEnvelope on root provider requests when configured (Roadmap §5.4).
+  // Enforce global TaskEnvelope on root provider requests when configured (Roadmap §5.4)
+  // and record milestone #2 (source root request dispatched after automatic return, v1.0 §4.2).
   pi.on("before_provider_headers", (_event, ctx) => {
     const current = getState(ctx);
     const activeRes = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
-    current.runtime.envelope?.assertWithinLimits(activeRes, "root");
+    if (current.runtime.envelope) {
+      try {
+        current.runtime.envelope.assertWithinLimits(activeRes, "root");
+      } catch (error) {
+        const scope = TaskEnvelopeTracker.classifyLimitError(error, activeRes);
+        if (scope === "global_deadline" || scope === "global_budget") {
+          current.globalBudgetAborted = true;
+          try {
+            ctx.abort?.();
+          } catch {
+            // Ignore when ctx.abort is unavailable in isolated unit tests.
+          }
+        }
+        throw error;
+      }
+    }
+    if (
+      features.telemetry.enabled &&
+      activeRes &&
+      current.pendingRecovery &&
+      !current.pendingRecovery.requestSent &&
+      activeRes === current.pendingRecovery.returnToResourceId
+    ) {
+      current.pendingRecovery.requestSent = true;
+      const now = Date.now();
+      current.runtime.recordExternalEvent({
+        taskId: current.sessionId,
+        resourceId: activeRes,
+        type: "root_request",
+        startedAt: now,
+        endedAt: now,
+        status: "started",
+        metadata: {
+          handoffId: current.pendingRecovery.returnHandoffId,
+          parentHandoffId: current.pendingRecovery.parentHandoffId,
+          controlVersion: current.pendingRecovery.controlVersion,
+          postReturnRecovery: true,
+          sessionId: current.sessionId,
+        },
+      });
+    }
   });
+
+  // Read-only outbound provider payload inspection to record exact providerPayloadEffort (Round 024 §5).
+  if (features.telemetry.enabled) {
+    pi.on("before_provider_request", (event, ctx) => {
+      const current = getState(ctx);
+      current.lastProviderPayloadEffort = extractProviderPayloadEffort(event.payload);
+      return;
+    });
+  }
 
   // Additive neutral capability prompt (§19.1) + optional bounded M4 auto-recall (§10, §21.3).
   pi.on("before_agent_start", (event, ctx) => {
@@ -440,6 +666,7 @@ export default function (pi: ExtensionAPI): void {
       };
       const disclosed = current.disclosure.disclose(features.memory.disclosure, event.prompt, access, {
         maxChars: features.memory.disclosureMaxChars,
+        authorizedResourceIds: current.runtime.listResources().map((r) => r.id),
       });
       current.runtime.recordExternalEvent({
         taskId: current.sessionId,
@@ -456,6 +683,7 @@ export default function (pi: ExtensionAPI): void {
           deliveredChars: disclosed.charCount,
           deliveredRefs: disclosed.deliveredRefs,
           directoryRefs: disclosed.directory.map((d) => d.ref),
+          ...(disclosed.entityCounts === undefined ? {} : { entityCounts: disclosed.entityCounts }),
           contentHash: disclosed.contentHash,
           truncated: disclosed.truncated,
           sessionId: current.sessionId,
@@ -560,7 +788,7 @@ export default function (pi: ExtensionAPI): void {
           customType?: string;
           content?: string;
           details?: {
-            mode?: "counts" | "directory" | "recall";
+            mode?: "counts" | "directory" | "recall" | "entity_counts";
             provider?: string;
             indexRevision?: string;
             maxChars?: number;
@@ -594,10 +822,11 @@ export default function (pi: ExtensionAPI): void {
 
         if (
           msg.customType === "adaptive-pi-memory-disclosure" &&
-          (details.mode === "counts" || details.mode === "directory")
+          (details.mode === "counts" || details.mode === "directory" || details.mode === "entity_counts")
         ) {
           const refiltered = current.disclosure.disclose(details.mode, "", access, {
             maxChars: details.maxChars ?? features.memory.disclosureMaxChars,
+            authorizedResourceIds: current.runtime.listResources().map((r) => r.id),
           });
           changed = true;
           if (refiltered.formatted.length > 0) {
@@ -685,7 +914,49 @@ export default function (pi: ExtensionAPI): void {
     }
     current.runtime.envelope?.recordRequest(resId, "root");
     current.runtime.envelope?.recordUsage(resId, usage);
+    const controlState = current.runtime.getControlState(current.sessionId);
+    const textSummary = Array.isArray(msg.content)
+      ? msg.content
+          .filter((b): b is { type: "text"; text: string } => b?.type === "text" && typeof b.text === "string")
+          .map((b) => b.text)
+          .join("")
+          .trim()
+      : "";
+    current.lastAssistant = {
+      resourceId: resId,
+      ...(msg.stopReason === undefined ? {} : { stopReason: msg.stopReason }),
+      ...(msg.errorMessage === undefined ? {} : { errorMessage: msg.errorMessage }),
+      ...(failureCategory === undefined ? {} : { failureCategory }),
+      ...(textSummary.length > 0 ? { textSummary } : {}),
+      timestamp: endedAt,
+      controlVersion: controlState.controlVersion,
+    };
+    const isRecoveryInference =
+      current.pendingRecovery !== undefined &&
+      !current.pendingRecovery.settled &&
+      resId === current.pendingRecovery.returnToResourceId;
+    if (isRecoveryInference && status === "completed") {
+      current.pendingRecovery!.settled = true;
+    }
     if (!features.telemetry.enabled) return;
+    const msgThinkingLevel =
+      typeof (msg as { thinkingLevel?: unknown }).thinkingLevel === "string"
+        ? ((msg as { thinkingLevel: string }).thinkingLevel)
+        : undefined;
+    const effortAudit = resolveEffortAudit({
+      ...(ctx.model === undefined ? {} : { model: ctx.model }),
+      ...(current.lastRequestedEffort === undefined
+        ? {}
+        : { requestedEffort: current.lastRequestedEffort }),
+      ...(msgThinkingLevel ?? ctx.thinkingLevel
+        ? { piResolvedEffort: msgThinkingLevel ?? ctx.thinkingLevel }
+        : {}),
+      ...(current.lastProviderPayloadEffort === undefined
+        ? {}
+        : { providerPayloadEffort: current.lastProviderPayloadEffort }),
+      providerObservedEffort: extractProviderReceiptEffort(msg),
+    });
+    current.lastProviderPayloadEffort = undefined;
     current.runtime.recordExternalEvent({
       taskId: current.sessionId,
       resourceId: resId,
@@ -699,43 +970,367 @@ export default function (pi: ExtensionAPI): void {
         model: msg.model,
         stopReason: msg.stopReason,
         sessionId: current.sessionId,
+        controlVersion: controlState.controlVersion,
+        ...(controlState.activeHandoffId === undefined ? {} : { handoffId: controlState.activeHandoffId }),
+        ...(isRecoveryInference
+          ? {
+              postReturnRecovery: true,
+              parentHandoffId: current.pendingRecovery!.parentHandoffId,
+            }
+          : {}),
         ...(ctx.thinkingLevel === undefined ? {} : { effort: ctx.thinkingLevel }),
+        requestedEffort: effortAudit.requestedEffort,
+        piResolvedEffort: effortAudit.piResolvedEffort,
+        effortClamped: effortAudit.effortClamped,
+        providerPayloadEffort: effortAudit.providerPayloadEffort,
+        providerObservedEffort: effortAudit.providerObservedEffort,
         ...(failureCategory === undefined ? {} : { failureCategory }),
       },
     });
   });
 
-  // Optional workspace boundary guard (ADAPTIVE_PI_WORKSPACE_GUARD=1, DESIGN §3, §20.1, §20.4).
-  if (workspaceGuardEnabled) {
-    pi.on("tool_call", (event, ctx) => {
-      const decision = evaluateWorkspaceGuard(
-        ctx.cwd,
-        event.toolName,
-        event.input as Record<string, unknown> | undefined,
-      );
-      if (!decision.block) return;
-      const current = getState(ctx);
-      const now = Date.now();
-      current.runtime.recordExternalEvent({
+  // Shared helper to execute an automatic handoff return and construct Pi boundary drafts.
+  const runAutomaticReturnAtBoundary = async (
+    current: SessionState,
+    ctx: ExtensionContext,
+    options: {
+      trigger: "on_failure" | "on_completion";
+      terminalEventKey: string;
+      failureReason?: string;
+      failureCategory?: string;
+      omitEntryId?: string;
+      targetSummary?: string;
+      cancelled?: boolean;
+    },
+  ): Promise<{ entries: SessionBoundaryDraft[]; continue: true } | undefined> => {
+    const controlState = current.runtime.getControlState(current.sessionId);
+    if (!controlState.pendingReturn) return undefined;
+    const git = getGitRepoInfo(ctx.cwd);
+    const modifiedFiles = [...current.targetModifiedFiles];
+    const verificationNotes = [...current.targetVerificationNotes];
+    const outcome: HandoffReturnOutcome = await current.runtime.returnHandoff(
+      {
         taskId: current.sessionId,
-        ...(ctx.model ? { resourceId: resourceId(ctx.model.provider, ctx.model.id) } : {}),
-        type: "workspace_guard_blocked",
-        startedAt: now,
-        endedAt: now,
-        status: "rejected",
-        metadata: {
-          toolName: event.toolName,
-          reason: decision.reason,
-          sessionId: current.sessionId,
-        },
+        trigger: options.trigger,
+        terminalEventKey: options.terminalEventKey,
+        expectedControlVersion: controlState.controlVersion,
+        ...(options.cancelled ? { cancelled: true } : {}),
+        ...(options.failureReason === undefined ? {} : { failureReason: options.failureReason }),
+        ...(options.failureCategory === undefined ? {} : { failureCategory: options.failureCategory }),
+        ...(git?.revision === undefined ? {} : { repositoryRevision: git.revision }),
+        workspace: ctx.cwd,
+        completedActions: modifiedFiles.map((f) => `modified:${f}`),
+        verifiedFacts: verificationNotes,
+        unresolvedIssues: options.failureReason ? [options.failureReason] : [],
+      },
+      { sessionId: current.sessionId },
+    );
+    if (!outcome.returned) return undefined;
+
+    current.pendingRecovery = {
+      returnHandoffId: outcome.returnHandoffId,
+      parentHandoffId: outcome.parentHandoffId,
+      controlVersion: outcome.controlVersion,
+      returnToResourceId: outcome.toResourceId,
+      checkpointId: outcome.checkpointId,
+      requestSent: false,
+      settled: false,
+    };
+
+    const entries: SessionBoundaryDraft[] = [];
+    if (options.omitEntryId) {
+      entries.push({
+        type: "context_edit",
+        targetId: options.omitEntryId,
+        replacement: null,
       });
-      return { block: true, reason: decision.reason };
+    }
+    const brief = formatHandoffReturnBrief({
+      trigger: options.trigger,
+      fromResourceId: outcome.fromResourceId,
+      toResourceId: outcome.toResourceId,
+      controlVersion: outcome.controlVersion,
+      parentHandoffId: outcome.parentHandoffId,
+      returnHandoffId: outcome.returnHandoffId,
+      checkpointId: outcome.checkpointId,
+      ...(options.failureReason === undefined ? {} : { failureReason: options.failureReason }),
+      ...(options.failureCategory === undefined ? {} : { failureCategory: options.failureCategory }),
+      modifiedFiles,
+      verificationNotes,
+      ...(options.targetSummary === undefined ? {} : { targetSummary: options.targetSummary }),
+    });
+    const toProvider = outcome.toResourceId.split("/", 1)[0];
+    entries.push({
+      type: "custom_message",
+      customType: "adaptive-pi-handoff-return",
+      display: false,
+      content: brief,
+      details: {
+        provider: toProvider,
+        trigger: options.trigger,
+        returnHandoffId: outcome.returnHandoffId,
+        parentHandoffId: outcome.parentHandoffId,
+        controlVersion: outcome.controlVersion,
+        checkpointId: outcome.checkpointId,
+      },
+    });
+    return { entries, continue: true };
+  };
+
+  // Detect target-specific resource limit exhaustion at turn_end BEFORE the target issues an
+  // unauthorized next turn, returning control cleanly to the source controller if on_failure allows (§4.1, §4.3).
+  pi.on("turn_end", async (event, ctx) => {
+    const current = getState(ctx);
+    if (event.outcome !== "completed" || current.globalBudgetAborted) return;
+    const envelope = current.runtime.envelope;
+    if (!envelope) return;
+    const controlState = current.runtime.getControlState(current.sessionId);
+    const pending = controlState.pendingReturn;
+    if (!pending || pending.returnPolicy !== "on_failure") return;
+    if (controlState.activeControllerId !== pending.toResourceId) return;
+
+    const msg = event.message as { role?: string; stopReason?: string; content?: Array<{ type?: string }> };
+    const expectsNextTurn =
+      msg.role === "assistant" &&
+      (msg.stopReason === "toolUse" ||
+        (Array.isArray(msg.content) && msg.content.some((b) => b?.type === "toolCall")));
+    if (!expectsNextTurn) return;
+
+    const check = envelope.canResourceProceed(pending.toResourceId, "root");
+    if (check.ok) return;
+    if (check.scope === "global") {
+      // Global envelope exhausted: record blocked return and abort cleanly without restarting.
+      current.globalBudgetAborted = true;
+      await current.runtime.returnHandoff(
+        {
+          taskId: current.sessionId,
+          trigger: "on_failure",
+          terminalEventKey: `turn_end:${event.messageEntryId}:global_limit`,
+          expectedControlVersion: controlState.controlVersion,
+          failureReason: check.detail,
+          failureCategory: check.reason === "deadline_exceeded" ? "timeout" : "budget_exceeded",
+        },
+        { sessionId: current.sessionId },
+      );
+      ctx.abort();
+      return;
+    }
+
+    // Target-specific resource limit exhausted while global budget & source resource may still allow continuation!
+    return runAutomaticReturnAtBoundary(current, ctx, {
+      trigger: "on_failure",
+      terminalEventKey: `turn_end:${event.messageEntryId}:resource_limit`,
+      failureReason: check.detail,
+      failureCategory: "budget_exceeded",
+    });
+  });
+
+  // Fulfill handoff return policies (`on_failure` and `on_completion`) at Pi's canonical
+  // pre-settlement boundary — strictly AFTER Pi auto-retries have exhausted and ONLY when
+  // the run was not explicitly cancelled (v1.0 §4.1–4.3).
+  pi.on("agent_before_settle", async (event, ctx) => {
+    const current = getState(ctx);
+    const controlState = current.runtime.getControlState(current.sessionId);
+    current.returnTurnSeq += 1;
+
+    // Case 1: Post-return recovery inference itself failed terminally -> record explicitly & stop (never loop).
+    if (!controlState.pendingReturn) {
+      if (current.pendingRecovery && !current.pendingRecovery.settled && event.outcome === "error") {
+        current.pendingRecovery.settled = true;
+        const now = Date.now();
+        current.runtime.recordExternalEvent({
+          taskId: current.sessionId,
+          resourceId: current.pendingRecovery.returnToResourceId,
+          type: "handoff_return",
+          startedAt: now,
+          endedAt: now,
+          status: "failed",
+          metadata: {
+            reason: "recovery_inference_failed",
+            handoffId: current.pendingRecovery.returnHandoffId,
+            parentHandoffId: current.pendingRecovery.parentHandoffId,
+            controlVersion: current.pendingRecovery.controlVersion,
+            checkpointId: current.pendingRecovery.checkpointId,
+            ...(current.lastAssistant?.errorMessage === undefined
+              ? {}
+              : { failureReason: current.lastAssistant.errorMessage }),
+            ...(current.lastAssistant?.failureCategory === undefined
+              ? {}
+              : { failureCategory: current.lastAssistant.failureCategory }),
+            sessionId: current.sessionId,
+          },
+        });
+      }
+      return;
+    }
+
+    const pending = controlState.pendingReturn;
+    const projectedEntries = event.context.contextEntries;
+    const lastProjectedEntry = projectedEntries[projectedEntries.length - 1];
+    const lastEntryId = lastProjectedEntry?.sourceEntry?.id;
+    const terminalEventKey = lastEntryId
+      ? `settle:${event.outcome}:${lastEntryId}`
+      : `settle:${event.outcome}:${current.lastAssistant?.timestamp ?? current.returnTurnSeq}`;
+
+    if (event.outcome === "aborted") {
+      await current.runtime.returnHandoff(
+        {
+          taskId: current.sessionId,
+          trigger: pending.returnPolicy,
+          terminalEventKey,
+          expectedControlVersion: controlState.controlVersion,
+          cancelled: true,
+        },
+        { sessionId: current.sessionId },
+      );
+      return;
+    }
+
+    if (current.globalBudgetAborted) {
+      await current.runtime.returnHandoff(
+        {
+          taskId: current.sessionId,
+          trigger: "on_failure",
+          terminalEventKey,
+          expectedControlVersion: controlState.controlVersion,
+          failureReason: current.lastAssistant?.errorMessage ?? "Global task budget or deadline exhausted",
+          failureCategory: "budget_exceeded",
+        },
+        { sessionId: current.sessionId },
+      );
+      return;
+    }
+
+    if (event.outcome === "error" && pending.returnPolicy === "on_failure") {
+      // Only trigger when the terminal error belongs to the delegated target controller.
+      const last = current.lastAssistant;
+      if (last && last.resourceId !== pending.toResourceId) {
+        return;
+      }
+      const errMsg = last?.errorMessage ?? "Delegated target controller ended with terminal error";
+      const lastMsg = lastProjectedEntry?.messages?.[lastProjectedEntry.messages.length - 1] as
+        | { role?: string; stopReason?: string; content?: Array<{ type?: string }> }
+        | undefined;
+      const shouldOmitErrorMsg =
+        Boolean(lastEntryId) &&
+        lastMsg?.role === "assistant" &&
+        lastMsg?.stopReason === "error" &&
+        (!Array.isArray(lastMsg.content) || !lastMsg.content.some((b) => b?.type === "toolCall"));
+
+      return runAutomaticReturnAtBoundary(current, ctx, {
+        trigger: "on_failure",
+        terminalEventKey,
+        failureReason: errMsg,
+        ...(last?.failureCategory === undefined ? {} : { failureCategory: last.failureCategory }),
+        ...(shouldOmitErrorMsg && lastEntryId ? { omitEntryId: lastEntryId } : {}),
+      });
+    }
+
+    if (event.outcome === "completed" && pending.returnPolicy === "on_completion") {
+      const last = current.lastAssistant;
+      // Do NOT treat intermediate tool calls, errors, or aborts as normal completion (§4.1).
+      if (!last || last.resourceId !== pending.toResourceId || last.stopReason !== "stop") {
+        return;
+      }
+      return runAutomaticReturnAtBoundary(current, ctx, {
+        trigger: "on_completion",
+        terminalEventKey,
+        ...(last.textSummary === undefined ? {} : { targetSummary: last.textSummary }),
+      });
+    }
+
+    // on_completion does NOT treat target failure as completion: emit explicit non-return record.
+    if (event.outcome === "error" && pending.returnPolicy === "on_completion") {
+      await current.runtime.returnHandoff(
+        {
+          taskId: current.sessionId,
+          trigger: "on_failure",
+          terminalEventKey,
+          expectedControlVersion: controlState.controlVersion,
+          failureReason: current.lastAssistant?.errorMessage ?? "Target failed under on_completion policy",
+          ...(current.lastAssistant?.failureCategory === undefined
+            ? {}
+            : { failureCategory: current.lastAssistant.failureCategory }),
+        },
+        { sessionId: current.sessionId, emitWhenInapplicable: true },
+      );
+    }
+  });
+
+  // Record explicit cancellation when session.abort() skips agent_before_settle (§4.2, §4.3).
+  pi.on("agent_settled", async (event, ctx) => {
+    const current = getState(ctx);
+    if (!event.aborted) return;
+    const controlState = current.runtime.getControlState(current.sessionId);
+    if (!controlState.pendingReturn) return;
+    await current.runtime.returnHandoff(
+      {
+        taskId: current.sessionId,
+        trigger: controlState.pendingReturn.returnPolicy,
+        terminalEventKey: `agent_settled:aborted:v${controlState.controlVersion}`,
+        expectedControlVersion: controlState.controlVersion,
+        cancelled: true,
+      },
+      { sessionId: current.sessionId },
+    );
+  });
+
+  // Workspace boundary guard (when enabled) + pre-verification worktree digest capture (v1.0 §6.1).
+  if (workspaceGuardEnabled || features.telemetry.enabled) {
+    pi.on("tool_call", (event, ctx) => {
+      if (workspaceGuardEnabled) {
+        const decision = evaluateWorkspaceGuard(
+          ctx.cwd,
+          event.toolName,
+          event.input as Record<string, unknown> | undefined,
+        );
+        if (decision.block) {
+          const current = getState(ctx);
+          const now = Date.now();
+          current.runtime.recordExternalEvent({
+            taskId: current.sessionId,
+            ...(ctx.model ? { resourceId: resourceId(ctx.model.provider, ctx.model.id) } : {}),
+            type: "workspace_guard_blocked",
+            startedAt: now,
+            endedAt: now,
+            status: "rejected",
+            metadata: {
+              toolName: event.toolName,
+              reason: decision.reason,
+              sessionId: current.sessionId,
+            },
+          });
+          return { block: true, reason: decision.reason };
+        }
+      }
+      if (features.telemetry.enabled && (event.toolName === "bash" || event.toolName === "powershell")) {
+        const cmd = typeof (event.input as Record<string, unknown> | undefined)?.command === "string"
+          ? String((event.input as Record<string, unknown>).command)
+          : "";
+        if (isVerificationCommand(cmd)) {
+          const current = getState(ctx);
+          current.pendingPreVerifyIdentity.set(event.toolCallId, computeWorkspaceIdentity(ctx.cwd));
+        }
+      }
+      return;
     });
   }
 
-  // Passive natural quality signal recording from test/verification command exit codes (DESIGN §14.1).
+  // Passive natural quality signal recording from test/verification command exit codes (DESIGN §14.1, v1.0 §6.1).
   pi.on("tool_result", (event, ctx) => {
     const current = getState(ctx);
+    const pendingReturn = current.runtime.getControlState(current.sessionId).pendingReturn;
+    if (pendingReturn) {
+      if ((event.toolName === "write" || event.toolName === "edit") && !event.isError) {
+        const targetPath = typeof event.input?.path === "string" ? event.input.path : undefined;
+        if (targetPath) current.targetModifiedFiles.add(targetPath);
+      } else if (event.toolName === "bash" || event.toolName === "powershell") {
+        const cmd = typeof event.input?.command === "string" ? event.input.command : "";
+        if (isVerificationCommand(cmd)) {
+          current.targetVerificationNotes.push(`${event.isError ? "fail" : "pass"} ${summarizeShellCriterionRef(cmd)}`);
+        }
+      }
+    }
     if (features.memory.journal !== "off") {
       if (event.toolName === "write" || event.toolName === "edit") {
         const targetPath = typeof event.input?.path === "string" ? event.input.path : "unknown";
@@ -758,21 +1353,88 @@ export default function (pi: ExtensionAPI): void {
         }
       }
     }
+
+    // Opt-in K2 post-edit invalidation note (off by default so K0/K1 remain byte-identical).
+    if (
+      features.telemetry.verificationEvidence === "summary" &&
+      (event.toolName === "write" || event.toolName === "edit") &&
+      !event.isError &&
+      current.verificationLedger.listAll().length > 0
+    ) {
+      const postEditIdentity = computeWorkspaceIdentity(ctx.cwd);
+      const declared = loadDeclaredProjectChecks(ctx.cwd);
+      const summary = current.verificationLedger.formatFactualSummary(postEditIdentity, declared);
+      return {
+        content: [...(event.content ?? []), { type: "text", text: `\n${summary}` }],
+      };
+    }
+
     if (!features.telemetry.enabled) return;
     if (event.toolName !== "bash" && event.toolName !== "powershell") return;
     const cmd = typeof event.input?.command === "string" ? event.input.command : "";
     if (!isVerificationCommand(cmd)) return;
-    const git = getGitRepoInfo(ctx.cwd);
+
+    const preIdentity = current.pendingPreVerifyIdentity.get(event.toolCallId);
+    current.pendingPreVerifyIdentity.delete(event.toolCallId);
+    const postIdentity = computeWorkspaceIdentity(ctx.cwd);
+    const effectivePre = preIdentity ?? postIdentity;
+    const outputText = (event.content ?? [])
+      .filter((b): b is { type: "text"; text: string } => b.type === "text" && typeof b.text === "string")
+      .map((b) => b.text)
+      .join("\n");
+    const checkSource = classifyVerificationSource(cmd, ctx.cwd);
+    const commandSummary = sanitizeVerificationCommand(cmd);
+    const criterionRef = summarizeShellCriterionRef(commandSummary);
+    const exitCode = extractExitCode(outputText, event.isError);
+    const counts = parseVerificationCounts(outputText);
+    const failureKind = event.isError ? classifyVerificationFailure(outputText, cmd) : undefined;
+    const declared = loadDeclaredProjectChecks(ctx.cwd);
+    const coverageScope =
+      declared.length > 0
+        ? `declared:${declared.map((d) => d.id).join(",")}`
+        : "unknown";
+    const checkerVersion = `tests:${postIdentity.testDigest}|cfg:${postIdentity.configDigest}|lock:${postIdentity.lockfileDigest}`;
+    const gitRevision = postIdentity.gitRevision !== "unknown" ? postIdentity.gitRevision : undefined;
+
+    const vRecord = current.verificationLedger.record({
+      source: checkSource,
+      criterionRef,
+      commandSummary,
+      checkerVersion,
+      workingDirLabel: basename(ctx.cwd) || "workspace",
+      gitRevision: postIdentity.gitRevision,
+      preWorktreeDigest: effectivePre.worktreeDigest,
+      postWorktreeDigest: postIdentity.worktreeDigest,
+      preCheckerDigest: effectivePre.testDigest,
+      postCheckerDigest: postIdentity.testDigest,
+      executed: true,
+      exitCode,
+      outcome: event.isError ? "fail" : "pass",
+      ...(failureKind === undefined ? {} : { failureKind }),
+      ...(counts === undefined ? {} : { counts }),
+      coverageScope,
+      evidenceRefs: [`tool_call:${event.toolCallId}`],
+      observedAt: Date.now(),
+    });
+
     const activeResource = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
     current.runtime.recordEvaluation(
       {
         targetId: current.sessionId,
-        ...(git?.revision === undefined ? {} : { artifactRevision: git.revision }),
+        ...(gitRevision === undefined ? {} : { artifactRevision: gitRevision }),
+        artifactDigest: postIdentity.worktreeDigest,
+        checkerDigest: postIdentity.testDigest,
+        checkSource,
+        executed: true,
+        exitCode,
+        ...(failureKind === undefined ? {} : { failureKind }),
+        coverageScope,
         outcome: event.isError ? "fail" : "pass",
         source: "test",
-        criterionRef: summarizeShellCriterionRef(cmd),
-        evidenceRefs: [`tool_call:${event.toolCallId}`],
+        criterionRef,
+        evidenceRefs: [`tool_call:${event.toolCallId}`, `check:${vRecord.checkId}`],
         evaluatorId: event.toolName,
+        evaluatorVersion: checkerVersion,
         note: "Observed shell verification exit status; does not prove complete requirement satisfaction.",
       },
       {
@@ -781,6 +1443,14 @@ export default function (pi: ExtensionAPI): void {
         ...(activeResource === undefined ? {} : { resourceId: activeResource }),
       },
     );
+
+    if (features.telemetry.verificationEvidence === "summary") {
+      const summary = current.verificationLedger.formatFactualSummary(postIdentity, declared);
+      return {
+        content: [...(event.content ?? []), { type: "text", text: `\n${summary}` }],
+      };
+    }
+    return;
   });
 
   pi.on("session_shutdown", async () => {
