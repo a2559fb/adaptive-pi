@@ -21,6 +21,7 @@ import {
   resourceId,
   type ResourceMetadataOverride,
 } from "./resources/registry.ts";
+import { classifyFailure } from "./resources/provider-status.ts";
 import { ComputeRuntime } from "./runtime/agent-manager.ts";
 import type { Effort } from "./runtime/executor.ts";
 import { TaskEnvelopeTracker, type ResourceLimit } from "./runtime/task-envelope.ts";
@@ -659,6 +660,7 @@ export default function (pi: ExtensionAPI): void {
       provider?: string;
       model?: string;
       stopReason?: string;
+      errorMessage?: string;
       content?: Array<{ type?: string; text?: string }>;
       usage?: Parameters<typeof normalizeUsage>[0];
       durationMs?: number;
@@ -673,8 +675,13 @@ export default function (pi: ExtensionAPI): void {
     const status = msg.stopReason === "error" ? "failed" : msg.stopReason === "aborted" ? "cancelled" : "completed";
     const resId = resourceId(msg.provider, msg.model);
     const usage = normalizeUsage(msg.usage, msg.durationMs);
+    let failureCategory: string | undefined;
     if (status === "completed") {
       current.runtime.recordResourceLatency(resId, usage.durationMs ?? msg.durationMs);
+    } else if (status === "failed" && typeof msg.errorMessage === "string" && msg.errorMessage.trim().length > 0) {
+      const classified = classifyFailure(new Error(msg.errorMessage));
+      failureCategory = classified.category;
+      current.runtime.recordResourceFailure(resId, classified);
     }
     current.runtime.envelope?.recordRequest(resId, "root");
     current.runtime.envelope?.recordUsage(resId, usage);
@@ -693,6 +700,7 @@ export default function (pi: ExtensionAPI): void {
         stopReason: msg.stopReason,
         sessionId: current.sessionId,
         ...(ctx.thinkingLevel === undefined ? {} : { effort: ctx.thinkingLevel }),
+        ...(failureCategory === undefined ? {} : { failureCategory }),
       },
     });
   });

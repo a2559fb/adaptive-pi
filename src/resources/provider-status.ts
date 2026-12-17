@@ -17,7 +17,7 @@ export interface FailureClassification {
   statusCode?: number;
 }
 
-const HTTP_STATUS_RE = /\b(?:http\s*|status(?:\s*code)?[:=\s]+)([45]\d{2})\b/i;
+const HTTP_STATUS_RE = /(?:\b(?:http\s*|status(?:\s*code)?[:=\s]+)|api\s+error\s*\()([45]\d{2})\b/i;
 
 export function extractHttpStatus(message: string): number | undefined {
   const match = HTTP_STATUS_RE.exec(message);
@@ -140,6 +140,7 @@ export function classifyFailure(error: unknown): FailureClassification {
     error instanceof ProviderError ||
     lower.includes("bad gateway") ||
     lower.includes("service unavailable") ||
+    lower.includes("no_available_workers") ||
     lower.includes("internal server error")
   ) {
     return {

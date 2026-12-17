@@ -10,7 +10,7 @@ import {
   TimeoutError,
 } from "../errors.ts";
 import { RuntimeBudget, type BudgetReservation, type BudgetSnapshot, type RuntimeConstraints } from "../resources/budget.ts";
-import { classifyFailure } from "../resources/provider-status.ts";
+import { classifyFailure, type FailureClassification } from "../resources/provider-status.ts";
 import type { ComputeResource, ResourceRegistry } from "../resources/registry.ts";
 import { createEvaluation, type CreateEvaluationInput, type Evaluation } from "../telemetry/evaluation.ts";
 import type { TraceEvent, TraceRecorder } from "../telemetry/trace.ts";
@@ -232,6 +232,10 @@ export class ComputeRuntime {
 
   recordResourceLatency(resourceId: string, durationMs: number | undefined): void {
     this.#registry.recordLatency(resourceId, durationMs);
+  }
+
+  recordResourceFailure(resourceId: string, failure: FailureClassification): void {
+    this.#registry.recordFailure(resourceId, failure);
   }
 
   stats(): BudgetSnapshot {

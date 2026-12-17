@@ -32,12 +32,22 @@ function prioritizeKnowledgeByProvenance(hits: readonly MemorySearchHit[], limit
   return [...authoritative, ...modelAuthored, ...externalCapped].slice(0, limit);
 }
 
+function normalizeObservationPrefix(snippet: string): string {
+  const segments = snippet.split("|").map((s) => s.trim());
+  const seg0 = segments[0] ?? "";
+  // Normalize per-session evaluation UUID targets so repeated shell checks collapse per (resource, outcome)
+  // instead of flooding bounded recall slots (Round 021A finding).
+  const norm0 = seg0.startsWith("evaluation target=") ? "evaluation" : seg0;
+  const seg1 = segments[1] ?? "";
+  return seg1 ? `${norm0} | ${seg1}` : norm0;
+}
+
 function deduplicateObservations(hits: readonly MemorySearchHit[]): MemorySearchHit[] {
   const seenKeys = new Set<string>();
   const deduped: MemorySearchHit[] = [];
   for (const hit of hits) {
-    // Collapse repetitive observation spans for the same resource + event kind.
-    const prefix = hit.snippet.split("|").slice(0, 2).join("|").trim();
+    // Collapse repetitive observation spans for the same resource + event kind/outcome.
+    const prefix = normalizeObservationPrefix(hit.snippet);
     const key = `${hit.scope.resourceId ?? ""}:${prefix}`;
     if (seenKeys.has(key)) continue;
     seenKeys.add(key);
@@ -77,22 +87,25 @@ export class MemoryRecall {
     ).hits;
     const knowledgeHits = prioritizeKnowledgeByProvenance(rawKnowledgeHits, maxItems);
 
-    const observationHits =
+    const rawObservationHits =
       access.allowObservations === false && access.actorType === "model"
         ? []
-        : deduplicateObservations(
-            this.#retrieval.search(
-              {
-                query: prompt,
-                kinds: ["observation"],
-                limit: maxItems * 2,
-                includeSuperseded: false,
-                includeExpired: false,
-                recordDiagnostics: false,
-              },
-              access,
-            ).hits,
-          );
+        : this.#retrieval.search(
+            {
+              query: prompt,
+              kinds: ["observation"],
+              limit: Math.min(Math.max(maxItems * 6, 30), 50),
+              includeSuperseded: false,
+              includeExpired: false,
+              recordDiagnostics: false,
+            },
+            access,
+          ).hits;
+    // Order matched runtime observations newest-first BEFORE deduplicating so fresh status/probe
+    // transitions are retained ahead of stale keyword-heavy shell evaluations (Round 021A finding).
+    const observationHits = deduplicateObservations(
+      [...rawObservationHits].sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id)),
+    );
 
     // Kind-balanced merge: prevent short telemetry lines from crowding out project knowledge.
     const candidates: MemorySearchHit[] = [];
@@ -131,7 +144,9 @@ export class MemoryRecall {
           : hit.source.type === "runtime"
             ? ""
             : ", evidence=none";
-      const dateTag = Number.isFinite(hit.createdAt) ? `, captured=${new Date(hit.createdAt).toISOString().slice(0, 10)}` : "";
+      const dateTag = Number.isFinite(hit.createdAt)
+        ? `, captured=${hit.kind === "observation" ? `${new Date(hit.createdAt).toISOString().slice(0, 19)}Z` : new Date(hit.createdAt).toISOString().slice(0, 10)}`
+        : "";
       const revTag = hit.applicability?.repositoryRevision ? `, rev=${hit.applicability.repositoryRevision}` : "";
       const entry = `- [${hit.id}] (${hit.kind}, source=${hit.source.type}, status=${hit.epistemicStatus}${dateTag}${revTag}${evidenceTag}) ${hit.snippet}`;
       const projected = currentLen + 1 + entry.length;

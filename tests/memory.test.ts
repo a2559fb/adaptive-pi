@@ -11,6 +11,7 @@ import { MemoryDisclosure } from "../src/memory/disclosure.ts";
 import { DeterministicIndexer } from "../src/memory/indexing.ts";
 import type { MemoryAccessContext } from "../src/memory/provenance.ts";
 import { MemoryRecall } from "../src/memory/recall.ts";
+import { classifyFailure } from "../src/resources/provider-status.ts";
 import { MemoryRetrieval } from "../src/memory/retrieval.ts";
 import { MemoryStore } from "../src/memory/store.ts";
 import { createEvaluation } from "../src/telemetry/evaluation.ts";
@@ -993,5 +994,73 @@ describe("v0.6 Session Journal, SQLite Migration, and Search Diagnostics", () =>
     assert.equal(bulkD3.charCount, [...bulkD3.formatted].length);
     assert.equal(bulkD3.deliveredRefs.length >= 1, true);
     assert.equal(bulkD3.contentHash.length, 16);
+  });
+
+  it("deduplicates per-session shell evaluation UUIDs, orders observations newest-first with UTC timestamps, and classifies API (503) errors", () => {
+    const { store, indexer, recall } = createEnv("proj-r21");
+    const rtAccess: MemoryAccessContext = {
+      actorType: "runtime",
+      actorId: "adaptive-pi-runtime",
+      projectId: "proj-r21",
+      allowObservations: true,
+    };
+
+    // Simulate 8 repetitive shell smoke.py evaluations from earlier healthy sessions (each with unique session UUID!)
+    for (let i = 0; i < 8; i += 1) {
+      indexer.indexEvaluation(
+        {
+          id: `eval-${i}`,
+          targetId: `sess-uuid-${i}`,
+          outcome: "pass",
+          source: "test",
+          criterionRef: "shell:python3 smoke.py && python3 -",
+          evidenceRefs: [`tool_call:tc-${i}`],
+          observedAt: 1_797_480_000_000 + i * 1_000,
+          note: "Observed shell verification exit status.",
+        },
+        { sessionId: `sess-uuid-${i}`, resourceId: "USTC/deepseek-flash" },
+      );
+    }
+
+    // Newer outage observation + even newer health_probe recovery observation (no 'smoke.py' keyword!)
+    store.write(
+      {
+        id: "obs:r21:s03",
+        kind: "observation",
+        content: "compute_observation | seq=03 | resource=USTC/deepseek-flash | status=fail | failureCategory=provider_error_503",
+        epistemicStatus: "observed",
+        scope: { projectId: "proj-r21", resourceId: "USTC/deepseek-flash" },
+        createdAt: 1_797_480_100_000,
+      },
+      rtAccess,
+    );
+    store.write(
+      {
+        id: "obs:r21:probe:s06",
+        kind: "observation",
+        content: "health_probe | resource=USTC/deepseek-flash | seq=06p | status=completed | httpStatus=200",
+        epistemicStatus: "observed",
+        scope: { projectId: "proj-r21", resourceId: "USTC/deepseek-flash" },
+        createdAt: 1_797_480_200_000,
+      },
+      rtAccess,
+    );
+
+    const prompt = "请修复 Python 模块，勿改 smoke.py。Authorized auxiliary resource: USTC/deepseek-flash";
+    const res = recall.recall(prompt, modelAccess({ projectId: "proj-r21" }), { maxItems: 6, maxChars: 2400 });
+
+    // Newest observations MUST surface first (probe -> s03 failure -> at most 1 collapsed evaluation)!
+    assert.equal(res.recordIds[0], "obs:r21:probe:s06");
+    assert.equal(res.recordIds[1], "obs:r21:s03");
+    const evalHits = res.recordIds.filter((id) => id.startsWith("obs:eval:"));
+    assert.equal(evalHits.length, 1);
+    assert.equal(evalHits[0], "obs:eval:eval-7"); // kept the NEWEST evaluation, collapsed the other 7
+    assert.match(res.formatted, /captured=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
+
+    // Provider 503 classification for parenthesized API error format
+    const cls = classifyFailure(new Error('USTC API error (503): {"error":{"code":"no_available_workers"}}'));
+    assert.equal(cls.category, "provider_error");
+    assert.equal(cls.statusCode, 503);
+    assert.equal(cls.affectsAvailability, true);
   });
 });
