@@ -276,11 +276,22 @@ export function registerAgentTools(
       const runtime = getRuntime(ctx);
       const taskId = ctx.sessionManager.getSessionId();
       const git = getGitRepoInfo(ctx.cwd);
+      const currentControl = runtime.getControlState(taskId);
+      let fromEffort: string | undefined = ctx.thinkingLevel;
+      if (!fromEffort) {
+        try {
+          fromEffort = pi.getThinkingLevel();
+        } catch {
+          // Ignore when runner actions are unbound in isolated unit tests.
+        }
+      }
       const outcome = await runtime.handoff(
         {
           taskId,
           targetResourceId: params.targetResourceId,
           objective: params.objective,
+          expectedControlVersion: currentControl.controlVersion,
+          ...(fromEffort === undefined ? {} : { fromEffort }),
           ...(params.constraints === undefined ? {} : { constraints: params.constraints }),
           ...(git?.revision === undefined ? {} : { repositoryRevision: git.revision }),
           workspace: ctx.cwd,

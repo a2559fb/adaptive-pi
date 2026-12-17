@@ -863,4 +863,240 @@ describe("Phase 2 observable runtime, control, and experiment-driven fixes", () 
     assert.equal(pro.latency?.simulated, true);
     assert.equal(pro.latency?.p50Ms, 9000);
   });
+
+  it("enforces v1.0 handoff return contracts, single pending return, deduplication, and stale writer checks (Round 023)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-r023-state-"));
+    tempDirs.push(dir);
+    const trace = new JsonlTraceRecorder(join(dir, "trace.jsonl"));
+    const artifacts = new ArtifactStore(join(dir, "artifacts"));
+    let nowMs = 1_000;
+    const envelope = new TaskEnvelopeTracker(
+      {
+        taskId: "t-r023",
+        startedAt: nowMs,
+        deadlineAt: nowMs + 60_000,
+        limits: {
+          maxRequests: 10,
+          resourceLimits: {
+            "demo/flash": { maxRequests: 1 },
+          },
+        },
+      },
+      () => nowMs,
+    );
+    const switches: Array<{ to: string; effort?: string }> = [];
+    let rejectReturnHost = false;
+
+    const runtime = new ComputeRuntime({
+      registry: new ResourceRegistry([resource("demo/astra"), resource("demo/flash"), resource("demo/other")]),
+      executor: {
+        async consult() {
+          return { summary: "ok", usage: usage(10) };
+        },
+        async spawn() {
+          throw new Error("unused");
+        },
+      },
+      trace,
+      artifacts,
+      envelope,
+      recoveryLimit: 1,
+      now: () => nowMs,
+      onHandoff: async (target, _cp, req) => {
+        switches.push({ to: target.id, ...(req.targetEffort ? { effort: req.targetEffort } : {}) });
+      },
+      onHandoffReturn: async (target, pending) => {
+        if (rejectReturnHost) throw new Error("host refused setModel");
+        switches.push({ to: target.id, ...(pending.returnToEffort ? { effort: pending.returnToEffort } : {}) });
+      },
+    });
+
+    runtime.control.initializeController("t-r023", "demo/astra");
+
+    // 1. Commit handoff astra -> flash with on_failure returnPolicy
+    const ho = await runtime.handoff({
+      taskId: "t-r023",
+      targetResourceId: "demo/flash",
+      objective: "fix module",
+      fromEffort: "medium",
+      targetEffort: "low",
+      returnPolicy: "on_failure",
+    });
+    assert.equal(ho.controlVersion, 2);
+    assert.equal(runtime.getControlState("t-r023").pendingReturn?.returnToResourceId, "demo/astra");
+    assert.equal(runtime.getControlState("t-r023").pendingReturn?.returnToEffort, "medium");
+
+    // 2. Stale controller/version write rejected
+    assert.throws(() => runtime.control.assertActiveController("t-r023", 1, "demo/astra"), ControlConflictError);
+    assert.throws(() => runtime.control.assertActiveController("t-r023", 2, "demo/astra"), ControlConflictError);
+    runtime.control.assertActiveController("t-r023", 2, "demo/flash");
+
+    // 3. Nested auto-return or redirecting to a third resource is rejected BEFORE execution without overwriting pendingReturn
+    await assert.rejects(
+      runtime.handoff({
+        taskId: "t-r023",
+        targetResourceId: "demo/other",
+        objective: "nested",
+        returnPolicy: "on_failure",
+      }),
+      ControlConflictError,
+    );
+    assert.equal(runtime.getControlState("t-r023").activeControllerId, "demo/flash");
+    assert.equal(runtime.getControlState("t-r023").controlVersion, 2);
+    assert.equal(runtime.getControlState("t-r023").pendingReturn?.returnToResourceId, "demo/astra");
+
+    // 4. Target-specific resource limit hit on flash still allows return to astra (which still has budget!)
+    envelope.recordRequest("demo/flash", "root");
+    assert.equal(envelope.canResourceProceed("demo/flash", "root").ok, false);
+    assert.equal(
+      TaskEnvelopeTracker.classifyLimitError(
+        new BudgetExceededError("envelope.resource.demo/flash.maxRequests"),
+        "demo/flash",
+      ),
+      "resource_budget",
+    );
+    assert.equal(envelope.canResourceProceed("demo/astra", "root").ok, true);
+
+    // 5. Wrong trigger (on_completion) does not trigger on_failure policy
+    const wrongTrigger = await runtime.returnHandoff({
+      taskId: "t-r023",
+      trigger: "on_completion",
+      terminalEventKey: "ev-complete-1",
+    });
+    assert.equal(wrongTrigger.returned, false);
+    if (!wrongTrigger.returned) assert.equal(wrongTrigger.reason, "policy_not_triggered");
+
+    // 6. Cancelled terminal failure MUST suppress return and record 'cancelled'
+    const cancelledRet = await runtime.returnHandoff({
+      taskId: "t-r023",
+      trigger: "on_failure",
+      terminalEventKey: "ev-cancel-1",
+      cancelled: true,
+    });
+    assert.equal(cancelledRet.returned, false);
+    if (!cancelledRet.returned) assert.equal(cancelledRet.reason, "cancelled");
+
+    // 7. Duplicate terminalEventKey is deduplicated
+    const dupCancel = await runtime.returnHandoff({
+      taskId: "t-r023",
+      trigger: "on_failure",
+      terminalEventKey: "ev-cancel-1",
+      cancelled: false,
+    });
+    assert.equal(dupCancel.returned, false);
+    if (!dupCancel.returned) assert.equal(dupCancel.reason, "duplicate_terminal_event");
+
+    // 8. Host rejection rolls back control state cleanly and leaves a checkpoint
+    rejectReturnHost = true;
+    const hostFail = await runtime.returnHandoff({
+      taskId: "t-r023",
+      trigger: "on_failure",
+      terminalEventKey: "ev-host-fail",
+      failureReason: "HTTP 503 exhausted",
+    });
+    assert.equal(hostFail.returned, false);
+    if (!hostFail.returned) {
+      assert.equal(hostFail.reason, "host_rejected");
+      assert.ok(hostFail.checkpointId);
+    }
+    assert.equal(runtime.getControlState("t-r023").controlVersion, 2);
+    assert.equal(runtime.getControlState("t-r023").activeControllerId, "demo/flash");
+
+    // 9. Successful automatic return commits version 3, restores effort, clears pendingReturn, and does not reset envelope
+    rejectReturnHost = false;
+    const okRet = await runtime.returnHandoff({
+      taskId: "t-r023",
+      trigger: "on_failure",
+      terminalEventKey: "ev-503-terminal",
+      failureReason: "API error (503)",
+      failureCategory: "provider_error",
+    });
+    assert.equal(okRet.returned, true);
+    if (okRet.returned) {
+      assert.equal(okRet.fromControlVersion, 2);
+      assert.equal(okRet.controlVersion, 3);
+      assert.equal(okRet.toResourceId, "demo/astra");
+      assert.equal(okRet.restoredEffort, "medium");
+      assert.equal(okRet.recoveryCount, 1);
+    }
+    const postState = runtime.getControlState("t-r023");
+    assert.equal(postState.activeControllerId, "demo/astra");
+    assert.equal(postState.pendingReturn, undefined);
+    assert.equal(postState.recoveryCount, 1);
+    assert.equal(envelope.snapshot().requests, 1); // Envelope was NOT reset!
+
+    // 10. Second automatic recovery on same task hits recovery_limit_reached (limit=1)
+    const ho2 = await runtime.handoff({
+      taskId: "t-r023",
+      targetResourceId: "demo/other",
+      objective: "second attempt",
+      returnPolicy: "on_failure",
+    });
+    assert.equal(ho2.controlVersion, 4);
+    const secondRecovery = await runtime.returnHandoff({
+      taskId: "t-r023",
+      trigger: "on_failure",
+      terminalEventKey: "ev-second-fail",
+    });
+    assert.equal(secondRecovery.returned, false);
+    if (!secondRecovery.returned) assert.equal(secondRecovery.reason, "recovery_limit_reached");
+
+    // 11. Revocation blocks return with permission_denied; deadline blocks with deadline_exceeded
+    const rt2 = new ComputeRuntime({
+      registry: new ResourceRegistry([resource("demo/astra"), resource("demo/flash")]),
+      executor: {
+        async consult() {
+          return { summary: "ok", usage: usage(10) };
+        },
+        async spawn() {
+          throw new Error("unused");
+        },
+      },
+      trace,
+      envelope: new TaskEnvelopeTracker(
+        { taskId: "t-revoke", startedAt: 1_000, deadlineAt: 2_000, limits: {} },
+        () => nowMs,
+      ),
+      now: () => nowMs,
+    });
+    rt2.control.initializeController("t-revoke", "demo/astra");
+    await rt2.handoff({ taskId: "t-revoke", targetResourceId: "demo/flash", objective: "work", returnPolicy: "on_failure" });
+    rt2.revokeResource("demo/astra");
+    const revokedRet = await rt2.returnHandoff({
+      taskId: "t-revoke",
+      trigger: "on_failure",
+      terminalEventKey: "ev-revoked",
+    });
+    assert.equal(revokedRet.returned, false);
+    if (!revokedRet.returned) assert.equal(revokedRet.reason, "permission_denied");
+
+    // Deadline check on fresh task
+    const rt3 = new ComputeRuntime({
+      registry: new ResourceRegistry([resource("demo/astra"), resource("demo/flash")]),
+      executor: {
+        async consult() {
+          return { summary: "ok", usage: usage(10) };
+        },
+        async spawn() {
+          throw new Error("unused");
+        },
+      },
+      trace,
+      envelope: new TaskEnvelopeTracker(
+        { taskId: "t-deadline", startedAt: 1_000, deadlineAt: 2_000, limits: {} },
+        () => nowMs,
+      ),
+      now: () => nowMs,
+    });
+    rt3.control.initializeController("t-deadline", "demo/astra");
+    await rt3.handoff({ taskId: "t-deadline", targetResourceId: "demo/flash", objective: "work", returnPolicy: "on_failure" });
+    nowMs = 5_000; // Past global deadline
+    const expiredRet = await rt3.returnHandoff({
+      taskId: "t-deadline",
+      trigger: "on_failure",
+      terminalEventKey: "ev-deadline",
+    });
+    assert.equal(expiredRet.returned, false);
+    if (!expiredRet.returned) assert.equal(expiredRet.reason, "deadline_exceeded");
+  });
 });

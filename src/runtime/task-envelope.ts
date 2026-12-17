@@ -153,6 +153,61 @@ export class TaskEnvelopeTracker {
     }
   }
 
+  canResourceProceed(
+    resourceId?: string,
+    kind: "root" | "child" | "agent" = "root",
+    now = this.#now(),
+  ): { ok: true } | { ok: false; reason: "deadline_exceeded" | "budget_exceeded"; detail: string; scope: "global" | "resource" } {
+    try {
+      this.assertWithinLimits(resourceId, kind, now);
+      return { ok: true };
+    } catch (error) {
+      if (error instanceof TimeoutError) {
+        return { ok: false, reason: "deadline_exceeded", detail: error.message, scope: "global" };
+      }
+      if (error instanceof BudgetExceededError) {
+        const isResourceScoped = error.message.includes("envelope.resource.");
+        return {
+          ok: false,
+          reason: "budget_exceeded",
+          detail: error.message,
+          scope: isResourceScoped ? "resource" : "global",
+        };
+      }
+      return {
+        ok: false,
+        reason: "budget_exceeded",
+        detail: error instanceof Error ? error.message : String(error),
+        scope: "global",
+      };
+    }
+  }
+
+  static classifyLimitError(
+    errorOrMessage: unknown,
+    targetResourceId?: string,
+  ): "global_deadline" | "global_budget" | "resource_budget" | "other" {
+    if (errorOrMessage instanceof TimeoutError) return "global_deadline";
+    const msg = errorOrMessage instanceof Error ? errorOrMessage.message : String(errorOrMessage ?? "");
+    if (/timed out|deadline/i.test(msg) && errorOrMessage instanceof TimeoutError) {
+      return "global_deadline";
+    }
+    const resMatch = /envelope\.resource\.([^\s:]+)\.(?:maxRequests|maxTotalTokens|maxNonCachedTokens|maxCostUsd)/.exec(msg);
+    if (resMatch) {
+      if (!targetResourceId || resMatch[1] === targetResourceId) {
+        return "resource_budget";
+      }
+      return "global_budget";
+    }
+    if (/envelope\.(?:maxRequests|maxAgents|maxTotalTokens|maxNonCachedTokens|maxCostUsd)/.test(msg)) {
+      return "global_budget";
+    }
+    if (errorOrMessage instanceof BudgetExceededError) {
+      return "global_budget";
+    }
+    return "other";
+  }
+
   recordRequest(resourceId: string | undefined, role: "root" | "child" | "agent"): void {
     this.#requests += 1;
     if (role === "root") this.#rootRequests += 1;

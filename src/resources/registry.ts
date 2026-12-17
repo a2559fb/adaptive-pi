@@ -180,6 +180,13 @@ export class ResourceRegistry {
     return this.#resources.has(id);
   }
 
+  unregister(id: string): boolean {
+    const removed = this.#resources.delete(id);
+    this.#health.delete(id);
+    this.#latencySamples.delete(id);
+    return removed;
+  }
+
   get(id: string): ComputeResource {
     const resource = this.#resources.get(id);
     if (!resource) throw new UnknownResourceError(id);

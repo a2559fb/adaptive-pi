@@ -28,6 +28,11 @@ import {
   type HandoffCheckpoint,
   type HandoffRequest,
   type HandoffResult,
+  type HandoffReturnBlockedReason,
+  type HandoffReturnOutcome,
+  type HandoffReturnPolicy,
+  type HandoffReturnRequest,
+  type PendingHandoffReturn,
   type TaskControlState,
 } from "./handoff.ts";
 import type { TaskEnvelopeTracker } from "./task-envelope.ts";
@@ -111,15 +116,26 @@ export interface ComputeRuntimeOptions {
   envelope?: TaskEnvelopeTracker;
   artifacts?: ArtifactStore;
   control?: TaskControlManager;
+  recoveryLimit?: number;
   now?: () => number;
   /** Optional host hook to apply thinking/effort changes on the active controller session. */
   onSetEffort?: (effort: Effort) => Effort | undefined | Promise<Effort | undefined>;
+  /** Optional host hook to validate whether a requested returnPolicy is supported in this host/mode. */
+  validateHandoffPolicy?: (policy: HandoffReturnPolicy, request: HandoffRequest) => void;
   /** Optional host hook to switch the active controller during a transactional handoff. */
   onHandoff?: (
     targetResource: ComputeResource,
     checkpoint: HandoffCheckpoint,
     request: HandoffRequest,
   ) => Promise<void>;
+  /** Optional host hook to switch the active controller back during an automatic handoff return. */
+  onHandoffReturn?: (
+    targetResource: ComputeResource,
+    pending: PendingHandoffReturn,
+    checkpoint: HandoffCheckpoint,
+  ) => Promise<void>;
+  /** Optional live authorization re-check invoked before executing an automatic return. */
+  isReturnResourceAuthorized?: (resourceId: string) => boolean;
   /** Optional hook to resolve authorized memory references for spawn context. */
   resolveMemoryRef?: (id: string, targetResource: ComputeResource) => string | undefined;
   /** Optional observer invoked whenever a trace event is appended (e.g., Memory deterministic indexer). */
@@ -150,7 +166,10 @@ export class ComputeRuntime {
   readonly #agents = new Map<string, ManagedAgent>();
   readonly #evaluations: Evaluation[] = [];
   readonly #onSetEffort?: ComputeRuntimeOptions["onSetEffort"];
+  readonly #validateHandoffPolicy?: ComputeRuntimeOptions["validateHandoffPolicy"];
   readonly #onHandoff?: ComputeRuntimeOptions["onHandoff"];
+  readonly #onHandoffReturn?: ComputeRuntimeOptions["onHandoffReturn"];
+  readonly #isReturnResourceAuthorized?: ComputeRuntimeOptions["isReturnResourceAuthorized"];
   readonly #resolveMemoryRef?: ComputeRuntimeOptions["resolveMemoryRef"];
   readonly #onTraceEvent?: ComputeRuntimeOptions["onTraceEvent"];
   readonly #onEvaluation?: ComputeRuntimeOptions["onEvaluation"];
@@ -162,11 +181,19 @@ export class ComputeRuntime {
     this.#executor = options.executor;
     this.#trace = options.trace;
     this.#now = options.now ?? Date.now;
-    this.control = options.control ?? new TaskControlManager(this.#now);
+    this.control =
+      options.control ??
+      new TaskControlManager({
+        now: this.#now,
+        ...(options.recoveryLimit === undefined ? {} : { recoveryLimit: options.recoveryLimit }),
+      });
     if (options.envelope) this.envelope = options.envelope;
     if (options.artifacts) this.artifacts = options.artifacts;
     if (options.onSetEffort) this.#onSetEffort = options.onSetEffort;
+    if (options.validateHandoffPolicy) this.#validateHandoffPolicy = options.validateHandoffPolicy;
     if (options.onHandoff) this.#onHandoff = options.onHandoff;
+    if (options.onHandoffReturn) this.#onHandoffReturn = options.onHandoffReturn;
+    if (options.isReturnResourceAuthorized) this.#isReturnResourceAuthorized = options.isReturnResourceAuthorized;
     if (options.resolveMemoryRef) this.#resolveMemoryRef = options.resolveMemoryRef;
     if (options.onTraceEvent) this.#onTraceEvent = options.onTraceEvent;
     if (options.onEvaluation) this.#onEvaluation = options.onEvaluation;
@@ -238,6 +265,10 @@ export class ComputeRuntime {
     this.#registry.recordFailure(resourceId, failure);
   }
 
+  revokeResource(resourceId: string): boolean {
+    return this.#registry.unregister(resourceId);
+  }
+
   stats(): BudgetSnapshot {
     return this.budget.snapshot();
   }
@@ -271,6 +302,13 @@ export class ComputeRuntime {
         targetId: evaluation.targetId,
         source: evaluation.source,
         ...(evaluation.artifactRevision === undefined ? {} : { artifactRevision: evaluation.artifactRevision }),
+        ...(evaluation.artifactDigest === undefined ? {} : { artifactDigest: evaluation.artifactDigest }),
+        ...(evaluation.checkerDigest === undefined ? {} : { checkerDigest: evaluation.checkerDigest }),
+        ...(evaluation.checkSource === undefined ? {} : { checkSource: evaluation.checkSource }),
+        ...(evaluation.executed === undefined ? {} : { executed: evaluation.executed }),
+        ...(evaluation.exitCode === undefined ? {} : { exitCode: evaluation.exitCode }),
+        ...(evaluation.failureKind === undefined ? {} : { failureKind: evaluation.failureKind }),
+        ...(evaluation.coverageScope === undefined ? {} : { coverageScope: evaluation.coverageScope }),
         ...(evaluation.criterionRef === undefined ? {} : { criterionRef: evaluation.criterionRef }),
         ...(evaluation.evaluatorId === undefined ? {} : { evaluatorId: evaluation.evaluatorId }),
         ...(context?.sessionId === undefined ? {} : { sessionId: context.sessionId }),
@@ -325,7 +363,14 @@ export class ComputeRuntime {
   ): Promise<HandoffResult> {
     assertNonEmpty(request.objective, "objective");
     assertNonEmpty(request.taskId, "taskId");
+    const policy: HandoffReturnPolicy = request.returnPolicy ?? "explicit";
+    if (this.#validateHandoffPolicy) {
+      this.#validateHandoffPolicy(policy, request);
+    }
     const targetResource = this.#resolveResource(request.targetResourceId);
+    if (request.returnToResourceId) {
+      this.#resolveResource(request.returnToResourceId);
+    }
     // Handoff shares the active global TaskEnvelope and never resets budget or deadline (§5.4).
     this.envelope?.assertWithinLimits(targetResource.id, "root");
     // Unified cross-provider access control on handoff contextPack & artifactRefs (v0.7, §10.2).
@@ -384,10 +429,13 @@ export class ComputeRuntime {
           handoffId: result.handoffId,
           checkpointId: result.checkpointId,
           ...(result.fromResourceId === undefined ? {} : { fromResourceId: result.fromResourceId }),
+          ...(result.fromEffort === undefined ? {} : { fromEffort: result.fromEffort }),
           toResourceId: result.toResourceId,
+          ...(result.targetEffort === undefined ? {} : { targetEffort: result.targetEffort }),
           controlVersion: result.controlVersion,
           returnPolicy: result.returnPolicy,
           ...(result.returnToResourceId === undefined ? {} : { returnToResourceId: result.returnToResourceId }),
+          ...(result.returnToEffort === undefined ? {} : { returnToEffort: result.returnToEffort }),
           ...(context?.sessionId === undefined ? {} : { sessionId: context.sessionId }),
         },
       });
@@ -406,6 +454,7 @@ export class ComputeRuntime {
         status: "failed",
         metadata: {
           targetResourceId: targetResource.id,
+          returnPolicy: policy,
           failureCategory: classification.category,
           ...(errorMetadata(error) ?? {}),
           ...(context?.sessionId === undefined ? {} : { sessionId: context.sessionId }),
@@ -413,6 +462,175 @@ export class ComputeRuntime {
       });
       throw error;
     }
+  }
+
+  /**
+   * Executes an automatic return transaction (`on_failure` / `on_completion`) back to
+   * the pending return resource after re-checking authorization, envelope budget/deadline,
+   * cross-provider artifact rules, and at-most-once terminal event deduplication (v1.0 §4).
+   */
+  async returnHandoff(
+    request: HandoffReturnRequest,
+    context?: { sessionId?: string; parentSpanId?: string; emitWhenInapplicable?: boolean },
+  ): Promise<HandoffReturnOutcome> {
+    const startedAt = this.#now();
+    const traceId = randomUUID();
+    const spanId = randomUUID();
+    let resolvedReturnResource: ComputeResource | undefined;
+
+    const outcome = await this.control.executeAutomaticReturn(
+      request,
+      this.stats(),
+      (pending): { ok: true } | { ok: false; reason: HandoffReturnBlockedReason; detail: string } => {
+        // 1. Re-check authorization & live resource registry (revocation cannot be bypassed by return).
+        if (!this.#registry.has(pending.returnToResourceId)) {
+          return {
+            ok: false,
+            reason: "permission_denied",
+            detail: `Return target resource '${pending.returnToResourceId}' is no longer authorized`,
+          };
+        }
+        if (this.#isReturnResourceAuthorized && !this.#isReturnResourceAuthorized(pending.returnToResourceId)) {
+          return {
+            ok: false,
+            reason: "permission_denied",
+            detail: `Host authorization revoked for return target '${pending.returnToResourceId}'`,
+          };
+        }
+        const returnResource = this.#registry.get(pending.returnToResourceId);
+        if (returnResource.availability.state === "offline") {
+          return {
+            ok: false,
+            reason: "host_rejected",
+            detail: `Return target resource '${pending.returnToResourceId}' is offline`,
+          };
+        }
+        // 2. Re-check shared non-resettable TaskEnvelope (global deadline/budget & return target limits).
+        if (this.envelope) {
+          const check = this.envelope.canResourceProceed(returnResource.id, "root", this.#now());
+          if (!check.ok) {
+            return {
+              ok: false,
+              reason: check.reason,
+              detail: check.detail,
+            };
+          }
+        }
+        // 3. Re-check cross-provider restrictions on any carried contextPack / artifactRefs.
+        if (request.contextPackId) {
+          const pack = this.artifacts?.getContextPack(request.contextPackId);
+          if (pack && !isProviderAllowed(pack.allowedProviders, returnResource.provider)) {
+            return {
+              ok: false,
+              reason: "permission_denied",
+              detail: `ContextPack '${request.contextPackId}' cannot be returned to provider '${returnResource.provider}'`,
+            };
+          }
+        }
+        if (request.artifactRefs && request.artifactRefs.length > 0) {
+          for (const refId of request.artifactRefs) {
+            const art = this.artifacts?.getArtifact(refId);
+            if (art && !isProviderAllowed(art.allowedProviders, returnResource.provider)) {
+              return {
+                ok: false,
+                reason: "permission_denied",
+                detail: `Artifact '${refId}' cannot be returned to provider '${returnResource.provider}'`,
+              };
+            }
+          }
+        }
+        resolvedReturnResource = returnResource;
+        return { ok: true };
+      },
+      async (pending, checkpoint) => {
+        if (this.artifacts) {
+          this.artifacts.writeTextArtifact({
+            id: `checkpoint:${checkpoint.checkpointId}`,
+            kind: "checkpoint",
+            filename: `checkpoint-${checkpoint.checkpointId}.json`,
+            content: JSON.stringify(checkpoint, null, 2),
+            taskId: request.taskId,
+            ...(checkpoint.repositoryRevision === undefined ? {} : { revision: checkpoint.repositoryRevision }),
+            ...(context?.sessionId === undefined ? {} : { sessionId: context.sessionId }),
+          });
+        }
+        const target = resolvedReturnResource ?? this.#registry.get(pending.returnToResourceId);
+        if (this.#onHandoffReturn) {
+          await this.#onHandoffReturn(target, pending, checkpoint);
+        } else if (this.#onHandoff) {
+          await this.#onHandoff(target, checkpoint, {
+            taskId: request.taskId,
+            targetResourceId: target.id,
+            objective: pending.originalObjective,
+            returnPolicy: "explicit",
+            ...(pending.returnToEffort === undefined ? {} : { targetEffort: pending.returnToEffort }),
+          });
+        }
+      },
+    );
+
+    if (outcome.returned) {
+      this.#emitTrace({
+        traceId,
+        spanId,
+        ...(context?.parentSpanId === undefined ? {} : { parentSpanId: context.parentSpanId }),
+        taskId: request.taskId,
+        resourceId: outcome.toResourceId,
+        type: "handoff_return",
+        startedAt,
+        endedAt: this.#now(),
+        status: "completed",
+        artifactRefs: outcome.checkpoint.artifactRefs,
+        metadata: {
+          handoffId: outcome.returnHandoffId,
+          parentHandoffId: outcome.parentHandoffId,
+          checkpointId: outcome.checkpointId,
+          fromResourceId: outcome.fromResourceId,
+          toResourceId: outcome.toResourceId,
+          fromControlVersion: outcome.fromControlVersion,
+          controlVersion: outcome.controlVersion,
+          returnPolicy: outcome.returnPolicy,
+          trigger: outcome.trigger,
+          recoveryCount: outcome.recoveryCount,
+          ...(outcome.restoredEffort === undefined ? {} : { restoredEffort: outcome.restoredEffort }),
+          ...(request.failureReason === undefined ? {} : { failureReason: request.failureReason }),
+          ...(request.failureCategory === undefined ? {} : { failureCategory: request.failureCategory }),
+          terminalEventKey: request.terminalEventKey,
+          ...(context?.sessionId === undefined ? {} : { sessionId: context.sessionId }),
+        },
+      });
+      return outcome;
+    }
+
+    const benignInapplicable = outcome.reason === "no_pending_return" || outcome.reason === "policy_not_triggered";
+    if (!benignInapplicable || context?.emitWhenInapplicable === true) {
+      this.#emitTrace({
+        traceId,
+        spanId,
+        ...(context?.parentSpanId === undefined ? {} : { parentSpanId: context.parentSpanId }),
+        taskId: request.taskId,
+        ...(outcome.returnToResourceId === undefined ? {} : { resourceId: outcome.returnToResourceId }),
+        type: "handoff_return",
+        startedAt,
+        endedAt: this.#now(),
+        status: outcome.reason === "host_rejected" ? "failed" : "rejected",
+        metadata: {
+          reason: outcome.reason,
+          detail: outcome.detail,
+          trigger: request.trigger,
+          terminalEventKey: request.terminalEventKey,
+          controlVersion: outcome.controlVersion,
+          ...(outcome.parentHandoffId === undefined ? {} : { parentHandoffId: outcome.parentHandoffId }),
+          ...(outcome.activeControllerId === undefined ? {} : { activeControllerId: outcome.activeControllerId }),
+          ...(outcome.returnToResourceId === undefined ? {} : { returnToResourceId: outcome.returnToResourceId }),
+          ...(outcome.checkpointId === undefined ? {} : { checkpointId: outcome.checkpointId }),
+          ...(request.failureReason === undefined ? {} : { failureReason: request.failureReason }),
+          ...(request.failureCategory === undefined ? {} : { failureCategory: request.failureCategory }),
+          ...(context?.sessionId === undefined ? {} : { sessionId: context.sessionId }),
+        },
+      });
+    }
+    return outcome;
   }
 
   async consult(request: ConsultRequest): Promise<ConsultResult> {
