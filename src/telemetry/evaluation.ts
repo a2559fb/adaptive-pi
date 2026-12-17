@@ -12,6 +12,13 @@ export interface Evaluation {
   id: string;
   targetId: string;
   artifactRevision?: string;
+  artifactDigest?: string;
+  checkerDigest?: string;
+  checkSource?: string;
+  executed?: boolean;
+  exitCode?: number | null;
+  failureKind?: string;
+  coverageScope?: string;
   outcome: EvaluationOutcome;
   source: EvaluationSource;
   criterionRef?: string;
@@ -25,6 +32,13 @@ export interface Evaluation {
 export interface CreateEvaluationInput {
   targetId: string;
   artifactRevision?: string;
+  artifactDigest?: string;
+  checkerDigest?: string;
+  checkSource?: string;
+  executed?: boolean;
+  exitCode?: number | null;
+  failureKind?: string;
+  coverageScope?: string;
   outcome: EvaluationOutcome;
   source: EvaluationSource;
   criterionRef?: string;
@@ -40,6 +54,13 @@ export function createEvaluation(input: CreateEvaluationInput): Evaluation {
     id: randomUUID(),
     targetId: input.targetId,
     ...(input.artifactRevision === undefined ? {} : { artifactRevision: input.artifactRevision }),
+    ...(input.artifactDigest === undefined ? {} : { artifactDigest: input.artifactDigest }),
+    ...(input.checkerDigest === undefined ? {} : { checkerDigest: input.checkerDigest }),
+    ...(input.checkSource === undefined ? {} : { checkSource: input.checkSource }),
+    ...(input.executed === undefined ? {} : { executed: input.executed }),
+    ...(input.exitCode === undefined ? {} : { exitCode: input.exitCode }),
+    ...(input.failureKind === undefined ? {} : { failureKind: input.failureKind }),
+    ...(input.coverageScope === undefined ? {} : { coverageScope: input.coverageScope }),
     outcome: input.outcome,
     source: input.source,
     ...(input.criterionRef === undefined ? {} : { criterionRef: input.criterionRef }),

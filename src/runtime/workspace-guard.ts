@@ -95,8 +95,8 @@ export function isVerificationCommand(command: string): boolean {
   ) {
     return true;
   }
-  // Detect python actually executing smoke/check/test scripts or inline assertions.
-  if (/\bpython3?\b[\s\S]*(?:\b(?:smoke|check|test)[a-zA-Z0-9_.-]*\.py\b|\bassert\b)/i.test(command)) {
+  // Detect python actually executing smoke/check/test/ci_gate/verify scripts or inline assertions.
+  if (/\bpython3?\b[\s\S]*(?:\b(?:smoke|check|test|ci_gate|public_test|verify)[a-zA-Z0-9_.-]*\.py\b|\bassert\b)/i.test(command)) {
     return true;
   }
   return false;

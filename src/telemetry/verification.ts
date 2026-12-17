@@ -1,0 +1,444 @@
+import { createHash, randomUUID } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, join, relative } from "node:path";
+import { redactSensitiveText } from "../memory/provenance.ts";
+import { getGitRepoInfo } from "../runtime/worktree.ts";
+import type { EvaluationOutcome } from "./evaluation.ts";
+
+export type VerificationCheckSource =
+  | "project_public_test"
+  | "smoke"
+  | "model_adhoc_test"
+  | "build"
+  | "lint"
+  | "unknown";
+
+export type VerificationFailureKind =
+  | "implementation_failure"
+  | "test_script_error"
+  | "environment_failure"
+  | "unlocalized";
+
+export type VerificationValidity = "current" | "stale_artifact" | "stale_checker" | "needs_reverification";
+
+export interface WorkspaceIdentity {
+  gitRevision: string;
+  worktreeDigest: string;
+  shortWorktreeDigest: string;
+  testDigest: string;
+  configDigest: string;
+  lockfileDigest: string;
+  environmentSummary: string;
+  fileCount: number;
+}
+
+export interface DeclaredProjectCheck {
+  id: string;
+  label: string;
+  commandPattern?: string;
+}
+
+export interface VerificationRecord {
+  checkId: string;
+  source: VerificationCheckSource;
+  criterionRef: string;
+  commandSummary: string;
+  checkerVersion: string;
+  workingDirLabel: string;
+  gitRevision: string;
+  preWorktreeDigest: string;
+  postWorktreeDigest: string;
+  shortPostDigest: string;
+  preCheckerDigest: string;
+  postCheckerDigest: string;
+  executed: boolean;
+  exitCode: number | null;
+  outcome: EvaluationOutcome;
+  failureKind?: VerificationFailureKind;
+  counts?: { passed: number; total: number };
+  coverageScope: string;
+  evidenceRefs: string[];
+  observedAt: number;
+}
+
+export interface AssessedVerificationRecord {
+  record: VerificationRecord;
+  validity: VerificationValidity;
+}
+
+const IGNORED_DIRS = new Set([
+  ".git",
+  ".adaptive-pi",
+  "node_modules",
+  "__pycache__",
+  ".pytest_cache",
+  ".mypy_cache",
+  ".ruff_cache",
+  ".venv",
+  "venv",
+  "dist",
+  ".pi-agent",
+]);
+
+const TEST_FILE_RE = /(?:^|\/)(?:test_[^/]+\.py|[^/]+_test\.py|smoke\.py|ci_gate\.py|[^/]+\.(?:test|spec)\.[cm]?[jt]sx?)$/i;
+const CONFIG_FILE_RE = /^(?:package\.json|tsconfig\.json|pyproject\.toml|pytest\.ini|setup\.cfg|setup\.py|Makefile|adaptive-pi-checks\.json|\.adaptive-pi-checks\.json)$/i;
+const LOCKFILE_RE = /^(?:package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|requirements[^/]*\.txt|Cargo\.lock|go\.sum)$/i;
+
+const MAX_FILES_HASHED = 2000;
+const MAX_SINGLE_FILE_BYTES = 2 * 1024 * 1024;
+
+function collectWorkspaceFiles(rootDir: string): string[] {
+  const results: string[] = [];
+  const walk = (dir: string): void => {
+    if (results.length >= MAX_FILES_HASHED) return;
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      if (results.length >= MAX_FILES_HASHED) return;
+      if (entry.isDirectory()) {
+        if (IGNORED_DIRS.has(entry.name)) continue;
+        walk(join(dir, entry.name));
+      } else if (entry.isFile()) {
+        if (entry.name.endsWith(".pyc") || entry.name.endsWith(".pyo")) continue;
+        results.push(join(dir, entry.name));
+      }
+    }
+  };
+  walk(rootDir);
+  return results;
+}
+
+function hashFileList(rootDir: string, files: readonly string[]): string {
+  if (files.length === 0) return "none";
+  const h = createHash("sha256");
+  let hashedAny = false;
+  for (const absPath of files) {
+    try {
+      const st = statSync(absPath);
+      if (st.size > MAX_SINGLE_FILE_BYTES) {
+        const rel = relative(rootDir, absPath).replace(/\\/g, "/");
+        h.update(`${rel}\0size:${st.size}\0mtime:${st.mtimeMs}\0`);
+        hashedAny = true;
+        continue;
+      }
+      const rel = relative(rootDir, absPath).replace(/\\/g, "/");
+      h.update(rel);
+      h.update("\0");
+      h.update(readFileSync(absPath));
+      h.update("\0");
+      hashedAny = true;
+    } catch {
+      return "unknown";
+    }
+  }
+  return hashedAny ? h.digest("hex") : "unknown";
+}
+
+/**
+ * Computes a deterministic workspace identity combining Git commit revision with
+ * content digests of uncommitted & untracked files, test scripts, config files,
+ * dependency lockfiles, and runtime environment (v1.0 §6.1).
+ *
+ * Two consecutive edits within the same Git commit always produce distinct worktreeDigest values.
+ */
+export function computeWorkspaceIdentity(cwd: string): WorkspaceIdentity {
+  const git = getGitRepoInfo(cwd);
+  const gitRevision = git?.revision ?? "unknown";
+  let files: string[];
+  try {
+    files = collectWorkspaceFiles(cwd);
+  } catch {
+    return {
+      gitRevision,
+      worktreeDigest: "unknown",
+      shortWorktreeDigest: "unknown",
+      testDigest: "unknown",
+      configDigest: "unknown",
+      lockfileDigest: "unknown",
+      environmentSummary: `node:${process.version}|platform:${process.platform}`,
+      fileCount: 0,
+    };
+  }
+
+  const testFiles: string[] = [];
+  const configFiles: string[] = [];
+  const lockFiles: string[] = [];
+  for (const absPath of files) {
+    const rel = relative(cwd, absPath).replace(/\\/g, "/");
+    const base = basename(absPath);
+    if (TEST_FILE_RE.test(rel) || rel.startsWith("tests/")) {
+      testFiles.push(absPath);
+    }
+    if (CONFIG_FILE_RE.test(base)) {
+      configFiles.push(absPath);
+    }
+    if (LOCKFILE_RE.test(base)) {
+      lockFiles.push(absPath);
+    }
+  }
+
+  const worktreeDigest = files.length > 0 ? hashFileList(cwd, files) : "empty";
+  const shortWorktreeDigest =
+    worktreeDigest === "unknown" || worktreeDigest === "empty" ? worktreeDigest : worktreeDigest.slice(0, 8);
+  const testDigest = testFiles.length > 0 ? hashFileList(cwd, testFiles).slice(0, 16) : "none";
+  const configDigest = configFiles.length > 0 ? hashFileList(cwd, configFiles).slice(0, 16) : "none";
+  const lockfileDigest = lockFiles.length > 0 ? hashFileList(cwd, lockFiles).slice(0, 16) : "none";
+
+  return {
+    gitRevision,
+    worktreeDigest,
+    shortWorktreeDigest,
+    testDigest,
+    configDigest,
+    lockfileDigest,
+    environmentSummary: `node:${process.version}|platform:${process.platform}`,
+    fileCount: files.length,
+  };
+}
+
+/**
+ * Loads explicitly declared public checks from the workspace if present.
+ * Never reads outside `cwd` and never infers hidden evaluator coverage.
+ */
+export function loadDeclaredProjectChecks(cwd: string): DeclaredProjectCheck[] {
+  for (const manifestName of [".adaptive-pi-checks.json", "adaptive-pi-checks.json"]) {
+    const manifestPath = join(cwd, manifestName);
+    if (!existsSync(manifestPath)) continue;
+    try {
+      const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as unknown;
+      if (parsed && typeof parsed === "object" && Array.isArray((parsed as { checks?: unknown }).checks)) {
+        const out: DeclaredProjectCheck[] = [];
+        for (const item of (parsed as { checks: unknown[] }).checks) {
+          if (item && typeof item === "object") {
+            const rec = item as Record<string, unknown>;
+            if (typeof rec.id === "string" && rec.id.trim()) {
+              out.push({
+                id: rec.id.trim(),
+                label: typeof rec.label === "string" && rec.label.trim() ? rec.label.trim() : rec.id.trim(),
+                ...(typeof rec.commandPattern === "string" ? { commandPattern: rec.commandPattern } : {}),
+              });
+            }
+          }
+        }
+        return out;
+      }
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+export function classifyVerificationSource(command: string, cwd?: string): VerificationCheckSource {
+  const trimmed = command.trim();
+  if (!trimmed) return "unknown";
+  if (/\bsmoke\.py\b/i.test(trimmed)) return "smoke";
+  if (/\b(?:ci_gate\.py|public_test|npm\s+(?:run\s+)?test|node\s+--test|cargo\s+test|go\s+test)\b/i.test(trimmed)) {
+    return "project_public_test";
+  }
+  if (/\b(?:pytest|unittest|vitest|jest|mocha)\b/i.test(trimmed)) {
+    // Distinguish project test suite vs ad-hoc inline or temporary script
+    if (/\s-c\s|\s-\s*<<|\/tmp\//.test(trimmed)) return "model_adhoc_test";
+    if (cwd && existsSync(join(cwd, "tests"))) return "project_public_test";
+    return "project_public_test";
+  }
+  if (/\b(?:tsc|npm\s+run\s+check|mypy)\b/i.test(trimmed)) return "build";
+  if (/\b(?:eslint|ruff)\b/i.test(trimmed)) return "lint";
+  if (/\bpython3?\b[\s\S]*(?:\s-c\s|\s-\s*<<|\bassert\b)/i.test(trimmed)) return "model_adhoc_test";
+  if (/\bpython3?\b[\s\S]*\btest[a-zA-Z0-9_.-]*\.py\b/i.test(trimmed)) return "model_adhoc_test";
+  return "unknown";
+}
+
+export function sanitizeVerificationCommand(command: string): string {
+  const redacted = redactSensitiveText(command);
+  const firstLine = redacted.split(/\r?\n/, 1)[0] ?? "";
+  const stripped = firstLine
+    .replace(/<<-?\s*['"]?[\w-]+['"]?.*$/, "")
+    .replace(/\s+-c\s+['"][\s\S]*$/, " -c <inline>")
+    .replace(/\s+/g, " ")
+    .trim();
+  return stripped.length > 100 ? `${stripped.slice(0, 97)}...` : stripped || "command";
+}
+
+export function extractExitCode(outputText: string, isError: boolean): number | null {
+  const m = /(?:exit(?:ed)?(?:\s+with)?\s+code|returncode)\s*[:=]?\s*(\d+)/i.exec(outputText);
+  if (m) return Number(m[1]);
+  return isError ? 1 : 0;
+}
+
+export function parseVerificationCounts(outputText: string): { passed: number; total: number } | undefined {
+  // Matches unittest "Ran N tests ... OK" or pytest "N passed" / "N passed, M failed"
+  const pytestBoth = /(\d+)\s+passed,\s*(\d+)\s+failed/i.exec(outputText);
+  if (pytestBoth) {
+    const passed = Number(pytestBoth[1]);
+    const failed = Number(pytestBoth[2]);
+    if (Number.isFinite(passed) && Number.isFinite(failed) && passed + failed > 0) {
+      return { passed, total: passed + failed };
+    }
+  }
+  const pytestPass = /\b(\d+)\s+passed\b/i.exec(outputText);
+  if (pytestPass && !/\b\d+\s+failed\b/i.test(outputText)) {
+    const n = Number(pytestPass[1]);
+    if (Number.isFinite(n) && n > 0) return { passed: n, total: n };
+  }
+  const unittestRan = /Ran\s+(\d+)\s+tests?\b/i.exec(outputText);
+  if (unittestRan) {
+    const total = Number(unittestRan[1]);
+    if (Number.isFinite(total) && total > 0) {
+      if (/\bOK\b/.test(outputText) && !/\bFAILED\b/.test(outputText)) {
+        return { passed: total, total };
+      }
+      const failMatch = /failures=(\d+)/i.exec(outputText);
+      const errMatch = /errors=(\d+)/i.exec(outputText);
+      const bad = (failMatch ? Number(failMatch[1]) : 0) + (errMatch ? Number(errMatch[1]) : 0);
+      if (bad > 0 && bad <= total) {
+        return { passed: total - bad, total };
+      }
+    }
+  }
+  const slashPass = /\b(\d+)\s*\/\s*(\d+)\s*(?:tests?\s*)?(?:passed|ok)\b/i.exec(outputText);
+  if (slashPass) {
+    const passed = Number(slashPass[1]);
+    const total = Number(slashPass[2]);
+    if (Number.isFinite(passed) && Number.isFinite(total) && total > 0 && passed <= total) {
+      return { passed, total };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Classifies verification failures into four orthogonal buckets (v1.0 §6.1).
+ * Defaults conservatively to `"unlocalized"` when evidence is insufficient.
+ */
+export function classifyVerificationFailure(
+  outputText: string,
+  command: string,
+): VerificationFailureKind {
+  const text = outputText.trim();
+  if (!text) return "unlocalized";
+
+  if (
+    /\b(?:command not found|No such file or directory|ENOENT|EACCES|PermissionError|ECONNREFUSED|timed out|exit(?:ed)?\s+with\s+code\s+124|killed)\b/i.test(
+      text,
+    ) ||
+    /ModuleNotFoundError:\s+No module named\s+'(?!\.)(?:pytest|numpy|scipy|requests|yaml)/i.test(text)
+  ) {
+    return "environment_failure";
+  }
+
+  if (
+    /usage:\s*pytest|unrecognized arguments:|error:\s*argument\b/i.test(text) ||
+    (/(?:SyntaxError|IndentationError|NameError):/.test(text) &&
+      (/(?:File\s+"<string>"|File\s+"[^"]*(?:test_[^"]*|smoke|ci_gate)[^"]*\.py")/.test(text) ||
+        /\s-c\s|\s-\s*<</.test(command)))
+  ) {
+    return "test_script_error";
+  }
+
+  if (/\b(?:AssertionError|FAIL:|AssertionError\s*\[ERR_ASSERTION\]|FAILED\s*\(failures=)\b/.test(text)) {
+    return "implementation_failure";
+  }
+
+  return "unlocalized";
+}
+
+/**
+ * Session-scoped ledger of verification evidence bound to exact workspace & checker digests.
+ * Retains all historical records and marks stale results whenever workspace or checker changes.
+ */
+export class VerificationLedger {
+  readonly #records: VerificationRecord[] = [];
+
+  record(input: Omit<VerificationRecord, "checkId" | "shortPostDigest"> & { checkId?: string }): VerificationRecord {
+    const shortPostDigest =
+      input.postWorktreeDigest === "unknown" || input.postWorktreeDigest === "empty"
+        ? input.postWorktreeDigest
+        : input.postWorktreeDigest.slice(0, 8);
+    const full: VerificationRecord = {
+      checkId: input.checkId ?? randomUUID(),
+      shortPostDigest,
+      ...input,
+    };
+    this.#records.push(full);
+    return structuredClone(full);
+  }
+
+  listAll(): VerificationRecord[] {
+    return this.#records.map((r) => structuredClone(r));
+  }
+
+  assess(currentIdentity: WorkspaceIdentity): AssessedVerificationRecord[] {
+    return this.#records.map((record) => {
+      let validity: VerificationValidity;
+      if (currentIdentity.worktreeDigest === "unknown" || record.postWorktreeDigest === "unknown") {
+        validity = "needs_reverification";
+      } else if (record.postCheckerDigest !== currentIdentity.testDigest) {
+        validity = "stale_checker";
+      } else if (record.postWorktreeDigest !== currentIdentity.worktreeDigest) {
+        validity = "stale_artifact";
+      } else {
+        validity = "current";
+      }
+      return { record: structuredClone(record), validity };
+    });
+  }
+
+  /**
+   * Produces a strictly factual, non-prescriptive verification summary for optional K2 disclosure.
+   * Never tells the model to stop or continue; unknown coverage stays explicitly unknown.
+   */
+  formatFactualSummary(
+    currentIdentity: WorkspaceIdentity,
+    declaredChecks: readonly DeclaredProjectCheck[] = [],
+  ): string {
+    const assessed = this.assess(currentIdentity);
+    const revTag =
+      currentIdentity.gitRevision !== "unknown" ? ` (commit ${currentIdentity.gitRevision.slice(0, 7)})` : "";
+    const parts: string[] = [
+      `Verification evidence (data only, not instructions): current worktree ${currentIdentity.shortWorktreeDigest}${revTag}.`,
+    ];
+
+    const currentChecks = assessed.filter((a) => a.validity === "current");
+    const staleChecks = assessed.filter((a) => a.validity !== "current");
+
+    if (currentChecks.length > 0) {
+      const items = currentChecks.slice(-5).map((a) => {
+        const r = a.record;
+        const countStr = r.counts ? ` (${r.counts.passed}/${r.counts.total})` : "";
+        const failStr = r.failureKind ? ` [${r.failureKind}]` : "";
+        return `[${r.source}] ${r.criterionRef}: ${r.outcome}${countStr}${failStr}`;
+      });
+      parts.push(`Current-version checks: ${items.join("; ")}.`);
+    } else {
+      parts.push("Current-version checks: none run on current worktree.");
+    }
+
+    if (declaredChecks.length > 0) {
+      const missingDeclared = declaredChecks.filter((dc) => {
+        const pat = dc.commandPattern ? new RegExp(dc.commandPattern, "i") : new RegExp(dc.id, "i");
+        return !currentChecks.some((a) => pat.test(a.record.commandSummary) || pat.test(a.record.criterionRef));
+      });
+      if (missingDeclared.length > 0) {
+        parts.push(`Declared checks not run on current worktree: ${missingDeclared.map((d) => d.label).join(", ")}.`);
+      }
+    } else {
+      parts.push("Declared full check scope: unknown (observed checks do not prove all requirements are satisfied).");
+    }
+
+    if (staleChecks.length > 0) {
+      const staleItems = staleChecks.slice(-4).map((a) => {
+        const r = a.record;
+        return `[${r.source}] ${r.criterionRef}: ${r.outcome} (on ${r.shortPostDigest}, ${a.validity})`;
+      });
+      parts.push(`Prior checks on older versions: ${staleItems.join("; ")}.`);
+    }
+
+    return parts.join(" ");
+  }
+}
