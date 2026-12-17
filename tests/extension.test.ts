@@ -8,7 +8,7 @@ import type { Model } from "@earendil-works/pi-ai";
 import { discoverAndLoadExtensions, type ExtensionToolContext, type ModelRegistry } from "@earendil-works/pi-coding-agent";
 import { PiExecutor, modelsToResources } from "../src/adapters/pi-session.ts";
 import { PermissionError } from "../src/errors.ts";
-import { ARCHIVAL_HINT_PROMPT, summarizeShellCriterionRef } from "../src/extension.ts";
+import adaptivePiExtension, { ARCHIVAL_HINT_PROMPT, summarizeShellCriterionRef } from "../src/extension.ts";
 import { MemoryStore } from "../src/memory/store.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "../src/runtime/workspace-guard.ts";
 
@@ -23,6 +23,7 @@ afterEach(() => {
   delete process.env.ADAPTIVE_PI_RECALL_DELIVERY;
   delete process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE;
   delete process.env.ADAPTIVE_PI_DISCLOSURE_MAX_CHARS;
+  delete process.env.ADAPTIVE_PI_SNIPPET_MAX_CHARS;
   delete process.env.ADAPTIVE_PI_RESOURCE_DESCRIPTIONS;
   delete process.env.ADAPTIVE_PI_RESOURCE_METADATA;
   delete process.env.ADAPTIVE_PI_RESOURCE_LIMITS;
@@ -829,5 +830,87 @@ describe("Pi extension", () => {
     process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE = "off";
     const extD0Clean = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
     assert.equal(extD0Clean.handlers.get("context")?.length ?? 0, 0);
+  });
+
+  it("includes explicit controller-transition note in handoff result and supports ADAPTIVE_PI_SNIPPET_MAX_CHARS=320 vs 520", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-ext-r19-"));
+    tempDirs.push(cwd);
+    const dbPath = join(cwd, "memory.sqlite");
+    process.env.ADAPTIVE_PI_MEMORY_DB = dbPath;
+    process.env.ADAPTIVE_PI_PROJECT_ID = "proj-r19";
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "full";
+
+    const store = new MemoryStore(dbPath);
+    const longContent = `compute_obs alpha ${"x".repeat(360)} TRAILING_TAIL_MARKER`;
+    store.write(
+      {
+        kind: "semantic",
+        content: longContent,
+        scope: { projectId: "proj-r19", sessionId: "s-prev" },
+      },
+      { actorType: "user", actorId: "u", projectId: "proj-r19" },
+    );
+    store.close();
+
+    const targetModel = { ...flashModel, provider: "demo", id: "worker" };
+    let switchedTo: unknown;
+    const makeCtx = (sid: string) =>
+      ({
+        cwd,
+        signal: undefined,
+        model: flashModel,
+        scopedModels: [],
+        modelRegistry: { getAvailable: () => [flashModel, targetModel] } as unknown as ModelRegistry,
+        sessionManager: { getSessionId: () => sid },
+      }) as unknown as ExtensionToolContext;
+
+    // 320-char cap clips TRAILING_TAIL_MARKER; default 520 preserves it
+    process.env.ADAPTIVE_PI_SNIPPET_MAX_CHARS = "320";
+    const ext320 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const res320 = JSON.parse(
+      textOf(await ext320.tools.get("memory_search")!.definition.execute("s320", { query: "compute_obs" }, undefined, undefined, makeCtx("s-320"))),
+    ) as { hits: Array<{ snippet: string }> };
+    assert.equal(res320.hits[0]!.snippet.length <= 320, true);
+    assert.equal(res320.hits[0]!.snippet.includes("TRAILING_TAIL_MARKER"), false);
+
+    delete process.env.ADAPTIVE_PI_SNIPPET_MAX_CHARS;
+    const ext520 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const res520 = JSON.parse(
+      textOf(await ext520.tools.get("memory_search")!.definition.execute("s520", { query: "compute_obs" }, undefined, undefined, makeCtx("s-520"))),
+    ) as { hits: Array<{ snippet: string }> };
+    assert.equal(res520.hits[0]!.snippet.includes("TRAILING_TAIL_MARKER"), true);
+
+    // Handoff returns activeController & explicit controlNote preventing wait_agents(handoffId) confusion
+    const registered = new Map<string, { execute: Function }>();
+    const mockPi = {
+      registerTool(def: { name: string; execute: Function }) {
+        registered.set(def.name, def);
+      },
+      on() {},
+      async setModel(m: unknown) {
+        switchedTo = m;
+        return true;
+      },
+      getThinkingLevel() {
+        return "medium";
+      },
+      setThinkingLevel() {},
+      appendUsage() {},
+    };
+    adaptivePiExtension(mockPi as never);
+    const hOut = JSON.parse(
+      textOf(
+        await registered.get("handoff")!.execute(
+          "h1",
+          { targetResourceId: "demo/worker", objective: "Repair module directly" },
+          undefined,
+          undefined,
+          makeCtx("s-handoff"),
+        ),
+      ),
+    ) as { toResourceId: string; activeController: string; controlNote: string };
+    assert.equal(switchedTo, targetModel);
+    assert.equal(hOut.activeController, "demo/worker");
+    assert.match(hOut.controlNote, /do not call wait_agents or inspect_agent on handoffId/i);
   });
 });

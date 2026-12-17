@@ -222,7 +222,7 @@ export default function (pi: ExtensionAPI): void {
     const memoryStore = new MemoryStore(dbPath);
     const journalCapture = new SessionJournalCapture(memoryStore.journal, features.memory.journal);
     const indexer = new DeterministicIndexer({ store: memoryStore, projectId, tracePath });
-    const retrieval = new MemoryRetrieval(memoryStore);
+    const retrieval = new MemoryRetrieval(memoryStore, Date.now, undefined, features.memory.snippetMaxChars);
     const aggregation = new MemoryAggregation(memoryStore);
     const recall = new MemoryRecall(retrieval);
     const disclosure = new MemoryDisclosure(memoryStore, recall);

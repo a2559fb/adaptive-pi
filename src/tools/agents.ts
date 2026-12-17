@@ -295,7 +295,11 @@ export function registerAgentTools(
         },
         { sessionId: taskId },
       );
-      return result(outcome);
+      return result({
+        ...outcome,
+        activeController: outcome.toResourceId,
+        controlNote: `Session control has transferred directly to ${outcome.toResourceId}. Proceed immediately with the objective as the active controller; do not call wait_agents or inspect_agent on handoffId.`,
+      });
     },
   });
 }

@@ -79,11 +79,18 @@ export class MemoryRetrieval {
   readonly #store: MemoryStore;
   readonly #now: () => number;
   readonly #diagnostics: SearchDiagnosticsTracker;
+  readonly #snippetMaxChars: number;
 
-  constructor(store: MemoryStore, now: () => number = Date.now, diagnostics?: SearchDiagnosticsTracker) {
+  constructor(
+    store: MemoryStore,
+    now: () => number = Date.now,
+    diagnostics?: SearchDiagnosticsTracker,
+    snippetMaxChars = SNIPPET_MAX_CHARS,
+  ) {
     this.#store = store;
     this.#now = now;
     this.#diagnostics = diagnostics ?? new SearchDiagnosticsTracker();
+    this.#snippetMaxChars = Math.max(64, Math.min(snippetMaxChars, 4000));
   }
 
   search(query: MemorySearchQuery, access: MemoryAccessContext): MemorySearchResponse {
@@ -207,7 +214,7 @@ export class MemoryRetrieval {
       rawHits.push({
         id: record.id,
         kind: record.kind,
-        snippet: makeSnippet(record.content),
+        snippet: makeSnippet(record.content, this.#snippetMaxChars),
         source: record.source,
         epistemicStatus: record.epistemicStatus,
         status: record.status,

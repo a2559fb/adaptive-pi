@@ -30,6 +30,7 @@ export interface FeatureConfiguration {
     recallDelivery: RecallDelivery;
     disclosure: DisclosureMode;
     disclosureMaxChars: number;
+    snippetMaxChars: number;
     journal: JournalMode;
   };
   prompt: {
@@ -103,6 +104,11 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
     throw new RuntimeError("invalid_config", "ADAPTIVE_PI_DISCLOSURE_MAX_CHARS must be an integer");
   }
   const disclosureMaxChars = Math.max(128, Math.min(Number(disclosureMaxRaw), 4000));
+  const snippetMaxRaw = (env.ADAPTIVE_PI_SNIPPET_MAX_CHARS ?? "520").trim();
+  if (!/^\d+$/.test(snippetMaxRaw)) {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_SNIPPET_MAX_CHARS must be an integer");
+  }
+  const snippetMaxChars = Math.max(64, Math.min(Number(snippetMaxRaw), 4000));
 
   const memoryEnabled = memoryRaw !== "off";
   return {
@@ -122,6 +128,7 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
       recallDelivery: recallDeliveryRaw,
       disclosure: memoryEnabled ? disclosureRaw : "off",
       disclosureMaxChars,
+      snippetMaxChars,
       journal: journalRaw,
     },
     prompt: {
