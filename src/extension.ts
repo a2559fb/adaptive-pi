@@ -8,6 +8,7 @@ import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts
 import { ArtifactStore } from "./context/context-pack.ts";
 import { RuntimeError } from "./errors.ts";
 import { MemoryAggregation } from "./memory/aggregation.ts";
+import { MemoryDisclosure } from "./memory/disclosure.ts";
 import { DeterministicIndexer } from "./memory/indexing.ts";
 import type { MemoryAccessContext } from "./memory/provenance.ts";
 import { MemoryRecall } from "./memory/recall.ts";
@@ -186,6 +187,8 @@ interface SessionState {
   retrieval: MemoryRetrieval;
   aggregation: MemoryAggregation;
   recall: MemoryRecall;
+  disclosure: MemoryDisclosure;
+  disclosureDelivered: boolean;
 }
 
 export default function (pi: ExtensionAPI): void {
@@ -222,6 +225,7 @@ export default function (pi: ExtensionAPI): void {
     const retrieval = new MemoryRetrieval(memoryStore);
     const aggregation = new MemoryAggregation(memoryStore);
     const recall = new MemoryRecall(retrieval);
+    const disclosure = new MemoryDisclosure(memoryStore, recall);
     const artifacts = new ArtifactStore(artifactsDir, {
       onRegister: (artifact) => {
         if (features.telemetry.indexObservations) indexer.indexArtifact(artifact);
@@ -349,6 +353,8 @@ export default function (pi: ExtensionAPI): void {
       retrieval,
       aggregation,
       recall,
+      disclosure,
+      disclosureDelivered: false,
     };
     return state;
   };
@@ -413,7 +419,73 @@ export default function (pi: ExtensionAPI): void {
       }
     }
 
-    if (features.memory.recall && event.messageType === "user" && event.prompt.trim().length > 0) {
+    // Round 017B experimental disclosure (D1–D3, off by default; D0 produces zero extra messages/events).
+    // Delivered at most once on the first user turn, strictly BEFORE SessionJournal captures the current prompt,
+    // and mutually exclusive with legacy M4 auto-recall so duplicate injection can never occur (§3.3).
+    if (
+      features.memory.disclosure !== "off" &&
+      !current.disclosureDelivered &&
+      event.messageType === "user" &&
+      event.prompt.trim().length > 0
+    ) {
+      current.disclosureDelivered = true;
+      const startedAt = Date.now();
+      const access: MemoryAccessContext = {
+        actorType: "model",
+        ...(ctx.model ? { actorId: resourceId(ctx.model.provider, ctx.model.id), provider: ctx.model.provider } : {}),
+        projectId: current.projectId,
+        sessionId: current.sessionId,
+        allowObservations: memoryMode !== "knowledge" && memoryMode !== "off",
+      };
+      const disclosed = current.disclosure.disclose(features.memory.disclosure, event.prompt, access, {
+        maxChars: features.memory.disclosureMaxChars,
+      });
+      current.runtime.recordExternalEvent({
+        taskId: current.sessionId,
+        ...(ctx.model ? { resourceId: resourceId(ctx.model.provider, ctx.model.id) } : {}),
+        type: "memory_disclosure",
+        startedAt,
+        endedAt: Date.now(),
+        status: "completed",
+        metadata: {
+          mode: disclosed.mode,
+          sessionCount: disclosed.sessionCount,
+          observationCount: disclosed.observationCount,
+          recordCount: disclosed.recordCount,
+          deliveredChars: disclosed.charCount,
+          deliveredRefs: disclosed.deliveredRefs,
+          directoryRefs: disclosed.directory.map((d) => d.ref),
+          contentHash: disclosed.contentHash,
+          truncated: disclosed.truncated,
+          sessionId: current.sessionId,
+        },
+      });
+      if (disclosed.formatted.length > 0) {
+        recalledDataMessage = {
+          customType: "adaptive-pi-memory-disclosure",
+          content: disclosed.formatted,
+          display: false,
+          details: {
+            mode: disclosed.mode,
+            provider: ctx.model?.provider,
+            indexRevision: current.memoryStore.indexRevision,
+            maxChars: features.memory.disclosureMaxChars,
+            sessionCount: disclosed.sessionCount,
+            observationCount: disclosed.observationCount,
+            recordCount: disclosed.recordCount,
+            deliveredRefs: disclosed.deliveredRefs,
+            contentHash: disclosed.contentHash,
+            charCount: disclosed.charCount,
+            truncated: disclosed.truncated,
+          },
+        };
+      }
+    } else if (
+      features.memory.disclosure === "off" &&
+      features.memory.recall &&
+      event.messageType === "user" &&
+      event.prompt.trim().length > 0
+    ) {
       const startedAt = Date.now();
       const maxItems = envInteger("ADAPTIVE_PI_RECALL_MAX_ITEMS", 3, 1);
       const maxChars = envInteger("ADAPTIVE_PI_RECALL_MAX_CHARS", 1500, 128);
@@ -446,7 +518,12 @@ export default function (pi: ExtensionAPI): void {
             customType: "adaptive-pi-memory-recall",
             content: recalled.formatted,
             display: false,
-            details: { recordIds: recalled.recordIds, charCount: recalled.charCount },
+            details: {
+              provider: ctx.model?.provider,
+              indexRevision: current.memoryStore.indexRevision,
+              recordIds: recalled.recordIds,
+              charCount: recalled.charCount,
+            },
           };
         } else {
           sections.push(recalled.formatted);
@@ -465,6 +542,114 @@ export default function (pi: ExtensionAPI): void {
       ...(recalledDataMessage ? { message: recalledDataMessage } : {}),
     };
   });
+
+  // Cross-provider & post-deletion context re-filtering for auto-attached memory messages (v0.9 §4.2 #1).
+  // Short-circuited when disclosure & recall are off so D0 remains byte-identical with zero overhead.
+  if (features.memory.disclosure !== "off" || features.memory.recall) {
+    pi.on("context", (event, ctx) => {
+      const current = getState(ctx);
+      const activeProvider = ctx.model?.provider;
+      const currentRev = current.memoryStore.indexRevision;
+      let changed = false;
+      const nextMessages: typeof event.messages = [];
+
+      for (const rawMsg of event.messages) {
+        const msg = rawMsg as {
+          role?: string;
+          customType?: string;
+          content?: string;
+          details?: {
+            mode?: "counts" | "directory" | "recall";
+            provider?: string;
+            indexRevision?: string;
+            maxChars?: number;
+            deliveredRefs?: string[];
+            recordIds?: string[];
+          };
+        };
+        if (
+          msg.role !== "custom" ||
+          (msg.customType !== "adaptive-pi-memory-disclosure" && msg.customType !== "adaptive-pi-memory-recall")
+        ) {
+          nextMessages.push(rawMsg);
+          continue;
+        }
+
+        const details = msg.details ?? {};
+        const providerChanged = details.provider !== activeProvider;
+        const revisionChanged = details.indexRevision !== undefined && details.indexRevision !== currentRev;
+        if (!providerChanged && !revisionChanged) {
+          nextMessages.push(rawMsg);
+          continue;
+        }
+
+        const access: MemoryAccessContext = {
+          actorType: "model",
+          ...(ctx.model ? { actorId: resourceId(ctx.model.provider, ctx.model.id), provider: ctx.model.provider } : {}),
+          projectId: current.projectId,
+          sessionId: current.sessionId,
+          allowObservations: memoryMode !== "knowledge" && memoryMode !== "off",
+        };
+
+        if (
+          msg.customType === "adaptive-pi-memory-disclosure" &&
+          (details.mode === "counts" || details.mode === "directory")
+        ) {
+          const refiltered = current.disclosure.disclose(details.mode, "", access, {
+            maxChars: details.maxChars ?? features.memory.disclosureMaxChars,
+          });
+          changed = true;
+          if (refiltered.formatted.length > 0) {
+            nextMessages.push({
+              ...rawMsg,
+              content: refiltered.formatted,
+              details: {
+                mode: refiltered.mode,
+                provider: activeProvider,
+                indexRevision: currentRev,
+                maxChars: details.maxChars ?? features.memory.disclosureMaxChars,
+                sessionCount: refiltered.sessionCount,
+                observationCount: refiltered.observationCount,
+                recordCount: refiltered.recordCount,
+                deliveredRefs: refiltered.deliveredRefs,
+                contentHash: refiltered.contentHash,
+                charCount: refiltered.charCount,
+                truncated: refiltered.truncated,
+              },
+            } as (typeof event.messages)[number]);
+          }
+          continue;
+        }
+
+        // For snippet-bearing messages (D3 recall or legacy M4 message): verify every referenced
+        // item is still authorized under the active provider and current store; fail closed otherwise.
+        const refs = details.deliveredRefs ?? details.recordIds ?? [];
+        let allSafe = refs.length > 0;
+        if (allSafe) {
+          for (const ref of refs) {
+            try {
+              current.retrieval.read(ref, access);
+            } catch {
+              allSafe = false;
+              break;
+            }
+          }
+        }
+        // For D3 (which also carries a count header), if provider changed we fail closed and exclude
+        // the prior-provider snippet message rather than risking stale counts or unauthorized excerpts.
+        if (msg.customType === "adaptive-pi-memory-disclosure" && providerChanged) {
+          allSafe = false;
+        }
+        if (allSafe) {
+          nextMessages.push(rawMsg);
+        } else {
+          changed = true;
+        }
+      }
+
+      return changed ? { messages: nextMessages } : undefined;
+    });
+  }
 
   // Passive root inference telemetry (zero extra LLM calls, DESIGN §13.1, §21.3).
   pi.on("message_end", (event, ctx) => {

@@ -10,7 +10,9 @@ import {
   assertCanDeleteRecord,
   assertCanReviseRecord,
   assertCanWriteKind,
+  canReadRecord,
   enforceWriteMetadata,
+  isWithinApplicabilityWindow,
   redactSensitiveText,
   type EpistemicStatus,
   type MemoryAccessContext,
@@ -775,6 +777,47 @@ export class MemoryStore {
         context?.resourceId ?? null,
         evaluation.note ? redactSensitiveText(evaluation.note) : null,
       );
+  }
+
+  /**
+   * Read-only authorized enumeration of active, valid, in-window memory_records (v0.9 §3.2).
+   * Enforces project, provider, M1 observation hiding, validUntil, applicability window,
+   * and optional session exclusion strictly before any disclosure counting.
+   */
+  listAuthorizedRecords(
+    access: MemoryAccessContext,
+    options?: { excludeSessionId?: string; now?: number },
+  ): MemoryRecord[] {
+    const now = options?.now ?? this.#now();
+    const conditions: string[] = [
+      "status = 'active'",
+      "(valid_until IS NULL OR valid_until > ?)",
+    ];
+    const params: Array<string | number> = [now];
+    if (!access.allowCrossProject && access.projectId !== undefined) {
+      conditions.push("project_id = ?");
+      params.push(access.projectId);
+    }
+    if (options?.excludeSessionId !== undefined) {
+      conditions.push("(session_id IS NULL OR session_id != ?)");
+      params.push(options.excludeSessionId);
+    }
+    const rows = this.db
+      .prepare(
+        `SELECT * FROM memory_records
+         WHERE ${conditions.join(" AND ")}
+         ORDER BY created_at DESC, id ASC`,
+      )
+      .all(...params) as unknown as RawMemoryRow[];
+
+    const out: MemoryRecord[] = [];
+    for (const row of rows) {
+      const rec = rowToRecord(row);
+      if (!canReadRecord(access, rec)) continue;
+      if (!isWithinApplicabilityWindow(rec.applicability, now)) continue;
+      out.push(rec);
+    }
+    return out;
   }
 
   close(): void {

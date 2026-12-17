@@ -5,6 +5,7 @@ export type ComputeExposure = "full" | "compact";
 export type ResourceDescriptionMode = "minimal" | "full";
 export type JournalMode = "off" | "refs" | "indexed";
 export type RecallDelivery = "system" | "message";
+export type DisclosureMode = "off" | "counts" | "directory" | "recall";
 
 /**
  * Decoupled internal feature configuration (v0.5.x–v0.8 Roadmap §6.3, §11.2).
@@ -27,6 +28,8 @@ export interface FeatureConfiguration {
     mode: MemoryMode;
     recall: boolean;
     recallDelivery: RecallDelivery;
+    disclosure: DisclosureMode;
+    disclosureMaxChars: number;
     journal: JournalMode;
   };
   prompt: {
@@ -38,6 +41,7 @@ export interface FeatureConfiguration {
 const VALID_MEMORY_MODES = new Set<MemoryMode>(["off", "knowledge", "observations", "full", "auto_recall"]);
 const VALID_COMPUTE_MODES = new Set(["off", "full", "compact"]);
 const VALID_JOURNAL_MODES = new Set<JournalMode>(["off", "refs", "indexed"]);
+const VALID_DISCLOSURE_MODES = new Set<DisclosureMode>(["off", "counts", "directory", "recall"]);
 
 export function loadFeatureConfiguration(env: Record<string, string | undefined> = process.env): FeatureConfiguration {
   const telemetryRaw = (env.ADAPTIVE_PI_TELEMETRY_MODE ?? "on").trim();
@@ -87,6 +91,19 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
     throw new RuntimeError("invalid_config", "ADAPTIVE_PI_RESOURCE_DESCRIPTIONS must be 'minimal' or 'full'");
   }
 
+  const disclosureRaw = (env.ADAPTIVE_PI_MEMORY_DISCLOSURE ?? "off").trim() as DisclosureMode;
+  if (!VALID_DISCLOSURE_MODES.has(disclosureRaw)) {
+    throw new RuntimeError(
+      "invalid_config",
+      "ADAPTIVE_PI_MEMORY_DISCLOSURE must be 'off', 'counts', 'directory', or 'recall'",
+    );
+  }
+  const disclosureMaxRaw = (env.ADAPTIVE_PI_DISCLOSURE_MAX_CHARS ?? "480").trim();
+  if (!/^\d+$/.test(disclosureMaxRaw)) {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_DISCLOSURE_MAX_CHARS must be an integer");
+  }
+  const disclosureMaxChars = Math.max(128, Math.min(Number(disclosureMaxRaw), 4000));
+
   const memoryEnabled = memoryRaw !== "off";
   return {
     telemetry: {
@@ -103,6 +120,8 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
       mode: memoryRaw,
       recall: memoryRaw === "auto_recall",
       recallDelivery: recallDeliveryRaw,
+      disclosure: memoryEnabled ? disclosureRaw : "off",
+      disclosureMaxChars,
       journal: journalRaw,
     },
     prompt: {

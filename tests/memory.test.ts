@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { SessionJournalCapture } from "../src/adapters/session-journal.ts";
 import { MemoryAuthorityError, PermissionError } from "../src/errors.ts";
 import { MemoryAggregation } from "../src/memory/aggregation.ts";
+import { MemoryDisclosure } from "../src/memory/disclosure.ts";
 import { DeterministicIndexer } from "../src/memory/indexing.ts";
 import type { MemoryAccessContext } from "../src/memory/provenance.ts";
 import { MemoryRecall } from "../src/memory/recall.ts";
@@ -783,5 +784,214 @@ describe("v0.6 Session Journal, SQLite Migration, and Search Diagnostics", () =>
     assert.equal(rec.recordIds.includes(longProc.id), true);
     assert.equal(rec.formatted.includes("effort='low'"), true);
     assert.equal(rec.formatted.includes("limits.maxTokens>=35000"), true);
+  });
+
+  it("enforces filter-first D0-D3 disclosure counts, chronological directory, 480-char cap, deletion, and cross-provider isolation (v0.9 §3)", () => {
+    let clock = 1_765_843_200_000; // 2025-12-16T00:00:00Z
+    const store = new MemoryStore(":memory:", { now: () => clock });
+    const retrieval = new MemoryRetrieval(store, () => clock);
+    const recall = new MemoryRecall(retrieval);
+    const disclosure = new MemoryDisclosure(store, recall, () => clock);
+
+    // 1. Authorized historical sessions (s1 older, s2 newer) + current session s3 + other project + restricted provider + expired
+    const j1 = store.journal.append(
+      {
+        id: "j-s1-user",
+        projectId: "proj-d",
+        sessionId: "s1_tokens",
+        messageRef: "m1",
+        sourceActor: "user",
+        capturedAt: clock - 86_400_000,
+        rawText: "SECRET_RULE_ALPHA: set header X-GW-Mode=strict and ttl=900",
+        artifactRefs: ["tokens.py"],
+      },
+      "indexed",
+    )!;
+    const j2 = store.journal.append(
+      {
+        id: "j-s2-user",
+        projectId: "proj-d",
+        sessionId: "s2_webhooks",
+        messageRef: "m2",
+        sourceActor: "user",
+        capturedAt: clock - 3_600_000,
+        rawText: "SECRET_RULE_BETA: webhook retries must use exponential backoff 42s",
+        artifactRefs: ["webhooks.py"],
+      },
+      "indexed",
+    )!;
+    // Current session entry (must be excluded from D1/D2/D3!)
+    store.journal.append(
+      {
+        id: "j-s3-curr",
+        projectId: "proj-d",
+        sessionId: "s3_curr",
+        messageRef: "m3",
+        sourceActor: "user",
+        capturedAt: clock,
+        rawText: "Current session prompt CURRENT_PROMPT_MARKER",
+      },
+      "indexed",
+    );
+    // Restricted provider-only session (Proxy only -> invisible to USTC!)
+    const jProxyOnly = store.journal.append(
+      {
+        id: "j-proxy-only",
+        projectId: "proj-d",
+        sessionId: "s_proxy_secret",
+        messageRef: "mp",
+        sourceActor: "user",
+        capturedAt: clock - 1_000,
+        rawText: "PROXY_ONLY_RULE",
+        allowedProviders: ["Proxy"],
+        artifactRefs: ["proxy_secret.py"],
+      },
+      "indexed",
+    )!;
+    // Expired journal entry (retentionUntil <= clock)
+    const jExpired = store.journal.append(
+      {
+        id: "j-expired",
+        projectId: "proj-d",
+        sessionId: "s_expired",
+        messageRef: "me",
+        sourceActor: "user",
+        capturedAt: clock - 2_000,
+        rawText: "EXPIRED_RULE_TEXT",
+        retentionUntil: clock - 1,
+        artifactRefs: ["expired.py"],
+      },
+      "indexed",
+    )!;
+    // Other project session
+    store.journal.append(
+      {
+        id: "j-other-proj",
+        projectId: "proj-other",
+        sessionId: "s_other",
+        messageRef: "mo",
+        sourceActor: "user",
+        capturedAt: clock - 500,
+        rawText: "OTHER_PROJECT_RULE",
+        artifactRefs: ["other.py"],
+      },
+      "indexed",
+    );
+
+    // Editable records (1 active + 1 expired applicability)
+    const activeSem = store.write(
+      {
+        kind: "semantic",
+        content: "Gateway webhooks convention note",
+        evidenceRefs: [`journal:${j2.id}`],
+        scope: { projectId: "proj-d", sessionId: "s2_webhooks" },
+      },
+      userAccess({ projectId: "proj-d" }),
+    );
+    store.write(
+      {
+        kind: "semantic",
+        content: "Expired window convention",
+        evidenceRefs: ["adr:old"],
+        scope: { projectId: "proj-d", sessionId: "s_expired_sem" },
+        applicability: { effectiveUntil: clock - 10 },
+      },
+      userAccess({ projectId: "proj-d" }),
+    );
+
+    const ustcAccess = modelAccess({ projectId: "proj-d", sessionId: "s3_curr", provider: "USTC" });
+    const proxyAccess = modelAccess({ projectId: "proj-d", sessionId: "s3_curr", provider: "Proxy" });
+
+    // D0: empty
+    const d0 = disclosure.disclose("off", "webhooks", ustcAccess, { maxChars: 480 });
+    assert.equal(d0.formatted, "");
+    assert.equal(d0.charCount, 0);
+
+    // D1: USTC sees ONLY 2 sessions (s1_tokens, s2_webhooks) & 1 active record (excludes s3, Proxy-only, expired, other project!)
+    const d1Ustc = disclosure.disclose("counts", "webhooks", ustcAccess, { maxChars: 480 });
+    assert.equal(d1Ustc.sessionCount, 2);
+    assert.equal(d1Ustc.recordCount, 1);
+    assert.equal(d1Ustc.directory.length, 0);
+    // Proxy sees 3 sessions (includes s_proxy_secret)
+    const d1Proxy = disclosure.disclose("counts", "webhooks", proxyAccess, { maxChars: 480 });
+    assert.equal(d1Proxy.sessionCount, 3);
+
+    // D2: reverse-chronological directory (s2_webhooks before s1_tokens), readable via memory_read, ZERO rule leakage!
+    const d2 = disclosure.disclose("directory", "implement new batch endpoint", ustcAccess, { maxChars: 480 });
+    assert.equal(d2.directory.length, 2);
+    assert.equal(d2.directory[0]?.ref, `journal:${j2.id}`);
+    assert.equal(d2.directory[1]?.ref, `journal:${j1.id}`);
+    assert.equal(d2.formatted.includes("SECRET_RULE_ALPHA"), false);
+    assert.equal(d2.formatted.includes("SECRET_RULE_BETA"), false);
+    assert.equal(d2.formatted.includes("PROXY_ONLY_RULE"), false);
+    assert.equal(d2.formatted.includes("EXPIRED_RULE_TEXT"), false);
+    assert.equal(d2.formatted.includes("CURRENT_PROMPT_MARKER"), false);
+    assert.equal([...d2.formatted].length <= 480, true);
+
+    // Directory ref can be expanded directly via existing memory_read; expired/unauthorized journal refs are blocked!
+    const expanded = retrieval.read(d2.directory[0]!.ref, ustcAccess);
+    assert.equal(expanded.record.content.includes("SECRET_RULE_BETA"), true);
+    assert.throws(() => retrieval.read(`journal:${jProxyOnly.id}`, ustcAccess), PermissionError);
+    assert.throws(() => retrieval.read(`journal:${jExpired.id}`, ustcAccess), PermissionError);
+
+    // D3: bounded relevant snippets under exact same 480 Unicode char cap, excludes current session
+    const d3 = disclosure.disclose("recall", "webhooks backoff convention", ustcAccess, { maxChars: 480 });
+    assert.equal([...d3.formatted].length <= 480, true);
+    assert.equal(d3.formatted.includes("CURRENT_PROMPT_MARKER"), false);
+    assert.equal(d3.formatted.includes("PROXY_ONLY_RULE"), false);
+    assert.equal(d3.deliveredRefs.length >= 1, true);
+
+    // Prime search cache for j2 BEFORE deletion so we also verify search cache invalidation!
+    const preDelSearch = retrieval.search({ query: "exponential backoff" }, ustcAccess);
+    assert.equal(preDelSearch.totalReturned, 1);
+    assert.equal(preDelSearch.hits[0]?.id, `journal:${j2.id}`);
+
+    // Deleting j2 & activeSem propagates immediately to counts, directory, search cache, and read!
+    store.journal.deleteEntry(j2.id, userAccess({ projectId: "proj-d" }));
+    store.deleteRecord(activeSem.id, userAccess({ projectId: "proj-d" }));
+    const d2After = disclosure.disclose("directory", "webhooks", ustcAccess, { maxChars: 480 });
+    assert.equal(d2After.sessionCount, 1);
+    assert.equal(d2After.recordCount, 0);
+    assert.deepEqual(d2After.deliveredRefs, [`journal:${j1.id}`]);
+    assert.equal(retrieval.search({ query: "exponential backoff" }, ustcAccess).totalReturned, 0);
+    assert.throws(() => retrieval.read(`journal:${j2.id}`, ustcAccess));
+
+    // >6 sessions truncation + reverse-chronological ordering + deterministic tie-breaking + 480 Unicode CJK cap
+    const bigStore = new MemoryStore(":memory:", { now: () => clock });
+    const bigRetr = new MemoryRetrieval(bigStore, () => clock);
+    const bigDisc = new MemoryDisclosure(bigStore, new MemoryRecall(bigRetr), () => clock);
+    for (let i = 1; i <= 8; i += 1) {
+      bigStore.journal.append(
+        {
+          id: `j-bulk-${String(i).padStart(2, "0")}`,
+          projectId: "proj-bulk",
+          sessionId: `s${i}_模块${i}`,
+          messageRef: `mb-${i}`,
+          sourceActor: "user",
+          // Sessions 7 and 8 share exact same timestamp to test deterministic ID tie-break (07 before 08)
+          capturedAt: i >= 7 ? clock - 1_000 : clock - (10 - i) * 60_000,
+          rawText: `中文规则说明第${i}条\n第二行详细配置项_${i}_TOKEN_${"甲乙丙丁戊己庚辛".repeat(25)}`,
+          artifactRefs: [`mod_${i}.py`],
+        },
+        "indexed",
+      );
+    }
+    const bulkAccess = modelAccess({ projectId: "proj-bulk", sessionId: "s_curr", provider: "USTC" });
+    const bulkD2 = bigDisc.disclose("directory", "新任务", bulkAccess, { maxEntries: 6, maxChars: 480 });
+    assert.equal(bulkD2.sessionCount, 8);
+    assert.equal(bulkD2.truncated, true);
+    assert.equal(bulkD2.directory.length <= 6, true);
+    assert.equal([...bulkD2.formatted].length <= 480, true);
+    assert.equal(bulkD2.charCount, [...bulkD2.formatted].length);
+    // Tie-break: same timestamp -> j-bulk-07 before j-bulk-08, then 06, 05, 04, 03
+    assert.equal(bulkD2.directory[0]?.ref, "journal:j-bulk-07");
+    assert.equal(bulkD2.directory[1]?.ref, "journal:j-bulk-08");
+    assert.equal(bulkD2.directory[2]?.ref, "journal:j-bulk-06");
+    // Multi-line CJK journal in D3 stays strictly <= 480 Unicode codepoints with aligned deliveredRefs
+    const bulkD3 = bigDisc.disclose("recall", "中文规则说明 配置项", bulkAccess, { maxChars: 480 });
+    assert.equal([...bulkD3.formatted].length <= 480, true);
+    assert.equal(bulkD3.charCount, [...bulkD3.formatted].length);
+    assert.equal(bulkD3.deliveredRefs.length >= 1, true);
+    assert.equal(bulkD3.contentHash.length, 16);
   });
 });

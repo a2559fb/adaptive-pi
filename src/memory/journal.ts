@@ -411,6 +411,46 @@ export class SessionJournalStore {
     return hits;
   }
 
+  /**
+   * Read-only authorized enumeration of non-expired, available journal entries (v0.9 §3.2).
+   * Filters strictly by project, provider allowlist, retention window, and excluded session BEFORE
+   * returning entries sorted chronologically (captured_at DESC, id ASC).
+   */
+  listAuthorizedEntries(
+    access: MemoryAccessContext,
+    options?: { excludeSessionId?: string; now?: number },
+  ): JournalEntry[] {
+    const now = options?.now ?? this.#now();
+    const conditions: string[] = [
+      "status = 'available'",
+      "(retention_until IS NULL OR retention_until > ?)",
+    ];
+    const params: Array<string | number> = [now];
+    if (!access.allowCrossProject && access.projectId !== undefined) {
+      conditions.push("project_id = ?");
+      params.push(access.projectId);
+    }
+    if (options?.excludeSessionId !== undefined) {
+      conditions.push("session_id != ?");
+      params.push(options.excludeSessionId);
+    }
+    const rows = this.#db
+      .prepare(
+        `SELECT * FROM journal_entries
+         WHERE ${conditions.join(" AND ")}
+         ORDER BY captured_at DESC, id ASC`,
+      )
+      .all(...params) as unknown as RawJournalRow[];
+
+    const out: JournalEntry[] = [];
+    for (const row of rows) {
+      const entry = rowToJournalEntry(row);
+      if (!canReadJournalEntry(access, entry)) continue;
+      out.push(entry);
+    }
+    return out;
+  }
+
   readAsMemory(prefixedId: string, access: MemoryAccessContext): MemoryReadResponse {
     const rawId = prefixedId.startsWith(JOURNAL_ID_PREFIX) ? prefixedId.slice(JOURNAL_ID_PREFIX.length) : prefixedId;
     const row = this.#db.prepare("SELECT * FROM journal_entries WHERE id = ?").get(rawId) as RawJournalRow | undefined;
@@ -420,6 +460,9 @@ export class SessionJournalStore {
     const entry = rowToJournalEntry(row);
     if (!canReadJournalEntry(access, entry)) {
       throw new PermissionError(`Journal entry '${prefixedId}' is outside the authorized scope`);
+    }
+    if (entry.retentionUntil !== undefined && entry.retentionUntil <= this.#now()) {
+      throw new PermissionError(`Journal entry '${prefixedId}' has expired`);
     }
     return {
       record: journalToMemoryRecord(entry),

@@ -9,6 +9,7 @@ import { discoverAndLoadExtensions, type ExtensionToolContext, type ModelRegistr
 import { PiExecutor, modelsToResources } from "../src/adapters/pi-session.ts";
 import { PermissionError } from "../src/errors.ts";
 import { ARCHIVAL_HINT_PROMPT, summarizeShellCriterionRef } from "../src/extension.ts";
+import { MemoryStore } from "../src/memory/store.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "../src/runtime/workspace-guard.ts";
 
 const extensionPath = fileURLToPath(new URL("../src/extension.ts", import.meta.url));
@@ -20,6 +21,8 @@ afterEach(() => {
   delete process.env.ADAPTIVE_PI_MEMORY_MODE;
   delete process.env.ADAPTIVE_PI_MEMORY_ARCHIVAL;
   delete process.env.ADAPTIVE_PI_RECALL_DELIVERY;
+  delete process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE;
+  delete process.env.ADAPTIVE_PI_DISCLOSURE_MAX_CHARS;
   delete process.env.ADAPTIVE_PI_RESOURCE_DESCRIPTIONS;
   delete process.env.ADAPTIVE_PI_RESOURCE_METADATA;
   delete process.env.ADAPTIVE_PI_RESOURCE_LIMITS;
@@ -686,5 +689,145 @@ describe("Pi extension", () => {
     assert.equal(resMin.resources[0]?.cost, undefined);
     assert.equal(resMin.resources[0]?.latency, undefined);
     assert.equal(resMin.resources[0]?.quota.confidence, "unknown");
+  });
+
+  it("preserves byte-identical D0 requests and delivers D1/D2/D3 at most once without duplicating M4 (v0.9 §3.3)", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-ext-v09-"));
+    tempDirs.push(cwd);
+    const dbPath = join(cwd, "memory.sqlite");
+    process.env.ADAPTIVE_PI_MEMORY_DB = dbPath;
+    process.env.ADAPTIVE_PI_PROJECT_ID = "proj-v09-disc";
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "full";
+    process.env.ADAPTIVE_PI_JOURNAL_MODE = "indexed";
+
+    const makeCtx = (sessionId: string) =>
+      ({
+        cwd,
+        signal: undefined,
+        model: flashModel,
+        scopedModels: [],
+        modelRegistry: { getAvailable: () => [flashModel] } as unknown as ModelRegistry,
+        sessionManager: { getSessionId: () => sessionId },
+      }) as unknown as ExtensionToolContext;
+
+    // Seed one historical session (s1) using D0 (default disclosure=off)
+    const extBase = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const s1Start = extBase.handlers.get("before_agent_start")![0]!;
+    const s1Out = (await s1Start(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Establish token rule SECRET_CONV_99", messageType: "user" },
+      makeCtx("s1_tokens"),
+    )) as { systemPrompt?: string; message?: unknown } | undefined;
+    assert.equal(s1Out?.message, undefined);
+
+    // Compare D0 (explicit off) vs default (unset) on session s2 -> byte-identical output and zero disclosure message!
+    delete process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE;
+    const extUnset = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const unsetRes = await extUnset.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Implement batch handler", messageType: "user" },
+      makeCtx("s2_unset"),
+    );
+    process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE = "off";
+    const extD0 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const d0Res = await extD0.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Implement batch handler", messageType: "user" },
+      makeCtx("s2_d0"),
+    );
+    assert.deepEqual(d0Res, unsetRes);
+
+    // D2 ("directory"): delivers once on first user turn with journal ref & zero rule leakage, NOT repeated on turn 2!
+    process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE = "directory";
+    process.env.ADAPTIVE_PI_DISCLOSURE_MAX_CHARS = "480";
+    // Even if auto_recall mode is also set, disclosure must NOT double-trigger M4 into systemPrompt!
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "auto_recall";
+    const extD2 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const d2Start = extD2.handlers.get("before_agent_start")![0]!;
+    const d2Turn1 = (await d2Start(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Implement batch handler TURN1_MARKER", messageType: "user" },
+      makeCtx("s3_d2"),
+    )) as { systemPrompt?: string; message?: { customType: string; content: string } } | undefined;
+    assert.equal(d2Turn1?.systemPrompt?.includes("SECRET_CONV_99"), false);
+    assert.equal(d2Turn1?.message?.customType, "adaptive-pi-memory-disclosure");
+    assert.equal(d2Turn1?.message?.content.includes("journal:"), true);
+    assert.equal(d2Turn1?.message?.content.includes("SECRET_CONV_99"), false);
+    assert.equal(d2Turn1?.message?.content.includes("TURN1_MARKER"), false);
+    assert.equal([...(d2Turn1?.message?.content ?? "")].length <= 480, true);
+
+    // Turn 2 of the SAME session must NOT re-deliver disclosure OR fall through into legacy M4!
+    const d2Turn2 = (await d2Start(
+      { type: "before_agent_start", systemPrompt: "BASE", prompt: "Follow-up about SECRET_CONV_99", messageType: "user" },
+      makeCtx("s3_d2"),
+    )) as { systemPrompt?: string; message?: unknown } | undefined;
+    assert.equal(d2Turn2?.message, undefined);
+    assert.equal(d2Turn2?.systemPrompt?.includes("SECRET_CONV_99"), false);
+
+    // Cross-provider switching via `context` hook: seed a Proxy-only entry, start D2 & D3 on Proxy,
+    // then switch model to USTC -> D2 re-filters out Proxy-only entry, D3 fails closed and drops message!
+    const directStore = new MemoryStore(dbPath);
+    directStore.journal.append(
+      {
+        id: "j-proxy-secret-ext",
+        projectId: "proj-v09-disc",
+        sessionId: "s_proxy_only",
+        messageRef: "mp-ext",
+        sourceActor: "user",
+        capturedAt: Date.now() + 10_000,
+        rawText: "PROXY_EXCLUSIVE_DIRECTIVE alpha99",
+        allowedProviders: ["Proxy"],
+        artifactRefs: ["secret_proxy.py"],
+      },
+      "indexed",
+    );
+    directStore.close();
+
+    const proxyModel = { ...flashModel, provider: "Proxy", id: "kimi" };
+    const ustcModel = { ...flashModel, provider: "USTC", id: "deepseek-flash" };
+    const makeModelCtx = (sessionId: string, model: typeof flashModel) =>
+      ({
+        cwd,
+        signal: undefined,
+        model,
+        scopedModels: [],
+        modelRegistry: { getAvailable: () => [model] } as unknown as ModelRegistry,
+        sessionManager: { getSessionId: () => sessionId },
+      }) as unknown as ExtensionToolContext;
+
+    process.env.ADAPTIVE_PI_MEMORY_MODE = "full";
+    process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE = "directory";
+    const extCrossD2 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const crossD2Msg = (
+      (await extCrossD2.handlers.get("before_agent_start")![0]!(
+        { type: "before_agent_start", systemPrompt: "BASE", prompt: "Implement endpoint", messageType: "user" },
+        makeModelCtx("s4_cross_d2", proxyModel),
+      )) as { message?: { customType: string; content: string; details?: unknown } }
+    ).message!;
+    assert.equal(crossD2Msg.content.includes("journal:j-proxy-secret-ext"), true);
+    const refilteredD2 = (await extCrossD2.handlers.get("context")![0]!(
+      { type: "context", messages: [{ role: "custom", ...crossD2Msg }] },
+      makeModelCtx("s4_cross_d2", ustcModel),
+    )) as { messages?: Array<{ content?: string }> } | undefined;
+    assert.equal(refilteredD2?.messages?.length, 1);
+    assert.equal(refilteredD2?.messages?.[0]?.content?.includes("journal:j-proxy-secret-ext"), false);
+    assert.equal(refilteredD2?.messages?.[0]?.content?.includes("secret_proxy.py"), false);
+
+    // D3 on Proxy -> switching to USTC fails closed and drops the snippet message completely!
+    process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE = "recall";
+    const extCrossD3 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const crossD3Msg = (
+      (await extCrossD3.handlers.get("before_agent_start")![0]!(
+        { type: "before_agent_start", systemPrompt: "BASE", prompt: "PROXY_EXCLUSIVE_DIRECTIVE alpha99", messageType: "user" },
+        makeModelCtx("s5_cross_d3", proxyModel),
+      )) as { message?: { customType: string; content: string; details?: unknown } }
+    ).message!;
+    assert.equal(crossD3Msg.content.includes("PROXY_EXCLUSIVE_DIRECTIVE"), true);
+    const refilteredD3 = (await extCrossD3.handlers.get("context")![0]!(
+      { type: "context", messages: [{ role: "custom", ...crossD3Msg }] },
+      makeModelCtx("s5_cross_d3", ustcModel),
+    )) as { messages?: unknown[] } | undefined;
+    assert.deepEqual(refilteredD3?.messages, []);
+
+    // Confirm D0 does NOT even register a context handler when recall is off!
+    process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE = "off";
+    const extD0Clean = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    assert.equal(extD0Clean.handlers.get("context")?.length ?? 0, 0);
   });
 });
