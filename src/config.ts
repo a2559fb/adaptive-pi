@@ -5,18 +5,20 @@ export type ComputeExposure = "full" | "compact";
 export type ResourceDescriptionMode = "minimal" | "full";
 export type JournalMode = "off" | "refs" | "indexed";
 export type RecallDelivery = "system" | "message";
-export type DisclosureMode = "off" | "counts" | "directory" | "recall";
+export type DisclosureMode = "off" | "counts" | "directory" | "recall" | "entity_counts";
+export type VerificationEvidenceMode = "off" | "summary";
 
 /**
- * Decoupled internal feature configuration (v0.5.x–v0.8 Roadmap §6.3, §11.2).
+ * Decoupled internal feature configuration (v0.5.x–v1.0).
  * Preserves full backward compatibility with all existing ADAPTIVE_PI_* env vars while
  * allowing telemetry, compute exposure, resource descriptions, memory modes, recall,
- * journal, and prompts to be toggled independently for clean ablations.
+ * journal, verification evidence, and prompts to be toggled independently for clean ablations.
  */
 export interface FeatureConfiguration {
   telemetry: {
     enabled: boolean;
     indexObservations: boolean;
+    verificationEvidence: VerificationEvidenceMode;
   };
   compute: {
     enabled: boolean;
@@ -42,7 +44,7 @@ export interface FeatureConfiguration {
 const VALID_MEMORY_MODES = new Set<MemoryMode>(["off", "knowledge", "observations", "full", "auto_recall"]);
 const VALID_COMPUTE_MODES = new Set(["off", "full", "compact"]);
 const VALID_JOURNAL_MODES = new Set<JournalMode>(["off", "refs", "indexed"]);
-const VALID_DISCLOSURE_MODES = new Set<DisclosureMode>(["off", "counts", "directory", "recall"]);
+const VALID_DISCLOSURE_MODES = new Set<DisclosureMode>(["off", "counts", "directory", "recall", "entity_counts"]);
 
 export function loadFeatureConfiguration(env: Record<string, string | undefined> = process.env): FeatureConfiguration {
   const telemetryRaw = (env.ADAPTIVE_PI_TELEMETRY_MODE ?? "on").trim();
@@ -52,6 +54,10 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
   const indexRaw = (env.ADAPTIVE_PI_TELEMETRY_INDEX ?? "1").trim();
   if (indexRaw !== "1" && indexRaw !== "0") {
     throw new RuntimeError("invalid_config", "ADAPTIVE_PI_TELEMETRY_INDEX must be '1' or '0'");
+  }
+  const verificationRaw = (env.ADAPTIVE_PI_VERIFICATION_EVIDENCE ?? "off").trim() as VerificationEvidenceMode;
+  if (verificationRaw !== "off" && verificationRaw !== "summary") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_VERIFICATION_EVIDENCE must be 'off' or 'summary'");
   }
 
   const computeRaw = (env.ADAPTIVE_PI_COMPUTE_MODE ?? "full").trim();
@@ -96,7 +102,7 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
   if (!VALID_DISCLOSURE_MODES.has(disclosureRaw)) {
     throw new RuntimeError(
       "invalid_config",
-      "ADAPTIVE_PI_MEMORY_DISCLOSURE must be 'off', 'counts', 'directory', or 'recall'",
+      "ADAPTIVE_PI_MEMORY_DISCLOSURE must be 'off', 'counts', 'directory', 'recall', or 'entity_counts'",
     );
   }
   const disclosureMaxRaw = (env.ADAPTIVE_PI_DISCLOSURE_MAX_CHARS ?? "480").trim();
@@ -115,6 +121,7 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
     telemetry: {
       enabled: telemetryRaw === "on",
       indexObservations: telemetryRaw === "on" && indexRaw === "1",
+      verificationEvidence: verificationRaw,
     },
     compute: {
       enabled: computeRaw !== "off",

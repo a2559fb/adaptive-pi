@@ -18,6 +18,15 @@ export interface DisclosureOptions {
   maxEntries?: number;
   maxChars?: number;
   now?: number;
+  /** Optional allowlist of currently authorized resource IDs for V2 entity_counts filtering. */
+  authorizedResourceIds?: readonly string[];
+}
+
+export interface EntityCountEntry {
+  entityType: "project" | "resource";
+  entityId: string;
+  count: number;
+  queryHint: string;
 }
 
 export interface DisclosureResult {
@@ -26,6 +35,7 @@ export interface DisclosureResult {
   observationCount: number;
   recordCount: number;
   directory: DirectoryItem[];
+  entityCounts?: EntityCountEntry[];
   deliveredRefs: string[];
   formatted: string;
   contentHash: string;
@@ -194,6 +204,77 @@ export class MemoryDisclosure {
         recordCount,
         directory: [],
         deliveredRefs: [],
+        formatted,
+        contentHash: hashFormatted(formatted),
+        charCount: unicodeLength(formatted),
+        truncated,
+      };
+    }
+
+    // V2 (Round 027 §8.2): entity-scoped authorized counts + real tool query entries (no fabricated URIs).
+    // Strictly filter-first: counts only post-filter authorized project records and authorized resource observations.
+    if (mode === "entity_counts") {
+      const allowedResourceSet =
+        options.authorizedResourceIds && options.authorizedResourceIds.length > 0
+          ? new Set(options.authorizedResourceIds)
+          : undefined;
+      const obsByResource = new Map<string, number>();
+      for (const r of records) {
+        if (r.kind !== "observation") continue;
+        const rid = r.scope.resourceId;
+        if (!rid) continue;
+        if (allowedResourceSet && !allowedResourceSet.has(rid)) continue;
+        obsByResource.set(rid, (obsByResource.get(rid) ?? 0) + 1);
+      }
+
+      const entities: EntityCountEntry[] = [];
+      if (recordCount > 0) {
+        entities.push({
+          entityType: "project",
+          entityId: access.projectId ?? "current",
+          count: recordCount,
+          queryHint: 'memory_search(kind="semantic"|"decision"|"procedural")',
+        });
+      }
+      const sortedResources = [...obsByResource.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      for (const [rid, count] of sortedResources.slice(0, maxEntries)) {
+        entities.push({
+          entityType: "resource",
+          entityId: rid,
+          count,
+          queryHint: `memory_search(resourceId="${rid}") / memory_aggregate(dataset="events", resourceId="${rid}")`,
+        });
+      }
+
+      const lines: string[] = [header];
+      const keptEntities: EntityCountEntry[] = [];
+      let truncated = sortedResources.length > maxEntries;
+      let usedChars = unicodeLength(header);
+
+      for (const ent of entities) {
+        const line =
+          ent.entityType === "project"
+            ? `- project records: ${ent.count} (${ent.queryHint})`
+            : `- resource ${ent.entityId}: ${ent.count} observations (${ent.queryHint})`;
+        const nextLen = usedChars + 1 + unicodeLength(line);
+        if (nextLen > maxChars) {
+          truncated = true;
+          break;
+        }
+        lines.push(line);
+        keptEntities.push(ent);
+        usedChars = nextLen;
+      }
+
+      const formatted = lines.join("\n");
+      return {
+        mode,
+        sessionCount,
+        observationCount,
+        recordCount,
+        directory: [],
+        entityCounts: keptEntities,
+        deliveredRefs: keptEntities.map((e) => `${e.entityType}:${e.entityId}`),
         formatted,
         contentHash: hashFormatted(formatted),
         charCount: unicodeLength(formatted),
