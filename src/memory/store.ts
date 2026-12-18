@@ -131,6 +131,7 @@ export class MemoryStore {
   readonly journal: SessionJournalStore;
   readonly #now: () => number;
   #revisionCounter = 0;
+  #deletionCounter = 0;
 
   constructor(dbPath: string, options?: { now?: () => number }) {
     this.dbPath = dbPath;
@@ -153,9 +154,18 @@ export class MemoryStore {
     return `rev-${this.#revisionCounter}`;
   }
 
+  get deletionRevision(): number {
+    return this.#deletionCounter;
+  }
+
   bumpIndexRevision(): string {
     this.#revisionCounter += 1;
     return this.indexRevision;
+  }
+
+  bumpDeletionRevision(): number {
+    this.#deletionCounter += 1;
+    return this.#deletionCounter;
   }
 
   #initSchema(): void {
@@ -531,6 +541,9 @@ export class MemoryStore {
     }
 
     const updatedTarget = this.getByIdUnsafe(target.id)!;
+    if (input.action === "retract" || input.action === "mark_obsolete") {
+      this.bumpDeletionRevision();
+    }
     this.bumpIndexRevision();
     return {
       target: updatedTarget,
@@ -594,7 +607,10 @@ export class MemoryStore {
       this.db.prepare(`DELETE FROM memory_links WHERE from_id = ? OR to_id = ?`).run(id, id);
       this.db.prepare(`DELETE FROM memory_revisions WHERE target_id = ?`).run(id);
     });
-    if (deleted) this.bumpIndexRevision();
+    if (deleted) {
+      this.bumpDeletionRevision();
+      this.bumpIndexRevision();
+    }
     return deleted;
   }
 
@@ -614,8 +630,12 @@ export class MemoryStore {
         count += 1;
       }
     });
-    if (count > 0) this.bumpIndexRevision();
+    if (count > 0) {
+      this.bumpDeletionRevision();
+      this.bumpIndexRevision();
+    }
     const journalPurged = this.journal.purgeExpired(access, now);
+    if (journalPurged > 0) this.bumpDeletionRevision();
     return count + journalPurged;
   }
 
@@ -643,6 +663,10 @@ export class MemoryStore {
       this.db.prepare(`DELETE FROM artifact_index WHERE project_id = ?`).run(projectId);
       this.db.prepare(`DELETE FROM evaluations WHERE project_id = ?`).run(projectId);
     });
+    if (rows.length > 0 || journalRows.length > 0) {
+      this.bumpDeletionRevision();
+      this.bumpIndexRevision();
+    }
     return rows.length;
   }
 

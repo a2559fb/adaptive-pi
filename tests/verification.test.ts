@@ -214,7 +214,18 @@ describe("Round 025 verification evidence, worktree digests, and invalidation", 
     // Opt-in K2 (ADAPTIVE_PI_VERIFICATION_EVIDENCE=summary): appends factual summary & invalidation on edit!
     process.env.ADAPTIVE_PI_VERIFICATION_EVIDENCE = "summary";
     const extK2 = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    const tcK2 = extK2.handlers.get("tool_call")![0]!;
     const trK2 = extK2.handlers.get("tool_result")![0]!;
+    const ctxK2 = makeCtx("s-k2");
+    await tcK2(
+      {
+        type: "tool_call",
+        toolCallId: "tc-k2-1",
+        toolName: "bash",
+        input: { command: "python3 ci_gate.py" },
+      },
+      ctxK2,
+    );
     const outK2Pass = (await trK2(
       {
         type: "tool_result",
@@ -224,7 +235,7 @@ describe("Round 025 verification evidence, worktree digests, and invalidation", 
         content: [{ type: "text", text: "Ran 5 tests in 0.01s\n\nOK" }],
         isError: false,
       },
-      makeCtx("s-k2"),
+      ctxK2,
     )) as { content: Array<{ type: string; text: string }> };
     assert.ok(outK2Pass?.content);
     const passText = outK2Pass.content.map((c) => c.text).join("\n");

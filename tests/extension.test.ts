@@ -826,10 +826,22 @@ describe("Pi extension", () => {
     )) as { messages?: unknown[] } | undefined;
     assert.deepEqual(refilteredD3?.messages, []);
 
-    // Confirm D0 does NOT even register a context handler when recall is off!
+    // Confirm D0 returns undefined (byte-identical no-op) on non-handoff context calls,
+    // and registers zero context handlers when compute is also off!
     process.env.ADAPTIVE_PI_MEMORY_DISCLOSURE = "off";
     const extD0Clean = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
-    assert.equal(extD0Clean.handlers.get("context")?.length ?? 0, 0);
+    const d0CtxHandler = extD0Clean.handlers.get("context")?.[0];
+    if (d0CtxHandler) {
+      const d0CtxRes = await d0CtxHandler(
+        { type: "context", messages: [{ role: "user", content: "hello" }] },
+        makeModelCtx("s5_d0_noop", ustcModel),
+      );
+      assert.equal(d0CtxRes, undefined);
+    }
+    process.env.ADAPTIVE_PI_COMPUTE_MODE = "off";
+    const extD0NoCompute = (await discoverAndLoadExtensions([extensionPath], cwd)).extensions[0]!;
+    assert.equal(extD0NoCompute.handlers.get("context")?.length ?? 0, 0);
+    delete process.env.ADAPTIVE_PI_COMPUTE_MODE;
   });
 
   it("includes explicit controller-transition note in handoff result and supports ADAPTIVE_PI_SNIPPET_MAX_CHARS=320 vs 520", async () => {

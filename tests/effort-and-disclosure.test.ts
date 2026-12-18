@@ -223,7 +223,7 @@ describe("Round 024 effort resolution audit & Round 027 V2 entity_counts disclos
     assert.match(v2Codex.formatted, /project records: 1/);
     assert.match(v2Codex.formatted, /resource USTC\/deepseek-flash: 2 observations/);
     assert.match(v2Codex.formatted, /resource openai-codex\/gpt-6\.3-astra: 1 observations/);
-    assert.match(v2Codex.formatted, /memory_search\(resourceId="USTC\/deepseek-flash"\)/);
+    assert.match(v2Codex.formatted, /memory_search\(kinds=\["observation"\], resourceId="USTC\/deepseek-flash"\)/);
     assert.equal(v2Codex.formatted.includes("proj-B"), false);
     assert.equal(v2Codex.formatted.includes("://"), false, "must NOT emit fabricated URI schemes");
 

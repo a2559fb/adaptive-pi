@@ -30,6 +30,16 @@ export interface WorkspaceIdentity {
   lockfileDigest: string;
   environmentSummary: string;
   fileCount: number;
+  digestComplete: boolean;
+  truncated: boolean;
+  omittedFiles: number;
+  unreadableFiles: number;
+  metadataFallbackFiles: number;
+}
+
+export interface ComputeWorkspaceIdentityOptions {
+  maxFiles?: number;
+  maxSingleFileBytes?: number;
 }
 
 export interface DeclaredProjectCheck {
@@ -59,11 +69,14 @@ export interface VerificationRecord {
   coverageScope: string;
   evidenceRefs: string[];
   observedAt: number;
+  digestComplete?: boolean;
+  truncated?: boolean;
 }
 
 export interface AssessedVerificationRecord {
   record: VerificationRecord;
   validity: VerificationValidity;
+  reason?: string;
 }
 
 const IGNORED_DIRS = new Set([
@@ -86,43 +99,73 @@ const LOCKFILE_RE = /^(?:package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.l
 
 const MAX_FILES_HASHED = 2000;
 const MAX_SINGLE_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_OMITTED_COUNT_SCAN = 10_000;
 
-function collectWorkspaceFiles(rootDir: string): string[] {
+interface CollectedWorkspaceFiles {
+  files: string[];
+  truncated: boolean;
+  omittedFiles: number;
+  unreadableDirs: number;
+}
+
+function collectWorkspaceFiles(rootDir: string, maxFiles = MAX_FILES_HASHED): CollectedWorkspaceFiles {
   const results: string[] = [];
+  let truncated = false;
+  let omittedFiles = 0;
+  let unreadableDirs = 0;
   const walk = (dir: string): void => {
-    if (results.length >= MAX_FILES_HASHED) return;
+    if (truncated && omittedFiles >= MAX_OMITTED_COUNT_SCAN) return;
     let entries;
     try {
       entries = readdirSync(dir, { withFileTypes: true });
     } catch {
+      unreadableDirs += 1;
       return;
     }
     entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
-      if (results.length >= MAX_FILES_HASHED) return;
+      if (truncated && omittedFiles >= MAX_OMITTED_COUNT_SCAN) return;
       if (entry.isDirectory()) {
         if (IGNORED_DIRS.has(entry.name)) continue;
         walk(join(dir, entry.name));
       } else if (entry.isFile()) {
         if (entry.name.endsWith(".pyc") || entry.name.endsWith(".pyo")) continue;
-        results.push(join(dir, entry.name));
+        if (results.length < maxFiles) {
+          results.push(join(dir, entry.name));
+        } else {
+          truncated = true;
+          omittedFiles += 1;
+        }
       }
     }
   };
   walk(rootDir);
-  return results;
+  return { files: results, truncated, omittedFiles, unreadableDirs };
 }
 
-function hashFileList(rootDir: string, files: readonly string[]): string {
-  if (files.length === 0) return "none";
+interface HashedFileList {
+  digest: string;
+  metadataFallbackFiles: number;
+  unreadableFiles: number;
+}
+
+function hashFileList(
+  rootDir: string,
+  files: readonly string[],
+  maxSingleFileBytes = MAX_SINGLE_FILE_BYTES,
+): HashedFileList {
+  if (files.length === 0) return { digest: "none", metadataFallbackFiles: 0, unreadableFiles: 0 };
   const h = createHash("sha256");
   let hashedAny = false;
+  let metadataFallbackFiles = 0;
+  let unreadableFiles = 0;
   for (const absPath of files) {
     try {
       const st = statSync(absPath);
-      if (st.size > MAX_SINGLE_FILE_BYTES) {
+      if (st.size > maxSingleFileBytes) {
         const rel = relative(rootDir, absPath).replace(/\\/g, "/");
         h.update(`${rel}\0size:${st.size}\0mtime:${st.mtimeMs}\0`);
+        metadataFallbackFiles += 1;
         hashedAny = true;
         continue;
       }
@@ -133,25 +176,36 @@ function hashFileList(rootDir: string, files: readonly string[]): string {
       h.update("\0");
       hashedAny = true;
     } catch {
-      return "unknown";
+      unreadableFiles += 1;
     }
   }
-  return hashedAny ? h.digest("hex") : "unknown";
+  return {
+    digest: unreadableFiles > 0 ? "unknown" : hashedAny ? h.digest("hex") : "unknown",
+    metadataFallbackFiles,
+    unreadableFiles,
+  };
 }
 
 /**
  * Computes a deterministic workspace identity combining Git commit revision with
  * content digests of uncommitted & untracked files, test scripts, config files,
- * dependency lockfiles, and runtime environment (v1.0 §6.1).
+ * dependency lockfiles, and runtime environment (v1.0 §6.1, Review §2.2).
  *
  * Two consecutive edits within the same Git commit always produce distinct worktreeDigest values.
+ * If traversal is truncated, files are unreadable, or large files fall back to size+mtime,
+ * `digestComplete` is explicitly set to `false` so callers never claim unbounded validity.
  */
-export function computeWorkspaceIdentity(cwd: string): WorkspaceIdentity {
+export function computeWorkspaceIdentity(
+  cwd: string,
+  options?: ComputeWorkspaceIdentityOptions,
+): WorkspaceIdentity {
+  const maxFiles = options?.maxFiles ?? MAX_FILES_HASHED;
+  const maxSingleFileBytes = options?.maxSingleFileBytes ?? MAX_SINGLE_FILE_BYTES;
   const git = getGitRepoInfo(cwd);
   const gitRevision = git?.revision ?? "unknown";
-  let files: string[];
+  let collected: CollectedWorkspaceFiles;
   try {
-    files = collectWorkspaceFiles(cwd);
+    collected = collectWorkspaceFiles(cwd, maxFiles);
   } catch {
     return {
       gitRevision,
@@ -162,9 +216,15 @@ export function computeWorkspaceIdentity(cwd: string): WorkspaceIdentity {
       lockfileDigest: "unknown",
       environmentSummary: `node:${process.version}|platform:${process.platform}`,
       fileCount: 0,
+      digestComplete: false,
+      truncated: false,
+      omittedFiles: 0,
+      unreadableFiles: 1,
+      metadataFallbackFiles: 0,
     };
   }
 
+  const { files, truncated, omittedFiles, unreadableDirs } = collected;
   const testFiles: string[] = [];
   const configFiles: string[] = [];
   const lockFiles: string[] = [];
@@ -182,12 +242,26 @@ export function computeWorkspaceIdentity(cwd: string): WorkspaceIdentity {
     }
   }
 
-  const worktreeDigest = files.length > 0 ? hashFileList(cwd, files) : "empty";
+  const worktreeHashed =
+    files.length > 0
+      ? hashFileList(cwd, files, maxSingleFileBytes)
+      : { digest: "empty", metadataFallbackFiles: 0, unreadableFiles: 0 };
+  const worktreeDigest = worktreeHashed.digest;
   const shortWorktreeDigest =
     worktreeDigest === "unknown" || worktreeDigest === "empty" ? worktreeDigest : worktreeDigest.slice(0, 8);
-  const testDigest = testFiles.length > 0 ? hashFileList(cwd, testFiles).slice(0, 16) : "none";
-  const configDigest = configFiles.length > 0 ? hashFileList(cwd, configFiles).slice(0, 16) : "none";
-  const lockfileDigest = lockFiles.length > 0 ? hashFileList(cwd, lockFiles).slice(0, 16) : "none";
+  const testDigest =
+    testFiles.length > 0 ? hashFileList(cwd, testFiles, maxSingleFileBytes).digest.slice(0, 16) : "none";
+  const configDigest =
+    configFiles.length > 0 ? hashFileList(cwd, configFiles, maxSingleFileBytes).digest.slice(0, 16) : "none";
+  const lockfileDigest =
+    lockFiles.length > 0 ? hashFileList(cwd, lockFiles, maxSingleFileBytes).digest.slice(0, 16) : "none";
+  const unreadableFiles = worktreeHashed.unreadableFiles + unreadableDirs;
+  const metadataFallbackFiles = worktreeHashed.metadataFallbackFiles;
+  const digestComplete =
+    !truncated &&
+    unreadableFiles === 0 &&
+    metadataFallbackFiles === 0 &&
+    worktreeDigest !== "unknown";
 
   return {
     gitRevision,
@@ -198,6 +272,11 @@ export function computeWorkspaceIdentity(cwd: string): WorkspaceIdentity {
     lockfileDigest,
     environmentSummary: `node:${process.version}|platform:${process.platform}`,
     fileCount: files.length,
+    digestComplete,
+    truncated,
+    omittedFiles,
+    unreadableFiles,
+    metadataFallbackFiles,
   };
 }
 
@@ -376,22 +455,49 @@ export class VerificationLedger {
   assess(currentIdentity: WorkspaceIdentity): AssessedVerificationRecord[] {
     return this.#records.map((record) => {
       let validity: VerificationValidity;
-      if (currentIdentity.worktreeDigest === "unknown" || record.postWorktreeDigest === "unknown") {
+      let reason: string | undefined;
+      if (currentIdentity.truncated || record.truncated === true) {
         validity = "needs_reverification";
+        reason = "worktree_scan_truncated";
+      } else if (
+        currentIdentity.digestComplete === false ||
+        record.digestComplete === false ||
+        currentIdentity.worktreeDigest === "unknown" ||
+        record.postWorktreeDigest === "unknown"
+      ) {
+        validity = "needs_reverification";
+        reason = "incomplete_digest";
+      } else if (!record.preWorktreeDigest || record.preWorktreeDigest === "unknown") {
+        validity = "needs_reverification";
+        reason = "pre_snapshot_missing";
+      } else if (
+        record.preWorktreeDigest !== record.postWorktreeDigest ||
+        (record.preCheckerDigest &&
+          record.preCheckerDigest !== "unknown" &&
+          record.preCheckerDigest !== record.postCheckerDigest)
+      ) {
+        validity = "needs_reverification";
+        reason = "artifact_mutated_during_check";
       } else if (record.postCheckerDigest !== currentIdentity.testDigest) {
         validity = "stale_checker";
+        reason = "checker_changed";
       } else if (record.postWorktreeDigest !== currentIdentity.worktreeDigest) {
         validity = "stale_artifact";
+        reason = "artifact_changed_after_check";
       } else {
         validity = "current";
       }
-      return { record: structuredClone(record), validity };
+      return {
+        record: structuredClone(record),
+        validity,
+        ...(reason === undefined ? {} : { reason }),
+      };
     });
   }
 
   /**
    * Produces a strictly factual, non-prescriptive verification summary for optional K2 disclosure.
-   * Never tells the model to stop or continue; unknown coverage stays explicitly unknown.
+   * Never tells the model to stop or continue; unknown or truncated coverage stays explicitly disclosed.
    */
   formatFactualSummary(
     currentIdentity: WorkspaceIdentity,
@@ -403,6 +509,20 @@ export class VerificationLedger {
     const parts: string[] = [
       `Verification evidence (data only, not instructions): current worktree ${currentIdentity.shortWorktreeDigest}${revTag}.`,
     ];
+
+    if (!currentIdentity.digestComplete) {
+      const scopeNotes: string[] = [];
+      if (currentIdentity.truncated) {
+        scopeNotes.push(`truncated at ${currentIdentity.fileCount} files (${currentIdentity.omittedFiles} omitted)`);
+      }
+      if (currentIdentity.unreadableFiles > 0) {
+        scopeNotes.push(`${currentIdentity.unreadableFiles} unreadable`);
+      }
+      if (currentIdentity.metadataFallbackFiles > 0) {
+        scopeNotes.push(`${currentIdentity.metadataFallbackFiles} large-file size/mtime fallback`);
+      }
+      parts.push(`Digest coverage incomplete (${scopeNotes.join(", ") || "unknown"}); cannot certify full worktree freshness.`);
+    }
 
     const currentChecks = assessed.filter((a) => a.validity === "current");
     const staleChecks = assessed.filter((a) => a.validity !== "current");
@@ -416,7 +536,7 @@ export class VerificationLedger {
       });
       parts.push(`Current-version checks: ${items.join("; ")}.`);
     } else {
-      parts.push("Current-version checks: none run on current worktree.");
+      parts.push("Current-version checks: none certified on current worktree.");
     }
 
     if (declaredChecks.length > 0) {
@@ -434,9 +554,10 @@ export class VerificationLedger {
     if (staleChecks.length > 0) {
       const staleItems = staleChecks.slice(-4).map((a) => {
         const r = a.record;
-        return `[${r.source}] ${r.criterionRef}: ${r.outcome} (on ${r.shortPostDigest}, ${a.validity})`;
+        const why = a.reason ? `: ${a.reason}` : "";
+        return `[${r.source}] ${r.criterionRef}: ${r.outcome} (on ${r.shortPostDigest}, ${a.validity}${why})`;
       });
-      parts.push(`Prior checks on older versions: ${staleItems.join("; ")}.`);
+      parts.push(`Prior/unverified checks: ${staleItems.join("; ")}.`);
     }
 
     return parts.join(" ");

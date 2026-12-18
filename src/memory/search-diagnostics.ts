@@ -25,9 +25,9 @@ interface CachedSearchValue {
 }
 
 interface SessionScopeTracker {
-  revision: string;
+  deletionRevision: number;
   seenQueryHashes: Set<string>;
-  seenHitIds: Set<string>;
+  seenHitVersions: Map<string, string>;
   consecutiveNoMatch: number;
 }
 
@@ -35,10 +35,27 @@ function scopeKeyOf(access: MemoryAccessContext): string {
   return JSON.stringify({
     projectId: access.projectId ?? null,
     actorType: access.actorType,
+    actorId: access.actorId ?? null,
     provider: access.provider ?? null,
     allowObservations: access.allowObservations ?? true,
     allowCrossProject: access.allowCrossProject ?? false,
   });
+}
+
+function hitVersionFingerprint(hit: MemorySearchHit): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        id: hit.id,
+        kind: hit.kind,
+        status: hit.status,
+        createdAt: hit.createdAt,
+        validUntil: hit.validUntil ?? null,
+        snippet: hit.snippet,
+      }),
+    )
+    .digest("hex")
+    .slice(0, 16);
 }
 
 function queryHashOf(query: MemorySearchQuery): string {
@@ -114,14 +131,19 @@ export class SearchDiagnosticsTracker {
     indexRevision: string,
     hits: readonly MemorySearchHit[],
     truncated: boolean,
+    deletionRevision = 0,
   ): SearchDiagnostics {
+    // Separate cache validity (indexRevision) from session search history (Review §2.1):
+    // unrelated telemetry/observation writes advance indexRevision to force fresh DB reads,
+    // without wiping the caller's repeat-query or consecutive-no-match history within the same
+    // authorization boundary. Deletions, expirations, or scope/actor/provider changes reset cleanly.
     const sessionScopeKey = `${access.sessionId ?? "anon"}::${scopeKeyOf(access)}`;
     let tracker = this.#sessions.get(sessionScopeKey);
-    if (!tracker || tracker.revision !== indexRevision) {
+    if (!tracker || tracker.deletionRevision !== deletionRevision) {
       tracker = {
-        revision: indexRevision,
+        deletionRevision,
         seenQueryHashes: new Set<string>(),
-        seenHitIds: new Set<string>(),
+        seenHitVersions: new Map<string, string>(),
         consecutiveNoMatch: 0,
       };
       this.#sessions.set(sessionScopeKey, tracker);
@@ -133,9 +155,10 @@ export class SearchDiagnosticsTracker {
 
     let newResultCount = 0;
     for (const h of hits) {
-      if (!tracker.seenHitIds.has(h.id)) {
+      const fp = hitVersionFingerprint(h);
+      if (tracker.seenHitVersions.get(h.id) !== fp) {
         newResultCount += 1;
-        tracker.seenHitIds.add(h.id);
+        tracker.seenHitVersions.set(h.id, fp);
       }
     }
 

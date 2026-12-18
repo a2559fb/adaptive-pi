@@ -96,13 +96,21 @@ export class MemoryRetrieval {
   search(query: MemorySearchQuery, access: MemoryAccessContext): MemorySearchResponse {
     const limit = Math.max(1, Math.min(query.limit ?? DEFAULT_LIMIT, MAX_LIMIT));
     const indexRevision = this.#store.indexRevision;
+    const deletionRevision = this.#store.deletionRevision;
     const recordDiag = query.recordDiagnostics !== false;
 
     const now = this.#now();
     const cached = this.#diagnostics.getCached(query, access, indexRevision, now);
     if (cached) {
       const diagnostics = recordDiag
-        ? this.#diagnostics.recordAndDiagnose(query, access, indexRevision, cached.hits, cached.truncated)
+        ? this.#diagnostics.recordAndDiagnose(
+            query,
+            access,
+            indexRevision,
+            cached.hits,
+            cached.truncated,
+            deletionRevision,
+          )
         : {
             indexRevision,
             returnedCount: cached.hits.length,
@@ -145,7 +153,7 @@ export class MemoryRetrieval {
       );
       if (allowedKinds.length === 0) {
         const emptyDiag = recordDiag
-          ? this.#diagnostics.recordAndDiagnose(query, access, indexRevision, [], false)
+          ? this.#diagnostics.recordAndDiagnose(query, access, indexRevision, [], false, deletionRevision)
           : { indexRevision, returnedCount: 0, newResultCount: 0, truncated: false, searchStatus: "no_match" as const };
         return { hits: [], totalReturned: 0, truncated: false, diagnostics: emptyDiag };
       }
@@ -252,7 +260,7 @@ export class MemoryRetrieval {
       ...(revalidateAt === undefined ? {} : { revalidateAt }),
     });
     const diagnostics = recordDiag
-      ? this.#diagnostics.recordAndDiagnose(query, access, indexRevision, hits, truncated)
+      ? this.#diagnostics.recordAndDiagnose(query, access, indexRevision, hits, truncated, deletionRevision)
       : {
           indexRevision,
           returnedCount: hits.length,

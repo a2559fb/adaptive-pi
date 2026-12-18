@@ -233,7 +233,14 @@ export class MemoryDisclosure {
           entityType: "project",
           entityId: access.projectId ?? "current",
           count: recordCount,
-          queryHint: 'memory_search(kind="semantic"|"decision"|"procedural")',
+          queryHint: 'memory_search(kinds=["semantic","procedural","episodic"])',
+        });
+      } else if (sessionCount > 0) {
+        entities.push({
+          entityType: "project",
+          entityId: access.projectId ?? "current",
+          count: sessionCount,
+          queryHint: 'memory_search(query="<keyword>")',
         });
       }
       const sortedResources = [...obsByResource.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -242,7 +249,7 @@ export class MemoryDisclosure {
           entityType: "resource",
           entityId: rid,
           count,
-          queryHint: `memory_search(resourceId="${rid}") / memory_aggregate(dataset="events", resourceId="${rid}")`,
+          queryHint: `memory_search(kinds=["observation"], resourceId="${rid}") / memory_aggregate(dataset="events", resourceId="${rid}")`,
         });
       }
 
@@ -254,7 +261,9 @@ export class MemoryDisclosure {
       for (const ent of entities) {
         const line =
           ent.entityType === "project"
-            ? `- project records: ${ent.count} (${ent.queryHint})`
+            ? recordCount > 0
+              ? `- project records: ${ent.count} (${ent.queryHint})`
+              : `- project sessions: ${ent.count} (${ent.queryHint})`
             : `- resource ${ent.entityId}: ${ent.count} observations (${ent.queryHint})`;
         const nextLen = usedChars + 1 + unicodeLength(line);
         if (nextLen > maxChars) {

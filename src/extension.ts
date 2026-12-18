@@ -213,6 +213,19 @@ interface PendingRecoveryTracking {
   settled: boolean;
 }
 
+interface ActiveControllerTransition {
+  handoffId: string;
+  handoffToolCallId?: string;
+  fromResourceId: string;
+  toResourceId: string;
+  toEffort?: string;
+  controlVersion: number;
+  returnPolicy: string;
+  objective: string;
+  constraints?: string[];
+  transitionedAt: number;
+}
+
 interface SessionState {
   sessionId: string;
   projectId: string;
@@ -232,6 +245,7 @@ interface SessionState {
   targetModifiedFiles: Set<string>;
   targetVerificationNotes: string[];
   pendingRecovery?: PendingRecoveryTracking;
+  activeControllerTransition?: ActiveControllerTransition;
   globalBudgetAborted: boolean;
   returnTurnSeq: number;
   verificationLedger: VerificationLedger;
@@ -422,6 +436,10 @@ export default function (pi: ExtensionAPI): void {
         }
       },
       onHandoff: async (targetResource, _checkpoint, request) => {
+        const fromId =
+          state?.latestCtx.model
+            ? resourceId(state.latestCtx.model.provider, state.latestCtx.model.id)
+            : state?.runtime.getControlState(sessionId)?.activeControllerId ?? "unknown";
         if (state) {
           state.lastRequestedEffort = request.targetEffort ?? state.lastRequestedEffort;
         }
@@ -429,11 +447,24 @@ export default function (pi: ExtensionAPI): void {
         if (state) {
           state.targetModifiedFiles.clear();
           state.targetVerificationNotes.length = 0;
+          const prevVersion = state.runtime.getControlState(sessionId)?.controlVersion ?? 1;
+          state.activeControllerTransition = {
+            handoffId: "",
+            fromResourceId: fromId,
+            toResourceId: targetResource.id,
+            ...(request.targetEffort === undefined ? {} : { toEffort: request.targetEffort }),
+            controlVersion: prevVersion + 1,
+            returnPolicy: request.returnPolicy ?? "explicit",
+            objective: request.objective,
+            ...(request.constraints && request.constraints.length > 0 ? { constraints: [...request.constraints] } : {}),
+            transitionedAt: Date.now(),
+          };
         }
       },
       onHandoffReturn: async (targetResource, pending) => {
         if (state) {
           state.lastRequestedEffort = pending.returnToEffort ?? state.lastRequestedEffort;
+          state.activeControllerTransition = undefined;
         }
         await atomicHostModelSwitch(targetResource.id, pending.returnToEffort);
       },
@@ -772,11 +803,24 @@ export default function (pi: ExtensionAPI): void {
     };
   });
 
-  // Cross-provider & post-deletion context re-filtering for auto-attached memory messages (v0.9 §4.2 #1).
-  // Short-circuited when disclosure & recall are off so D0 remains byte-identical with zero overhead.
-  if (features.memory.disclosure !== "off" || features.memory.recall) {
+  // Cross-provider & post-deletion context re-filtering for auto-attached memory messages (v0.9 §4.2 #1)
+  // AND host controller-transition status message on handoff controlVersion switch (Review §2.3).
+  // Short-circuited when neither disclosure/recall nor a handoff transition is active so D0/H0/H1 remain byte-identical.
+  if (features.compute.enabled || features.memory.disclosure !== "off" || features.memory.recall) {
     pi.on("context", (event, ctx) => {
       const current = getState(ctx);
+      const activeRes = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
+      const transition = current.activeControllerTransition;
+      const controlState = current.runtime.getControlState(current.sessionId);
+      const shouldInjectTransition =
+        transition !== undefined &&
+        activeRes === transition.toResourceId &&
+        controlState?.controlVersion === transition.controlVersion;
+
+      if (!shouldInjectTransition && features.memory.disclosure === "off" && !features.memory.recall) {
+        return;
+      }
+
       const activeProvider = ctx.model?.provider;
       const currentRev = current.memoryStore.indexRevision;
       let changed = false;
@@ -873,6 +917,63 @@ export default function (pi: ExtensionAPI): void {
         if (allSafe) {
           nextMessages.push(rawMsg);
         } else {
+          changed = true;
+        }
+      }
+
+      if (shouldInjectTransition && transition) {
+        const alreadyPresent = nextMessages.some((m) => {
+          const cast = m as { role?: string; customType?: string; details?: { controlVersion?: number } };
+          return (
+            cast.role === "custom" &&
+            cast.customType === "adaptive-pi-controller-transition" &&
+            cast.details?.controlVersion === transition.controlVersion
+          );
+        });
+        if (!alreadyPresent) {
+          const deadlineAt = current.runtime.envelope?.envelope.deadlineAt;
+          const remainingMs = deadlineAt !== undefined ? Math.max(0, deadlineAt - Date.now()) : undefined;
+          const statusLines = [
+            "[Runtime Host Status — Controller Transition (system status, not a user message)]",
+            `previousController: ${transition.fromResourceId}`,
+            `activeController: ${transition.toResourceId} (controlVersion=${transition.controlVersion}${transition.toEffort ? `, effort=${transition.toEffort}` : ""})`,
+            `returnPolicy: ${transition.returnPolicy}`,
+            `remainingDeadlineMs: ${remainingMs !== undefined ? String(remainingMs) : "unknown"}`,
+            `pendingObjective: ${transition.objective}`,
+            ...(transition.constraints && transition.constraints.length > 0
+              ? [`constraints: ${transition.constraints.join("; ")}`]
+              : []),
+            `Control has already been transferred to YOU (${transition.toResourceId}). You are the active executor; proceed directly with the workspace objective instead of reporting that the task was handed off.`,
+          ];
+          const transitionMsg = {
+            role: "custom",
+            customType: "adaptive-pi-controller-transition",
+            content: statusLines.join("\n"),
+            display: false,
+            timestamp: transition.transitionedAt,
+            details: {
+              handoffId: transition.handoffId,
+              controlVersion: transition.controlVersion,
+              fromResourceId: transition.fromResourceId,
+              toResourceId: transition.toResourceId,
+              returnPolicy: transition.returnPolicy,
+            },
+          } as unknown as (typeof event.messages)[number];
+
+          // Insert right after the matching handoff toolResult when present, otherwise append.
+          let insertIdx = nextMessages.length;
+          for (let i = nextMessages.length - 1; i >= 0; i -= 1) {
+            const m = nextMessages[i] as { role?: string; toolName?: string; toolCallId?: string };
+            if (
+              m.role === "toolResult" &&
+              m.toolName === "handoff" &&
+              (!transition.handoffToolCallId || m.toolCallId === transition.handoffToolCallId)
+            ) {
+              insertIdx = i + 1;
+              break;
+            }
+          }
+          nextMessages.splice(insertIdx, 0, transitionMsg);
           changed = true;
         }
       }
@@ -1354,6 +1455,16 @@ export default function (pi: ExtensionAPI): void {
       }
     }
 
+    if (event.toolName === "handoff" && !event.isError && current.activeControllerTransition) {
+      const details = event.details as { handoffId?: string; controlVersion?: number } | undefined;
+      current.activeControllerTransition = {
+        ...current.activeControllerTransition,
+        handoffToolCallId: event.toolCallId,
+        ...(details?.handoffId ? { handoffId: details.handoffId } : {}),
+        ...(typeof details?.controlVersion === "number" ? { controlVersion: details.controlVersion } : {}),
+      };
+    }
+
     // Opt-in K2 post-edit invalidation note (off by default so K0/K1 remain byte-identical).
     if (
       features.telemetry.verificationEvidence === "summary" &&
@@ -1377,7 +1488,6 @@ export default function (pi: ExtensionAPI): void {
     const preIdentity = current.pendingPreVerifyIdentity.get(event.toolCallId);
     current.pendingPreVerifyIdentity.delete(event.toolCallId);
     const postIdentity = computeWorkspaceIdentity(ctx.cwd);
-    const effectivePre = preIdentity ?? postIdentity;
     const outputText = (event.content ?? [])
       .filter((b): b is { type: "text"; text: string } => b.type === "text" && typeof b.text === "string")
       .map((b) => b.text)
@@ -1403,9 +1513,9 @@ export default function (pi: ExtensionAPI): void {
       checkerVersion,
       workingDirLabel: basename(ctx.cwd) || "workspace",
       gitRevision: postIdentity.gitRevision,
-      preWorktreeDigest: effectivePre.worktreeDigest,
+      preWorktreeDigest: preIdentity?.worktreeDigest ?? "unknown",
       postWorktreeDigest: postIdentity.worktreeDigest,
-      preCheckerDigest: effectivePre.testDigest,
+      preCheckerDigest: preIdentity?.testDigest ?? "unknown",
       postCheckerDigest: postIdentity.testDigest,
       executed: true,
       exitCode,
@@ -1415,6 +1525,8 @@ export default function (pi: ExtensionAPI): void {
       coverageScope,
       evidenceRefs: [`tool_call:${event.toolCallId}`],
       observedAt: Date.now(),
+      digestComplete: Boolean(preIdentity?.digestComplete && postIdentity.digestComplete),
+      truncated: Boolean(preIdentity?.truncated || postIdentity.truncated),
     });
 
     const activeResource = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
