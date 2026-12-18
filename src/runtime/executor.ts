@@ -68,7 +68,7 @@ export interface SpawnInput {
   claimRequest: () => void;
   onSession?: (sessionId: string) => void;
   /** Reports incremental settled usage as each provider turn finishes so usage is kept on failure/cancel/timeout. */
-  onUsage?: (usage: UsageRecord) => void;
+  onUsage?: (usage: UsageRecord, source?: "message_end" | "terminal_receipt" | "unknown") => void;
   /** Reports latest non-empty assistant text so partial findings survive timeout/budget aborts (Round 009 finding). */
   onPartialSummary?: (summary: string) => void;
   /** Reports partial artifacts/evidence (e.g. isolated worktree patch) captured before abort cleanup (Round 009b finding). */

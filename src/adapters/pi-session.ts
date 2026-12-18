@@ -36,7 +36,7 @@ import type {
 } from "../runtime/executor.ts";
 import { formatPeerMessagesForModel, type PeerMailboxCoordinator } from "../runtime/peer-mailbox.ts";
 import { createIsolatedWorktree, getGitRepoInfo, type IsolatedWorktree } from "../runtime/worktree.ts";
-import { mergeUsage, nonCachedTokens, normalizeUsage, type UsageRecord } from "../telemetry/usage.ts";
+import { hasMeteredTokens, mergeUsage, nonCachedTokens, normalizeUsage, terminalCompletionsUsage, terminalResponsesUsage, type UsageRecord } from "../telemetry/usage.ts";
 
 const READONLY_TOOLS = ["read", "grep", "find", "ls"] as const;
 const WRITABLE_TOOLS = ["read", "grep", "find", "ls", "bash", "edit", "write"] as const;
@@ -242,6 +242,19 @@ export class PiExecutor implements ComputeExecutor {
     let requests = 0;
     let pendingReservations = 0;
     let usage: UsageRecord | undefined;
+    const restricted = !!peerCtx?.disableSideChannels;
+    let awaitingUsage = false;
+    let receipt: UsageRecord | undefined;
+    // A retry, cancellation and normal message_end all close the same dispatch, once.
+    const finishDispatch = (turn?: UsageRecord) => {
+      if (!awaitingUsage) return;
+      const valid = turn && (!restricted || hasMeteredTokens(turn));
+      const settled = valid ? turn : receipt;
+      awaitingUsage = false;
+      receipt = undefined;
+      if (settled) usage = mergeUsage(usage, settled);
+      input.onUsage?.(settled ?? {}, valid ? "message_end" : settled ? "terminal_receipt" : "unknown");
+    };
     let budgetError: Error | undefined;
     let session: AgentSession | undefined;
 
@@ -300,6 +313,12 @@ export class PiExecutor implements ComputeExecutor {
           (pi: ExtensionAPI) => {
             if (peerCtx?.disableSideChannels) {
               registerPeerActivities(pi, peerCtx.peerId, () => peerCtx);
+              pi.on("provider_stream_event", event => {
+                if (awaitingUsage && event.provider === input.resource.provider) {
+                  if (event.api === "openai-responses") receipt = terminalResponsesUsage(event.data) ?? receipt;
+                  else if (event.api === "openai-completions") receipt = terminalCompletionsUsage(event.data) ?? receipt;
+                }
+              });
               pi.on("before_provider_request", (event, ctx) => {
                 const effort = extractProviderPayloadEffort(event.payload);
                 const accepted = !input.signal.aborted && (input.effort === undefined || effort === input.effort) &&
@@ -318,15 +337,22 @@ export class PiExecutor implements ComputeExecutor {
             }
             // This hook runs after request headers are assembled but before the provider call.
             // Tool-loop requests are pre-reserved at message_end; this also catches retries.
-            pi.on("before_provider_headers", async () => {
+            pi.on("before_provider_headers", async (_, ctx) => {
+              if (restricted) {
+                finishDispatch();
+                if (input.signal.aborted) { ctx.abort(); return; }
+              }
               consumeReservation();
+              if (restricted) awaitingUsage = true;
             });
             // Graceful wrap-up notice (Rounds 009/009b findings): when the child approaches
             // maxRequests (final turn) OR maxTokens (>=75% settled), instruct it to return a
             // concise summary instead of starting another tool cycle that aborts mid-flight.
             if ((maxRequests !== undefined && maxRequests >= 2) || maxTokens !== undefined) {
               pi.on("context", (event) => {
-                const nearReqLimit = maxRequests !== undefined && maxRequests >= 2 && requests >= maxRequests;
+                // Restricted peers claim at dispatch rather than pre-charging a speculative turn.
+                const nearReqLimit = maxRequests !== undefined && maxRequests >= 2 &&
+                  (restricted ? requests >= maxRequests - 1 : requests >= maxRequests);
                 const consumed = settledAgentTokens();
                 const nearTokLimit =
                   maxTokens !== undefined &&
@@ -460,9 +486,14 @@ export class PiExecutor implements ComputeExecutor {
 
       const unsubscribe = created.session.subscribe((event) => {
         if (event.type === "message_end" && event.message.role === "assistant") {
-          const turnUsage = normalizeUsage(event.message.usage, event.message.durationMs);
-          usage = mergeUsage(usage, turnUsage);
-          input.onUsage?.(turnUsage);
+          if (restricted) {
+            const interrupted = event.message.stopReason === "aborted" || event.message.stopReason === "error";
+            finishDispatch(interrupted ? undefined : normalizeUsage(event.message.usage, event.message.durationMs));
+          } else {
+            const turnUsage = normalizeUsage(event.message.usage, event.message.durationMs);
+            usage = mergeUsage(usage, turnUsage);
+            input.onUsage?.(turnUsage);
+          }
           const turnText = event.message.content
             .filter((block): block is { type: "text"; text: string } => block.type === "text")
             .map((block) => block.text)
@@ -474,7 +505,7 @@ export class PiExecutor implements ComputeExecutor {
           const requestsMore =
             event.message.stopReason === "toolUse" ||
             event.message.content.some((block) => block.type === "toolCall");
-          if (requestsMore && !budgetError) {
+          if (!restricted && requestsMore && !budgetError) {
             try {
               reserveNext();
             } catch {
@@ -521,7 +552,9 @@ export class PiExecutor implements ComputeExecutor {
       };
 
       try {
-        reserveNext();
+        // Restricted peers already hold their initial envelope slot. Charge only at dispatch,
+        // not speculatively for the next turn while a tool is executing.
+        if (!restricted) reserveNext();
         await created.session.prompt(promptBody);
         if (budgetError) throw budgetError;
         if (input.signal.aborted) throw new CancelledError();
@@ -551,6 +584,7 @@ export class PiExecutor implements ComputeExecutor {
         throw error;
       } finally {
         unsubscribe();
+        if (restricted) finishDispatch();
         input.signal.removeEventListener("abort", onAbort);
         created.session.dispose();
       }

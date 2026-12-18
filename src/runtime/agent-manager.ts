@@ -92,6 +92,8 @@ export interface AgentView {
   unresolvedIssues?: string[];
   usage?: UsageRecord;
   usageIncomplete?: boolean;
+  /** Requests whose token usage could not be attributed (their cost is not imputed). */
+  unknownUsageRequests?: number;
   errorCode?: string;
   failureCategory?: string;
 }
@@ -1003,6 +1005,7 @@ export class ComputeRuntime {
       let reportedTurnUsageToEnvelope = false;
       let dispatch = perDispatch ? envelopeReservation : undefined;
       let claimed = false;
+      let unknownUsageRequests = 0;
 
       try {
         const output = await this.#executor.spawn({
@@ -1055,11 +1058,17 @@ export class ComputeRuntime {
             sessionId = id;
             view.sessionId = id;
           },
-          onUsage: (turnUsage) => {
-            partialUsage = mergeUsage(partialUsage, turnUsage);
-            if (!this.#disableSideChannels) view.usage = structuredClone(partialUsage);
+          onUsage: (turnUsage, source) => {
+            // Unknown is an explicit absence of counters, never a zero-token turn.
+            // Do not merge `{}` into a partial total: that would erase later known turns.
+            if (source === "unknown") {
+              unknownUsageRequests += 1;
+            } else {
+              partialUsage = mergeUsage(partialUsage, turnUsage);
+              if (!this.#disableSideChannels) view.usage = structuredClone(partialUsage);
+            }
             if (perDispatch && dispatch) {
-              this.envelope?.settleReservation(dispatch, turnUsage);
+              this.envelope?.settleReservation(dispatch, source === "unknown" ? {} : turnUsage);
               dispatch = undefined;
             } else if (!perDispatch && envelopeReservation) {
               this.envelope?.recordTurnUsageOnReservation(envelopeReservation, turnUsage);
@@ -1102,7 +1111,15 @@ export class ComputeRuntime {
         if (perDispatch) {
           if (dispatch) {
             if (!claimed && failure) this.envelope?.releaseReservation(dispatch);
-            else this.envelope?.settleReservation(dispatch, partialUsage ? {} : settledUsage ?? {});
+            else {
+              const tailUsage = partialUsage ? {} : settledUsage ?? {};
+              this.envelope?.settleReservation(dispatch, tailUsage);
+              // A remaining claimed/used dispatch with no usable counters has an unknown tail.
+              // A one-shot mock returning complete usage without onUsage still supplies it here.
+              const known = ["inputTokens", "outputTokens", "totalTokens", "costUsd"].some(
+                key => typeof tailUsage[key as keyof UsageRecord] === "number");
+              if (!known) unknownUsageRequests += 1;
+            }
           }
         } else if (envelopeReservation) {
           this.envelope?.settleReservation(
@@ -1123,7 +1140,9 @@ export class ComputeRuntime {
       else status = "failed";
 
       const effectiveUsage = failure ? partialUsage : usage;
-      const usageIncomplete = Boolean(failure);
+      // Restricted peers meter per dispatch; a cancelled response can still have a complete
+      // provider receipt. Legacy paths keep the conservative on-any-failure semantics.
+      const usageIncomplete = perDispatch ? unknownUsageRequests > 0 : Boolean(failure);
       const classified = failure
         ? classifyFailure(
             managed.timedOut
@@ -1154,6 +1173,7 @@ export class ComputeRuntime {
       view.unresolvedIssues = unresolvedIssues;
       view.usage = effectiveUsage;
       if (usageIncomplete) view.usageIncomplete = true;
+      if (unknownUsageRequests > 0) view.unknownUsageRequests = unknownUsageRequests;
       if (failure && status === "failed") {
         view.errorCode = failure instanceof RuntimeError ? failure.code : "executor_error";
       }
@@ -1184,6 +1204,7 @@ export class ComputeRuntime {
             ...configMetadata,
             ...(sessionId === "" ? {} : { sessionId }),
             ...(usageIncomplete ? { usageIncomplete: true } : {}),
+            ...(unknownUsageRequests > 0 ? { unknownUsageRequests } : {}),
             ...(classified === undefined ? {} : { failureCategory: classified.category }),
             ...(classified?.statusCode === undefined ? {} : { statusCode: classified.statusCode }),
             ...(errorMetadata(failure) ?? {}),

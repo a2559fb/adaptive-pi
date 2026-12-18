@@ -42,6 +42,53 @@ export function normalizeUsage(raw: ProviderUsageLike | undefined, durationMs?: 
   };
 }
 
+/** Only a terminal Responses event with consistent counters can rescue a cancelled
+ * stream. Keep the metering fields, not output text, account IDs or the whole event.
+ * A token receipt is not a price receipt. */
+export function terminalResponsesUsage(event: unknown): UsageRecord | undefined {
+  const e = event as { type?: string; response?: { status?: string; usage?: {
+    input_tokens?: number; output_tokens?: number; total_tokens?: number;
+    input_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number };
+  } } } | undefined;
+  if (e?.type !== "response.completed" || e.response?.status !== "completed") return;
+  const u = e.response.usage;
+  if (!u) return;
+  const { input_tokens: input, output_tokens: output, total_tokens: totalTokens } = u;
+  const cacheRead = u.input_tokens_details?.cached_tokens ?? 0;
+  const cacheWrite = u.input_tokens_details?.cache_write_tokens ?? 0;
+  if (input === undefined || output === undefined || totalTokens === undefined ||
+      ![input, output, totalTokens, cacheRead, cacheWrite].every(n => Number.isSafeInteger(n) && n >= 0) ||
+      input + output !== totalTokens || totalTokens === 0 || input < cacheRead + cacheWrite) return;
+  return normalizeUsage({ input: input - cacheRead - cacheWrite, output, cacheRead, cacheWrite, totalTokens });
+}
+
+/** Raw chat-completions usage chunk, before Pi synthesizes a message_end.
+ * Normalize with the same cache-in-input convention as Pi; pricing is not inferred. */
+export function terminalCompletionsUsage(event: unknown): UsageRecord | undefined {
+  const u = (event as { usage?: {
+    prompt_tokens?: number; completion_tokens?: number;
+    prompt_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number };
+    prompt_cache_hit_tokens?: number; cached_tokens?: number;
+  } } | undefined)?.usage;
+  if (!u) return;
+  const prompt = u.prompt_tokens, output = u.completion_tokens;
+  const cacheRead = u.prompt_tokens_details?.cached_tokens ?? u.prompt_cache_hit_tokens ?? u.cached_tokens ?? 0;
+  const cacheWrite = u.prompt_tokens_details?.cache_write_tokens ?? 0;
+  if (prompt === undefined || output === undefined ||
+      ![prompt, output, cacheRead, cacheWrite].every(n => Number.isSafeInteger(n) && n >= 0) ||
+      prompt + output === 0 || prompt < cacheRead + cacheWrite) return;
+  const input = prompt - cacheRead - cacheWrite;
+  return normalizeUsage({ input, output, cacheRead, cacheWrite, totalTokens: input + output + cacheRead + cacheWrite });
+}
+
+/** Pi may supply an all-zero initialization object after abort, not a measurement. */
+export function hasMeteredTokens(usage: UsageRecord): boolean {
+  const { inputTokens, outputTokens, totalTokens, cacheReadTokens = 0, cacheWriteTokens = 0 } = usage;
+  return inputTokens !== undefined && outputTokens !== undefined && totalTokens !== undefined && totalTokens > 0 &&
+    [inputTokens, outputTokens, totalTokens, cacheReadTokens, cacheWriteTokens].every(n => Number.isSafeInteger(n) && n >= 0) &&
+    inputTokens + outputTokens + cacheReadTokens + cacheWriteTokens === totalTokens;
+}
+
 function sumKnown(a: number | undefined, b: number | undefined): number | undefined {
   return a === undefined || b === undefined ? undefined : a + b;
 }

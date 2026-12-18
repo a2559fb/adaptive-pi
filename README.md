@@ -137,12 +137,13 @@ v1.1 新实验暂停 Astra。首发/协作者用 `USTC/deepseek-flash`，升级�
 
 R2 冻结 K1。[032-W 先导](./experiments/reports/032-W-pilot-01.md)在私有执行副本完成 16 格，全部按时通过；6 格用量不完整，W3 无中途投递。暂不续跑其余 48 格，不选择 F2。公开清单仍为 `execute: false`。
 
-[独立记忆线](./experiments/reports/adaptive-pi-v1.1-memory-supplement.md)先做 [036 离线验收](./experiments/reports/036.md)。观察者快照及语义差异只供显式创建的离线测试使用，不注册默认工具或修改生产提示。`node tools/audit_036.mjs` 运行独立 SQLite 用例和两种 Pi 本地回环适配测试；不发起线上模型请求。037–040 尚未放行。
+[独立记忆线](./experiments/reports/adaptive-pi-v1.1-memory-supplement.md)先做 [036 离线验收](./experiments/reports/036.md)。观察者快照及语义差异只供显式创建的离线测试使用，不注册默认工具或修改生产提示。`node tools/audit_036.mjs` 运行独立 SQLite 用例和两种 Pi 本地回环适配测试；不发起线上模型请求。037 已准备 24 格排程、冻结门禁、配对判定和 8 个 changed/stable 合成开发夹具（旧规则对照可被识别，stable 仅加无关遥测），但尚无在线运行器、冻结前缀或执行授权；038–040 尚未放行。
 
 以下命令只做本地预览和验证，不调用在线模型：
 
 ```bash
 python3 -B tools/v11_study.py
+python3 -B tools/memory_study.py
 python3 -B -m unittest discover -s tools
 npm run check && npm test
 (cd experiments && sha256sum -c SHA256SUMS)
@@ -174,7 +175,7 @@ src/
 ├── context/
 │   └── context-pack.ts           ContextPack、ArtifactRef 与 EvidenceRef 存储
 ├── telemetry/
-│   ├── usage.ts                  用量归一化与合并（未知不补零）
+│   ├── usage.ts                  用量归一化、合并与终止用量回执校验（未知不补零）
 │   ├── trace.ts                  JSONL Trace 记录与汇总
 │   ├── evaluation.ts             独立 Evaluation 质量信号协议
 │   └── verification.ts           工作树摘要计算、截断/中途变异检测与 VerificationLedger
@@ -187,12 +188,13 @@ src/
 │   ├── search-diagnostics.ts     会话级空检/重复查询诊断与边界失效缓存
 │   ├── disclosure.ts             有界首次披露（counts / directory / recall / entity_counts）
 │   ├── aggregation.ts            白名单只读确定性统计
-│   └── recall.ts                 可选有界自动召回（M4）
+│   ├── recall.ts                 可选有界自动召回（M4）
+│   └── views.ts                  036 显式启用的观察者快照与语义差异
 ├── policies/                     可选解耦策略（Cascade / ContextDistillation / BestOfN）
 └── tools/
     ├── agents.ts                 计算、控制与可选同伴邮箱工具注册
     └── memory.ts                 统一记忆工具注册（按 M0–M4 门控）
 tests/                            TypeScript 单测与真实 Pi 宿主集成测试
-tools/                            R2 离线排程、门禁、筛选与原始档案脱敏复算
+tools/                            R2/记忆线离线排程、门禁、筛选、037 开发夹具与档案复算
 experiments/                      脱敏后的 v0.9–v1.1 实验清单、报告、CSV/JSON 数据与 SHA256SUMS
 ```
