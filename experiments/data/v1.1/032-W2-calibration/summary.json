@@ -1,0 +1,112 @@
+{
+  "batch": "032-W2-calibration",
+  "scope": "new medium fixture W0 admission screening; two rounds combined",
+  "runtime_commit": "2bcba433dbe6f53b6db8830d5e12fa6438b4da0f",
+  "rounds": [
+    {
+      "freeze_sha256": "bc1c43e03c0a7e2beea7331b0540a6e5c2250a54312cd380b7d830acfccf01de",
+      "dir": "032-W2-cal-01",
+      "selected_task": "m2-workqueue-v2"
+    },
+    {
+      "freeze_sha256": "161d32736f26d7a88d9b0b73346f9053ffb524dc1c07fc646e768c07a834eda9",
+      "dir": "032-W2-cal-03",
+      "selected_task": "m1-accessctl-v4"
+    }
+  ],
+  "completed_cells": 2,
+  "rows": [
+    {
+      "cell_index": 1,
+      "task": "m2-workqueue-v2",
+      "arm": "W0",
+      "window": "A",
+      "wall_ms": 170139.9,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "qualifies": true,
+      "wall_ge_120s": true,
+      "missing_usage": false,
+      "flash_io": 19195,
+      "metered_io": 19195,
+      "price_usd_estimate": 0.018884424,
+      "input_tokens": 5170,
+      "output_tokens": 14025,
+      "cache_read": 83904,
+      "cache_write": 0,
+      "root_requests": 9,
+      "peer_requests": 0,
+      "public_ci": [
+        1,
+        0,
+        0
+      ],
+      "active_overlap_ms": 0,
+      "tool_hashes": {
+        "root_request": [
+          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
+        ],
+        "peer_request": []
+      },
+      "issues": [],
+      "warnings": [],
+      "freeze_sha256": "bc1c43e03c0a7e2beea7331b0540a6e5c2250a54312cd380b7d830acfccf01de"
+    },
+    {
+      "cell_index": 1,
+      "task": "m1-accessctl-v4",
+      "arm": "W0",
+      "window": "A",
+      "wall_ms": 147469.8,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "qualifies": true,
+      "wall_ge_120s": true,
+      "missing_usage": false,
+      "flash_io": 16628,
+      "metered_io": 16628,
+      "price_usd_estimate": 0.015684479999999997,
+      "input_tokens": 5200,
+      "output_tokens": 11428,
+      "cache_read": 68480,
+      "cache_write": 0,
+      "root_requests": 7,
+      "peer_requests": 0,
+      "public_ci": [
+        0,
+        0
+      ],
+      "active_overlap_ms": 0,
+      "tool_hashes": {
+        "root_request": [
+          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
+        ],
+        "peer_request": []
+      },
+      "issues": [],
+      "warnings": [],
+      "freeze_sha256": "161d32736f26d7a88d9b0b73346f9053ffb524dc1c07fc646e768c07a834eda9"
+    }
+  ],
+  "decision": {
+    "qualified_tasks": [
+      "m1-accessctl-v4",
+      "m2-workqueue-v2"
+    ],
+    "ready_for_pilot": true,
+    "recommendation": "proceed_032W_pilot_02"
+  },
+  "excluded_private_attempts": [
+    "032-W2-cal-attempt1: pre-launch runner mkdir bug, 0 provider calls",
+    "032-W2-cal-attempt2: schema-drift false positive from local API mismatch, 1 cell excluded",
+    "032-W2-cal-attempt3: wrong v1 task hashes frozen, 0 provider calls",
+    "032-W2-cal-02: m1-accessctl-v3 solved in 87.4s (<120s), fixture recalibrated to v4",
+    "032-W-pilot-02-attempt1: peer default timeout capped at 120s causing peer timeouts/root resource-budget abort, 8 cells excluded; fixed timeout_ms=300000 and refrozen"
+  ]
+}

@@ -129,3 +129,48 @@ class R2(unittest.TestCase):
         self.assertEqual(select(rows)['selected'], 'W3')
         w2['flash_io'] = None
         self.assertEqual(select(rows)['status'], 'hold_selection')
+
+    def test_unknown_usage_categories_and_dual_selection(self):
+        rows = [r | dict(on_time_pass=True, artifact_pass=True, flash_io=10, wall_ms=200 if r['arm']=='W0' else 150)
+                for r in h.generate_batch_schedule(self.m, h.W)]
+        dual = h.select_032_f2_dual(self.m, rows)
+        self.assertEqual(dual['status'], 'advance_to_034')
+        self.assertTrue(dual['directions_agree'])
+        self.assertEqual(dual['instrumentation_missing'], 0)
+        broken = copy.deepcopy(rows)
+        target = next(r for r in broken if r['arm'] == 'W2' and r['task'] == 'B1')
+        target.update(missing_usage=True, issues=['provider_error'], on_time_pass=False, normal_delivery=False)
+        self.assertEqual(h.classify_unknown_usage(target), 'transient_provider_error')
+        retry_row = next(r for r in rows if r['arm'] == 'W2' and r['task'] == 'B1')
+        retry = h.make_retry_row(target, retry_row)
+        self.assertEqual(retry['retry_index'], 1)
+        self.assertTrue(retry['retry_id'].endswith(':retry_01'))
+        dual = h.select_032_f2_dual(self.m, broken, retries=[retry])
+        self.assertEqual(dual['primary']['status'], 'hold_selection')
+        self.assertEqual(dual['sensitivity']['status'], 'advance_to_034')
+        self.assertFalse(dual['directions_agree'])
+        self.assertEqual(dual['status'], 'hold_selection')
+        self.assertIn('primary_sensitivity_disagree', dual['reasons'])
+        missing = h.select_032_f2_dual(self.m, broken)
+        self.assertEqual(missing['status'], 'hold_selection')
+        self.assertIn('missing_transient_retry', missing['reasons'])
+        instr = copy.deepcopy(rows)
+        instr_row = next(r for r in instr if r['arm'] == 'W3' and r['task'] == 'E1')
+        instr_row.update(missing_usage=True, issues=['metering_bug'])
+        self.assertEqual(h.classify_unknown_usage(instr_row), 'instrumentation_missing')
+        dual_instr = h.select_032_f2_dual(self.m, instr)
+        self.assertEqual(dual_instr['status'], 'hold_selection')
+        self.assertEqual(dual_instr['instrumentation_missing'], 1)
+        self.assertIn('instrumentation_missing', dual_instr['reasons'])
+        cancelled = copy.deepcopy(target)
+        cancelled.update(cancelled_with_metered_bounds=True, provider_error=False, issues=[])
+        self.assertEqual(h.classify_unknown_usage(cancelled), 'cancelled_with_metered_bounds')
+        with self.assertRaises(ValueError):
+            h.make_retry_row(cancelled, retry_row)
+        for bad in [
+            lambda: h.validate_retry_rows(rows, [retry], key_fields=('batch', 'task', 'window', 'arm')),
+            lambda: h.validate_retry_rows(broken, [retry, dict(retry)], key_fields=('batch', 'task', 'window', 'arm')),
+            lambda: h.validate_retry_rows(broken, [retry], key_fields=('batch', 'task', 'window', 'arm'), max_per_cell=2),
+        ]:
+            with self.assertRaises(ValueError):
+                bad()

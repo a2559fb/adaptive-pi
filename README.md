@@ -145,6 +145,8 @@ R2 冻结 K1。[032-W 先导](./experiments/reports/032-W-pilot-01.md)在私有�
 
 [032-B0 Kimi 从零基线](./experiments/reports/032-B0.md)在 3 道未见题上 `u01`/`u02` 按时通过、`u03` 隐藏验收失败（公开检查通过），预登记门禁触发 **STOP，不执行 `032-B`**；早期快照/预算恢复与强制接管的离线回环已通过。收敛计划执行进展见 [docs/v1.1-progress.md](./docs/v1.1-progress.md)。
 
+[032-W2 夹具校准](./experiments/reports/032-W2-calibration.md)新建两道多模块中等任务，W0 单人首跑分别为 147.5s 与 170.1s（均通过并达到 ≥120s 准入门槛）；[032-W-pilot-02](./experiments/reports/032-W-pilot-02.md) 8 格中 W2 双成功配对墙钟中位相对 W0 缩短约 28.6%，W3 有真实同伴消息进入模型请求，门禁为 **GO（扩展新 032-W 至 4–8 题并冻结 F2）**；`033`–`035` 仍冻结。`tools/memory_study.py` / `v11_study.py` 已加入未知用量三类分层、受控 `retry_01` 校验与主/敏感性双层口径（公开 Python 测试 16/16 通过）。
+
 以下命令只做本地预览和验证，不调用在线模型：
 
 ```bash

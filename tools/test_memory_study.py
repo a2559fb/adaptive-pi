@@ -136,6 +136,63 @@ class MemoryStudy(unittest.TestCase):
                 row['obsolete_action'] = None
         self.assertEqual(s.evaluate_037(self.m, unknown_rows, {'incidents': []})['decision'], 'hold')
 
+    def test_unknown_usage_categories_and_controlled_retry_dual_report(self):
+        base = self.rows()
+        # No unknown usage: primary and sensitivity agree.
+        dual = s.evaluate_037_dual(self.m, base, {'incidents': []})
+        self.assertEqual(dual['decision'], 'advance_to_038')
+        self.assertTrue(dual['directions_agree'])
+        self.assertEqual(dual['instrumentation_missing'], 0)
+        # Transient provider error: original stays in primary; independent retry_01 only affects sensitivity.
+        broken = copy.deepcopy(base)
+        target = next(r for r in broken if r['condition'] == 'changed' and r['arm'] == 'CUR')
+        target.update(missing_usage=True, provider_error=True, issues=['provider_error'], on_time_pass=False, normal_delivery=False)
+        self.assertEqual(s.classify_unknown_usage(target), 'transient_provider_error')
+        original_snapshot = copy.deepcopy(target)
+        retry_result = copy.deepcopy(base)
+        retry_target = next(r for r in retry_result if r['condition'] == 'changed' and r['arm'] == 'CUR')
+        retry = s.make_retry_row(target, retry_target)
+        self.assertEqual(retry['retry_index'], 1)
+        self.assertTrue(retry['retry_id'].endswith(':retry_01'))
+        self.assertEqual(target, original_snapshot)
+        dual = s.evaluate_037_dual(self.m, broken, {'incidents': []}, retries=[retry])
+        self.assertEqual(dual['primary']['decision'], 'hold')
+        self.assertEqual(dual['sensitivity']['decision'], 'advance_to_038')
+        self.assertFalse(dual['directions_agree'])
+        self.assertEqual(dual['decision'], 'hold')
+        self.assertIn('primary_sensitivity_disagree', dual['reasons'])
+        self.assertEqual(dual['unknown_usage_categories']['transient_provider_error'], 1)
+        self.assertTrue(dual['originals_preserved'])
+        # Without a retry the sensitivity direction cannot be established.
+        dual_missing = s.evaluate_037_dual(self.m, broken, {'incidents': []})
+        self.assertEqual(dual_missing['decision'], 'hold')
+        self.assertIn('missing_transient_retry', dual_missing['reasons'])
+        # Instrumentation missing is a hard hold even if a retry would otherwise advance.
+        broken_instr = copy.deepcopy(base)
+        instr = next(r for r in broken_instr if r['condition'] == 'changed' and r['arm'] == 'MD2')
+        instr.update(missing_usage=True, issues=['parse_bug'])
+        self.assertEqual(s.classify_unknown_usage(instr), 'instrumentation_missing')
+        dual_instr = s.evaluate_037_dual(self.m, broken_instr, {'incidents': []})
+        self.assertEqual(dual_instr['decision'], 'hold')
+        self.assertEqual(dual_instr['instrumentation_missing'], 1)
+        self.assertIn('instrumentation_missing', dual_instr['reasons'])
+        # Cancelled-with-bounds is distinct and never retried.
+        cancelled = copy.deepcopy(target)
+        cancelled.update(cancelled_with_metered_bounds=True, provider_error=False, issues=[])
+        self.assertEqual(s.classify_unknown_usage(cancelled), 'cancelled_with_metered_bounds')
+        with self.assertRaises(ValueError):
+            s.make_retry_row(cancelled, retry_target)
+        for bad in [
+            lambda: s.validate_retry_rows(base, [retry]),
+            lambda: s.validate_retry_rows(broken, [retry, dict(retry)]),
+            lambda: s.validate_retry_rows(broken, [retry], max_per_cell=2),
+        ]:
+            with self.assertRaises(ValueError):
+                bad()
+        invalid_id = copy.deepcopy(retry); invalid_id['retry_id'] = 'manual'
+        with self.assertRaises(ValueError):
+            s.validate_retry_rows(broken, [invalid_id])
+
 
 if __name__ == '__main__':
     unittest.main()

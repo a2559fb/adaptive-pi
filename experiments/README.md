@@ -37,6 +37,8 @@ cd experiments && sha256sum -c SHA256SUMS
   - [037 offline attribution](./reports/037-attribution.md) and [changed-cell summary](./data/v1.1/037-attribution/summary.json): all archived changed failures are ignored-old-convention (0 execution omissions), with one provider-error cell lacking a final reply.
   - [032-B0 Kimi baseline](./reports/032-B0.md) and [3 cells](./data/v1.1/032-B0/summary.json): Kimi passes u01/u02 on time but fails u03 hidden check; gate stop, 032-B not run.
   - [037-K Kimi continuation](./reports/037-K.md) and [16 cells](./data/v1.1/037-K/summary.json): all 12 changed cells retain the old convention despite confirmed deltas; stable zero false delivery; passive delta frozen, 038–040 not started.
+  - [032-W2 calibration](./reports/032-W2-calibration.md) and [two W0 rows](./data/v1.1/032-W2-calibration/summary.json): two new multi-module medium tasks qualify by wall time (147.5s / 170.1s).
+  - [032-W-pilot-02](./reports/032-W-pilot-02.md) and [8 cells](./data/v1.1/032-W-pilot-02/summary.json): W2 median joint-success time -28.6% vs W0 and W3 real peer message entered requests; gate GO to extend new 032-W, F2 not yet frozen, 033–035 frozen.
 - [`data/v0.9/`](./data/v0.9/)
   - Summary CSV tables from Rounds `003–017a` plus `022-reconciliation/` (`reconciliation.json`, `independent_verification.json`, `round021_handoff_table.csv`).
 - [`data/v1.0-pilot/`](./data/v1.0-pilot/)

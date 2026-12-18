@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import itertools
 import json
 import math
@@ -288,6 +289,159 @@ def select_clock(m, rows):
         return 'C1'
     return 'C0'
 
+
+
+UNKNOWN_USAGE_CATEGORIES = (
+    'cancelled_with_metered_bounds',
+    'transient_provider_error',
+    'instrumentation_missing',
+)
+_TRANSIENT_MARKERS = ('provider_error', 'rate_limited', 'rate_limit', 'service_error', 'transport_error',
+                      'disconnect', '429', '5xx')
+
+
+def cell_key(row, key_fields=('batch', 'task', 'window', 'arm', 'branch', 'condition')):
+    return tuple((field, row.get(field)) for field in key_fields if field in row)
+
+
+def classify_unknown_usage(row):
+    if row.get('missing_usage') is not True:
+        return None
+    explicit = row.get('unknown_usage_category') or row.get('usage_unknown_category')
+    if explicit in UNKNOWN_USAGE_CATEGORIES:
+        return explicit
+    if row.get('cancelled_with_metered_bounds') is True or row.get('cancelled_metered_bounds') is True:
+        return 'cancelled_with_metered_bounds'
+    if row.get('transient_provider_error') is True or row.get('provider_error') is True:
+        return 'transient_provider_error'
+    issues = [str(item).lower() for item in (row.get('issues') or [])]
+    if any(marker in issue for issue in issues for marker in _TRANSIENT_MARKERS):
+        return 'transient_provider_error'
+    return 'instrumentation_missing'
+
+
+def unknown_usage_counts(rows):
+    counts = {category: 0 for category in UNKNOWN_USAGE_CATEGORIES}
+    for row in rows:
+        category = classify_unknown_usage(row)
+        if category is not None:
+            counts[category] += 1
+    return counts
+
+
+def _retry_id(row, key_fields):
+    key = '|'.join(f'{k}={row.get(k)}' for k in key_fields if k in row)
+    return f'{key}:retry_01'
+
+
+def validate_retry_rows(rows, retries, *, key_fields=('batch', 'task', 'window', 'arm', 'branch'), max_per_cell=1):
+    if type(max_per_cell) is not int or max_per_cell != 1:
+        raise ValueError('pre-registered retry limit is at most 1 per cell')
+    originals = {cell_key(row, key_fields): row for row in rows}
+    if len(originals) != len(rows):
+        raise ValueError('duplicate original cell key')
+    seen = set()
+    for retry in retries or []:
+        key = cell_key(retry, key_fields)
+        original = originals.get(key)
+        if original is None or retry is original:
+            raise ValueError('retry must reference an allocated original cell')
+        if retry.get('retry_index') != 1 or retry.get('retry_id') != _retry_id(original, key_fields):
+            raise ValueError('retry must use independent pre-registered id retry_01')
+        if classify_unknown_usage(original) != 'transient_provider_error':
+            raise ValueError('retry is allowed only for transient_provider_error originals')
+        if retry.get('retry_of') != [list(part) for part in cell_key(original, key_fields)]:
+            raise ValueError('retry_of must point to the original cell key')
+        if key in seen:
+            raise ValueError('duplicate retry for cell')
+        seen.add(key)
+    return seen
+
+
+def apply_sensitivity_retries(rows, retries, *, key_fields=('batch', 'task', 'window', 'arm', 'branch')):
+    covered = validate_retry_rows(rows, retries, key_fields=key_fields)
+    by_key = {cell_key(retry, key_fields): retry for retry in (retries or [])}
+    transient = {cell_key(row, key_fields) for row in rows if classify_unknown_usage(row) == 'transient_provider_error'}
+    if not transient <= covered:
+        raise ValueError('missing retry for transient cell')
+    out = []
+    for row in rows:
+        key = cell_key(row, key_fields)
+        if key in by_key:
+            rr = copy.deepcopy(by_key[key])
+            for field in key_fields:
+                if field in row:
+                    rr[field] = row[field]
+            out.append(rr)
+        else:
+            out.append(copy.deepcopy(row))
+    return out
+
+
+def make_retry_row(original, result_row, *, key_fields=('batch', 'task', 'window', 'arm', 'branch'), retry_index=1):
+    if retry_index != 1:
+        raise ValueError('only retry_01 is authorized')
+    if classify_unknown_usage(original) != 'transient_provider_error':
+        raise ValueError('only transient_provider_error cells are retryable')
+    if original.get('retry_index') is not None:
+        raise ValueError('cannot retry a retry')
+    row = copy.deepcopy(result_row)
+    for field in key_fields:
+        if field in original:
+            row[field] = original[field]
+    row.update(retry_of=[list(part) for part in cell_key(original, key_fields)], retry_index=1,
+               retry_id=_retry_id(original, key_fields))
+    return row
+
+
+def select_032_f2_dual(m, rows, retries=None):
+    """Full-allocation 032-W selection plus transient-provider-error sensitivity view."""
+    validate_manifest(m)
+    originals = copy.deepcopy(rows)
+    key_fields = ('batch', 'task', 'window', 'arm')
+    primary = select_032_f2(m, originals)
+    counts = unknown_usage_counts(originals)
+    instrumentation_missing = counts['instrumentation_missing']
+    transient = {cell_key(row, key_fields) for row in originals
+                 if classify_unknown_usage(row) == 'transient_provider_error'}
+    reasons = []
+    try:
+        covered = validate_retry_rows(originals, retries or [], key_fields=key_fields)
+    except ValueError:
+        covered = set()
+        reasons.append('invalid_retry')
+    if transient and not transient <= covered:
+        sensitivity = {'status': 'hold_selection', 'selected': None, 'reasons': ['missing_transient_retry']}
+        reasons.append('missing_transient_retry')
+    elif transient:
+        try:
+            sensitivity = select_032_f2(m, apply_sensitivity_retries(originals, retries or [], key_fields=key_fields))
+        except ValueError:
+            sensitivity = {'status': 'hold_selection', 'selected': None, 'reasons': ['invalid_sensitivity']}
+            reasons.append('invalid_sensitivity')
+    else:
+        sensitivity = copy.deepcopy(primary)
+    primary_go = primary.get('status') == 'advance_to_034'
+    sens_go = sensitivity.get('status') == 'advance_to_034'
+    directions_agree = primary_go == sens_go and (not primary_go or primary.get('selected') == sensitivity.get('selected'))
+    if instrumentation_missing > 0:
+        decision = dict(status='hold_selection', selected=None)
+        reasons.append('instrumentation_missing')
+    elif not directions_agree:
+        decision = dict(status='hold_selection', selected=None)
+        reasons.append('primary_sensitivity_disagree')
+    elif primary_go:
+        decision = dict(status='advance_to_034', selected=primary.get('selected'))
+    else:
+        decision = dict(status=primary.get('status'), selected=primary.get('selected'))
+        if primary.get('status') != sensitivity.get('status'):
+            decision = dict(status='hold_selection', selected=None)
+    return dict(
+        status=decision['status'], selected=decision['selected'], reasons=sorted(set(reasons)),
+        primary=primary, sensitivity=sensitivity,
+        unknown_usage_categories=counts, instrumentation_missing=instrumentation_missing,
+        directions_agree=directions_agree, originals_preserved=rows == originals,
+    )
 
 def preview(m):
     return dict(validation=validate_manifest(m), models=m['defaults']['models'],
