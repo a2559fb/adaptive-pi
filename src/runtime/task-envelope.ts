@@ -1,4 +1,5 @@
 import { BudgetExceededError, TimeoutError } from "../errors.ts";
+import type { ComputeResource } from "../resources/registry.ts";
 import { nonCachedTokens, type UsageRecord } from "../telemetry/usage.ts";
 
 export interface ResourceLimit {
@@ -95,6 +96,7 @@ export class TaskEnvelopeTracker {
   #reservedNonCachedTokens = 0;
   #reservedCostUsd = 0;
   #nextReservationId = 1;
+  #diagnosticCutTaken = false;
   readonly #byResource = new Map<string, ResourceEnvelopeUsage>();
   readonly #reservedByResource = new Map<
     string,
@@ -218,6 +220,56 @@ export class TaskEnvelopeTracker {
     }
   }
 
+  /** Conservative dispatch bounds for study requests; never use expected average token counts. */
+  reserveModelRequest(resource: ComputeResource, role: "root" | "agent" | "child"): EnvelopeReservation {
+    const { contextWindow, maxOutputTokens } = resource.capabilities;
+    const limits = this.envelope.limits;
+    const local = limits.resourceLimits?.[resource.id];
+    const bound = contextWindow + (maxOutputTokens ?? contextWindow);
+    if (!Number.isSafeInteger(bound) || bound <= 0) throw new BudgetExceededError("invalid token bound");
+    let costUsd = 0;
+    if (limits.maxCostUsd !== undefined || local?.maxCostUsd !== undefined) {
+      const c = resource.cost;
+      const rates = [c?.inputPer1MUsd, c?.cacheReadPer1MUsd, c?.cacheWritePer1MUsd, c?.outputPer1MUsd];
+      if (!c || c.estimated || c.simulated || c.basis !== "usd_per_1m_tokens" ||
+          rates.some(r => r === undefined || !Number.isFinite(r) || r < 0)) {
+        throw new BudgetExceededError("unknown request cost bound");
+      }
+      costUsd = bound * Math.max(...rates as number[]) / 1_000_000;
+    }
+    return this.reserveRequest(resource.id, role, { totalTokens: bound, nonCachedTokens: bound, costUsd });
+  }
+
+  /** 032-B only: fork at a quiescent tool boundary, charging the prefix to both simulated paths.
+   * Queue/copy time is outside the simulated clock. This is not a new production deadline. */
+  diagnosticFork(): (now?: () => number) => TaskEnvelopeTracker {
+    const cut = this.#now();
+    const saved = this.snapshot(cut);
+    const elapsed = cut - saved.startedAt;
+    if (this.#diagnosticCutTaken || !saved.rootRequests || elapsed < 60_000 || elapsed > 90_000 ||
+        !saved.remainingMs || saved.reservedRequests ||
+        saved.unknownTokenEvents || saved.agentsSpawned || saved.childRequests) {
+      throw new BudgetExceededError("unsafe diagnostic snapshot");
+    }
+    this.#diagnosticCutTaken = true;
+    let remainingBranches = 2;
+    return (now = Date.now) => {
+      if (remainingBranches-- <= 0) throw new BudgetExceededError("diagnostic branch limit");
+      const resume = now();
+      const branch = new TaskEnvelopeTracker({ taskId: saved.taskId, startedAt: resume - elapsed,
+        deadlineAt: resume + saved.remainingMs!, limits: saved.limits }, now);
+      branch.#diagnosticCutTaken = true;
+      branch.#requests = saved.requests;
+      branch.#rootRequests = saved.rootRequests;
+      branch.#totalTokens = saved.totalTokens;
+      branch.#nonCachedTokens = saved.nonCachedTokens;
+      branch.#costUsd = saved.costUsd;
+      branch.#unknownCostEvents = saved.unknownCostEvents;
+      for (const [key, usage] of Object.entries(saved.byResource)) branch.#byResource.set(key, { ...usage });
+      return branch;
+    };
+  }
+
   /**
    * Atomically checks limits (including in-flight reservations) and reserves a request slot
    * plus optional estimated token/cost headroom so concurrent peers cannot oversell a shared envelope.
@@ -228,6 +280,9 @@ export class TaskEnvelopeTracker {
     estimates?: EnvelopeReservationEstimate,
     now = this.#now(),
   ): EnvelopeReservation {
+    if (this.envelope.limits.maxConcurrency !== undefined && this.#reservedRequests >= this.envelope.limits.maxConcurrency) {
+      throw new BudgetExceededError("envelope.maxConcurrency");
+    }
     const reservedTotalTokens = Math.max(0, estimates?.totalTokens ?? 0);
     const reservedNonCachedTokens = Math.max(0, estimates?.nonCachedTokens ?? 0);
     const reservedCostUsd = Math.max(0, estimates?.costUsd ?? 0);

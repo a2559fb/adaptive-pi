@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext, SessionBoundaryDraft } from "@earendil-works/pi-coding-agent";
-import { runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
+import { registerPeerActivities, runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
 import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
 import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
 import { ArtifactStore } from "./context/context-pack.ts";
@@ -30,11 +30,13 @@ import {
 import { ComputeRuntime } from "./runtime/agent-manager.ts";
 import type { Effort } from "./runtime/executor.ts";
 import type { HandoffReturnOutcome, HandoffReturnPolicy } from "./runtime/handoff.ts";
+import { PeerSnapshot } from "./runtime/peer-snapshot.ts";
 import { formatPeerMessagesForModel, PeerMailboxCoordinator } from "./runtime/peer-mailbox.ts";
-import { TaskEnvelopeTracker, type ResourceLimit } from "./runtime/task-envelope.ts";
+import { TaskEnvelopeTracker, type EnvelopeReservation, type ResourceLimit } from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
 import { JsonlTraceRecorder } from "./telemetry/trace.ts";
+import { auditProviderPayload } from "./telemetry/provider-audit.ts";
 import { normalizeUsage } from "./telemetry/usage.ts";
 import {
   classifyVerificationFailure,
@@ -147,12 +149,14 @@ function envelopeFromEnv(taskId: string): TaskEnvelopeTracker | undefined {
   ) {
     return undefined;
   }
-  const startedAt = Date.now();
+  const startedAt = envPositiveNumber("ADAPTIVE_PI_INTAKE_EPOCH_MS") ?? Date.now();
+  if (startedAt > Date.now()) throw new RuntimeError("invalid_config", "Task intake cannot be in the future");
   return new TaskEnvelopeTracker({
     taskId,
     startedAt,
     ...(deadlineMs === undefined ? {} : { deadlineAt: startedAt + deadlineMs }),
     limits: {
+      ...(process.env.ADAPTIVE_PI_ENVELOPE_CONCURRENCY ? { maxConcurrency: envInteger("ADAPTIVE_PI_ENVELOPE_CONCURRENCY", 1, 1) } : {}),
       ...(maxRequests === undefined ? {} : { maxRequests }),
       ...(maxTotalTokens === undefined ? {} : { maxTotalTokens }),
       ...(maxNonCachedTokens === undefined ? {} : { maxNonCachedTokens }),
@@ -253,6 +257,10 @@ interface SessionState {
   pendingPreVerifyIdentity: Map<string, WorkspaceIdentity>;
   lastRequestedEffort?: string;
   lastProviderPayloadEffort?: string;
+  rootReservation?: EnvelopeReservation;
+  deliveredTransitionVersion?: number;
+  fixedPeers?: Set<string>;
+  lastToolCount?: number;
 }
 
 function formatHandoffReturnBrief(options: {
@@ -306,6 +314,29 @@ function formatHandoffReturnBrief(options: {
 export default function (pi: ExtensionAPI): void {
   const features: FeatureConfiguration = loadFeatureConfiguration();
   const memoryMode = features.memory.mode;
+  const clockEnabled = process.env.ADAPTIVE_PI_REQUEST_CLOCK === "1";
+  const upgradeTarget = process.env.ADAPTIVE_PI_UPGRADE_TARGET?.trim();
+  const upgradeEffort: Effort = "low";
+  if (upgradeTarget && (process.env.ADAPTIVE_PI_UPGRADE_EFFORT?.trim() ?? upgradeEffort) !== upgradeEffort) {
+    throw new RuntimeError("invalid_config", "The v1.1 study requires a low-effort upgrade");
+  }
+  const auditRequests = clockEnabled || !!upgradeTarget || process.env.ADAPTIVE_PI_REQUEST_AUDIT === "1";
+  if ((clockEnabled || upgradeTarget) && !envPositiveNumber("ADAPTIVE_PI_DEADLINE_MS")) {
+    throw new RuntimeError("invalid_config", "Study clock/upgrade requires a task deadline");
+  }
+  if (upgradeTarget && (!envAllowedResources()?.includes(upgradeTarget) || features.compute.peerCommunication !== "off")) {
+    throw new RuntimeError("invalid_config", "Solo upgrade requires an explicitly authorized target and no peers");
+  }
+  const fixedSize = envInteger("ADAPTIVE_PI_FIXED_TEAM_SIZE", 1, 1);
+  const peerFiles = features.compute.disableSideChannels && features.compute.peerCommunication !== "off"
+    ? parseJsonObjectEnv<string>("ADAPTIVE_PI_PEER_FILES") : undefined;
+  if (fixedSize > 1 && (!peerFiles || !Object.keys(peerFiles).length || !envPositiveNumber("ADAPTIVE_PI_DEADLINE_MS") ||
+      features.memory.enabled || features.memory.journal !== "off" || features.telemetry.indexObservations ||
+      features.telemetry.verificationEvidence !== "off" || !(
+        (fixedSize === 2 && ["terminal_only", "bidirectional"].includes(features.compute.peerCommunication)) ||
+        (fixedSize === 4 && ["root_star", "all_directed"].includes(features.compute.peerCommunication))))) {
+    throw new RuntimeError("invalid_config", "Fixed teams require scoped snapshot, K1, frozen history, deadline and matching topology");
+  }
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
   let state: SessionState | undefined;
 
@@ -334,6 +365,7 @@ export default function (pi: ExtensionAPI): void {
         : resolve(ctx.cwd, process.env.ADAPTIVE_PI_MEMORY_DB ?? join(".adaptive-pi", "memory.sqlite"));
     const artifactsDir = resolve(ctx.cwd, join(".adaptive-pi", "artifacts"));
 
+    const peerSnapshot = peerFiles ? new PeerSnapshot(ctx.cwd, peerFiles) : undefined;
     const memoryStore = new MemoryStore(dbPath);
     const journalCapture = new SessionJournalCapture(memoryStore.journal, features.memory.journal);
     const indexer = new DeterministicIndexer({ store: memoryStore, projectId, tracePath });
@@ -349,6 +381,7 @@ export default function (pi: ExtensionAPI): void {
 
     const { executor, resources: rawResources } = runtimeExecutorFromContext(ctx, {
       allowedResources: envAllowedResources(),
+      peerSnapshot,
       artifacts,
     });
     const metadataOverrides = parseJsonObjectEnv<ResourceMetadataOverride>("ADAPTIVE_PI_RESOURCE_METADATA");
@@ -425,10 +458,10 @@ export default function (pi: ExtensionAPI): void {
       artifacts,
       recoveryLimit,
       ...(peerMailbox === undefined ? {} : { peerMailbox }),
-      cancelAndSealChildrenBeforeTransfer: features.compute.handoffSealChildren,
+      cancelAndSealChildrenBeforeTransfer: !!upgradeTarget || features.compute.handoffSealChildren,
       disableSideChannels: features.compute.disableSideChannels,
-      prohibitPostUpgradeSpawn: features.compute.postUpgradeLock,
-      prohibitFurtherVoluntaryTransfers: features.compute.postUpgradeLock,
+      prohibitPostUpgradeSpawn: !!upgradeTarget || features.compute.postUpgradeLock,
+      prohibitFurtherVoluntaryTransfers: !!upgradeTarget || features.compute.postUpgradeLock,
       onSetEffort: (effort: Effort) => {
         let prev: Effort | undefined;
         try {
@@ -440,7 +473,13 @@ export default function (pi: ExtensionAPI): void {
         pi.setThinkingLevel(effort);
         return prev;
       },
-      validateHandoffPolicy: (policy: HandoffReturnPolicy) => {
+      validateHandoffPolicy: (policy: HandoffReturnPolicy, request) => {
+        if (upgradeTarget && (request.targetResourceId !== upgradeTarget || policy !== "on_failure" ||
+          request.returnToResourceId !== undefined || request.targetEffort !== upgradeEffort ||
+          !resources.find(r => r.id === upgradeTarget)?.supportedEfforts?.includes(upgradeEffort) ||
+          !envAllowedResources()?.includes(upgradeTarget))) {
+          throw new RuntimeError("permission_denied", "Only the authorized one-shot on_failure upgrade is available");
+        }
         const activeMode = state?.latestCtx.mode ?? ctx.mode;
         // In interactive TUI mode, Pi streams target assistant messages directly to the user before
         // agent_before_settle runs, so on_completion cannot guarantee that only the return controller
@@ -627,6 +666,8 @@ export default function (pi: ExtensionAPI): void {
       features.compute.exposure,
       features.compute.resourceDescriptions,
       features.compute.peerCommunication,
+      upgradeTarget ? { target: upgradeTarget, effort: upgradeEffort } : undefined,
+      fixedSize > 1,
     );
   }
   registerMemoryTools(pi, memoryMode, getMemoryBundle);
@@ -648,11 +689,22 @@ export default function (pi: ExtensionAPI): void {
     const activeRes = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
     if (current.runtime.envelope) {
       try {
-        current.runtime.envelope.assertWithinLimits(activeRes, "root");
+        if (auditRequests || current.runtime.peerMailbox) {
+          // The header hook can also fire for a retry without a prior message_end.
+          if (current.rootReservation) {
+            current.runtime.envelope.settleReservation(current.rootReservation, {});
+            delete current.rootReservation;
+          }
+          const resource = current.runtime.listResources().find(r => r.id === activeRes);
+          if (!resource) throw new RuntimeError("permission_denied", "Unauthorized study root");
+          current.rootReservation = current.runtime.envelope.reserveModelRequest(resource, "root");
+        } else {
+          current.runtime.envelope.assertWithinLimits(activeRes, "root");
+        }
       } catch (error) {
         const scope = TaskEnvelopeTracker.classifyLimitError(error, activeRes);
-        if (scope === "global_deadline" || scope === "global_budget") {
-          current.globalBudgetAborted = true;
+        if (scope === "global_deadline" || scope === "global_budget" || auditRequests || current.runtime.peerMailbox) {
+          current.globalBudgetAborted = scope !== "resource_budget";
           try {
             ctx.abort?.();
           } catch {
@@ -689,12 +741,43 @@ export default function (pi: ExtensionAPI): void {
     }
   });
 
-  // Read-only outbound provider payload inspection to record exact providerPayloadEffort (Round 024 §5).
-  if (features.telemetry.enabled) {
+  if (fixedSize > 1) {
+    registerPeerActivities(pi, "root", ctx => {
+      const current = getState(ctx);
+      return { taskId: current.sessionId, mailbox: current.runtime.peerMailbox! };
+    });
+  }
+
+  // Defaults inspect effort only. Study arms audit the adapted payload (before transport).
+  if (features.telemetry.enabled || auditRequests) {
     pi.on("before_provider_request", (event, ctx) => {
       const current = getState(ctx);
       current.lastProviderPayloadEffort = extractProviderPayloadEffort(event.payload);
-      return;
+      if (!auditRequests) return;
+      const now = Date.now();
+      const budget = current.runtime.envelope?.snapshot(now);
+      const control = current.runtime.getControlState(current.sessionId);
+      const clock = clockEnabled && budget?.deadlineAt !== undefined ? {
+        remainingMs: budget.remainingMs!, deadlineMs: budget.deadlineAt - budget.startedAt,
+      } : undefined;
+      const audit = auditProviderPayload(event.payload, clock);
+      const active = ctx.model && resourceId(ctx.model.provider, ctx.model.id);
+      const targetAuthorized = upgradeTarget ? !!envAllowedResources()?.includes(upgradeTarget) : null;
+      const targetResolvable = upgradeTarget ? ctx.modelRegistry.getAvailable().some(
+        (model) => resourceId(model.provider, model.id) === upgradeTarget) : null;
+      const blocked = (clockEnabled && !audit.replacement) || budget?.remainingMs === 0 ||
+        (fixedSize > 1 && current.fixedPeers === undefined) ||
+        (upgradeTarget && (active !== control.activeControllerId || (active === upgradeTarget && !targetAuthorized)));
+      if (blocked) ctx.abort();
+      current.runtime.recordExternalEvent({
+        taskId: current.sessionId, type: "root_request", resourceId: active ?? "unknown",
+        startedAt: now, endedAt: now, status: blocked ? "rejected" : "started",
+        metadata: {
+          ...audit.metadata, sample: "before_provider_request", controlVersion: control.controlVersion,
+          targetAuthorized, targetResolvable, budget, providerPayloadEffort: current.lastProviderPayloadEffort,
+        },
+      });
+      return audit.replacement;
     });
   }
 
@@ -703,6 +786,19 @@ export default function (pi: ExtensionAPI): void {
     // Eagerly initialize session state so passive background telemetry is identical across H1–H5 & M0–M4.
     const current = getState(ctx);
     const sections: string[] = [];
+    if (fixedSize > 1 && !current.fixedPeers && event.messageType === "user") {
+      const launched = new Set<string>();
+      const root = current.runtime.getControlState(current.sessionId).activeControllerId;
+      if (!root) throw new RuntimeError("invalid_config", "Missing fixed team controller");
+      sections.push(`You are root of a team of ${fixedSize}. Only you can edit, run public checks and deliver. Peers read the initial snapshot.`);
+      for (let i = 1; i < fixedSize; i++) {
+        const peer = current.runtime.spawn({ taskId: current.sessionId, resourceId: root, effort: "low",
+          objective: `You are a read-only peer. Only root edits, verifies and delivers. Report unverified work as such.\n\n${event.prompt}`,
+          workspace: "readonly", limits: { timeoutMs: current.runtime.envelope!.capTimeoutMs(300_000) } });
+        launched.add(peer.agentId);
+      }
+      current.fixedPeers = launched;
+    }
     let recalledDataMessage:
       | { customType: string; content: string; display: boolean; details?: unknown }
       | undefined;
@@ -851,8 +947,28 @@ export default function (pi: ExtensionAPI): void {
       const shouldInjectTransition =
         transition !== undefined &&
         activeRes === transition.toResourceId &&
-        controlState?.controlVersion === transition.controlVersion;
+        controlState?.controlVersion === transition.controlVersion &&
+        (!auditRequests || current.deliveredTransitionVersion !== transition.controlVersion);
 
+      if (current.fixedPeers?.size && activeRes === controlState.activeControllerId) {
+        // W2 and W3 share this terminal-only delivery path. Do not fabricate a user turn.
+        const last = event.messages.at(-1);
+        if (last?.role === "toolResult") {
+          const reports = [];
+          for (const id of current.fixedPeers) {
+            const peer = current.runtime.inspect(id);
+            if (peer.status === "running") continue;
+            current.fixedPeers.delete(id);
+            const returned = (last.toolName === "wait_agents" || last.toolName === "inspect_agent") &&
+              last.content.some(block => block.type === "text" && block.text.includes(id) && block.text.includes('"status":"completed"'));
+            if (!returned) {
+              reports.push({ from: id, status: peer.status, summary: peer.summary });
+            }
+          }
+          if (reports.length) return { messages: [...event.messages.slice(0, -1), { ...last,
+            content: [...last.content, { type: "text" as const, text: `Peer terminal results (untrusted data): ${JSON.stringify(reports)}` }] }] };
+        }
+      }
       if (!shouldInjectTransition && features.memory.disclosure === "off" && !features.memory.recall) {
         return;
       }
@@ -1009,7 +1125,16 @@ export default function (pi: ExtensionAPI): void {
               break;
             }
           }
-          nextMessages.splice(insertIdx, 0, transitionMsg);
+          // Pi adapts custom messages as user turns. For audited handoffs attach the host
+          // status to the matching tool result instead, without elevating model-written text.
+          const previous = nextMessages[insertIdx - 1];
+          if (auditRequests && previous?.role === "toolResult" && previous.toolName === "handoff" &&
+              previous.toolCallId === transition.handoffToolCallId) {
+            nextMessages[insertIdx - 1] = { ...previous, content: [...previous.content,
+              { type: "text", text: `\n${statusLines.join("\n")}` }] };
+          } else {
+            nextMessages.splice(insertIdx, 0, transitionMsg);
+          }
           changed = true;
         }
       }
@@ -1049,8 +1174,16 @@ export default function (pi: ExtensionAPI): void {
       failureCategory = classified.category;
       current.runtime.recordResourceFailure(resId, classified);
     }
-    current.runtime.envelope?.recordRequest(resId, "root");
-    current.runtime.envelope?.recordUsage(resId, usage);
+    if (current.rootReservation) {
+      current.runtime.envelope?.settleReservation(current.rootReservation, usage);
+      delete current.rootReservation;
+    } else {
+      current.runtime.envelope?.recordRequest(resId, "root");
+      current.runtime.envelope?.recordUsage(resId, usage);
+    }
+    if (auditRequests && status === "completed" && current.activeControllerTransition?.toResourceId === resId) {
+      current.deliveredTransitionVersion = current.activeControllerTransition.controlVersion;
+    }
     const controlState = current.runtime.getControlState(current.sessionId);
     const textSummary = Array.isArray(msg.content)
       ? msg.content
@@ -1059,6 +1192,7 @@ export default function (pi: ExtensionAPI): void {
           .join("")
           .trim()
       : "";
+    if (auditRequests) current.lastToolCount = msg.content?.filter(b => b.type === "toolCall").length;
     current.lastAssistant = {
       resourceId: resId,
       ...(msg.stopReason === undefined ? {} : { stopReason: msg.stopReason }),
@@ -1397,11 +1531,15 @@ export default function (pi: ExtensionAPI): void {
   // Record explicit cancellation when session.abort() skips agent_before_settle (§4.2, §4.3).
   pi.on("agent_settled", async (event, ctx) => {
     const current = getState(ctx);
-    if (!event.aborted) return;
-    if (current.runtime.peerMailbox) {
-      await current.runtime.cancelActiveChildrenForTask(current.sessionId);
-      current.runtime.peerMailbox.revokeMember(current.sessionId, "root", "session_aborted");
+    if (current.rootReservation) {
+      current.runtime.envelope?.settleReservation(current.rootReservation, {});
+      delete current.rootReservation;
     }
+    if (current.runtime.peerMailbox) {
+      current.runtime.peerMailbox.revokeMember(current.sessionId, "root", event.aborted ? "session_aborted" : "root_settled");
+      await current.runtime.cancelActiveChildrenForTask(current.sessionId);
+    }
+    if (!event.aborted) return;
     const controlState = current.runtime.getControlState(current.sessionId);
     if (!controlState.pendingReturn) return;
     await current.runtime.returnHandoff(
@@ -1417,8 +1555,18 @@ export default function (pi: ExtensionAPI): void {
   });
 
   // Workspace boundary guard (when enabled) + pre-verification worktree digest capture (v1.0 §6.1).
-  if (workspaceGuardEnabled || features.telemetry.enabled) {
+  if (workspaceGuardEnabled || features.telemetry.enabled || auditRequests) {
     pi.on("tool_call", (event, ctx) => {
+      if (auditRequests) {
+        const current = getState(ctx);
+        const control = current.runtime.getControlState(current.sessionId);
+        if (current.runtime.envelope?.remainingMs() === 0 || control.inTransition ||
+            current.lastAssistant?.controlVersion !== control.controlVersion ||
+            current.lastAssistant?.resourceId !== control.activeControllerId ||
+            (event.toolName === "handoff" && current.lastToolCount !== 1)) {
+          return { block: true, reason: "Expired or stale controller, or unsafe handoff boundary" };
+        }
+      }
       if (workspaceGuardEnabled) {
         const decision = evaluateWorkspaceGuard(
           ctx.cwd,
@@ -1495,6 +1643,16 @@ export default function (pi: ExtensionAPI): void {
       }
     }
 
+    if (auditRequests && event.toolName === "handoff") {
+      const now = Date.now();
+      current.runtime.recordExternalEvent({
+        taskId: current.sessionId, type: "handoff_attempt", startedAt: now, endedAt: now,
+        status: event.isError ? "rejected" : "completed",
+        metadata: { controlVersion: current.runtime.getControlState(current.sessionId).controlVersion,
+          remainingMs: current.runtime.envelope?.remainingMs(now),
+          code: (event.details as { code?: string } | undefined)?.code ?? null },
+      });
+    }
     if (event.toolName === "handoff" && !event.isError && current.activeControllerTransition) {
       const details = event.details as { handoffId?: string; controlVersion?: number } | undefined;
       current.activeControllerTransition = {

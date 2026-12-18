@@ -2,7 +2,7 @@
 
 资源感知、经验驱动的异构智能计算运行时（基于 Pi Extension + SDK，不 fork Pi）。架构演进与设计规范见 [DESIGN.md](./DESIGN.md)（v0.3 统一记忆架构 + §29 v0.5–v0.8 收口 + §30 v1.0–v1.1 演进）。
 
-当前实现覆盖 **v1.0 可靠控制与验证账本**、**v1.0.1 独立评审回归修复** 以及 **v1.1 受限同伴协作与并发控制**（v1.1 的多成员并行与升级实验设计参考了 Hydra 的设计与实验数据；所有新增实验特性严格默认关闭，不改变默认工具清单、默认提示词、权限与计费路径；当前共 16 组 96 项自动化测试全部通过）：
+当前实现覆盖 **v1.0 可靠控制与验证账本**、**v1.0.1 独立评审回归修复** 以及 **v1.1 受限同伴协作与并发控制**（所有新增实验特性严格默认关闭，不改变默认工具清单、默认提示词、权限与计费路径；离线验证结果见 [032-A](./experiments/reports/032-A.md)）：
 
 - **异构计算与事务性控制原语**：显式授权模型调用（`consult_model`）、异步独立子会话（`spawn_agent` / `wait_agents` / `inspect_agent` / `cancel_agent`）、推理强度调节与真实载荷审计（`set_next_effort` + `resolveEffortAudit`）、以及事务性控制权交接与自动回切（`handoff` 支持 `explicit` / `on_failure` / `on_completion`、`controlVersion` 单控制者锁、检查点持久化、非用户伪装的宿主控制权交接状态消息 `adaptive-pi-controller-transition` 与故障/限额回切）；
 - **全局不可重置预算包络与原子预留（`TaskEnvelope`）**：跨根会话、子 Agent、`consult`、重试、交接与回切共享同一全局截止时间与资源上限（`maxRequests` / `maxNonCachedTokens` / `maxTotalTokens` / `maxCostUsd` / `resourceLimits`）；v1.1 起支持按请求原子预留与逐轮结算，防止并发成员超卖预算；
@@ -101,7 +101,11 @@ pi -e ./src/extension.ts
 | `ADAPTIVE_PI_VERIFICATION_EVIDENCE` | `off` | 验证账本反馈模式：`off`（仅被动记录）或 `summary`（K2 事实摘要） |
 | `ADAPTIVE_PI_WORKSPACE_GUARD` | `0` | 设为 `1` 开启工作区路径越界拦截 |
 | `ADAPTIVE_PI_PEER_COMMUNICATION` | `off` | **v1.1**：`off` / `terminal_only` / `bidirectional` / `root_star` / `all_directed` |
-| `ADAPTIVE_PI_DISABLE_SIDE_CHANNELS` | `0` | **v1.1**：设为 `1` 禁用旧 `steer/followUp` 与实时部分摘要旁路 |
+| `ADAPTIVE_PI_DISABLE_SIDE_CHANNELS` | `0` | **v1.1**：设为 `1` 禁用旧 `steer/followUp` 与实时摘要/产物旁路；受限同伴还须提供公开快照 |
+| `ADAPTIVE_PI_PEER_FILES` / `ADAPTIVE_PI_FIXED_TEAM_SIZE` | 未设置 / `1` | R2 公开文件相对路径到 SHA-256 的 JSON 映射；固定团队含根共 `2` 或 `4` 人，须匹配拓扑、关闭历史与索引 |
+| `ADAPTIVE_PI_INTAKE_EPOCH_MS` / `ADAPTIVE_PI_ENVELOPE_CONCURRENCY` | 未设置 | 原接单时间及团队并发请求上限；接单时间配合 `ADAPTIVE_PI_DEADLINE_MS` 使用 |
+| `ADAPTIVE_PI_REQUEST_AUDIT` / `ADAPTIVE_PI_REQUEST_CLOCK` | `0` / `0` | 审计适配后请求的工具哈希与角色顺序；时钟额外追加宿主剩余时间和总期限，不提示升级 |
+| `ADAPTIVE_PI_UPGRADE_TARGET` / `ADAPTIVE_PI_UPGRADE_EFFORT` | 未设置 / `low` | 单人升级诊断：只允许白名单内的目标，限一次 `low` / `on_failure`，无额外咨询、扩员或主动再转交 |
 | `ADAPTIVE_PI_HANDOFF_SEAL_CHILDREN` | `0` | **v1.1**：设为 `1` 在交接提交前取消并封存所有活动子会话 |
 | `ADAPTIVE_PI_POST_UPGRADE_LOCK` | `0` | **v1.1**：设为 `1` 在交接升级后禁止继续扩员或二次主动交接 |
 | `ADAPTIVE_PI_TRACE` | `.adaptive-pi/traces.jsonl` | JSONL Trace 文件路径 |
@@ -116,7 +120,7 @@ pi -e ./src/extension.ts
 
 ## 实验数据与实证结论（`experiments/`）
 
-仓库内 [`experiments/`](./experiments/README.md) 收录了经过自动化脱敏脚本清理并经零泄漏审计 + `SHA256SUMS` 校验的完整实验清单、阶段报告与结构化 CSV/JSON 数据（涵盖 **v0.9 Rounds `001–022`**、**v1.0 Live Pilot `023–028`** 与独立评审、**v1.0.1 复核实验 `030–031`** 共 122 次隔离隐藏评测实测，以及 **v1.1 补充方案 `030–035`**）：
+仓库内 [`experiments/`](./experiments/README.md) 收录了经过自动化脱敏脚本清理并经零泄漏审计 + `SHA256SUMS` 校验的完整实验清单、阶段报告与结构化 CSV/JSON 数据（涵盖 **v0.9 Rounds `001–022`**、**v1.0 Live Pilot `023–028`** 与独立评审、**v1.0.1 复核实验 `030–031`** 共 122 次隔离隐藏评测实测，以及 **v1.1 R2 离线复核 `032-A` 与规划 `032-B/C/W`、`033–035`**）：
 
 - **交接与故障回切（`023-live` & `030-handoff-takeover`）**：注入真实 `HTTP 503` 时 `on_failure` 实现 **4/4（100%）** 完整回切与按时通过，`explicit` 保持 0 次误回切；修复宿主控制权切换状态投递后，跨模型接管实测 **4/4（100%）** 有效接管与按时交付（0 次零编辑空退）。
 - **验证账本与推理档位（`024-calibrate`、`025-verify`、`030-flash-k2`）**：验证账本 `K2` 在 `gpt-6.3-astra` 上将按时通过率从 `2/4` 提升至 **`4/4`（+50pp，两次改善均在 `mvccdb` 家族）**、尾程缩短 `23.8s`；但在 `deepseek-flash` 上 `K1`（4/8）略优于 `K2`（3/8），因此默认保持 `off`（opt-in）。
@@ -127,7 +131,18 @@ pi -e ./src/extension.ts
 - [`experiments/reports/v1.0-pilot-report.md`](./experiments/reports/v1.0-pilot-report.md)（评审核校版）
 - [`experiments/reports/v1.0-independent-review.md`](./experiments/reports/v1.0-independent-review.md)
 - [`experiments/reports/v1.0.1-review-followup.md`](./experiments/reports/v1.0.1-review-followup.md)
-- [`experiments/reports/v1.1-supplement.md`](./experiments/reports/v1.1-supplement.md)
+- [v1.1 R2 方案](./experiments/reports/adaptive-pi-v1.1-supplement-r2.md) · [清单](./experiments/manifests/adaptive-pi-v1.1-pilot-r2.yaml) · [032-A 审计及未放行项](./experiments/reports/032-A.md)
+
+v1.1 新实验暂停 Astra。首发/协作者用 `USTC/deepseek-flash`，升级和 W7 单模型对照用 `Proxy/Kimi-K3.1-Pro@low`。USTC 与该 Kimi 资源均不限供应商额度，不设单格或批次金额上限。仍记录消耗，保留 300 秒、并发限制和各臂一致的 Flash 团队工作量上限。历史 Astra 数据不改名、不并入 Kimi 结果。
+
+R2 冻结 K1，优先查早期接管是否有用。`execute: false`，先导 16 格已计入 032-W 的 64 格，**不是已运行数据**。以下命令只做本地预览和验证，不调用在线模型：
+
+```bash
+python3 -B tools/v11_study.py
+python3 -B -m unittest discover -s tools
+npm run check && npm test
+(cd experiments && sha256sum -c SHA256SUMS)
+```
 
 ## 目录结构
 
@@ -173,6 +188,7 @@ src/
 └── tools/
     ├── agents.ts                 计算、控制与可选同伴邮箱工具注册
     └── memory.ts                 统一记忆工具注册（按 M0–M4 门控）
-tests/                            16 组 96 项 TypeScript 单测与真实 Pi 宿主集成测试
+tests/                            TypeScript 单测与真实 Pi 宿主集成测试
+tools/                            R2 离线排程、门禁、筛选与原始档案脱敏复算
 experiments/                      脱敏后的 v0.9–v1.1 实验清单、报告、CSV/JSON 数据与 SHA256SUMS
 ```

@@ -135,7 +135,7 @@ export interface ComputeRuntimeOptions {
     pending: PendingHandoffReturn,
     checkpoint: HandoffCheckpoint,
   ) => Promise<void>;
-  /** Optional live authorization re-check invoked before executing an automatic return. */
+  /** Live host ACL for both initial transfer and automatic return. */
   isReturnResourceAuthorized?: (resourceId: string) => boolean;
   /** Optional hook to resolve authorized memory references for spawn context. */
   resolveMemoryRef?: (id: string, targetResource: ComputeResource) => string | undefined;
@@ -398,11 +398,17 @@ export class ComputeRuntime {
       this.#resolveResource(request.returnToResourceId);
     }
     // Handoff shares the active global TaskEnvelope and never resets budget or deadline (§5.4).
-    this.envelope?.assertWithinLimits(targetResource.id, "root");
+    const assertTransferAllowed = () => {
+      if (this.#prohibitFurtherVoluntaryTransfers && this.#isReturnResourceAuthorized && !this.#isReturnResourceAuthorized(targetResource.id)) {
+        throw new PermissionError("Handoff target is no longer authorized");
+      }
+      this.envelope?.assertWithinLimits(targetResource.id, "root");
+    };
+    assertTransferAllowed();
     // Unified cross-provider access control on handoff contextPack & artifactRefs (v0.7, §10.2).
     if (request.contextPackId) {
       const pack = this.artifacts?.getContextPack(request.contextPackId);
-      if (pack && !isProviderAllowed(pack.allowedProviders, targetResource.provider)) {
+      if ((!pack && this.#prohibitFurtherVoluntaryTransfers) || (pack && !isProviderAllowed(pack.allowedProviders, targetResource.provider))) {
         throw new PermissionError(
           `ContextPack '${request.contextPackId}' cannot be transferred to provider '${targetResource.provider}'`,
         );
@@ -411,7 +417,7 @@ export class ComputeRuntime {
     if (request.artifactRefs && request.artifactRefs.length > 0) {
       for (const refId of request.artifactRefs) {
         const art = this.artifacts?.getArtifact(refId);
-        if (art && !isProviderAllowed(art.allowedProviders, targetResource.provider)) {
+        if ((!art && this.#prohibitFurtherVoluntaryTransfers) || (art && !isProviderAllowed(art.allowedProviders, targetResource.provider))) {
           throw new PermissionError(
             `Artifact '${refId}' cannot be transferred to provider '${targetResource.provider}'`,
           );
@@ -427,6 +433,12 @@ export class ComputeRuntime {
       const result = await this.control.transfer(request, this.stats(), async (checkpoint) => {
         if (this.#cancelAndSealChildrenBeforeTransfer) {
           sealedChildren = await this.cancelActiveChildrenForTask(request.taskId);
+          assertTransferAllowed();
+        }
+        if (this.#prohibitFurtherVoluntaryTransfers && this.envelope) {
+          // A positive residual balance need not cover even the first request.
+          const check = this.envelope.reserveModelRequest(targetResource, "root");
+          this.envelope.releaseReservation(check);
         }
         if (this.artifacts) {
           this.artifacts.writeTextArtifact({
@@ -839,6 +851,13 @@ export class ComputeRuntime {
 
     const workspace: WorkspaceMode = request.workspace ?? "readonly";
     const taskId = request.taskId ?? "local";
+    if (this.peerMailbox && this.#disableSideChannels) {
+      const control = this.control.getState(taskId);
+      if (control.inTransition || workspace !== "readonly" || request.context || request.allowNetwork ||
+          (control.activeControllerId && control.activeControllerId !== resource.id)) {
+        throw new PermissionError("Study peers must use the same resource, read-only snapshot and no extra context");
+      }
+    }
     if (this.#prohibitPostUpgradeSpawn && this.#upgradedTasks.has(taskId)) {
       throw new ControlConflictError("Spawning child agents is prohibited after post-upgrade lock");
     }
@@ -883,7 +902,8 @@ export class ComputeRuntime {
 
     const resolvedContextText = this.#buildSpawnContext(request.context, resource);
 
-    const envelopeReservation = this.envelope?.reserveRequest(resource.id, "agent", {
+    const perDispatch = !!this.peerMailbox && this.#disableSideChannels;
+    const envelopeReservation = perDispatch ? this.envelope?.reserveModelRequest(resource, "agent") : this.envelope?.reserveRequest(resource.id, "agent", {
       ...(request.limits?.maxTokens !== undefined && this.envelope.envelope.limits.maxNonCachedTokens !== undefined
         ? { nonCachedTokens: request.limits.maxTokens }
         : {}),
@@ -911,6 +931,7 @@ export class ComputeRuntime {
       effort: request.effort ?? "default",
       timeoutMs,
       workspace,
+      ...(perDispatch ? { measuredActivityOnly: true } : {}),
       allowNetwork: request.allowNetwork ?? false,
       ...(request.sessionId === undefined ? {} : { parentSessionId: request.sessionId }),
       ...(request.tools === undefined ? {} : { tools: request.tools }),
@@ -980,6 +1001,8 @@ export class ComputeRuntime {
       let unresolvedIssues: string[] = [];
       let failure: unknown;
       let reportedTurnUsageToEnvelope = false;
+      let dispatch = perDispatch ? envelopeReservation : undefined;
+      let claimed = false;
 
       try {
         const output = await this.#executor.spawn({
@@ -1006,6 +1029,19 @@ export class ComputeRuntime {
             : {}),
           signal: controller.signal,
           claimRequest: () => {
+            if (perDispatch && this.envelope) {
+              if (claimed && dispatch) this.envelope.settleReservation(dispatch, {});
+              if (claimed) dispatch = this.envelope.reserveModelRequest(resource, "child");
+              try {
+                this.budget.chargeRequest();
+              } catch (error) {
+                if (dispatch) this.envelope.releaseReservation(dispatch);
+                dispatch = undefined;
+                throw error;
+              }
+              claimed = true;
+              return;
+            }
             const turnRes = this.envelope?.reserveRequest(resource.id, "child");
             try {
               this.budget.chargeRequest();
@@ -1021,8 +1057,11 @@ export class ComputeRuntime {
           },
           onUsage: (turnUsage) => {
             partialUsage = mergeUsage(partialUsage, turnUsage);
-            view.usage = structuredClone(partialUsage);
-            if (envelopeReservation) {
+            if (!this.#disableSideChannels) view.usage = structuredClone(partialUsage);
+            if (perDispatch && dispatch) {
+              this.envelope?.settleReservation(dispatch, turnUsage);
+              dispatch = undefined;
+            } else if (!perDispatch && envelopeReservation) {
               this.envelope?.recordTurnUsageOnReservation(envelopeReservation, turnUsage);
               reportedTurnUsageToEnvelope = true;
             }
@@ -1033,6 +1072,7 @@ export class ComputeRuntime {
             view.summary = text;
           },
           onPartialArtifacts: (partialArtifacts, partialEvidence) => {
+            if (this.#disableSideChannels) return;
             artifacts = [...partialArtifacts];
             evidence = [...partialEvidence];
             view.artifacts = [...partialArtifacts];
@@ -1044,6 +1084,7 @@ export class ComputeRuntime {
           },
         });
         usage = output.usage;
+        if (perDispatch && controller.signal.aborted) throw new CancelledError();
         summary = output.summary;
         sessionId = output.sessionId || sessionId;
         artifacts = output.artifacts;
@@ -1058,7 +1099,12 @@ export class ComputeRuntime {
         // Preserve partial settled usage even on timeout/cancel/failure (Rounds 004-006, DESIGN §13.1, §20.3).
         const settledUsage = failure ? partialUsage : usage;
         this.budget.settleReservation(reservation, settledUsage);
-        if (envelopeReservation) {
+        if (perDispatch) {
+          if (dispatch) {
+            if (!claimed && failure) this.envelope?.releaseReservation(dispatch);
+            else this.envelope?.settleReservation(dispatch, partialUsage ? {} : settledUsage ?? {});
+          }
+        } else if (envelopeReservation) {
           this.envelope?.settleReservation(
             envelopeReservation,
             reportedTurnUsageToEnvelope ? undefined : settledUsage,

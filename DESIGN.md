@@ -1192,7 +1192,7 @@ Harness 提供能力，Runtime 执行约束，Telemetry 记录事实，Memory �
 
 ---
 
-# 30. v1.0–v1.1 架构演进与实证收口（Rounds 022–031 & v1.1 `030`）
+# 30. v1.0–v1.1 架构演进与实证收口（Rounds 022–031 & v1.1 `032-A`）
 
 在 v0.9 离线对账（Round `022`，纠正 Round `021` 的 43 次交接与 0/19 的 503 恢复缺口，独立复核 56/56 零分歧）之后，项目进入 **v1.0 宿主级可靠性与验证证据**、**v1.0.1 独立评审回归修复** 以及 **v1.1 受限协作与升级交互** 阶段。脱敏后的全套清单、报告与结构化数据归档于仓库 [`experiments/`](./experiments/README.md)。
 
@@ -1208,13 +1208,20 @@ Harness 提供能力，Runtime 执行约束，Telemetry 记录事实，Memory �
    - 区分 `requestedEffort`、`piResolvedEffort`、`providerPayloadEffort` 与 `providerObservedEffort`，显式标记如 `USTC/deepseek-flash` 的 `medium: null` 静默钳位风险。
    - 分离缓存失效版本（`indexRevision`）与会话搜索历史失效条件（`deletionRevision` + 授权范围 + 内容指纹），防止无关观测写入重置连续空检计数；按真实 TypeBox Schema 修复 V2 `entity_counts` 查询示例。
 
-## 30.2 v1.1 受限协作邮箱与并发控制（Batch `030` 离线放行）
+## 30.2 v1.1 受限协作邮箱与并发控制（Batch `032-A` 离线验收）
 
-为回答“同一任务中何时独立求解、增加同模型协作者或升级至更强模型”（见 [`experiments/reports/v1.1-supplement.md`](./experiments/reports/v1.1-supplement.md)，其并行宽度/深度对照与协作机制设计参考了 Hydra 的设计与实验数据），新增以下全部**默认关闭**的最小运行时机制：
+为回答“同一任务中何时独立求解、增加同模型协作者或升级至更强模型”（见 [R2 补充方案](./experiments/reports/adaptive-pi-v1.1-supplement-r2.md)），新增以下全部**默认关闭**的最小运行时机制：
 
 - **任务隔离同伴邮箱（`src/runtime/peer-mailbox.ts`）**：支持 `none` / `terminal_only` / `bidirectional` / `root_star` / `all_directed` 拓扑；宿主强绑定 `fromPeerId` 与 `taskId`，校验成员可见性、兄弟直连 ACL、跨供应商自由文本禁令与引用重验；支持 `(taskId, fromPeerId, clientMessageId)` 幂等去重、自动投递与 `wait_messages` 共享游标、截止时间截断、收件人退出/取消/撤权唤醒以及私有未发布产物隔离。
 - **受控子会话工厂（`src/adapters/pi-session.ts`）**：子会话保持 `noExtensions: true` 与只读最小工具集（零 `bash`、零网络、零二次 `spawn_agent`），仅在启用 `ADAPTIVE_PI_PEER_COMMUNICATION` 时向获准成员注册 `list_peers` / `send_message` / `wait_messages`，并将到达的同伴消息以明确非用户数据标签封装于工具结果中。
 - **并发预算原子性与交接前封存（`src/runtime/task-envelope.ts`、`src/runtime/agent-manager.ts`）**：`TaskEnvelopeTracker` 新增原子 `reserveRequest` / `recordTurnUsageOnReservation` / `settleReservation` / `releaseReservation`，防止并发成员超卖共享 `maxRequests` 或 `maxNonCachedTokens`；`handoff` 在启用 `ADAPTIVE_PI_HANDOFF_SEAL_CHILDREN=1` 时于控制权切换提交前取消并封存所有活动子会话、推进 `controlVersion` 并过期旧版本未读消息，并支持 `ADAPTIVE_PI_POST_UPGRADE_LOCK=1` 阻止升级后继续扩员或二次主动交接。
 - **离线确定性时间线重放（`replayTeamTimeline`）**：仅凭 Trace 事件即可无状态复算所有 `controlVersion`、成员起止状态、排除纯等待的并行活跃重叠时间（`activeOverlapMs`）、消息投递/拒绝/过期计数及各资源 Token 与 USD 费用。
 
-Batch `030` 全部 8 项离线放行验收（`base_regression`、`two_way_delivery`、`sibling_acl`、`dedup_cancel_wait`、`side_channel_block`、`budget_atomicity`、`handoff_with_active_children`、`replay`）已落地于 `tests/peer-mailbox.test.ts`（96/96 测试通过），在线批次 `031–035` 遵循 `experiments/manifests/adaptive-pi-v1.1-hydra-pilot.yaml` 的 fail-closed 预检门禁（`execute: false`，`null_is_authorization: false`）。
+## 30.3 R2 证据、边界和预注册选择
+
+`030` / `031` 已用于 v1.0.1。主线冻结公开 CI + 后台账本 K1，保持 V2 可选，029 暂缓。以 [draft-3](./experiments/manifests/adaptive-pi-v1.1-pilot-r2.yaml) 为准；无后缀 draft-2 仅供历史复核。新批次不继承旧预算。暂停 Astra，所有升级、直接入口强模型与 W7 对照统一为 `Proxy/Kimi-K3.1-Pro@low`（当前映射不支持 `medium`）。该资源与 USTC 不限供应商额度；团队工作量、期限、权限、并发、用量审计均保留。历史结果与新模型分表。`tools/v11_study.py` 只校验与预览，不能代替调度器、沙箱或支付授权。
+
+- **032-A**：[逐请求复核](./experiments/reports/032-A.md) 分开记录宿主工具、适配后载荷、授权、调用、接管和最终交付。`tests/team-upgrade-host.test.ts` 用本地 HTTP 验证首发升级与重复上下文；`tests/peer-mailbox.test.ts` 覆盖协作、子任务封存与预算。审计路径的交接信息附在匹配的工具结果，避免 Pi 将 custom 映射成新的用户发言。时钟仅在适配后请求添加，不写回历史。失败回切策略不等于在触顶时自动升级。
+- **032-B/C**：取 60–90 秒内首个安全工具边界；不可恢复不重选。`diagnosticFork` 只分叉无在途调用的预算状态，模拟路径各计一次前缀、实际账单只计一次。不将完整重跑当作分支。缺 Kimi 实际困难题挽救、可重建且不等价的基线时钟或目标档位核验时不做 C0/C1 消融。
+- **032-W**：W0/W1 单 Flash low/high，W2/W3 同时启动一名同档只读协作者，终稿路径相同，仅 W3 开放中途双向通信。固定团队只读公开快照，禁止任意扩员、额外咨询与换档。先导与后续 48 格使用同一随机平衡表；完整 64 格才可按产物不退步、按时数、产物数、团队 I+O、优先 W2 筛选 F2，净胜或共同成功配对中位时间改善才推进。
+- **033–035**：四人直连可跳过，034 独立重跑自主扩员，035 按先验证据只选择一条路线或暂缓，保留 W0/W7。主矩阵最多 216 格；窗口重复按任务聚类，不作为独立项目。诊断、校准、补跑和独立确认分账。试点不改变默认值。

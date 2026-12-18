@@ -1,0 +1,536 @@
+# v1.1 第二版。仅为设计输入，运行器尚需适配。空值须按适用批次冻结，不能视为无限预算。
+schema: adaptive-pi-study-draft-3
+baseline: 2acfa2d
+status: proposed
+execute: false
+document: adaptive-pi-v1.1-supplement-r2.md
+development_only: true
+defaults:
+  root_concurrency: 1
+  replicas_per_cell: 1
+  block_key:
+  - batch
+  - task
+  - window_if_present
+  arm_order_within_block: randomized_balanced
+  order_seed: 20261218
+  deadline_s: 300
+  deadline_scope: global_from_intake_through_user_visible_delivery
+  budget_scope: shared_across_team_including_retries_returns_and_finalization
+  history: frozen_empty_per_cell
+  isolated_workspace_session_db_per_cell: true
+  peer_source: immutable_start_snapshot
+  peer_output: private_artifacts
+  peer_tools:
+  - read
+  - grep
+  - find
+  - ls
+  peer_shell: false
+  peer_network: false
+  recursive_spawn: false
+  root_is_only_target_writer: true
+  roster_size_includes_root: true
+  fixed_team_start: simultaneous
+  terminal_result: deliver_to_active_root_when_peer_finishes
+  root_may_finish_early: true
+  on_root_terminal: cancel_peers_revoke_and_settle
+  disable_side_channels:
+  - legacy_steer
+  - follow_up
+  - shared_scratch
+  - live_partial_summary
+  - cross_session_index
+  opted_in_features_default: false
+  hidden_evaluator_visible_to_models: false
+  preserve_failed_attempts: true
+  models:
+    flash_low:
+      resource: USTC/deepseek-flash
+      effort: low
+    flash_high:
+      resource: USTC/deepseek-flash
+      effort: high
+    kimi:
+      resource: Proxy/Kimi-K3.1-Pro
+      effort: low
+  # 无供应商额度上限；仍记录用量并按协议控制团队工作量、并发和期限。
+  provider_quotas:
+    USTC: unlimited
+    Proxy/Kimi-K3.1-Pro: unlimited
+  upgrade:
+    target: kimi
+    limit_per_task: 1
+    policy: on_failure
+    cancel_and_seal_children_before_transfer: true
+    allow_cross_provider_free_text_peer_chat: false
+    enforce_acl_on_every_transfer: true
+    prohibit_further_voluntary_transfers: true
+    prohibit_post_upgrade_spawn: true
+    extra_consult_calls: false
+    policy_scope: return_after_transfer_only
+    auto_escalate_on_global_limit: false
+    enabled_only_for_explicitly_authorized_arms: true
+  global_deadline_preserved_on_branch: true
+preflight:
+  null_is_authorization: false
+  runtime_commit: null
+  runner_commit: null
+  fixture_manifest_with_hashes: null
+  prompt_and_tool_schema_hashes: null
+  window_a_local_range: null
+  window_b_local_range: null
+  timezone: null
+  service_concurrency_ceiling: null
+  flash_team_request_cap: null
+  flash_team_io_cap: null
+  release_confirmation_authorized: false
+  offline_checks:
+  - control_identity
+  - evidence_validity
+  - search_diagnostics
+  - hidden_isolation
+  - defaults_unchanged
+  halt_on:
+  - permission_leak
+  - evaluator_leak
+  - dual_controller
+  - duplicate_external_effect
+  - envelope_reset
+  - budget_oversell
+  - unexpected_effort
+  - corrupt_snapshot
+slots:
+  development:
+  - B1
+  - B2
+  - E1
+  - E2
+  - V1
+  - V2
+  - D1
+  - D2
+  upgrade:
+  - daily_1
+  - daily_2
+  - daily_3
+  - daily_4
+  - hard_1
+  - hard_2
+  - hard_3
+  - hard_4
+  classes:
+    B: breadth
+    E: exploration
+    V: verification
+    D: coupled_reasoning
+  diagnostic:
+  - u01-cronexpr-v1
+  - u02-bpluswal-v1
+  - u03-datalog-strat-v1
+arms:
+  W0:
+    root: flash_low
+    start: 1
+    max_team: 1
+    communication: none
+    upgrade: false
+  W1:
+    root: flash_high
+    start: 1
+    max_team: 1
+    communication: none
+    upgrade: false
+  W2:
+    root: flash_low
+    start: 2
+    max_team: 2
+    communication: terminal_only
+    upgrade: false
+  W3:
+    root: flash_low
+    start: 2
+    max_team: 2
+    communication: bidirectional
+    upgrade: false
+  W4S:
+    root: flash_low
+    start: 4
+    max_team: 4
+    communication: root_star
+    upgrade: false
+  W4:
+    root: flash_low
+    start: 4
+    max_team: 4
+    communication: all_directed
+    upgrade: false
+  F2:
+    resolve_from: frozen_032W_winner
+    choices:
+    - W2
+    - W3
+  W5:
+    root: flash_low
+    start: 1
+    max_team: 2
+    spawn_limit: 1
+    communication: inherit_F2
+    upgrade: false
+  R3:
+    root: flash_low
+    start: 1
+    max_team: 1
+    communication: none
+    upgrade: true
+    clock_mode: frozen_autonomous_mode
+  W6:
+    root: flash_low
+    start: 1
+    max_team: 2
+    spawn_limit: 1
+    communication: inherit_F2
+    upgrade: true
+  W7:
+    root: kimi
+    start: 1
+    max_team: 1
+    communication: none
+    upgrade: false
+  C0:
+    root: flash_low
+    upgrade: true
+    max_team: 1
+    clock: baseline
+  C1:
+    root: flash_low
+    upgrade: true
+    max_team: 1
+    clock: remaining_ms_each_request
+  P:
+    resolve_from: preregistered_policy
+    choices:
+    - failed_current_ci_takeover
+    - entry_only
+    max_team: 1
+peer_model: flash_low
+verification:
+  frozen: K1
+  public_ci: true
+  verification_evidence: 'off'
+  keep_telemetry: true
+  decision_source: 030-flash-k2
+batches:
+- id: 032-A
+  stage: offline_only
+  expected_runs: 0
+  checks:
+  - base_regression
+  - two_way_delivery
+  - sibling_acl
+  - dedup_cancel_wait
+  - side_channel_block
+  - budget_atomicity
+  - handoff_with_active_children
+  - replay
+  - audit_031_provider_payload
+  - first_root_upgrade_without_pending_return
+  - repeated_context_and_compaction
+- id: 032-B
+  stage: diagnostic_only
+  requires:
+  - first_root_upgrade_without_pending_return
+  - snapshot_restore
+  - kimi_effort_verified
+  - single_writer
+  - budget_atomicity
+  axes:
+    task:
+    - u01-cronexpr-v1
+    - u02-bpluswal-v1
+    - u03-datalog-strat-v1
+    branch:
+    - continue_flash_locked
+    - force_kimi_once
+  root_prefix: flash_low
+  max_prefixes: 3
+  select: first_safe_tool_boundary
+  elapsed_s_inclusive:
+  - 60
+  - 90
+  no_eligible_snapshot: report_unavailable_do_not_reselect
+  charge_prefix_once: true
+  include_prefix_in_each_path: true
+  randomize_branch_order: true
+  primary: paired_on_time_rescue_and_reverse_loss
+  max_branches: 6
+  expected_runs: 6
+  unit: conditional_branch
+- id: 032-C
+  stage: diagnostic_only
+  requires:
+  - observed_hard_rescue_032B
+  - baseline_clock_reconstructible
+  - clock_not_already_equivalent
+  - kimi_effort_verified
+  axes:
+    task:
+    - u01-cronexpr-v1
+    - u02-bpluswal-v1
+    - u03-datalog-strat-v1
+    arm:
+    - C0
+    - C1
+  primary: C1_minus_C0
+  select_C1_if_all:
+  - net_on_time_win
+  - no_new_artifact_failure
+  - actual_kimi_takeover_in_incremental_win
+  expected_runs: 6
+- id: 032-W
+  requires:
+  - frozen_verification
+  - two_way_delivery
+  - side_channel_block
+  - budget_atomicity
+  - replay
+  - two_way_capacity
+  axes:
+    task:
+    - B1
+    - B2
+    - E1
+    - E2
+    - V1
+    - V2
+    - D1
+    - D2
+    arm:
+    - W0
+    - W1
+    - W2
+    - W3
+    window:
+    - A
+    - B
+  pilot_subset:
+    task:
+    - B1
+    - E1
+    - V1
+    - D1
+    window:
+    - A
+    expected_runs: 16
+    included_in_batch: true
+  primary: W3_minus_W2
+  secondary:
+  - W2_minus_W0
+  - W1_minus_W0
+  - W3_minus_W1
+  expected_runs: 64
+- id: '033'
+  optional: true
+  requires:
+  - frozen_F2
+  - sibling_acl
+  - four_way_capacity
+  axes:
+    task:
+    - B2
+    - E2
+    - V2
+    - D2
+    arm:
+    - W3
+    - W4S
+    - W4
+    window:
+    - A
+    - B
+  primary: W4_minus_W4S
+  secondary:
+  - W4S_minus_W3
+  expected_runs: 24
+- id: '034'
+  requires:
+  - frozen_F2
+  - dynamic_spawn_guard
+  axes:
+    task:
+    - B1
+    - B2
+    - E1
+    - E2
+    - V1
+    - V2
+    - D1
+    - D2
+    arm:
+    - W0
+    - F2
+    - W5
+    window:
+    - A
+    - B
+  primary: W5_minus_W0
+  secondary:
+  - W5_minus_F2
+  expected_runs: 48
+- id: '035'
+  requires:
+  - frozen_verification
+  - independent_upgrade_slots
+  - kimi_effort_verified
+  - one_route_preregistered
+  axes:
+    task:
+    - daily_1
+    - daily_2
+    - daily_3
+    - daily_4
+    - hard_1
+    - hard_2
+    - hard_3
+    - hard_4
+    window:
+    - A
+    - B
+  choose_exactly_one_or_defer: true
+  selected_route: null
+  clock_mode_same_in_all_arms: true
+  quality_reference: W7
+  routes:
+  - name: autonomous_joint
+    requires:
+    - observed_hard_rescue_032B
+    - autonomous_hard_takeover_and_on_time_pass
+    - frozen_F2
+    - observed_spawn_in_034
+    - handoff_with_active_children
+    arm:
+    - W0
+    - R3
+    - W5
+    - W6
+    - W7
+    primary: W6_minus_R3
+    interaction: (W6-W5)-(R3-W0)
+    expected_runs: 80
+  - name: autonomous_solo
+    requires:
+    - observed_hard_rescue_032B
+    - autonomous_hard_takeover_and_on_time_pass
+    - joint_route_unavailable
+    arm:
+    - W0
+    - R3
+    - W7
+    primary: R3_minus_W0
+    expected_runs: 48
+  - name: external_policy
+    requires:
+    - no_eligible_autonomous_route
+    - one_frozen_feasible_policy
+    arm:
+    - W0
+    - P
+    - W7
+    primary: P_minus_W0
+    expected_runs: 48
+analysis:
+  primary_outcome: on_time_pass
+  final_artifact_at: delivery_or_cutoff
+  on_time_requires:
+  - hidden_final_pass
+  - normal_user_visible_delivery_inside_deadline
+  include_all_allocated_cells: true
+  cluster: independent_project_or_task
+  replay_time_is_diagnostic_only: true
+  missing_usage: unknown
+  fields:
+  - artifact_pass
+  - on_time_pass
+  - wall_ms
+  - replay_ms
+  - censored
+  - flash_io
+  - kimi_io
+  - cache_read
+  - cache_write
+  - quota_delta
+  - missing_usage
+  - retries
+  - peak_concurrency
+  - active_overlap_ms
+  - wait_intervals
+  - peer_messages
+  - explicit_reuse_refs
+  - first_upgrade_remaining_ms
+  - canceled_cost
+  - clock_sent_ms
+  - eligible_handoff_target
+  - handoff_attempt
+  - handoff_commit
+  - first_target_request
+  - first_target_action
+  - ci_state_at_gate
+  - authorization_failure
+  - decision_time_remaining_ms
+  release_candidate_bounds:
+    min_kimi_io_saving_fraction: 0.3
+    min_artifact_difference_pp: -5
+    min_on_time_difference_pp: -5
+    require_one_sided_lower_bounds: true
+    require_independent_confirmation: true
+totals:
+  first_flash_only_root_runs: 16
+  first_included_in_032W: true
+  main_matrix_max: 216
+  diagnostics_excluded_from_main:
+    max_prefixes: 3
+    max_branches: 6
+    max_clock_runs: 6
+  excludes:
+  - calibration
+  - replacement_runs_after_configuration_change
+  - 029
+  - independent_confirmation
+selection_032W:
+  compare_to: W0
+  candidates:
+  - W2
+  - W3
+  require_nonnegative_artifact_delta: true
+  rank:
+  - on_time_count_desc
+  - artifact_count_desc
+  - total_flash_io_asc
+  - prefer_W2
+  advance_if_any:
+  - positive_net_on_time_wins
+  - tied_on_time_and_negative_paired_median_time_delta_on_joint_success
+  empty_joint_success_can_win_by_time: false
+  frozen_F2: null
+  missing_required_outcome_or_cost: hold_selection
+policy_parameters:
+  selected_policy: null
+  failed_current_ci_takeover:
+    requires:
+    - observed_hard_rescue_032B
+    - independent_remaining_time_calibration
+    reserve_ms: null
+    trigger: first_safe_boundary_at_reserve
+    eligible_check_states:
+    - failed_current
+    report_only:
+    - unknown
+    - stale
+    - not_run
+    - passed_current
+    max_transfers: 1
+  entry_only:
+    rule_version: null
+    metadata_scope: authorized_task_edit_scope_only
+    missing_metadata_fallback: null
+    subsequent_transfer: false

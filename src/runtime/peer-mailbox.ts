@@ -200,6 +200,21 @@ export class PeerMailboxCoordinator {
     });
   }
 
+  /** Record only measured work. A session's lifetime also includes queueing and waits. */
+  startActivity(taskId: string, peerId: string, kind: "request" | "tool"): () => void {
+    const member = this.#tasks.get(taskId)?.members.get(peerId);
+    if (!member || member.status !== "running") throw new PermissionError("Inactive peer");
+    const startedAt = this.#now();
+    const { resourceId, controlVersion } = member;
+    let ended = false;
+    return () => {
+      if (ended) return;
+      ended = true;
+      this.#emit(taskId, peerId, controlVersion, "peer_activity", "completed",
+        { event: kind, activityStartedAt: startedAt }, resourceId);
+    };
+  }
+
   registerMember(input: {
     taskId: string;
     peerId: string;
@@ -210,6 +225,12 @@ export class PeerMailboxCoordinator {
     snapshot?: string;
   }): PeerMember {
     const task = this.#ensureTask(input.taskId, input.controlVersion ?? 1);
+    if (input.role === "root" && [...task.members.values()].some(m => m.role === "root")) {
+      throw new ControlConflictError("Task already has a root controller");
+    }
+    if (task.members.has(input.peerId) || (input.controlVersion ?? task.controlVersion) !== task.controlVersion) {
+      throw new ControlConflictError("Duplicate peer or stale control version");
+    }
     const member: PeerMember = {
       peerId: input.peerId,
       taskId: input.taskId,
@@ -242,7 +263,7 @@ export class PeerMailboxCoordinator {
     const task = this.#tasks.get(taskId);
     if (!task) return;
     const member = task.members.get(peerId);
-    if (!member) return;
+    if (!member || member.status !== "running") return;
     member.status = status;
     if (status !== "running") {
       member.endedAt = this.#now();
@@ -276,9 +297,18 @@ export class PeerMailboxCoordinator {
     member.status = "revoked";
     member.endedAt = this.#now();
     // Mark any undelivered messages for or from this peer as revoked
-    const inbox = task.inboxes.get(peerId) ?? [];
-    for (const msg of inbox) {
-      if (msg.status === "enqueued") msg.status = "revoked";
+    for (const inbox of task.inboxes.values()) {
+      for (const msg of inbox) {
+        if (msg.status !== "enqueued" || (msg.from !== peerId && msg.to !== peerId)) continue;
+        msg.status = "revoked";
+        this.#emit(taskId, msg.to, task.controlVersion, "peer_message", "cancelled",
+          { event: "message_revoked", messageId: msg.messageId });
+      }
+    }
+    for (const other of task.members.values()) {
+      if (other.status === "running" && !this.#hasAnyOtherActiveReachablePeer(task, other)) {
+        this.#wakeWaiters(task, other.peerId, "terminal");
+      }
     }
     this.#emit(
       taskId,
@@ -299,6 +329,7 @@ export class PeerMailboxCoordinator {
   ): void {
     const task = this.#ensureTask(taskId, newControlVersion);
     const prev = task.controlVersion;
+    if (newControlVersion <= prev) return;
     task.controlVersion = newControlVersion;
     const root = task.members.get("root");
     if (root && root.status === "running") {
@@ -332,8 +363,12 @@ export class PeerMailboxCoordinator {
     if (!caller || caller.status === "revoked") {
       throw new PermissionError(`Peer '${callerPeerId}' is not authorized in task '${taskId}'`);
     }
+    if (caller.controlVersion !== task.controlVersion || caller.status !== "running") {
+      throw new PermissionError("Inactive or stale peer");
+    }
     const visible: VisiblePeerInfo[] = [];
     for (const member of task.members.values()) {
+      if (member.controlVersion !== task.controlVersion || member.status === "revoked") continue;
       if (member.peerId === callerPeerId) {
         visible.push({
           peerId: member.peerId,
@@ -382,6 +417,13 @@ export class PeerMailboxCoordinator {
     return visible;
   }
 
+  #refAllowed(task: TaskMailboxState, ref: string, from: PeerMember, to: PeerMember): boolean {
+    const art = task.privateArtifacts.get(ref);
+    if (!art) return this.#validateRef?.(ref, from, to) === true;
+    return art.published && task.members.get(art.ownerPeerId)?.status !== "revoked" &&
+      (!art.allowedProviders || (art.allowedProviders.includes(from.provider) && art.allowedProviders.includes(to.provider)));
+  }
+
   sendMessage(input: SendPeerMessageInput): SendPeerMessageResult {
     const task = this.#tasks.get(input.taskId);
     if (!task) {
@@ -397,7 +439,8 @@ export class PeerMailboxCoordinator {
       throw new ControlConflictError(`Sender '${input.fromPeerId}' is not running (${from.status})`);
     }
     const effectiveVersion = input.controlVersion ?? from.controlVersion;
-    if (effectiveVersion !== task.controlVersion) {
+    if (this.#getRemainingDeadlineMs?.(input.taskId) === 0) throw new TimeoutError(0);
+    if (from.controlVersion !== task.controlVersion || effectiveVersion !== task.controlVersion) {
       this.#reject(task, input.fromPeerId, input.toPeerId, "stale_control_version");
       throw new ControlConflictError(
         `Stale controlVersion ${effectiveVersion} (active ${task.controlVersion}) cannot send peer messages`,
@@ -423,7 +466,7 @@ export class PeerMailboxCoordinator {
       this.#reject(task, input.fromPeerId, input.toPeerId, "recipient_revoked");
       throw new PermissionError(`Recipient '${input.toPeerId}' has been revoked`);
     }
-    if (to.status !== "running") {
+    if (to.status !== "running" || to.controlVersion !== task.controlVersion) {
       this.#reject(task, input.fromPeerId, input.toPeerId, "recipient_exited");
       throw new ControlConflictError(`Recipient '${input.toPeerId}' is no longer running (${to.status})`);
     }
@@ -456,18 +499,7 @@ export class PeerMailboxCoordinator {
 
     // Validate every referenced artifact/evidence against ACL & private publication boundaries
     for (const ref of refs) {
-      const priv = task.privateArtifacts.get(ref);
-      if (priv) {
-        if (!priv.published && priv.ownerPeerId !== to.peerId && priv.ownerPeerId !== from.peerId) {
-          this.#reject(task, input.fromPeerId, input.toPeerId, `private_ref_unpublished:${ref}`);
-          throw new PermissionError(`Private artifact '${ref}' is not published yet`);
-        }
-        if (priv.allowedProviders && !priv.allowedProviders.includes(to.provider)) {
-          this.#reject(task, input.fromPeerId, input.toPeerId, `ref_provider_denied:${ref}`);
-          throw new PermissionError(`Artifact '${ref}' is not authorized for provider '${to.provider}'`);
-        }
-      }
-      if (this.#validateRef && !this.#validateRef(ref, from, to)) {
+      if (!this.#refAllowed(task, ref, from, to)) {
         this.#reject(task, input.fromPeerId, input.toPeerId, `ref_acl_denied:${ref}`);
         throw new PermissionError(`Reference '${ref}' is not authorized for transfer to '${to.peerId}'`);
       }
@@ -573,10 +605,11 @@ export class PeerMailboxCoordinator {
     const task = this.#tasks.get(taskId);
     if (!task) return { messages: [], cursor: minCursor ?? 0 };
     const caller = task.members.get(callerPeerId);
-    if (!caller || caller.status === "revoked" || caller.controlVersion !== task.controlVersion) {
+    if (!caller || caller.status !== "running" || caller.controlVersion !== task.controlVersion) {
       return { messages: [], cursor: task.cursors.get(callerPeerId) ?? minCursor ?? 0 };
     }
-    const currentCursor = Math.max(task.cursors.get(callerPeerId) ?? 0, minCursor ?? 0);
+    // A guessed future cursor cannot suppress unread messages.
+    const currentCursor = task.cursors.get(callerPeerId) ?? 0;
     const inbox = task.inboxes.get(callerPeerId) ?? [];
     const delivered: PeerMessage[] = [];
     let maxSeq = currentCursor;
@@ -587,14 +620,16 @@ export class PeerMailboxCoordinator {
         maxSeq = Math.max(maxSeq, msg.sequence);
         continue;
       }
-      if (msg.controlVersion !== task.controlVersion) {
+      if (msg.controlVersion !== task.controlVersion || this.#getRemainingDeadlineMs?.(taskId) === 0) {
         msg.status = "expired";
         maxSeq = Math.max(maxSeq, msg.sequence);
         continue;
       }
       const sender = task.members.get(msg.from);
-      if (sender?.status === "revoked") {
+      if (!sender || sender.status === "revoked" || msg.refs.some(ref => !this.#refAllowed(task, ref, sender, caller))) {
         msg.status = "revoked";
+        this.#emit(taskId, callerPeerId, task.controlVersion, "peer_message", "cancelled",
+          { event: "message_revoked", messageId: msg.messageId });
         maxSeq = Math.max(maxSeq, msg.sequence);
         continue;
       }
@@ -639,6 +674,9 @@ export class PeerMailboxCoordinator {
     const caller = task.members.get(callerPeerId);
     if (!caller || caller.status === "revoked") {
       throw new PermissionError(`Peer '${callerPeerId}' is not authorized in task '${taskId}'`);
+    }
+    if (caller.status !== "running" || caller.controlVersion !== task.controlVersion) {
+      throw new ControlConflictError("Inactive or stale waiter");
     }
     if (this.communicationMode === "none" || this.communicationMode === "terminal_only") {
       throw new PermissionError(`wait_messages is disabled in communication mode '${this.communicationMode}'`);
@@ -753,7 +791,8 @@ export class PeerMailboxCoordinator {
   }): PrivatePeerArtifact {
     const task = this.#ensureTask(input.taskId);
     const owner = task.members.get(input.ownerPeerId);
-    if (!owner || owner.status === "revoked") {
+    if (!owner || owner.status !== "running" || owner.controlVersion !== task.controlVersion ||
+        task.privateArtifacts.has(input.refId) || this.#getRemainingDeadlineMs?.(input.taskId) === 0) {
       throw new PermissionError(`Peer '${input.ownerPeerId}' cannot write artifacts in task '${input.taskId}'`);
     }
     const entry: PrivatePeerArtifact = {
@@ -772,6 +811,9 @@ export class PeerMailboxCoordinator {
   publishPeerArtifacts(taskId: string, ownerPeerId: string): string[] {
     const task = this.#tasks.get(taskId);
     if (!task) return [];
+    const owner = task.members.get(ownerPeerId);
+    if (!owner || owner.status !== "running" || owner.controlVersion !== task.controlVersion ||
+        this.#getRemainingDeadlineMs?.(taskId) === 0) return [];
     const published: string[] = [];
     const now = this.#now();
     for (const art of task.privateArtifacts.values()) {
@@ -788,14 +830,14 @@ export class PeerMailboxCoordinator {
     const task = this.#tasks.get(taskId);
     if (!task) throw new PermissionError(`Task '${taskId}' not found`);
     const caller = task.members.get(callerPeerId);
-    if (!caller || caller.status === "revoked") {
+    if (!caller || caller.status !== "running" || caller.controlVersion !== task.controlVersion) {
       throw new PermissionError(`Peer '${callerPeerId}' unauthorized`);
     }
     const art = task.privateArtifacts.get(refId);
     if (!art) {
       throw new PermissionError(`Artifact '${refId}' not found in task '${taskId}'`);
     }
-    if (!art.published && art.ownerPeerId !== callerPeerId) {
+    if (task.members.get(art.ownerPeerId)?.status === "revoked" || (!art.published && art.ownerPeerId !== callerPeerId)) {
       throw new PermissionError(`Private artifact '${refId}' is not published yet (side-channel blocked)`);
     }
     if (art.allowedProviders && !art.allowedProviders.includes(caller.provider)) {
@@ -859,6 +901,8 @@ export interface ReplayedTeamTimeline {
   rejectedMessages: number;
   deduplicatedMessages: number;
   expiredMessages: number;
+  revokedMessages: number;
+  missingUsageEvents: number;
   activeOverlapMs: number;
   totalWaitMs: number;
   costByResourceUsd: Record<string, number>;
@@ -879,6 +923,10 @@ export function replayTeamTimeline(events: readonly TraceEvent[]): ReplayedTeamT
   let rejectedMessages = 0;
   let deduplicatedMessages = 0;
   let expiredMessages = 0;
+  let revokedMessages = 0;
+  let missingUsageEvents = 0;
+  const measured = new Set(events.filter(e => e.type === "peer_activity" && e.metadata?.event === "request")
+    .map(e => e.agentId ?? "root"));
   let totalWaitMs = 0;
   const costByResourceUsd: Record<string, number> = {};
   const tokensByResource: Record<string, number> = {};
@@ -903,11 +951,18 @@ export function replayTeamTimeline(events: readonly TraceEvent[]): ReplayedTeamT
       else if (md.event === "message_rejected") rejectedMessages += 1;
       else if (md.event === "message_deduplicated") deduplicatedMessages += 1;
       else if (md.event === "message_expired") expiredMessages += 1;
+      else if (md.event === "message_revoked") revokedMessages += 1;
+    } else if (ev.type === "peer_activity" && typeof md.activityStartedAt === "number") {
+      const end = ev.endedAt ?? ev.startedAt;
+      if (end > md.activityStartedAt) activeIntervals.push({ start: md.activityStartedAt, end, peerId });
     } else if (ev.type === "peer_wait") {
       if (typeof md.waitMs === "number") totalWaitMs += md.waitMs;
     } else if (ev.type === "root_inference" || ev.type === "agent" || ev.type === "consult") {
-      if (ev.endedAt !== undefined && ev.endedAt > ev.startedAt) {
+      if (!measured.has(peerId) && !md.measuredActivityOnly && ev.endedAt !== undefined && ev.endedAt > ev.startedAt) {
         activeIntervals.push({ start: ev.startedAt, end: ev.endedAt, peerId });
+      }
+      if (ev.status !== "running" && (ev.usage?.inputTokens === undefined || ev.usage.outputTokens === undefined || md.usageIncomplete)) {
+        missingUsageEvents++;
       }
       if (ev.resourceId && ev.usage) {
         if (typeof ev.usage.costUsd === "number") {
@@ -915,8 +970,8 @@ export function replayTeamTimeline(events: readonly TraceEvent[]): ReplayedTeamT
             ((costByResourceUsd[ev.resourceId] ?? 0) + ev.usage.costUsd).toFixed(6),
           );
         }
-        const io = (ev.usage.inputTokens ?? 0) + (ev.usage.outputTokens ?? 0);
-        if (io > 0) {
+        if (ev.usage.inputTokens !== undefined && ev.usage.outputTokens !== undefined) {
+          const io = ev.usage.inputTokens + ev.usage.outputTokens;
           tokensByResource[ev.resourceId] = (tokensByResource[ev.resourceId] ?? 0) + io;
         }
       }
@@ -953,6 +1008,8 @@ export function replayTeamTimeline(events: readonly TraceEvent[]): ReplayedTeamT
     rejectedMessages,
     deduplicatedMessages,
     expiredMessages,
+    revokedMessages,
+    missingUsageEvents,
     activeOverlapMs,
     totalWaitMs,
     costByResourceUsd,

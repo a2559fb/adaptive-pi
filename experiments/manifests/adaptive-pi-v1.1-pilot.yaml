@@ -1,9 +1,9 @@
-# Adaptive Pi v1.1 试验设计清单。需要适配运行器，不可直接交给 v1.0 run.py。
+# 历史草案，仅用于复核，禁止执行。当前方案见 adaptive-pi-v1.1-pilot-r2.yaml。
 schema: adaptive-pi-study-draft-2
 baseline: "bbe919e"
 status: proposed
 execute: false
-document: adaptive-pi-v1.1-hydra-supplement.md
+document: adaptive-pi-v1.1-supplement.md
 development_only: true
 defaults:
   root_concurrency: 1

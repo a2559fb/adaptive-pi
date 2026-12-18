@@ -4,6 +4,7 @@ import type { ComputeExposure, PeerCommunicationConfigMode, ResourceDescriptionM
 import { PermissionError, RuntimeError } from "../errors.ts";
 import { stripToMinimalResource } from "../resources/registry.ts";
 import type { ComputeRuntime } from "../runtime/agent-manager.ts";
+import type { Effort } from "../runtime/executor.ts";
 import { formatPeerMessagesForModel } from "../runtime/peer-mailbox.ts";
 import { getGitRepoInfo } from "../runtime/worktree.ts";
 import { stringEnum } from "./schema.ts";
@@ -18,12 +19,16 @@ function result(value: unknown): { content: Array<{ type: "text"; text: string }
   return { content: [{ type: "text", text: JSON.stringify(value) }], details };
 }
 
+interface StudyUpgrade { target: string; effort: Effort }
+
 export function registerAgentTools(
   pi: ExtensionAPI,
   getRuntime: (ctx: ExtensionContext) => ComputeRuntime,
   exposure: ComputeExposure = "full",
   resourceDescriptions: ResourceDescriptionMode = "full",
   peerCommunication: PeerCommunicationConfigMode = "off",
+  upgrade?: StudyUpgrade,
+  fixedTeam = false,
 ): void {
   const compact = exposure === "compact";
   const minimalDesc = resourceDescriptions === "minimal";
@@ -91,7 +96,9 @@ export function registerAgentTools(
     },
   });
 
-  pi.registerTool({
+  if (upgrade) return registerHandoff(pi, getRuntime, upgrade);
+
+  if (!fixedTeam) pi.registerTool({
     name: "consult_model",
     label: "Consult Model",
     description: desc(
@@ -124,7 +131,7 @@ export function registerAgentTools(
     },
   });
 
-  pi.registerTool({
+  if (!fixedTeam) pi.registerTool({
     name: "spawn_agent",
     label: "Spawn Agent",
     description: desc(
@@ -258,7 +265,7 @@ export function registerAgentTools(
       },
     });
 
-    pi.registerTool({
+    if (peerMidRunEnabled) pi.registerTool({
       name: "send_message",
       label: "Send Message",
       description: "Send a bounded peer message to an authorized task peer.",
@@ -330,6 +337,7 @@ export function registerAgentTools(
     }
   }
 
+  if (fixedTeam) return;
   pi.registerTool({
     name: "set_next_effort",
     label: "Set Next Effort",
@@ -351,10 +359,16 @@ export function registerAgentTools(
     },
   });
 
+  registerHandoff(pi, getRuntime);
+}
+
+function registerHandoff(pi: ExtensionAPI, getRuntime: (ctx: ExtensionContext) => ComputeRuntime, upgrade?: StudyUpgrade): void {
   pi.registerTool({
     name: "handoff",
     label: "Handoff",
-    description: "Transfer task control to targetResourceId with a checkpoint.",
+    description: upgrade
+      ? `Transfer task control once to ${upgrade.target} (${upgrade.effort}, on_failure) with a checkpoint.`
+      : "Transfer task control to targetResourceId with a checkpoint.",
     promptSnippet: "Transfer task control with checkpoint",
     parameters: Type.Object({
       targetResourceId: Type.String(),
@@ -397,6 +411,7 @@ export function registerAgentTools(
           ...(params.unresolvedIssues === undefined ? {} : { unresolvedIssues: params.unresolvedIssues }),
           ...(params.artifactRefs === undefined ? {} : { artifactRefs: params.artifactRefs }),
           ...(params.contextPackId === undefined ? {} : { contextPackId: params.contextPackId }),
+          ...(upgrade ? { returnPolicy: "on_failure", targetEffort: upgrade.effort } as const : {}),
           ...(params.returnPolicy === undefined ? {} : { returnPolicy: params.returnPolicy }),
           ...(params.returnToResourceId === undefined ? {} : { returnToResourceId: params.returnToResourceId }),
           ...(params.targetEffort === undefined ? {} : { targetEffort: params.targetEffort }),

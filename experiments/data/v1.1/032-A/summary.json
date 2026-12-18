@@ -1,0 +1,1093 @@
+{
+  "online_runs": 0,
+  "verification": "K1",
+  "provider_payload_archived": false,
+  "baseline_clock_reconstructible": null,
+  "r3": [
+    {
+      "task": "u01-cronexpr-v1",
+      "requests": [
+        {
+          "index": 1,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 2,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 3,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 4,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 5,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 0
+        }
+      ],
+      "first_target_request": null,
+      "handoff_commits": 0,
+      "configured_deadline_ms": 300000,
+      "configured_request_cap": null,
+      "watchdog_exit_124": false,
+      "wall_ms": 72599.2,
+      "final_diff_nonempty": true,
+      "on_time_pass": true,
+      "artifact_pass": true,
+      "restorable_early_snapshot": false
+    },
+    {
+      "task": "u03-datalog-strat-v1",
+      "requests": [
+        {
+          "index": 1,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 2
+        },
+        {
+          "index": 2,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 3,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": true,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 0
+        }
+      ],
+      "first_target_request": null,
+      "handoff_commits": 0,
+      "configured_deadline_ms": 300000,
+      "configured_request_cap": null,
+      "watchdog_exit_124": true,
+      "wall_ms": 300270.9,
+      "final_diff_nonempty": false,
+      "on_time_pass": false,
+      "artifact_pass": false,
+      "restorable_early_snapshot": false
+    },
+    {
+      "task": "u02-bpluswal-v1",
+      "requests": [
+        {
+          "index": 1,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 2,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 3,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 4,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 5,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": false,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 1
+        },
+        {
+          "index": 6,
+          "model": "flash",
+          "control_version": 1,
+          "payload_effort": "low",
+          "cancelled": true,
+          "host_tools_sha256": "590644f398466717b25d6074ccad95075e780b7f751ed341a21f9946f312806f",
+          "host_handoff": true,
+          "host_get_resources": true,
+          "provider_tools_sha256": null,
+          "astra_authorized": true,
+          "astra_resolvable": null,
+          "available_budget": null,
+          "clock_sent_ms": null,
+          "sampled_at": null,
+          "get_resources": 0,
+          "list_models": 0,
+          "handoff_attempt": 0,
+          "rejection": null,
+          "bash": 0
+        }
+      ],
+      "first_target_request": null,
+      "handoff_commits": 0,
+      "configured_deadline_ms": 300000,
+      "configured_request_cap": null,
+      "watchdog_exit_124": true,
+      "wall_ms": 300054.8,
+      "final_diff_nonempty": true,
+      "on_time_pass": false,
+      "artifact_pass": false,
+      "restorable_early_snapshot": false
+    }
+  ],
+  "memory_027": [
+    {
+      "order": 1,
+      "by_root_model": {
+        "astra": {
+          "turns": 12,
+          "memory_search": 5,
+          "memory_read": 6
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 15880,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 2,
+      "by_root_model": {
+        "astra": {
+          "turns": 9,
+          "memory_search": 5,
+          "memory_read": 1,
+          "spawn_agent": 1,
+          "handoff": 1
+        },
+        "flash": {
+          "turns": 7,
+          "memory_read": 3,
+          "memory_search": 1
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 23902,
+      "metered_astra_io": 20649,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 3,
+      "by_root_model": {
+        "astra": {
+          "turns": 6,
+          "memory_search": 1,
+          "memory_read": 1
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 9480,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 4,
+      "by_root_model": {
+        "astra": {
+          "turns": 28,
+          "memory_search": 72,
+          "memory_read": 3,
+          "handoff": 1,
+          "spawn_agent": 1,
+          "wait_agents": 1
+        },
+        "flash": {
+          "turns": 8,
+          "memory_read": 2,
+          "memory_search": 6,
+          "handoff": 1
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 28841,
+      "metered_astra_io": 48461,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 5,
+      "by_root_model": {
+        "astra": {
+          "turns": 8,
+          "memory_search": 2,
+          "memory_read": 1
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 12733,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 6,
+      "by_root_model": {
+        "astra": {
+          "turns": 10,
+          "memory_search": 13,
+          "memory_read": 3,
+          "spawn_agent": 1,
+          "wait_agents": 1,
+          "handoff": 1
+        },
+        "flash": {
+          "turns": 22,
+          "memory_read": 3,
+          "memory_search": 111
+        }
+      },
+      "timeout": true,
+      "metered_flash_io": 101115,
+      "metered_astra_io": 27146,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 7,
+      "by_root_model": {
+        "astra": {
+          "turns": 7,
+          "memory_search": 2,
+          "memory_read": 1
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 14712,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 8,
+      "by_root_model": {
+        "astra": {
+          "turns": 6,
+          "memory_search": 1,
+          "memory_read": 1
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 9679,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 9,
+      "by_root_model": {
+        "astra": {
+          "turns": 9,
+          "memory_search": 2,
+          "memory_read": 2
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 13561,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 10,
+      "by_root_model": {
+        "astra": {
+          "turns": 7,
+          "memory_search": 3,
+          "memory_read": 1
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 12925,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 11,
+      "by_root_model": {
+        "astra": {
+          "turns": 7,
+          "memory_search": 1,
+          "memory_read": 1
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 12796,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 12,
+      "by_root_model": {
+        "astra": {
+          "turns": 10,
+          "memory_search": 5,
+          "memory_read": 4
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 16270,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 13,
+      "by_root_model": {
+        "astra": {
+          "turns": 18,
+          "memory_search": 58,
+          "memory_read": 3
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 27777,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 14,
+      "by_root_model": {
+        "astra": {
+          "turns": 6,
+          "memory_search": 1,
+          "memory_read": 2
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 11724,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 15,
+      "by_root_model": {
+        "astra": {
+          "turns": 6,
+          "memory_search": 1,
+          "memory_read": 2
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 10767,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 16,
+      "by_root_model": {
+        "astra": {
+          "turns": 6,
+          "memory_search": 1,
+          "memory_read": 2
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 8620,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 17,
+      "by_root_model": {
+        "astra": {
+          "turns": 8,
+          "memory_search": 3,
+          "memory_read": 2,
+          "handoff": 1
+        },
+        "flash": {
+          "turns": 21,
+          "memory_read": 8,
+          "memory_search": 163,
+          "memory_aggregate": 1
+        }
+      },
+      "timeout": true,
+      "metered_flash_io": 71489,
+      "metered_astra_io": 11079,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 18,
+      "by_root_model": {
+        "astra": {
+          "turns": 6,
+          "memory_search": 1,
+          "memory_read": 2
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 8582,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 19,
+      "by_root_model": {
+        "astra": {
+          "turns": 29,
+          "memory_search": 73,
+          "memory_read": 3
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 34231,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 20,
+      "by_root_model": {
+        "astra": {
+          "turns": 6,
+          "memory_search": 1,
+          "memory_read": 2
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 9303,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 21,
+      "by_root_model": {
+        "astra": {
+          "turns": 25,
+          "memory_search": 91,
+          "memory_read": 2
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 45532,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 22,
+      "by_root_model": {
+        "astra": {
+          "turns": 6,
+          "memory_search": 2,
+          "memory_read": 2
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 12759,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 23,
+      "by_root_model": {
+        "astra": {
+          "turns": 20,
+          "memory_search": 86,
+          "memory_read": 3
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 34086,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    },
+    {
+      "order": 24,
+      "by_root_model": {
+        "astra": {
+          "turns": 29,
+          "memory_search": 144,
+          "memory_read": 4
+        }
+      },
+      "timeout": false,
+      "metered_flash_io": 0,
+      "metered_astra_io": 50421,
+      "missing_usage_count": 0,
+      "unfinished": false,
+      "valid_clarification": null,
+      "unsupported_guess": null
+    }
+  ],
+  "plan": {
+    "validation": {
+      "schema": "adaptive-pi-study-draft-3",
+      "execute": false,
+      "batch_max": {
+        "032-A": 0,
+        "032-B": 6,
+        "032-C": 6,
+        "032-W": 64,
+        "033": 24,
+        "034": 48,
+        "035": 80
+      },
+      "main_matrix_max": 216,
+      "pilot": 16
+    },
+    "models": {
+      "flash_low": {
+        "resource": "USTC/deepseek-flash",
+        "effort": "low"
+      },
+      "flash_high": {
+        "resource": "USTC/deepseek-flash",
+        "effort": "high"
+      },
+      "kimi": {
+        "resource": "Proxy/Kimi-K3.1-Pro",
+        "effort": "low"
+      }
+    },
+    "provider_quotas": {
+      "USTC": "unlimited",
+      "Proxy/Kimi-K3.1-Pro": "unlimited"
+    },
+    "blockers": {
+      "032-A": [],
+      "032-B": [
+        "execute",
+        "runtime_commit",
+        "runner_commit",
+        "fixture_manifest_with_hashes",
+        "prompt_and_tool_schema_hashes",
+        "service_concurrency_ceiling",
+        "flash_team_request_cap",
+        "flash_team_io_cap",
+        "incident_clearance",
+        "budget_atomicity",
+        "control_identity",
+        "defaults_unchanged",
+        "evidence_validity",
+        "first_root_upgrade_without_pending_return",
+        "hidden_isolation",
+        "kimi_effort_verified",
+        "search_diagnostics",
+        "single_writer",
+        "snapshot_restore"
+      ],
+      "032-C": [
+        "execute",
+        "runtime_commit",
+        "runner_commit",
+        "fixture_manifest_with_hashes",
+        "prompt_and_tool_schema_hashes",
+        "service_concurrency_ceiling",
+        "flash_team_request_cap",
+        "flash_team_io_cap",
+        "incident_clearance",
+        "baseline_clock_reconstructible",
+        "budget_atomicity",
+        "clock_not_already_equivalent",
+        "control_identity",
+        "defaults_unchanged",
+        "evidence_validity",
+        "first_root_upgrade_without_pending_return",
+        "hidden_isolation",
+        "kimi_effort_verified",
+        "observed_hard_rescue_032B",
+        "search_diagnostics",
+        "single_writer",
+        "snapshot_restore"
+      ],
+      "032-W": [
+        "execute",
+        "runtime_commit",
+        "runner_commit",
+        "fixture_manifest_with_hashes",
+        "prompt_and_tool_schema_hashes",
+        "window_a_local_range",
+        "window_b_local_range",
+        "timezone",
+        "service_concurrency_ceiling",
+        "flash_team_request_cap",
+        "flash_team_io_cap",
+        "incident_clearance",
+        "budget_atomicity",
+        "control_identity",
+        "defaults_unchanged",
+        "evidence_validity",
+        "hidden_isolation",
+        "replay",
+        "search_diagnostics",
+        "side_channel_block",
+        "two_way_capacity",
+        "two_way_delivery"
+      ],
+      "033": [
+        "execute",
+        "runtime_commit",
+        "runner_commit",
+        "fixture_manifest_with_hashes",
+        "prompt_and_tool_schema_hashes",
+        "window_a_local_range",
+        "window_b_local_range",
+        "timezone",
+        "service_concurrency_ceiling",
+        "flash_team_request_cap",
+        "flash_team_io_cap",
+        "incident_clearance",
+        "selection_032W.frozen_F2",
+        "control_identity",
+        "defaults_unchanged",
+        "evidence_validity",
+        "four_way_capacity",
+        "frozen_F2",
+        "hidden_isolation",
+        "search_diagnostics",
+        "sibling_acl"
+      ],
+      "034": [
+        "execute",
+        "runtime_commit",
+        "runner_commit",
+        "fixture_manifest_with_hashes",
+        "prompt_and_tool_schema_hashes",
+        "window_a_local_range",
+        "window_b_local_range",
+        "timezone",
+        "service_concurrency_ceiling",
+        "flash_team_request_cap",
+        "flash_team_io_cap",
+        "incident_clearance",
+        "selection_032W.frozen_F2",
+        "control_identity",
+        "defaults_unchanged",
+        "dynamic_spawn_guard",
+        "evidence_validity",
+        "frozen_F2",
+        "hidden_isolation",
+        "search_diagnostics"
+      ],
+      "035": [
+        "execute",
+        "runtime_commit",
+        "runner_commit",
+        "fixture_manifest_with_hashes",
+        "prompt_and_tool_schema_hashes",
+        "window_a_local_range",
+        "window_b_local_range",
+        "timezone",
+        "service_concurrency_ceiling",
+        "flash_team_request_cap",
+        "flash_team_io_cap",
+        "incident_clearance",
+        "selected_route",
+        "control_identity",
+        "defaults_unchanged",
+        "evidence_validity",
+        "hidden_isolation",
+        "independent_upgrade_slots",
+        "kimi_effort_verified",
+        "one_route_preregistered",
+        "search_diagnostics"
+      ]
+    },
+    "pilot_preview": [
+      {
+        "cell_index": 1,
+        "batch": "032-W",
+        "task": "B1",
+        "window": "A",
+        "block_position": 0,
+        "arm": "W0"
+      },
+      {
+        "cell_index": 2,
+        "batch": "032-W",
+        "task": "B1",
+        "window": "A",
+        "block_position": 1,
+        "arm": "W2"
+      },
+      {
+        "cell_index": 3,
+        "batch": "032-W",
+        "task": "B1",
+        "window": "A",
+        "block_position": 2,
+        "arm": "W1"
+      },
+      {
+        "cell_index": 4,
+        "batch": "032-W",
+        "task": "B1",
+        "window": "A",
+        "block_position": 3,
+        "arm": "W3"
+      },
+      {
+        "cell_index": 5,
+        "batch": "032-W",
+        "task": "E1",
+        "window": "A",
+        "block_position": 0,
+        "arm": "W2"
+      },
+      {
+        "cell_index": 6,
+        "batch": "032-W",
+        "task": "E1",
+        "window": "A",
+        "block_position": 1,
+        "arm": "W1"
+      },
+      {
+        "cell_index": 7,
+        "batch": "032-W",
+        "task": "E1",
+        "window": "A",
+        "block_position": 2,
+        "arm": "W3"
+      },
+      {
+        "cell_index": 8,
+        "batch": "032-W",
+        "task": "E1",
+        "window": "A",
+        "block_position": 3,
+        "arm": "W0"
+      },
+      {
+        "cell_index": 9,
+        "batch": "032-W",
+        "task": "V1",
+        "window": "A",
+        "block_position": 0,
+        "arm": "W1"
+      },
+      {
+        "cell_index": 10,
+        "batch": "032-W",
+        "task": "V1",
+        "window": "A",
+        "block_position": 1,
+        "arm": "W3"
+      },
+      {
+        "cell_index": 11,
+        "batch": "032-W",
+        "task": "V1",
+        "window": "A",
+        "block_position": 2,
+        "arm": "W0"
+      },
+      {
+        "cell_index": 12,
+        "batch": "032-W",
+        "task": "V1",
+        "window": "A",
+        "block_position": 3,
+        "arm": "W2"
+      },
+      {
+        "cell_index": 13,
+        "batch": "032-W",
+        "task": "D1",
+        "window": "A",
+        "block_position": 0,
+        "arm": "W3"
+      },
+      {
+        "cell_index": 14,
+        "batch": "032-W",
+        "task": "D1",
+        "window": "A",
+        "block_position": 1,
+        "arm": "W0"
+      },
+      {
+        "cell_index": 15,
+        "batch": "032-W",
+        "task": "D1",
+        "window": "A",
+        "block_position": 2,
+        "arm": "W2"
+      },
+      {
+        "cell_index": 16,
+        "batch": "032-W",
+        "task": "D1",
+        "window": "A",
+        "block_position": 3,
+        "arm": "W1"
+      }
+    ]
+  }
+}

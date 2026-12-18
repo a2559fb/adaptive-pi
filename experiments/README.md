@@ -20,7 +20,7 @@ cd experiments && sha256sum -c SHA256SUMS
 
 - [`manifests/`](./manifests/)
   - `adaptive-pi-v1.0-pilot.yaml` — v1.0 pilot study manifest (Rounds `022–028`).
-  - `adaptive-pi-v1.1-hydra-pilot.yaml` — v1.1 study manifest (`schema: adaptive-pi-study-draft-2`, Batches `030–035`, `execute: false`; parallel collaboration & escalation design draws reference from Hydra's design and data).
+  - [`adaptive-pi-v1.1-pilot-r2.yaml`](./manifests/adaptive-pi-v1.1-pilot-r2.yaml) — current draft-3, K1, `032-A/B/C/W` → `033–035`, **execute: false**. The unsuffixed draft-2 is historical only. New studies use `USTC/deepseek-flash` and `Proxy/Kimi-K3.1-Pro@low` without provider spending caps. Astra is paused; historical results remain attributed to the original models.
   - `pilot_readiness.json` — sanitized preflight & static tool-schema overhead readiness snapshot.
 - [`reports/`](./reports/)
   - [`v0.9-summary-report.md`](./reports/v0.9-summary-report.md) — Rounds `001–021` summary across compute routing, memory ablation, goal sensitivity, causal history, and long-term adaptation.
@@ -28,7 +28,8 @@ cd experiments && sha256sum -c SHA256SUMS
   - [`v1.0-pilot-report.md`](./reports/v1.0-pilot-report.md) — Review-reconciled v1.0 live pilot report (Batches `023–028`, 93 live runs, hidden-evaluator isolated).
   - [`v1.0-independent-review.md`](./reports/v1.0-independent-review.md) — Independent v1.0 review (Rounds `022–028`, runtime `bbe919e`, with offline reproducers).
   - [`v1.0.1-review-followup.md`](./reports/v1.0.1-review-followup.md) — Post-review fixes (`2acfa2d`) and follow-up live experiments (`030-flash-k2`, `030-handoff-takeover`, `031-unseen-escalation`, 29 live runs).
-  - [`v1.1-supplement.md`](./reports/v1.1-supplement.md) — v1.1 experimental supplement (Batches `030–035`; references Hydra's multi-agent width/depth design and empirical findings).
+  - [v1.1 R2](./reports/adaptive-pi-v1.1-supplement-r2.md) supersedes the [historical supplement](./reports/v1.1-supplement.md).
+  - [032-A offline report](./reports/032-A.md) and [sanitized audit + pilot preview](./data/v1.1/032-A/summary.json). No online R2 runs.
 - [`data/v0.9/`](./data/v0.9/)
   - Summary CSV tables from Rounds `003–017a` plus `022-reconciliation/` (`reconciliation.json`, `independent_verification.json`, `round021_handoff_table.csv`).
 - [`data/v1.0-pilot/`](./data/v1.0-pilot/)

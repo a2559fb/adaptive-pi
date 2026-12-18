@@ -11,6 +11,8 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import type { Model } from "@earendil-works/pi-ai";
 import { Type } from "typebox";
+import { rmSync } from "node:fs";
+import { PeerSnapshot, peerPathAllowed } from "../runtime/peer-snapshot.ts";
 import type { ArtifactStore } from "../context/context-pack.ts";
 import {
   BudgetExceededError,
@@ -30,7 +32,7 @@ import type {
   SpawnOutput,
   SpawnValidationInput,
 } from "../runtime/executor.ts";
-import { formatPeerMessagesForModel } from "../runtime/peer-mailbox.ts";
+import { formatPeerMessagesForModel, type PeerMailboxCoordinator } from "../runtime/peer-mailbox.ts";
 import { createIsolatedWorktree, getGitRepoInfo, type IsolatedWorktree } from "../runtime/worktree.ts";
 import { mergeUsage, nonCachedTokens, normalizeUsage, type UsageRecord } from "../telemetry/usage.ts";
 
@@ -84,6 +86,38 @@ export function modelsToResources(models: readonly Model<any>[]): ComputeResourc
   });
 }
 
+export function registerPeerActivities(
+  pi: ExtensionAPI, peerId: string,
+  scope: (ctx: ExtensionContext) => { mailbox: PeerMailboxCoordinator; taskId: string },
+): void {
+  const tools = new Map<string, () => void>();
+  let request: (() => void) | undefined;
+  pi.on("before_provider_headers", (_, ctx) => {
+    request?.();
+    const { mailbox, taskId } = scope(ctx);
+    request = mailbox.startActivity(taskId, peerId, "request");
+  });
+  pi.on("message_end", event => {
+    if (event.message.role !== "assistant") return;
+    request?.();
+    request = undefined;
+  });
+  pi.on("tool_call", (event, ctx) => {
+    if (event.toolName === "wait_messages" || event.toolName === "wait_agents") return;
+    const { mailbox, taskId } = scope(ctx);
+    tools.set(event.toolCallId, mailbox.startActivity(taskId, peerId, "tool"));
+  });
+  pi.on("tool_result", event => {
+    tools.get(event.toolCallId)?.();
+    tools.delete(event.toolCallId);
+  });
+  pi.on("agent_settled", () => {
+    request?.();
+    request = undefined;
+    tools.clear();
+  });
+}
+
 export class PiExecutor implements ComputeExecutor {
   readonly #registry: ModelRegistry;
   readonly #models = new Map<string, Model<any>>();
@@ -91,6 +125,7 @@ export class PiExecutor implements ComputeExecutor {
   readonly #agentDir: string;
   readonly #artifacts?: ArtifactStore;
   readonly #modelRuntime?: unknown;
+  readonly #peerSnapshot?: PeerSnapshot;
 
   constructor(options: {
     modelRegistry: ModelRegistry;
@@ -99,7 +134,9 @@ export class PiExecutor implements ComputeExecutor {
     agentDir?: string;
     artifacts?: ArtifactStore;
     modelRuntime?: unknown;
+    peerSnapshot?: PeerSnapshot;
   }) {
+    this.#peerSnapshot = options.peerSnapshot;
     this.#registry = options.modelRegistry;
     this.#cwd = options.cwd;
     this.#agentDir = options.agentDir ?? getAgentDir();
@@ -185,6 +222,14 @@ export class PiExecutor implements ComputeExecutor {
 
     let worktree: IsolatedWorktree | undefined;
     let effectiveCwd = this.#cwd;
+    let snapshotDir: string | undefined;
+    if (peerCtx?.disableSideChannels) {
+      if (!this.#peerSnapshot || input.workspace !== "readonly" || input.resolvedContextText || input.context) {
+        throw new PermissionError("Restricted peers require a frozen public snapshot and no additional context");
+      }
+      snapshotDir = this.#peerSnapshot.materialize();
+      effectiveCwd = snapshotDir;
+    }
     if (input.workspace === "isolated") {
       worktree = createIsolatedWorktree(this.#cwd, input.agentId);
       effectiveCwd = worktree.worktreePath;
@@ -245,11 +290,20 @@ export class PiExecutor implements ComputeExecutor {
         agentDir: this.#agentDir,
         settingsManager: SettingsManager.inMemory(),
         noExtensions: true,
+        noContextFiles: !!peerCtx?.disableSideChannels,
         noSkills: true,
         noPromptTemplates: true,
         noThemes: true,
         extensionFactories: [
           (pi: ExtensionAPI) => {
+            if (peerCtx?.disableSideChannels) {
+              registerPeerActivities(pi, peerCtx.peerId, () => peerCtx);
+              pi.on("tool_call", (event) => {
+                if (input.signal.aborted || !peerPathAllowed("path" in event.input ? event.input.path : undefined)) {
+                  return { block: true, reason: "Only relative paths inside the public snapshot are allowed" };
+                }
+              });
+            }
             // This hook runs after request headers are assembled but before the provider call.
             // Tool-loop requests are pre-reserved at message_end; this also catches retries.
             pi.on("before_provider_headers", async () => {
@@ -490,13 +544,14 @@ export class PiExecutor implements ComputeExecutor {
       }
     } finally {
       worktree?.cleanup();
+      if (snapshotDir) rmSync(snapshotDir, { recursive: true, force: true });
     }
   }
 }
 
 export function runtimeExecutorFromContext(
   ctx: ExtensionContext,
-  options?: { allowedResources?: readonly string[]; artifacts?: ArtifactStore },
+  options?: { allowedResources?: readonly string[]; artifacts?: ArtifactStore; peerSnapshot?: PeerSnapshot },
 ): {
   executor: PiExecutor;
   models: Model<any>[];
@@ -520,6 +575,7 @@ export function runtimeExecutorFromContext(
       modelRegistry: ctx.modelRegistry,
       models: filteredModels,
       cwd: ctx.cwd,
+      peerSnapshot: options?.peerSnapshot,
       ...(options?.artifacts === undefined ? {} : { artifacts: options.artifacts }),
     }),
     models: filteredModels,

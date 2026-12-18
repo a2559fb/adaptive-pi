@@ -1,4 +1,6 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { PeerSnapshot } from "../src/runtime/peer-snapshot.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -82,7 +84,7 @@ function makeUsage(input = 100, output = 20): AssistantMessage["usage"] {
   };
 }
 
-describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline release gate", () => {
+describe("Batch 032-A — Adaptive Pi v1.1 peer mailbox & concurrency offline release gate", () => {
   it("1. base_regression: defaults keep all v1.1 peer/handoff switches OFF and register zero new tools", async () => {
     const cfg = loadFeatureConfiguration({});
     assert.equal(cfg.compute.peerCommunication, "off");
@@ -213,6 +215,13 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
             stopReason: "toolUse",
             timestamp: now,
           };
+        } else if (childTurn === 4 || childTurn === 5) {
+          msg = {
+            role: "assistant", api: model.api, provider: model.provider, model: model.id,
+            content: [{ type: "toolCall", id: `tc-${childTurn}`, name: "read",
+              arguments: { path: childTurn === 4 ? "public.txt" : join(dir, "private.txt") } }],
+            usage: makeUsage(), stopReason: "toolUse", timestamp: now,
+          };
         } else {
           msg = {
             role: "assistant",
@@ -257,7 +266,12 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
     });
     const available = await modelRuntime.getAvailable();
     const registeredFlash = available.find((m) => m.id === "deepseek-flash") ?? flashModel;
+    writeFileSync(join(dir, "public.txt"), "INITIAL_VERSION");
+    const peerSnapshot = new PeerSnapshot(dir, { "public.txt": createHash("sha256").update("INITIAL_VERSION").digest("hex") });
+    writeFileSync(join(dir, "public.txt"), "LATER_VERSION");
+    writeFileSync(join(dir, "private.txt"), "PRIVATE_CONTENT");
     const executor = new PiExecutor({
+      peerSnapshot,
       modelRegistry: modelRuntime as any,
       models: [registeredFlash],
       cwd: dir,
@@ -281,7 +295,9 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
       },
     });
 
-    assert.equal(childTurn, 4);
+    assert.equal(childTurn, 6);
+    assert.match(JSON.stringify(observedPayloads[5]), /INITIAL_VERSION/);
+    assert.doesNotMatch(JSON.stringify(observedPayloads), /LATER_VERSION|PRIVATE_CONTENT/);
     assert.match(spawnOut.summary, /Verified empty batch branch/);
     // Verify outbound provider payload on Turn 4 contains root's reply inside toolResult labeled as peer data,
     // and NEVER as an extra user message!
@@ -313,7 +329,7 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
       ["root", "root", "USTC/deepseek-flash", "USTC"],
       ["p1", "peer", "USTC/deepseek-flash", "USTC"],
       ["p2", "peer", "USTC/deepseek-flash", "USTC"],
-      ["p3", "peer", "openai-codex/gpt-6.3-astra", "openai-codex"],
+      ["p3", "peer", "Proxy/Kimi-K3.1-Pro", "Proxy"],
     ] as const) {
       star.registerMember({ taskId: "t1", peerId, role, resourceId: res, provider: prov, controlVersion: 1 });
     }
@@ -354,7 +370,7 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
       ["root", "root", "USTC/deepseek-flash", "USTC"],
       ["p1", "peer", "USTC/deepseek-flash", "USTC"],
       ["p2", "peer", "USTC/deepseek-flash", "USTC"],
-      ["p3", "peer", "openai-codex/gpt-6.3-astra", "openai-codex"],
+      ["p3", "peer", "Proxy/Kimi-K3.1-Pro", "Proxy"],
     ] as const) {
       mesh.registerMember({ taskId: "t1", peerId, role, resourceId: res, provider: prov, controlVersion: 1 });
     }
@@ -459,6 +475,7 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
         spawnedAgentId = input.agentId;
         input.onMessageChannel?.({ send() {} });
         input.onPartialSummary?.("SECRET LIVE PARTIAL SUMMARY");
+        input.onPartialArtifacts?.(["private"], ["unpublished"]);
         mailbox.writePrivateArtifact({
           taskId: "t-sc",
           ownerPeerId: input.agentId,
@@ -486,6 +503,7 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
       disableSideChannels: true,
     });
 
+    runtime.control.initializeController("t-sc", "USTC/flash");
     const spawned = runtime.spawn({ resourceId: "USTC/flash", objective: "explore", taskId: "t-sc" });
     await new Promise((r) => setTimeout(r, 15));
 
@@ -504,6 +522,7 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
 
     // Live partial summary did NOT leak while running
     assert.equal(runtime.inspect(spawned.agentId).summary, undefined);
+    assert.equal(runtime.inspect(spawned.agentId).artifacts, undefined);
 
     // Private artifact CANNOT be read by root before terminal publication
     assert.throws(() => mailbox.readArtifact("t-sc", "root", "artifact:private-draft"), PermissionError);
@@ -628,7 +647,7 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
 
     const childIds: string[] = [];
     const runtime = new ComputeRuntime({
-      registry: new ResourceRegistry([makeResource("USTC/flash"), makeResource("openai-codex/astra")]),
+      registry: new ResourceRegistry([makeResource("USTC/flash"), makeResource("Proxy/Kimi-K3.1-Pro")]),
       executor: {
         async consult() {
           throw new Error("unused");
@@ -670,7 +689,7 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
     let childrenRunningDuringHandoffHook = -1;
     const handoffRes = await runtime.handoff({
       taskId: "t-upgrade",
-      targetResourceId: "openai-codex/astra",
+      targetResourceId: "Proxy/Kimi-K3.1-Pro",
       objective: "Take over hard task",
       expectedControlVersion: 1,
       returnPolicy: "on_failure",
@@ -718,6 +737,101 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
         }),
       ControlConflictError,
     );
+  });
+
+  it("rechecks reference ACLs at delivery, blocks late writes and ignores guessed cursors", () => {
+    let permitted = true;
+    const box = new PeerMailboxCoordinator({ communicationMode: "bidirectional", validateRef: () => permitted });
+    for (const role of ["root", "peer"] as const) {
+      box.registerMember({ taskId: "t", peerId: role, role, resourceId: "p/m", provider: "p" });
+    }
+    const msg = { taskId: "t", fromPeerId: "peer", toPeerId: "root", text: "hello" };
+    box.sendMessage({ ...msg, refs: ["r"] });
+    permitted = false;
+    assert.equal(box.drainUnreadForModel("t", "root").messages.length, 0);
+    box.sendMessage(msg);
+    assert.equal(box.drainUnreadForModel("t", "root", 999).messages.length, 1);
+    const draft = { taskId: "t", ownerPeerId: "peer", refId: "draft", content: "draft" };
+    box.writePrivateArtifact(draft);
+    assert.throws(() => box.sendMessage({ ...msg, refs: ["draft"] }), PermissionError);
+    box.updateMemberStatus("t", "peer", "completed");
+    assert.throws(() => box.writePrivateArtifact({ ...draft, refId: "late" }), PermissionError);
+  });
+
+  it("032-A: revoked or unaffordable first upgrade never acquires control", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-acl-"));
+    tempDirs.push(dir);
+    const envelope = new TaskEnvelopeTracker({ taskId: "q", startedAt: 0, deadlineAt: 300000,
+      limits: { resourceLimits: { "Proxy/Kimi-K3.1-Pro": { maxNonCachedTokens: 1 } } } }, () => 70000);
+    let allowed = false;
+    let switches = 0;
+    const runtime = new ComputeRuntime({
+      registry: new ResourceRegistry([makeResource("p/flash"), makeResource("Proxy/Kimi-K3.1-Pro")]),
+      executor: { async consult() { throw new Error(); }, async spawn() { throw new Error(); } },
+      trace: new JsonlTraceRecorder(join(dir, "events")), envelope, prohibitFurtherVoluntaryTransfers: true,
+      isReturnResourceAuthorized: () => allowed, onHandoff: async () => { switches++; },
+    });
+    runtime.control.initializeController("q", "p/flash");
+    const transfer = () => runtime.handoff({ taskId: "q", targetResourceId: "Proxy/Kimi-K3.1-Pro", objective: "continue",
+      expectedControlVersion: 1, returnPolicy: "on_failure" });
+    await assert.rejects(transfer(), PermissionError);
+    allowed = true;
+    await assert.rejects(transfer(), BudgetExceededError);
+    assert.equal(switches, 0);
+    assert.equal(runtime.getControlState("q").activeControllerId, "p/flash");
+    assert.equal(runtime.getControlState("q").pendingReturn, undefined);
+    assert.equal(runtime.getControlState("q").controlVersion, 1);
+    assert.equal(envelope.remainingMs(), 230000);
+  });
+
+  it("032-A: a peer launch is not an extra dispatch and shares root headroom", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-dispatch-"));
+    tempDirs.push(dir);
+    const resource = makeResource("p/flash");
+    const box = new PeerMailboxCoordinator({ communicationMode: "terminal_only" });
+    box.registerMember({ taskId: "q", peerId: "root", role: "root", resourceId: resource.id, provider: "p" });
+    const envelope = new TaskEnvelopeTracker({ taskId: "q", startedAt: 0,
+      limits: { maxRequests: 3, maxConcurrency: 2, resourceLimits: { [resource.id]: { maxNonCachedTokens: 280000 } } } });
+    const root = envelope.reserveModelRequest(resource, "root");
+    const runtime = new ComputeRuntime({ registry: new ResourceRegistry([resource]),
+      trace: new JsonlTraceRecorder(join(dir, "events")), envelope, peerMailbox: box, disableSideChannels: true,
+      executor: { async consult() { throw new Error(); }, async spawn(input) {
+        for (let i = 0; i < 2; ++i) {
+          input.claimRequest();
+          assert.throws(() => envelope.reserveModelRequest(resource, "child"), BudgetExceededError);
+          input.onUsage?.({ inputTokens: 10, outputTokens: 3, totalTokens: 13 });
+        }
+        return { summary: "ok", sessionId: "s", usage: { totalTokens: 26 }, artifacts: [], evidence: [], unresolvedIssues: [] };
+      } },
+    });
+    runtime.control.initializeController("q", resource.id);
+    runtime.spawn({ taskId: "q", resourceId: resource.id, objective: "inspect" });
+    assert.equal((await runtime.wait())[0]?.status, "completed");
+    envelope.settleReservation(root, { inputTokens: 10, outputTokens: 3, totalTokens: 13 });
+    assert.equal(envelope.snapshot().nonCachedTokens, 39);
+    assert.equal(envelope.snapshot().requests, 3);
+    assert.equal(envelope.snapshot().agentsSpawned, 1);
+    assert.equal(envelope.snapshot().reservedRequests, 0);
+  });
+
+  it("032-B diagnostics copy only a quiescent prefix, including costs and remaining time", () => {
+    let now = 60_000;
+    const parent = new TaskEnvelopeTracker({ taskId: "x", startedAt: 0, deadlineAt: 300_000,
+      limits: { maxRequests: 2, maxNonCachedTokens: 40 } }, () => now);
+    const first = parent.reserveRequest("flash", "root");
+    assert.throws(() => parent.diagnosticFork());
+    parent.settleReservation(first, { inputTokens: 10, outputTokens: 3, totalTokens: 13, costUsd: 0.01 });
+    const fork = parent.diagnosticFork();
+    const flash = fork(() => now);
+    flash.recordRequest("flash", "root");
+    now += 300_000;
+    const kimi = fork(() => now);
+    assert.equal(kimi.remainingMs(), 240_000);
+    assert.equal(kimi.snapshot().byResource.flash?.nonCachedTokens, 13);
+    assert.equal(kimi.snapshot().requests, 1);
+    assert.equal(kimi.snapshot().costUsd, 0.01);
+    assert.equal(flash.remainingMs(), 0);
+    assert.throws(() => fork());
   });
 
   it("8. replay: deterministic timeline replayer reconstructs versions, members, activeOverlapMs, messages, waits, and costs", () => {
@@ -827,7 +941,7 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
         spanId: "s9",
         taskId: "t-rep",
         agentId: "root",
-        resourceId: "openai-codex/astra",
+        resourceId: "Proxy/Kimi-K3.1-Pro",
         type: "root_inference",
         startedAt: 2600,
         endedAt: 3100,
@@ -845,10 +959,15 @@ describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline rele
     assert.equal(replayed.enqueuedMessages, 1);
     assert.equal(replayed.deliveredMessages, 1);
     assert.equal(replayed.activeOverlapMs, 600);
+    // A measured peer request replaces the aggregate child span; idle time is not work.
+    const measured = replayTeamTimeline([...events, { ...events[3]!, type: "peer_activity", spanId: "activity",
+      startedAt: 1600, endedAt: 1600, metadata: { event: "request", activityStartedAt: 1500 } }]);
+    assert.equal(measured.activeOverlapMs, 100);
+    assert.equal(measured.tokensByResource["USTC/flash"], 850);
     assert.equal(replayed.totalWaitMs, 500);
     assert.equal(replayed.tokensByResource["USTC/flash"], 850);
-    assert.equal(replayed.tokensByResource["openai-codex/astra"], 1200);
+    assert.equal(replayed.tokensByResource["Proxy/Kimi-K3.1-Pro"], 1200);
     assert.equal(replayed.costByResourceUsd["USTC/flash"], 0.015);
-    assert.equal(replayed.costByResourceUsd["openai-codex/astra"], 0.12);
+    assert.equal(replayed.costByResourceUsd["Proxy/Kimi-K3.1-Pro"], 0.12);
   });
 });
