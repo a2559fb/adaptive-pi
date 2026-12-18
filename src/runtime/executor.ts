@@ -75,7 +75,7 @@ export interface SpawnInput {
   onPartialArtifacts?: (artifacts: string[], evidence: string[]) => void;
   /** Registers a live communication channel for `send_message` while the child session is running. */
   onMessageChannel?: (channel: AgentMessageChannel) => void;
-  /** Optional v1.1 Hydra bounded peer mailbox context (only set when peer communication is enabled). */
+  /** Optional v1.1 bounded peer mailbox context (only set when peer communication is enabled). */
   peerContext?: SpawnPeerContext;
 }
 

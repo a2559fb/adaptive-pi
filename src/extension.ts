@@ -1505,7 +1505,7 @@ export default function (pi: ExtensionAPI): void {
       };
     }
 
-    // Opt-in v1.1 Hydra root peer-mailbox auto-delivery after tool_result (shares cursor with wait_messages).
+    // Opt-in v1.1 root peer-mailbox auto-delivery after tool_result (shares cursor with wait_messages).
     const appendPeerMessages = (
       baseContent: typeof event.content,
     ): { content: NonNullable<typeof event.content> } | undefined => {

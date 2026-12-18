@@ -82,8 +82,8 @@ function makeUsage(input = 100, output = 20): AssistantMessage["usage"] {
   };
 }
 
-describe("Batch 030 — Adaptive Pi v1.1 Hydra offline release gate", () => {
-  it("1. base_regression: defaults keep all Hydra switches OFF and register zero new tools", async () => {
+describe("Batch 030 — Adaptive Pi v1.1 peer mailbox & concurrency offline release gate", () => {
+  it("1. base_regression: defaults keep all v1.1 peer/handoff switches OFF and register zero new tools", async () => {
     const cfg = loadFeatureConfiguration({});
     assert.equal(cfg.compute.peerCommunication, "off");
     assert.equal(cfg.compute.handoffSealChildren, false);
@@ -107,7 +107,7 @@ describe("Batch 030 — Adaptive Pi v1.1 Hydra offline release gate", () => {
   });
 
   it("2. two_way_delivery: real Pi controlled sub-session exchanges bidirectional peer messages with non-user labeling and strict tool isolation", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-hydra-host-"));
+    const dir = mkdtempSync(join(tmpdir(), "adaptive-pi-peer-host-"));
     tempDirs.push(dir);
     process.env.ADAPTIVE_PI_TRACE = join(dir, "trace.jsonl");
     process.env.ADAPTIVE_PI_MEMORY_DB = ":memory:";

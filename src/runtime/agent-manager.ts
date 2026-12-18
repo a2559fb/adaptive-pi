@@ -145,7 +145,7 @@ export interface ComputeRuntimeOptions {
   onEvaluation?: (evaluation: Evaluation) => void;
   /** Optional observer invoked whenever settled child usage is finalized (e.g., pi.appendUsage). */
   onChildUsage?: (resource: ComputeResource, usage: UsageRecord, kind: "consult" | "spawn") => void;
-  /** Optional v1.1 Hydra bounded peer mailbox coordinator (off by default). */
+  /** Optional v1.1 bounded peer mailbox coordinator (off by default). */
   peerMailbox?: PeerMailboxCoordinator;
   /** When true, handoff cancels and seals all active child agents before committing control switch (v1.1 §2.2). */
   cancelAndSealChildrenBeforeTransfer?: boolean;

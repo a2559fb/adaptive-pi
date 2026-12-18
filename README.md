@@ -1,13 +1,13 @@
 # Adaptive Pi
 
-资源感知、经验驱动的异构智能计算运行时（基于 Pi Extension + SDK，不 fork Pi）。架构演进与设计规范见 [DESIGN.md](./DESIGN.md)（v0.3 统一记忆架构 + §29 v0.5–v0.8 收口 + §30 v1.0–v1.1 Hydra 演进）。
+资源感知、经验驱动的异构智能计算运行时（基于 Pi Extension + SDK，不 fork Pi）。架构演进与设计规范见 [DESIGN.md](./DESIGN.md)（v0.3 统一记忆架构 + §29 v0.5–v0.8 收口 + §30 v1.0–v1.1 演进）。
 
-当前实现覆盖 **v1.0 可靠控制与验证账本**、**v1.0.1 独立评审回归修复** 以及 **v1.1 Hydra 受限协作与并发控制**（所有新增实验特性严格默认关闭，不改变默认工具清单、默认提示词、权限与计费路径；当前共 16 组 96 项自动化测试全部通过）：
+当前实现覆盖 **v1.0 可靠控制与验证账本**、**v1.0.1 独立评审回归修复** 以及 **v1.1 受限同伴协作与并发控制**（v1.1 的多成员并行与升级实验设计参考了 Hydra 的设计与实验数据；所有新增实验特性严格默认关闭，不改变默认工具清单、默认提示词、权限与计费路径；当前共 16 组 96 项自动化测试全部通过）：
 
 - **异构计算与事务性控制原语**：显式授权模型调用（`consult_model`）、异步独立子会话（`spawn_agent` / `wait_agents` / `inspect_agent` / `cancel_agent`）、推理强度调节与真实载荷审计（`set_next_effort` + `resolveEffortAudit`）、以及事务性控制权交接与自动回切（`handoff` 支持 `explicit` / `on_failure` / `on_completion`、`controlVersion` 单控制者锁、检查点持久化、非用户伪装的宿主控制权交接状态消息 `adaptive-pi-controller-transition` 与故障/限额回切）；
 - **全局不可重置预算包络与原子预留（`TaskEnvelope`）**：跨根会话、子 Agent、`consult`、重试、交接与回切共享同一全局截止时间与资源上限（`maxRequests` / `maxNonCachedTokens` / `maxTotalTokens` / `maxCostUsd` / `resourceLimits`）；v1.1 起支持按请求原子预留与逐轮结算，防止并发成员超卖预算；
 - **工作树摘要验证账本（`VerificationLedger`）**：同时追踪验证命令前后完整工作树摘要（含未提交编辑、`testDigest` / `configDigest` / `lockfileDigest`）、2,001 文件扫描截断与缺失前快照的不确定性保留、以及执行中途改文件检测；默认静默记录（`K1`），可通过 `ADAPTIVE_PI_VERIFICATION_EVIDENCE=summary` 显式开启事实摘要反馈（`K2`）；
-- **v1.1 Hydra 受限同伴邮箱与受控子会话（默认关闭）**：
+- **v1.1 受限同伴邮箱与受控子会话（默认关闭）**：
   - 子会话继续保持 `noExtensions: true`、无 `bash`、无网络、无二次 `spawn_agent`；仅当显式开启 `ADAPTIVE_PI_PEER_COMMUNICATION` 时，通过受控工厂为获准成员注册 `list_peers` / `send_message` / `wait_messages`；
   - 支持 `terminal_only` / `bidirectional` / `root_star` / `all_directed` 四种拓扑与权限边界（宿主绑定发送者、跨任务隔离、跨供应商自由文本拦截、引用重验、幂等键去重、自动投递与显式等待共享游标、私有未发布产物隔离）；
   - 可选开启交接前取消并封存活动子会话（`ADAPTIVE_PI_HANDOFF_SEAL_CHILDREN=1`）、禁用旧 `steer/followUp`/实时摘要旁路（`ADAPTIVE_PI_DISABLE_SIDE_CHANNELS=1`）、升级后禁止再次扩员或主动转交（`ADAPTIVE_PI_POST_UPGRADE_LOCK=1`），并内置离线确定性时间线重放器 `replayTeamTimeline`；
@@ -100,10 +100,10 @@ pi -e ./src/extension.ts
 | `ADAPTIVE_PI_TELEMETRY_MODE` / `ADAPTIVE_PI_TELEMETRY_INDEX` | `on` / `1` | 被动遥测与观测确定性索引开关 |
 | `ADAPTIVE_PI_VERIFICATION_EVIDENCE` | `off` | 验证账本反馈模式：`off`（仅被动记录）或 `summary`（K2 事实摘要） |
 | `ADAPTIVE_PI_WORKSPACE_GUARD` | `0` | 设为 `1` 开启工作区路径越界拦截 |
-| `ADAPTIVE_PI_PEER_COMMUNICATION` | `off` | **v1.1 Hydra**：`off` / `terminal_only` / `bidirectional` / `root_star` / `all_directed` |
-| `ADAPTIVE_PI_DISABLE_SIDE_CHANNELS` | `0` | **v1.1 Hydra**：设为 `1` 禁用旧 `steer/followUp` 与实时部分摘要旁路 |
-| `ADAPTIVE_PI_HANDOFF_SEAL_CHILDREN` | `0` | **v1.1 Hydra**：设为 `1` 在交接提交前取消并封存所有活动子会话 |
-| `ADAPTIVE_PI_POST_UPGRADE_LOCK` | `0` | **v1.1 Hydra**：设为 `1` 在交接升级后禁止继续扩员或二次主动交接 |
+| `ADAPTIVE_PI_PEER_COMMUNICATION` | `off` | **v1.1**：`off` / `terminal_only` / `bidirectional` / `root_star` / `all_directed` |
+| `ADAPTIVE_PI_DISABLE_SIDE_CHANNELS` | `0` | **v1.1**：设为 `1` 禁用旧 `steer/followUp` 与实时部分摘要旁路 |
+| `ADAPTIVE_PI_HANDOFF_SEAL_CHILDREN` | `0` | **v1.1**：设为 `1` 在交接提交前取消并封存所有活动子会话 |
+| `ADAPTIVE_PI_POST_UPGRADE_LOCK` | `0` | **v1.1**：设为 `1` 在交接升级后禁止继续扩员或二次主动交接 |
 | `ADAPTIVE_PI_TRACE` | `.adaptive-pi/traces.jsonl` | JSONL Trace 文件路径 |
 | `ADAPTIVE_PI_MEMORY_DB` | `.adaptive-pi/memory.sqlite` | SQLite 记忆数据库路径（支持 `:memory:`） |
 | `ADAPTIVE_PI_PROJECT_ID` | 自动推导 | 显式项目隔离 ID（默认基于 Git 根目录路径哈希） |
@@ -116,17 +116,18 @@ pi -e ./src/extension.ts
 
 ## 实验数据与实证结论（`experiments/`）
 
-仓库内 [`experiments/`](./experiments/README.md) 收录了经过自动化脱敏脚本清理并经零泄漏审计 + `SHA256SUMS` 校验的完整实验清单、阶段报告与结构化 CSV/JSON 数据（涵盖 **v0.9 Rounds `001–022`**、**v1.0 Live Pilot `023–028`**、**v1.0.1 复核实验 `030–031`** 共 122 次隔离隐藏评测实测，以及 **v1.1 Hydra 补充方案 `030–035`**）：
+仓库内 [`experiments/`](./experiments/README.md) 收录了经过自动化脱敏脚本清理并经零泄漏审计 + `SHA256SUMS` 校验的完整实验清单、阶段报告与结构化 CSV/JSON 数据（涵盖 **v0.9 Rounds `001–022`**、**v1.0 Live Pilot `023–028`** 与独立评审、**v1.0.1 复核实验 `030–031`** 共 122 次隔离隐藏评测实测，以及 **v1.1 补充方案 `030–035`**）：
 
 - **交接与故障回切（`023-live` & `030-handoff-takeover`）**：注入真实 `HTTP 503` 时 `on_failure` 实现 **4/4（100%）** 完整回切与按时通过，`explicit` 保持 0 次误回切；修复宿主控制权切换状态投递后，跨模型接管实测 **4/4（100%）** 有效接管与按时交付（0 次零编辑空退）。
-- **验证账本与推理档位（`024-calibrate`、`025-verify`、`030-flash-k2`）**：验证账本 `K2` 在 `gpt-6.3-astra` 上将按时通过率从 `2/4` 提升至 **`4/4`（+50pp）**、尾程缩短 `23.8s`；但在 `deepseek-flash` 上 `K1`（4/8）略优于 `K2`（3/8），因此默认保持 `off`（opt-in）。
-- **调度开销与入口选择（`026-overhead`、`028-entry`、`031-unseen-escalation`）**：仅挂扩展 `H1 − H0` 静态增量 `+6.5%` I+O（`+4.6%` USD）；在 3 道全新未见任务上，纯 Astra（`R0`）为 `3/3`（困难题 `2/2`），而纯 Flash（`R1`）与 Flash 入口允许升级（`R3`）均为 `1/3`（困难题 `0/2` 且 **0/2 主动升级**），直接推动了 **v1.1 Hydra** 对同模型协作与升级交互机制的系统化研究。
+- **验证账本与推理档位（`024-calibrate`、`025-verify`、`030-flash-k2`）**：验证账本 `K2` 在 `gpt-6.3-astra` 上将按时通过率从 `2/4` 提升至 **`4/4`（+50pp，两次改善均在 `mvccdb` 家族）**、尾程缩短 `23.8s`；但在 `deepseek-flash` 上 `K1`（4/8）略优于 `K2`（3/8），因此默认保持 `off`（opt-in）。
+- **调度开销与入口选择（`026-overhead`、`028-entry`、`031-unseen-escalation`）**：仅挂扩展 `H1 − H0` 静态增量 `+6.5%` I+O（`+4.6%` USD）；在 3 道全新未见任务上，纯 Astra（`R0`）为 `3/3`（困难题 `2/2`），而纯 Flash（`R1`）与 Flash 入口允许升级（`R3`）均为 `1/3`（困难题 `0/2` 且 **0/2 主动升级**），推动了 **v1.1** 对同模型协作与升级交互机制的系统化研究。
 
 详细数据表与报告索引见：
 - [`experiments/README.md`](./experiments/README.md)（含全部 CSV/JSON 索引与 `sha256sum -c SHA256SUMS` 校验方法）
-- [`experiments/reports/v1.0-pilot-report.md`](./experiments/reports/v1.0-pilot-report.md)
+- [`experiments/reports/v1.0-pilot-report.md`](./experiments/reports/v1.0-pilot-report.md)（评审核校版）
+- [`experiments/reports/v1.0-independent-review.md`](./experiments/reports/v1.0-independent-review.md)
 - [`experiments/reports/v1.0.1-review-followup.md`](./experiments/reports/v1.0.1-review-followup.md)
-- [`experiments/reports/v1.1-hydra-supplement.md`](./experiments/reports/v1.1-hydra-supplement.md)
+- [`experiments/reports/v1.1-supplement.md`](./experiments/reports/v1.1-supplement.md)
 
 ## 目录结构
 
@@ -148,7 +149,7 @@ src/
 │   ├── agent-manager.ts          ComputeRuntime、生命周期、交接封存与升级锁调度
 │   ├── handoff.ts                单控制者锁、控制版本号、检查点、回滚与自动回切状态机
 │   ├── task-envelope.ts          全局不可重置 TaskEnvelope 预算包络与原子请求预留
-│   ├── peer-mailbox.ts           v1.1 Hydra 任务隔离同伴邮箱、拓扑 ACL 与时间线重放器
+│   ├── peer-mailbox.ts           v1.1 任务隔离同伴邮箱、拓扑 ACL 与时间线重放器
 │   ├── workspace-guard.ts        可选工作区越界与验证命令识别守卫
 │   └── worktree.ts               Git Worktree 隔离、补丁提取与清理
 ├── context/
