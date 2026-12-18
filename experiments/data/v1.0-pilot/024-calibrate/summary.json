@@ -1,0 +1,42 @@
+{
+  "batchId": "024-calibrate",
+  "completedAtUtc": "2026-12-17T16:58:24.882537+00:00",
+  "totalRuns": 12,
+  "zeroScarceRequestsVerified": true,
+  "zeroEffortClampingVerified": true,
+  "byEffort": {
+    "low": {
+      "runs": 6,
+      "onTimePass": 2,
+      "artifactPass": 4,
+      "timedOut": 4,
+      "zeroEditExit": 2,
+      "meanWallMs": 248447.0,
+      "totalAbundantIo": 100997
+    },
+    "high": {
+      "runs": 6,
+      "onTimePass": 2,
+      "artifactPass": 4,
+      "timedOut": 4,
+      "zeroEditExit": 2,
+      "meanWallMs": 277731.0,
+      "totalAbundantIo": 126608
+    }
+  },
+  "byContext": {
+    "solo": {
+      "runs": 6,
+      "onTimePass": 2,
+      "artifactPass": 4,
+      "meanWallMs": 259504.4
+    },
+    "replay_transfer_snapshot": {
+      "runs": 6,
+      "onTimePass": 2,
+      "artifactPass": 4,
+      "meanWallMs": 266673.6
+    }
+  },
+  "allIsolated": true
+}

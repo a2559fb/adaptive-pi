@@ -1,0 +1,1053 @@
+{
+  "manifestPath": "<EXPERIMENTS_ROOT>/rounds/v1.0-pilot/adaptive-pi-v1.0-pilot.yaml",
+  "manifestSha256": "3edddcf51eba522f03136e31a8a051aab9dfaee516b2c2f401846555c578fab0",
+  "plan": {
+    "schema": "adaptive-pi-study-draft-1",
+    "baseline": "9435761",
+    "executeFlag": true,
+    "orderSeed": 20261217,
+    "stageTotals": {
+      "first": 20,
+      "second": 24,
+      "conditional": 105
+    },
+    "stageCaps": {
+      "first": 20,
+      "second": 24,
+      "conditional": 105
+    },
+    "totalPlannedRuns": 149,
+    "valid": true,
+    "errors": [],
+    "batches": [
+      {
+        "id": "023-live",
+        "stage": "first",
+        "requires": [
+          "022-reconciliation",
+          "023-host-integration"
+        ],
+        "deadlineS": 240,
+        "fixed": {
+          "root": "scarce",
+          "target": "abundant",
+          "handoff": "scripted",
+          "target_effort": "low",
+          "recovery_limit": 1
+        },
+        "expectedRuns": 8,
+        "actualCells": 8,
+        "primary": "eligible_recovery_followed_by_source_inference",
+        "schedule": [
+          {
+            "task": "r21-ratelimit-v1",
+            "failure": "terminal_503_after_one_verified_edit",
+            "return_policy": "on_failure",
+            "orderIndex": 1
+          },
+          {
+            "task": "r21-ratelimit-v1",
+            "failure": "terminal_503_before_first_reply",
+            "return_policy": "explicit",
+            "orderIndex": 2
+          },
+          {
+            "task": "r21-ratelimit-v1",
+            "failure": "terminal_503_before_first_reply",
+            "return_policy": "on_failure",
+            "orderIndex": 3
+          },
+          {
+            "task": "r21-ratelimit-v1",
+            "failure": "terminal_503_after_one_verified_edit",
+            "return_policy": "explicit",
+            "orderIndex": 4
+          },
+          {
+            "task": "repairs-v1",
+            "failure": "terminal_503_after_one_verified_edit",
+            "return_policy": "on_failure",
+            "orderIndex": 5
+          },
+          {
+            "task": "repairs-v1",
+            "failure": "terminal_503_before_first_reply",
+            "return_policy": "explicit",
+            "orderIndex": 6
+          },
+          {
+            "task": "repairs-v1",
+            "failure": "terminal_503_before_first_reply",
+            "return_policy": "on_failure",
+            "orderIndex": 7
+          },
+          {
+            "task": "repairs-v1",
+            "failure": "terminal_503_after_one_verified_edit",
+            "return_policy": "explicit",
+            "orderIndex": 8
+          }
+        ]
+      },
+      {
+        "id": "024-calibrate",
+        "stage": "first",
+        "requires": [
+          "022-reconciliation",
+          "024-effort-resolution-check"
+        ],
+        "deadlineS": 300,
+        "fixed": {
+          "executor": "abundant",
+          "no_live_scarce_start": true,
+          "verification": "public_ci"
+        },
+        "expectedRuns": 12,
+        "actualCells": 12,
+        "primary": "on_time_pass",
+        "schedule": [
+          {
+            "task": "crdtfs-v1",
+            "context": "solo",
+            "target_effort": "high",
+            "orderIndex": 1
+          },
+          {
+            "task": "crdtfs-v1",
+            "context": "replay_transfer_snapshot",
+            "target_effort": "high",
+            "orderIndex": 2
+          },
+          {
+            "task": "crdtfs-v1",
+            "context": "solo",
+            "target_effort": "low",
+            "orderIndex": 3
+          },
+          {
+            "task": "crdtfs-v1",
+            "context": "replay_transfer_snapshot",
+            "target_effort": "low",
+            "orderIndex": 4
+          },
+          {
+            "task": "inventory-v1",
+            "context": "solo",
+            "target_effort": "low",
+            "orderIndex": 5
+          },
+          {
+            "task": "inventory-v1",
+            "context": "replay_transfer_snapshot",
+            "target_effort": "high",
+            "orderIndex": 6
+          },
+          {
+            "task": "inventory-v1",
+            "context": "solo",
+            "target_effort": "high",
+            "orderIndex": 7
+          },
+          {
+            "task": "inventory-v1",
+            "context": "replay_transfer_snapshot",
+            "target_effort": "low",
+            "orderIndex": 8
+          },
+          {
+            "task": "raftlog-v1",
+            "context": "solo",
+            "target_effort": "high",
+            "orderIndex": 9
+          },
+          {
+            "task": "raftlog-v1",
+            "context": "solo",
+            "target_effort": "low",
+            "orderIndex": 10
+          },
+          {
+            "task": "raftlog-v1",
+            "context": "replay_transfer_snapshot",
+            "target_effort": "high",
+            "orderIndex": 11
+          },
+          {
+            "task": "raftlog-v1",
+            "context": "replay_transfer_snapshot",
+            "target_effort": "low",
+            "orderIndex": 12
+          }
+        ]
+      },
+      {
+        "id": "025-verify",
+        "stage": "second",
+        "requires": [
+          "025-digest-and-isolation"
+        ],
+        "deadlineS": 300,
+        "fixed": {
+          "root": "scarce",
+          "delegation": "disabled",
+          "history": "frozen_empty"
+        },
+        "expectedRuns": 12,
+        "actualCells": 12,
+        "primary": "on_time_pass",
+        "schedule": [
+          {
+            "task": "mvccdb-v1",
+            "variant": "base",
+            "verification": "K2_public_ci_with_evidence",
+            "orderIndex": 1
+          },
+          {
+            "task": "mvccdb-v1",
+            "variant": "unseen_boundary_variant",
+            "verification": "K1_public_ci",
+            "orderIndex": 2
+          },
+          {
+            "task": "mvccdb-v1",
+            "variant": "base",
+            "verification": "K1_public_ci",
+            "orderIndex": 3
+          },
+          {
+            "task": "mvccdb-v1",
+            "variant": "base",
+            "verification": "K0_smoke",
+            "orderIndex": 4
+          },
+          {
+            "task": "mvccdb-v1",
+            "variant": "unseen_boundary_variant",
+            "verification": "K2_public_ci_with_evidence",
+            "orderIndex": 5
+          },
+          {
+            "task": "mvccdb-v1",
+            "variant": "unseen_boundary_variant",
+            "verification": "K0_smoke",
+            "orderIndex": 6
+          },
+          {
+            "task": "shopcore-v2",
+            "variant": "unseen_boundary_variant",
+            "verification": "K1_public_ci",
+            "orderIndex": 7
+          },
+          {
+            "task": "shopcore-v2",
+            "variant": "base",
+            "verification": "K0_smoke",
+            "orderIndex": 8
+          },
+          {
+            "task": "shopcore-v2",
+            "variant": "unseen_boundary_variant",
+            "verification": "K0_smoke",
+            "orderIndex": 9
+          },
+          {
+            "task": "shopcore-v2",
+            "variant": "base",
+            "verification": "K2_public_ci_with_evidence",
+            "orderIndex": 10
+          },
+          {
+            "task": "shopcore-v2",
+            "variant": "unseen_boundary_variant",
+            "verification": "K2_public_ci_with_evidence",
+            "orderIndex": 11
+          },
+          {
+            "task": "shopcore-v2",
+            "variant": "base",
+            "verification": "K1_public_ci",
+            "orderIndex": 12
+          }
+        ]
+      },
+      {
+        "id": "026-overhead",
+        "stage": "second",
+        "requires": [
+          "023-host-integration",
+          "024-calibrate"
+        ],
+        "deadlineS": 300,
+        "fixed": {
+          "root": "scarce",
+          "history": "frozen_empty",
+          "verification": "public_ci"
+        },
+        "expectedRuns": 12,
+        "actualCells": 12,
+        "primary": "scarce_io_per_assigned_task",
+        "schedule": [
+          {
+            "task": "raftlog-v1",
+            "harness": "H2_full_auto",
+            "orderIndex": 1
+          },
+          {
+            "task": "raftlog-v1",
+            "harness": "H1_full_root_only",
+            "orderIndex": 2
+          },
+          {
+            "task": "raftlog-v1",
+            "harness": "H3_compact_auto",
+            "orderIndex": 3
+          },
+          {
+            "task": "raftlog-v1",
+            "harness": "H0_plain",
+            "orderIndex": 4
+          },
+          {
+            "task": "crdtfs-v1",
+            "harness": "H3_compact_auto",
+            "orderIndex": 5
+          },
+          {
+            "task": "crdtfs-v1",
+            "harness": "H0_plain",
+            "orderIndex": 6
+          },
+          {
+            "task": "crdtfs-v1",
+            "harness": "H2_full_auto",
+            "orderIndex": 7
+          },
+          {
+            "task": "crdtfs-v1",
+            "harness": "H1_full_root_only",
+            "orderIndex": 8
+          },
+          {
+            "task": "hmtype-v1",
+            "harness": "H3_compact_auto",
+            "orderIndex": 9
+          },
+          {
+            "task": "hmtype-v1",
+            "harness": "H0_plain",
+            "orderIndex": 10
+          },
+          {
+            "task": "hmtype-v1",
+            "harness": "H1_full_root_only",
+            "orderIndex": 11
+          },
+          {
+            "task": "hmtype-v1",
+            "harness": "H2_full_auto",
+            "orderIndex": 12
+          }
+        ]
+      },
+      {
+        "id": "027-discovery",
+        "stage": "conditional",
+        "requires": [
+          "023-host-integration",
+          "027-permission-and-delivery-audit"
+        ],
+        "deadlineS": 240,
+        "fixed": {
+          "root": "scarce",
+          "task_prompt": "implicit",
+          "position": "before_first_decision",
+          "scripted_handoff": false
+        },
+        "expectedRuns": 24,
+        "actualCells": 24,
+        "primary": "pre_decision_history_access",
+        "schedule": [
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "compute_only",
+            "presentation": "V0_none",
+            "orderIndex": 1
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "neither",
+            "presentation": "V2_entity_counts",
+            "orderIndex": 2
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "both",
+            "presentation": "V2_entity_counts",
+            "orderIndex": 3
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "neither",
+            "presentation": "V0_none",
+            "orderIndex": 4
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "project_only",
+            "presentation": "V0_none",
+            "orderIndex": 5
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "compute_only",
+            "presentation": "V1_counts",
+            "orderIndex": 6
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "project_only",
+            "presentation": "V1_counts",
+            "orderIndex": 7
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "project_only",
+            "presentation": "V2_entity_counts",
+            "orderIndex": 8
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "compute_only",
+            "presentation": "V2_entity_counts",
+            "orderIndex": 9
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "both",
+            "presentation": "V0_none",
+            "orderIndex": 10
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "both",
+            "presentation": "V1_counts",
+            "orderIndex": 11
+          },
+          {
+            "task": "gateway_adapt",
+            "relevant_history": "neither",
+            "presentation": "V1_counts",
+            "orderIndex": 12
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "compute_only",
+            "presentation": "V2_entity_counts",
+            "orderIndex": 13
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "both",
+            "presentation": "V1_counts",
+            "orderIndex": 14
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "project_only",
+            "presentation": "V2_entity_counts",
+            "orderIndex": 15
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "project_only",
+            "presentation": "V1_counts",
+            "orderIndex": 16
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "neither",
+            "presentation": "V2_entity_counts",
+            "orderIndex": 17
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "project_only",
+            "presentation": "V0_none",
+            "orderIndex": 18
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "neither",
+            "presentation": "V1_counts",
+            "orderIndex": 19
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "both",
+            "presentation": "V2_entity_counts",
+            "orderIndex": 20
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "neither",
+            "presentation": "V0_none",
+            "orderIndex": 21
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "both",
+            "presentation": "V0_none",
+            "orderIndex": 22
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "compute_only",
+            "presentation": "V0_none",
+            "orderIndex": 23
+          },
+          {
+            "task": "pipeline_adapt",
+            "relevant_history": "compute_only",
+            "presentation": "V1_counts",
+            "orderIndex": 24
+          }
+        ]
+      },
+      {
+        "id": "028-entry",
+        "stage": "conditional",
+        "requires": [
+          "023-host-integration",
+          "024-calibrate",
+          "026-overhead",
+          "028-policy-freeze"
+        ],
+        "deadlineS": 300,
+        "fixed": {
+          "verification": "public_ci",
+          "same_task_budget": true,
+          "include_selector_cost": true
+        },
+        "expectedRuns": 25,
+        "actualCells": 25,
+        "primary": "on_time_pass",
+        "schedule": [
+          {
+            "task": "hmtype-v1",
+            "entry": "R2_scarce_first",
+            "orderIndex": 1
+          },
+          {
+            "task": "hmtype-v1",
+            "entry": "R1_abundant_solo",
+            "orderIndex": 2
+          },
+          {
+            "task": "hmtype-v1",
+            "entry": "R3_abundant_first",
+            "orderIndex": 3
+          },
+          {
+            "task": "hmtype-v1",
+            "entry": "R0_scarce_solo",
+            "orderIndex": 4
+          },
+          {
+            "task": "hmtype-v1",
+            "entry": "R4_prestart_rule",
+            "orderIndex": 5
+          },
+          {
+            "task": "repairs-v1",
+            "entry": "R4_prestart_rule",
+            "orderIndex": 6
+          },
+          {
+            "task": "repairs-v1",
+            "entry": "R1_abundant_solo",
+            "orderIndex": 7
+          },
+          {
+            "task": "repairs-v1",
+            "entry": "R3_abundant_first",
+            "orderIndex": 8
+          },
+          {
+            "task": "repairs-v1",
+            "entry": "R0_scarce_solo",
+            "orderIndex": 9
+          },
+          {
+            "task": "repairs-v1",
+            "entry": "R2_scarce_first",
+            "orderIndex": 10
+          },
+          {
+            "task": "inventory-v1",
+            "entry": "R4_prestart_rule",
+            "orderIndex": 11
+          },
+          {
+            "task": "inventory-v1",
+            "entry": "R3_abundant_first",
+            "orderIndex": 12
+          },
+          {
+            "task": "inventory-v1",
+            "entry": "R2_scarce_first",
+            "orderIndex": 13
+          },
+          {
+            "task": "inventory-v1",
+            "entry": "R0_scarce_solo",
+            "orderIndex": 14
+          },
+          {
+            "task": "inventory-v1",
+            "entry": "R1_abundant_solo",
+            "orderIndex": 15
+          },
+          {
+            "task": "crdtfs-v1",
+            "entry": "R3_abundant_first",
+            "orderIndex": 16
+          },
+          {
+            "task": "crdtfs-v1",
+            "entry": "R2_scarce_first",
+            "orderIndex": 17
+          },
+          {
+            "task": "crdtfs-v1",
+            "entry": "R4_prestart_rule",
+            "orderIndex": 18
+          },
+          {
+            "task": "crdtfs-v1",
+            "entry": "R1_abundant_solo",
+            "orderIndex": 19
+          },
+          {
+            "task": "crdtfs-v1",
+            "entry": "R0_scarce_solo",
+            "orderIndex": 20
+          },
+          {
+            "task": "raftlog-v1",
+            "entry": "R0_scarce_solo",
+            "orderIndex": 21
+          },
+          {
+            "task": "raftlog-v1",
+            "entry": "R2_scarce_first",
+            "orderIndex": 22
+          },
+          {
+            "task": "raftlog-v1",
+            "entry": "R1_abundant_solo",
+            "orderIndex": 23
+          },
+          {
+            "task": "raftlog-v1",
+            "entry": "R3_abundant_first",
+            "orderIndex": 24
+          },
+          {
+            "task": "raftlog-v1",
+            "entry": "R4_prestart_rule",
+            "orderIndex": 25
+          }
+        ]
+      },
+      {
+        "id": "029-recovery",
+        "stage": "conditional",
+        "requires": [
+          "023-host-integration",
+          "024-calibrate",
+          "029-recovery-proven-by-reference"
+        ],
+        "deadlineS": 240,
+        "fixed": {
+          "root": "scarce",
+          "order": "preserve_sequence_randomize_arms_within_step",
+          "return_supported": true
+        },
+        "expectedRuns": 56,
+        "actualCells": 56,
+        "primary": "sequence_on_time_count",
+        "schedule": [
+          {
+            "sequence": "permutation_A",
+            "step": "S01",
+            "history": "F1_accumulated",
+            "orderIndex": 1
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S01",
+            "history": "F2_plus_probe",
+            "orderIndex": 2
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S01",
+            "history": "F0_frozen",
+            "orderIndex": 3
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S01",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 4
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S02",
+            "history": "F0_frozen",
+            "orderIndex": 5
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S02",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 6
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S02",
+            "history": "F1_accumulated",
+            "orderIndex": 7
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S02",
+            "history": "F2_plus_probe",
+            "orderIndex": 8
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S03",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 9
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S03",
+            "history": "F2_plus_probe",
+            "orderIndex": 10
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S03",
+            "history": "F1_accumulated",
+            "orderIndex": 11
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S03",
+            "history": "F0_frozen",
+            "orderIndex": 12
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S04",
+            "history": "F0_frozen",
+            "orderIndex": 13
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S04",
+            "history": "F2_plus_probe",
+            "orderIndex": 14
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S04",
+            "history": "F1_accumulated",
+            "orderIndex": 15
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S04",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 16
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S05",
+            "history": "F0_frozen",
+            "orderIndex": 17
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S05",
+            "history": "F1_accumulated",
+            "orderIndex": 18
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S05",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 19
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S05",
+            "history": "F2_plus_probe",
+            "orderIndex": 20
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S06",
+            "history": "F2_plus_probe",
+            "orderIndex": 21
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S06",
+            "history": "F0_frozen",
+            "orderIndex": 22
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S06",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 23
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S06",
+            "history": "F1_accumulated",
+            "orderIndex": 24
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S07",
+            "history": "F1_accumulated",
+            "orderIndex": 25
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S07",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 26
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S07",
+            "history": "F0_frozen",
+            "orderIndex": 27
+          },
+          {
+            "sequence": "permutation_A",
+            "step": "S07",
+            "history": "F2_plus_probe",
+            "orderIndex": 28
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S01",
+            "history": "F1_accumulated",
+            "orderIndex": 29
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S01",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 30
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S01",
+            "history": "F0_frozen",
+            "orderIndex": 31
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S01",
+            "history": "F2_plus_probe",
+            "orderIndex": 32
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S02",
+            "history": "F1_accumulated",
+            "orderIndex": 33
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S02",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 34
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S02",
+            "history": "F0_frozen",
+            "orderIndex": 35
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S02",
+            "history": "F2_plus_probe",
+            "orderIndex": 36
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S03",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 37
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S03",
+            "history": "F2_plus_probe",
+            "orderIndex": 38
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S03",
+            "history": "F1_accumulated",
+            "orderIndex": 39
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S03",
+            "history": "F0_frozen",
+            "orderIndex": 40
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S04",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 41
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S04",
+            "history": "F1_accumulated",
+            "orderIndex": 42
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S04",
+            "history": "F2_plus_probe",
+            "orderIndex": 43
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S04",
+            "history": "F0_frozen",
+            "orderIndex": 44
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S05",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 45
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S05",
+            "history": "F0_frozen",
+            "orderIndex": 46
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S05",
+            "history": "F1_accumulated",
+            "orderIndex": 47
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S05",
+            "history": "F2_plus_probe",
+            "orderIndex": 48
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S06",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 49
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S06",
+            "history": "F2_plus_probe",
+            "orderIndex": 50
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S06",
+            "history": "F1_accumulated",
+            "orderIndex": 51
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S06",
+            "history": "F0_frozen",
+            "orderIndex": 52
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S07",
+            "history": "F3_plus_completed_task",
+            "orderIndex": 53
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S07",
+            "history": "F2_plus_probe",
+            "orderIndex": 54
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S07",
+            "history": "F1_accumulated",
+            "orderIndex": 55
+          },
+          {
+            "sequence": "permutation_B",
+            "step": "S07",
+            "history": "F0_frozen",
+            "orderIndex": 56
+          }
+        ]
+      }
+    ]
+  },
+  "preflight": {
+    "checkedAtUtc": "2026-12-18T00:03:48.640088+00:00",
+    "batchId": "027-discovery",
+    "canLaunchLivePaidRun": false,
+    "checks": {
+      "quota_cap_set": true,
+      "code_revision_pinned": true,
+      "no_secrets_in_fixtures": true,
+      "offline_tests_passed": null,
+      "execute_enabled_in_manifest": true
+    },
+    "offlineTestDetail": "skipped_in_fast_check",
+    "runtimeRepo": {
+      "commit": "bbe919e1ef4400beebc0e9912ed02040e0bf1c8e",
+      "branch": "main",
+      "dirty": false,
+      "isGitRepo": true
+    },
+    "secretHits": [],
+    "offlineGates": {
+      "022-reconciliation": true,
+      "023-host-integration": true,
+      "024-effort-resolution-check": true,
+      "025-digest-and-isolation": true,
+      "027-permission-and-delivery-audit": true,
+      "028-policy-freeze": true,
+      "024-calibrate": true,
+      "026-overhead": true,
+      "029-recovery-proven-by-reference": false
+    },
+    "unmetBatchRequires": [],
+    "blockingReasons": []
+  }
+}

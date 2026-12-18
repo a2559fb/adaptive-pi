@@ -1,0 +1,13 @@
+order,cellId,task,variant,verification,artifactStatus,evalPassed,evalTotal,onTimePass,wallMs,firstEditMs,firstVerifiedPassMs,tailAfterFirstPassMs,postPassRegressions,evaluationCount,scarceIo,scarceCacheRead,scarceCostUsd,isolated
+1,01_mvccdb-v1__base__K2_public_ci_with_evidence,mvccdb-v1,base,K2_public_ci_with_evidence,pass,16,16,True,268179.4,43084.2,156827.8,111351.6,0,6,33503,232142,0.691089,True
+2,02_mvccdb-v1__unseen_boundary_variant__K1_public_ci,mvccdb-v1,unseen_boundary_variant,K1_public_ci,pass,20,20,False,300036.1,38071.8,145823.9,154212.2,0,4,37168,278054,0.780659,True
+3,03_mvccdb-v1__base__K1_public_ci,mvccdb-v1,base,K1_public_ci,pass,16,16,False,300038.4,35064.8,139799.2,160239.2,0,4,35390,285238,0.749313,True
+4,04_mvccdb-v1__base__K0_smoke,mvccdb-v1,base,K0_smoke,pass,16,16,False,300035.9,38069.4,153800.8,146235.1,0,3,36972,199691,0.748805,True
+5,05_mvccdb-v1__unseen_boundary_variant__K2_public_ci_with_evidence,mvccdb-v1,unseen_boundary_variant,K2_public_ci_with_evidence,pass,20,20,True,272513.1,25050.9,147958.2,124554.9,0,6,33073,267844,0.685835,True
+6,06_mvccdb-v1__unseen_boundary_variant__K0_smoke,mvccdb-v1,unseen_boundary_variant,K0_smoke,pass,20,20,False,300021.4,29057.7,128771.8,171249.6,0,6,36258,325404,0.798913,True
+7,07_shopcore-v2__unseen_boundary_variant__K1_public_ci,shopcore-v2,unseen_boundary_variant,K1_public_ci,pass,26,26,True,270226.8,62303.6,104678.7,165548.1,0,4,36993,293847,0.718764,True
+8,08_shopcore-v2__base__K0_smoke,shopcore-v2,base,K0_smoke,pass,22,22,True,209996.3,45220.5,98777.3,111219.0,0,4,31101,195482,0.594872,True
+9,09_shopcore-v2__unseen_boundary_variant__K0_smoke,shopcore-v2,unseen_boundary_variant,K0_smoke,pass,26,26,True,234214.5,59285.5,100615.0,133599.5,0,4,33362,229021,0.655846,True
+10,10_shopcore-v2__base__K2_public_ci_with_evidence,shopcore-v2,base,K2_public_ci_with_evidence,pass,22,22,True,222932.9,54267.5,94621.1,128311.8,0,7,38933,372169,0.735661,True
+11,11_shopcore-v2__unseen_boundary_variant__K2_public_ci_with_evidence,shopcore-v2,unseen_boundary_variant,K2_public_ci_with_evidence,pass,26,26,True,238076.1,40198.0,101067.1,137009.0,0,7,35622,342205,0.715843,True
+12,12_shopcore-v2__base__K1_public_ci,shopcore-v2,base,K1_public_ci,pass,22,22,True,212913.8,57281.5,96593.6,116320.2,0,4,32143,174003,0.601402,True

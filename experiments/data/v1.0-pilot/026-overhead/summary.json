@@ -1,0 +1,52 @@
+{
+  "batchId": "026-overhead",
+  "completedAtUtc": "2026-12-17T18:31:25.814638+00:00",
+  "totalRuns": 12,
+  "byHarness": {
+    "H0_plain": {
+      "runs": 3,
+      "onTimePass": 3,
+      "artifactPass": 3,
+      "totalScarceIo": 71134,
+      "totalScarceCacheRead": 400572,
+      "totalScarceCostUsd": 1.344118,
+      "totalAbundantIo": 0,
+      "handoffCount": 0,
+      "childCallCount": 0
+    },
+    "H1_full_root_only": {
+      "runs": 3,
+      "onTimePass": 3,
+      "artifactPass": 3,
+      "totalScarceIo": 75767,
+      "totalScarceCacheRead": 480342,
+      "totalScarceCostUsd": 1.406406,
+      "totalAbundantIo": 0,
+      "handoffCount": 0,
+      "childCallCount": 0
+    },
+    "H2_full_auto": {
+      "runs": 3,
+      "onTimePass": 3,
+      "artifactPass": 3,
+      "totalScarceIo": 96724,
+      "totalScarceCacheRead": 840818,
+      "totalScarceCostUsd": 1.877704,
+      "totalAbundantIo": 0,
+      "handoffCount": 0,
+      "childCallCount": 2
+    },
+    "H3_compact_auto": {
+      "runs": 3,
+      "onTimePass": 3,
+      "artifactPass": 3,
+      "totalScarceIo": 86235,
+      "totalScarceCacheRead": 575156,
+      "totalScarceCostUsd": 1.627174,
+      "totalAbundantIo": 0,
+      "handoffCount": 0,
+      "childCallCount": 0
+    }
+  },
+  "allIsolated": true
+}

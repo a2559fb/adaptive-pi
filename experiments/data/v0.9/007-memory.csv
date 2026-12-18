@@ -1,0 +1,11 @@
+batch,group,memory_mode,seconds,status,pass,turns,first_turn_input,root_io,root_input,root_output,root_cache_read,root_total,memory_tools,compute_tools,recall_items,recall_chars,trace_root_inferences,trace_evaluations,trace_child_spans
+20261215-205312-fd4c8e,M0,off,116.984,completed,True,4,3523,7728,4134,3594,17728,25456,,,0,0,0,0,0
+20261215-205312-fd4c8e,M1,knowledge,175.835,completed,True,5,3808,11248,4767,6481,33984,45232,,,0,0,0,0,0
+20261215-205312-fd4c8e,M2,observations,111.244,completed,True,5,4576,9800,5848,3952,28096,37896,,,0,0,0,0,0
+20261215-205312-fd4c8e,M3,full,70.63,completed,True,3,4588,8217,5127,3090,13248,21465,,,0,0,0,0,0
+20261215-205312-fd4c8e,M4,auto_recall,89.751,completed,True,7,4304,11683,6279,5404,52800,64483,,,3,774,7,0,0
+20261215-205703-69ee67,M0,off,49.767,completed,True,3,3073,6458,3613,2845,11328,17786,,,0,0,0,0,0
+20261215-205703-69ee67,M1,knowledge,83.069,completed,True,6,3806,8504,4470,4034,37760,46264,,,0,0,0,0,0
+20261215-205703-69ee67,M2,observations,62.849,completed,True,4,3806,9100,5601,3499,19200,28300,,,0,0,0,0,0
+20261215-205703-69ee67,M3,full,103.617,completed,True,8,4074,11475,4931,6544,62592,74067,,,0,0,0,0,0
+20261215-205703-69ee67,M4,auto_recall,89.183,completed,True,6,4366,10522,5187,5335,43712,54234,,,3,774,6,0,0

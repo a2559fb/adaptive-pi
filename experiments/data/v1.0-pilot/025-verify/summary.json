@@ -1,0 +1,38 @@
+{
+  "batchId": "025-verify",
+  "completedAtUtc": "2026-12-17T17:52:07.050650+00:00",
+  "totalRuns": 12,
+  "byArm": {
+    "K0_smoke": {
+      "runs": 4,
+      "onTimePass": 2,
+      "artifactPass": 4,
+      "postPassRegressions": 0,
+      "meanWallMs": 261067.0,
+      "meanTailAfterFirstPassMs": 140575.8,
+      "totalScarceIo": 137693,
+      "totalScarceCostUsd": 2.798436
+    },
+    "K1_public_ci": {
+      "runs": 4,
+      "onTimePass": 2,
+      "artifactPass": 4,
+      "postPassRegressions": 0,
+      "meanWallMs": 270803.8,
+      "meanTailAfterFirstPassMs": 149079.9,
+      "totalScarceIo": 141694,
+      "totalScarceCostUsd": 2.850138
+    },
+    "K2_public_ci_with_evidence": {
+      "runs": 4,
+      "onTimePass": 4,
+      "artifactPass": 4,
+      "postPassRegressions": 0,
+      "meanWallMs": 250425.4,
+      "meanTailAfterFirstPassMs": 125306.8,
+      "totalScarceIo": 141131,
+      "totalScarceCostUsd": 2.828428
+    }
+  },
+  "allIsolated": true
+}

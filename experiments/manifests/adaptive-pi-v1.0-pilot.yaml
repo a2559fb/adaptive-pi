@@ -1,0 +1,120 @@
+# Adaptive Pi v1.0 试验清单草案。只描述实验设计，现有 run.py 不能直接加载。
+schema: adaptive-pi-study-draft-1
+baseline: "9435761"
+status: authorized
+execute: true
+defaults:
+  concurrency: 1
+  block_order: random
+  arm_order_within_block: randomized_balanced
+  order_seed: 20261217
+  replicas_per_cell: 1
+  deadline_scope: global_wall_clock_including_selector_retries_and_returns
+  separate_workspace_session_database_per_cell: true
+  preserve_failed_attempts: true
+  hidden_evaluator_visible_to_models: false
+  mandatory_run_metadata: [commit, runner_commit, task_hash, seed_hash, prompt_hash, tool_schema_hash, effective_config, order, model, provider, requested_effort, effective_effort, deadline_ms]
+  primary_outcome: on_time_pass
+  usage_fields: [scarce_input, scarce_output, scarce_cache_read, scarce_cache_write, abundant_usage, quota_delta, missing_usage, wall_ms]
+  halt_on: [permission_leak, evaluator_leak, duplicate_external_effect, dual_controller, envelope_reset, unexpected_effort, corrupt_snapshot]
+  paid_run_preflight: [quota_cap_set, code_revision_pinned, no_secrets_in_fixtures, offline_tests_passed]
+  max_scarce_quota: 30.0  # 用户授权 GPT 6.3 Astra 周额度至多 30%（约 30 USD）；USTC 不限额；尽量节省额度。
+  models:
+    scarce: {resource: "openai-codex/gpt-6.3-astra", effort: medium}
+    abundant: {resource: "USTC/deepseek-flash", effort: low}
+  workspaces: [isolated]
+  development_only: true
+
+# 下方每个批次的根任务运行数为各轴长度的乘积。运行次数不等于模型请求数。
+batches:
+  - id: "023-live"
+    stage: first
+    requires: ["022-reconciliation", "023-host-integration"]
+    deadline_s: 240
+    fixed: {root: scarce, target: abundant, handoff: scripted, target_effort: low, recovery_limit: 1}
+    axes:
+      task: [repairs-v1, r21-ratelimit-v1]
+      failure: [terminal_503_before_first_reply, terminal_503_after_one_verified_edit]
+      return_policy: [explicit, on_failure]
+    expected_runs: 8
+    primary: eligible_recovery_followed_by_source_inference
+  - id: "024-calibrate"
+    stage: first
+    requires: ["022-reconciliation", "024-effort-resolution-check"]
+    deadline_s: 300
+    fixed: {executor: abundant, no_live_scarce_start: true, verification: public_ci}
+    axes:
+      task: [inventory-v1, crdtfs-v1, raftlog-v1]
+      context: [solo, replay_transfer_snapshot]
+      target_effort: [low, high]
+    expected_runs: 12
+    primary: on_time_pass
+  - id: "025-verify"
+    stage: second
+    requires: ["025-digest-and-isolation"]
+    deadline_s: 300
+    fixed: {root: scarce, delegation: disabled, history: frozen_empty}
+    axes:
+      task: [shopcore-v2, mvccdb-v1]
+      variant: [base, unseen_boundary_variant]
+      verification: [K0_smoke, K1_public_ci, K2_public_ci_with_evidence]
+    expected_runs: 12
+    primary: on_time_pass
+  - id: "026-overhead"
+    stage: second
+    requires: ["023-host-integration", "024-calibrate"]
+    deadline_s: 300
+    fixed: {root: scarce, history: frozen_empty, verification: public_ci}
+    axes:
+      task: [crdtfs-v1, raftlog-v1, hmtype-v1]
+      harness: [H0_plain, H1_full_root_only, H2_full_auto, H3_compact_auto]
+    expected_runs: 12
+    primary: scarce_io_per_assigned_task
+  - id: "027-discovery"
+    stage: conditional
+    requires: ["023-host-integration", "027-permission-and-delivery-audit"]
+    deadline_s: 240
+    fixed: {root: scarce, task_prompt: implicit, position: before_first_decision, scripted_handoff: false}
+    axes:
+      task: [gateway_adapt, pipeline_adapt]
+      relevant_history: [neither, project_only, compute_only, both]
+      presentation: [V0_none, V1_counts, V2_entity_counts]
+    expected_runs: 24
+    primary: pre_decision_history_access
+  - id: "028-entry"
+    stage: conditional
+    requires: ["023-host-integration", "024-calibrate", "026-overhead", "028-policy-freeze"]
+    deadline_s: 300
+    fixed: {verification: public_ci, same_task_budget: true, include_selector_cost: true}
+    axes:
+      task: [repairs-v1, inventory-v1, crdtfs-v1, raftlog-v1, hmtype-v1]
+      entry: [R0_scarce_solo, R1_abundant_solo, R2_scarce_first, R3_abundant_first, R4_prestart_rule]
+    expected_runs: 25
+    primary: on_time_pass
+  - id: "029-recovery"
+    stage: conditional
+    requires: ["023-host-integration", "024-calibrate", "029-recovery-proven-by-reference"]
+    deadline_s: 240
+    fixed: {root: scarce, order: preserve_sequence_randomize_arms_within_step, return_supported: true}
+    axes:
+      sequence: [permutation_A, permutation_B]
+      step: [S01, S02, S03, S04, S05, S06, S07]
+      history: [F0_frozen, F1_accumulated, F2_plus_probe, F3_plus_completed_task]
+    expected_runs: 56
+    primary: sequence_on_time_count
+
+# 阶段上限排除构建种子、校准参照、探活、补跑、独立复验、长期自然使用。
+stage_caps: {first: 20, second: 24, conditional: 105}
+not_in_caps: [offline_replays, optional_V3_to_V6, selector_extensions, reference_runs, fixture_generation, probe_calls, replacements, independent_replication, natural_observation]
+outcome_rules:
+  on_time_pass: "artifact_pass AND delivered_normal_reply AND end_ms <= deadline_ms"
+  recovery_eligible: "committed AND terminal_target_failure AND on_failure AND budget_and_permissions_allow AND current_control_version"
+  recovery_success: "recovery_eligible AND one_return_commit AND source_root_inference_observed"
+  unknown_usage: "null"
+  missing_full_verification: "unknown"
+  one_trace_per_attempt: true
+  include_failures_in_primary: true
+  compare_against: "matched scarce solo on the same task and variant"
+  candidate_quality_margin_pp: 5
+  candidate_scarce_savings_pct: 30
+  require_independent_confirmation: true

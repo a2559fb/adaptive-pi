@@ -1,0 +1,11 @@
+batch,group,memory_mode,seconds,status,pass,turns,first_turn_input,root_io,root_input,root_output,root_cache_read,root_total,memory_tools,compute_tools,recall_items,recall_chars,trace_root_inferences,trace_evaluations,trace_child_spans
+20261215-213452-6dd532,M0,off,240.034,timeout,False,5,0,10333,1192,9141,16512,26845,,get_resources,0,0,6,0,0
+20261215-213452-6dd532,M1,knowledge,40.706,completed,True,4,3159,7866,4992,2874,17280,25146,memory_search,,0,0,4,1,0
+20261215-213452-6dd532,M2,observations,50.134,completed,True,5,3159,9598,6521,3077,27904,37502,memory_search,,0,0,5,1,0
+20261215-213452-6dd532,M3,full,64.55,completed,True,5,3375,10297,6817,3480,29696,39993,memory_search,,0,0,5,1,0
+20261215-213452-6dd532,M4,auto_recall,36.129,completed,True,4,3834,6906,4774,2132,19008,25914,,,4,1177,4,2,0
+20261215-213923-385065,M0,off,165.672,completed,False,5,2625,9523,3312,6211,26560,36083,,,0,0,5,1,0
+20261215-213923-385065,M1,knowledge,35.699,completed,True,5,3161,7700,5001,2699,24128,31828,memory_search,,0,0,5,2,0
+20261215-213923-385065,M2,observations,98.394,completed,True,5,3158,9343,6206,3137,27328,36671,memory_search,,0,0,5,1,0
+20261215-213923-385065,M3,full,89.68,completed,True,5,3376,10152,7050,3102,30144,40296,memory_search,,0,0,5,1,0
+20261215-213923-385065,M4,auto_recall,74.45,completed,True,4,3834,7444,5015,2429,20160,27604,memory_search,,4,1177,4,1,0

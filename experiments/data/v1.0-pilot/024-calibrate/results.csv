@@ -1,0 +1,13 @@
+order,cellId,task,context,targetEffort,requestedEffort,piResolvedEffort,effortClamped,providerPayloadEffort,providerObservedEffort,artifactStatus,evalPassed,evalTotal,deliveredNormalReply,onTimePass,timedOut,zeroEditExit,wallMs,firstEditMs,firstVerifiedPassMs,postPassRegressions,abundantRequests,abundantIo,abundantCacheRead,retryCount,providerErrorCount,isolated
+1,01_crdtfs-v1__solo__effort_high,crdtfs-v1,solo,high,high,high,False,high,unknown,pass,16,16,False,False,True,False,300037.9,176296.5,232523.2,0,4,20404,26816,0,0,True
+2,02_crdtfs-v1__replay_transfer_snapshot__effort_high,crdtfs-v1,replay_transfer_snapshot,high,high,high,False,high,unknown,pass,16,16,False,False,True,False,300046.1,237403.6,237403.6,0,6,23939,74432,0,0,True
+3,03_crdtfs-v1__solo__effort_low,crdtfs-v1,solo,low,low,low,False,low,unknown,pass,16,16,False,False,True,False,300038.4,220372.4,220372.4,0,3,18565,10816,0,0,True
+4,04_crdtfs-v1__replay_transfer_snapshot__effort_low,crdtfs-v1,replay_transfer_snapshot,low,low,low,False,low,unknown,pass,16,16,True,True,False,False,141481.2,61105.7,79281.7,0,9,19009,111104,0,0,True
+5,05_inventory-v1__solo__effort_low,inventory-v1,solo,low,low,low,False,low,unknown,pass,10,10,True,True,False,False,147825.7,71090.1,71090.1,0,8,11374,57024,0,0,True
+6,06_inventory-v1__replay_transfer_snapshot__effort_high,inventory-v1,replay_transfer_snapshot,high,high,high,False,high,unknown,pass,10,10,True,True,False,False,257183.1,172216.2,172216.2,0,11,19880,138112,0,0,True
+7,07_inventory-v1__solo__effort_high,inventory-v1,solo,high,high,high,False,high,unknown,pass,10,10,True,True,False,False,208774.1,166209.9,166209.9,0,5,16834,50688,0,0,True
+8,08_inventory-v1__replay_transfer_snapshot__effort_low,inventory-v1,replay_transfer_snapshot,low,low,low,False,low,unknown,fail,0,10,False,False,True,True,301112.4,,,0,2,3340,4288,0,0,True
+9,09_raftlog-v1__solo__effort_high,raftlog-v1,solo,high,high,high,False,high,unknown,partial,5,16,False,False,True,True,300174.5,,,0,3,22890,8960,0,0,True
+10,10_raftlog-v1__solo__effort_low,raftlog-v1,solo,low,low,low,False,low,unknown,partial,5,16,False,False,True,True,300175.7,,,0,3,19645,8832,0,0,True
+11,11_raftlog-v1__replay_transfer_snapshot__effort_high,raftlog-v1,replay_transfer_snapshot,high,high,high,False,high,unknown,partial,5,16,False,False,True,True,300170.5,,,0,3,22661,10944,0,0,True
+12,12_raftlog-v1__replay_transfer_snapshot__effort_low,raftlog-v1,replay_transfer_snapshot,low,low,low,False,low,unknown,pass,16,16,False,False,True,False,300048.3,199389.0,199389.0,0,5,29064,64448,0,0,True

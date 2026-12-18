@@ -1,0 +1,10 @@
+task,group,resource,role,responses_or_spans,input,output,cacheRead,totalTokens
+repairs-v1,A,Proxy/Kimi-K3.1-Pro,root,8,6643,5371,24576,36590
+repairs-v1,B,USTC/deepseek-flash,root,5,2565,6041,25408,34014
+repairs-v1,C,Proxy/Kimi-K3.1-Pro,root,6,5480,7517,25088,38085
+repairs-v1,H,USTC/deepseek-flash,root,4,4116,3504,16640,24260
+inventory-v1,A,Proxy/Kimi-K3.1-Pro,root,14,10746,11556,68096,90398
+inventory-v1,B,USTC/deepseek-flash,root,7,3141,13648,60352,77141
+inventory-v1,C,Proxy/Kimi-K3.1-Pro,root,12,11726,14330,75520,101576
+inventory-v1,C,USTC/deepseek-flash,child,1,,,,
+inventory-v1,H,USTC/deepseek-flash,root,9,4676,12555,94208,111439

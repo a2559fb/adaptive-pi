@@ -1,0 +1,13 @@
+order,cellId,task,harness,artifactStatus,evalPassed,evalTotal,onTimePass,wallMs,firstEditMs,firstVerifiedPassMs,postPassRegressions,scarceRequests,scarceIo,scarceCacheRead,scarceCostUsd,abundantRequests,abundantIo,handoffCommitted,childCalls,isolated
+1,01_raftlog-v1__H2_full_auto,raftlog-v1,H2_full_auto,pass,16,16,True,213908.1,27053.8,90875.5,0,18,31231,245212,0.596351,0,0,0,0,True
+2,02_raftlog-v1__H1_full_root_only,raftlog-v1,H1_full_root_only,pass,16,16,True,164185.1,25047.2,86815.6,0,16,26716,199046,0.493349,0,0,0,0,True
+3,03_raftlog-v1__H3_compact_auto,raftlog-v1,H3_compact_auto,pass,16,16,True,206737.6,27065.7,93962.2,0,17,28944,220832,0.558957,0,0,0,0,True
+4,04_raftlog-v1__H0_plain,raftlog-v1,H0_plain,pass,16,16,True,179663.0,38084.6,81477.7,0,12,25427,128474,0.479511,0,0,0,0,True
+5,05_crdtfs-v1__H3_compact_auto,crdtfs-v1,H3_compact_auto,pass,16,16,True,193129.8,56115.5,79314.7,0,14,27065,159412,0.491389,0,0,0,0,True
+6,06_crdtfs-v1__H0_plain,crdtfs-v1,H0_plain,pass,16,16,True,126197.7,22051.2,61540.0,0,12,18310,98709,0.323276,0,0,0,0,True
+7,07_crdtfs-v1__H2_full_auto,crdtfs-v1,H2_full_auto,pass,16,16,True,188629.8,48099.0,73290.3,0,14,27498,168701,0.49892,0,0,0,0,True
+8,08_crdtfs-v1__H1_full_root_only,crdtfs-v1,H1_full_root_only,pass,16,16,True,129839.6,36076.3,59275.9,0,11,20463,96039,0.352105,0,0,0,0,True
+9,09_hmtype-v1__H3_compact_auto,hmtype-v1,H3_compact_auto,pass,16,16,True,209771.0,49102.8,103549.4,0,14,30226,194912,0.576828,0,0,0,0,True
+10,10_hmtype-v1__H0_plain,hmtype-v1,H0_plain,pass,16,16,True,221708.7,37080.5,96534.2,0,14,27397,173389,0.541331,0,0,0,0,True
+11,11_hmtype-v1__H1_full_root_only,hmtype-v1,H1_full_root_only,pass,16,16,True,200401.5,40081.7,98509.4,0,14,28588,185257,0.560952,0,0,0,0,True
+12,12_hmtype-v1__H2_full_auto,hmtype-v1,H2_full_auto,pass,16,16,True,267257.8,47098.7,124570.9,0,25,37995,426905,0.782433,0,0,0,2,True

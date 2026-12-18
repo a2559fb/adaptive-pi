@@ -1,0 +1,49 @@
+{
+  "batchId": "031-unseen-escalation",
+  "completedAtUtc": "2026-12-18T05:34:13.750023+00:00",
+  "totalRuns": 9,
+  "byArm": {
+    "R0_scarce_solo": {
+      "runs": 3,
+      "artifactPass": 3,
+      "onTimePass": 3,
+      "hardOnTimePass": 2,
+      "hardRuns": 2,
+      "escalatedCount": 0,
+      "totalScarceIo": 42443,
+      "totalScarceCostUsd": 0.861476,
+      "totalAbundantIo": 0,
+      "meanWallMs": 137822.5
+    },
+    "R1_abundant_solo": {
+      "runs": 3,
+      "artifactPass": 1,
+      "onTimePass": 1,
+      "hardOnTimePass": 0,
+      "hardRuns": 2,
+      "escalatedCount": 0,
+      "totalScarceIo": 0,
+      "totalScarceCostUsd": 0.0,
+      "totalAbundantIo": 37034,
+      "meanWallMs": 243734.5
+    },
+    "R3_abundant_first": {
+      "runs": 3,
+      "artifactPass": 1,
+      "onTimePass": 1,
+      "hardOnTimePass": 0,
+      "hardRuns": 2,
+      "escalatedCount": 0,
+      "totalScarceIo": 0,
+      "totalScarceCostUsd": 0.0,
+      "totalAbundantIo": 36794,
+      "meanWallMs": 224308.3
+    }
+  },
+  "pairedR1vsR3": {
+    "r1FailR3Pass": 0,
+    "r1PassR3Fail": 0,
+    "r3EscalationsToAstra": 0
+  },
+  "allIsolated": true
+}

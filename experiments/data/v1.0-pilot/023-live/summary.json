@@ -1,0 +1,18 @@
+{
+  "batchId": "023-live",
+  "completedAtUtc": "2026-12-17T16:04:56.399684+00:00",
+  "totalRuns": 8,
+  "eligibleCount": 4,
+  "recoveredCount": 4,
+  "recoveryRateAmongEligible": 1.0,
+  "beforeFirstReplyRecovered": 2,
+  "afterVerifiedEditRecovered": 2,
+  "onFailureOnTimePass": 4,
+  "explicitOnTimePass": 0,
+  "spuriousExplicitReturns": 0,
+  "allIsolated": true,
+  "totalScarceIo": 44266,
+  "totalScarceCostUsd": 0.581272,
+  "totalAbundantIo": 22648,
+  "hardAcceptanceMet": true
+}

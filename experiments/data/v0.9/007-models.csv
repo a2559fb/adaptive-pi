@@ -1,0 +1,11 @@
+task,group,resource,role,responses_or_spans,input,output,cacheRead,totalTokens
+repairs-v1,M0,USTC/deepseek-flash,root,4,4134,3594,17728,25456
+repairs-v1,M1,USTC/deepseek-flash,root,5,4767,6481,33984,45232
+repairs-v1,M2,USTC/deepseek-flash,root,5,5848,3952,28096,37896
+repairs-v1,M3,USTC/deepseek-flash,root,3,5127,3090,13248,21465
+repairs-v1,M4,USTC/deepseek-flash,root,7,6279,5404,52800,64483
+repairs-v1,M0,USTC/deepseek-flash,root,3,3613,2845,11328,17786
+repairs-v1,M1,USTC/deepseek-flash,root,6,4470,4034,37760,46264
+repairs-v1,M2,USTC/deepseek-flash,root,4,5601,3499,19200,28300
+repairs-v1,M3,USTC/deepseek-flash,root,8,4931,6544,62592,74067
+repairs-v1,M4,USTC/deepseek-flash,root,6,5187,5335,43712,54234

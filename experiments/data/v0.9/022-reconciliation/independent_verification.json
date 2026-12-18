@@ -1,0 +1,95 @@
+{
+  "comparatorVersion": "independent-verifier-1.0",
+  "verifiedAtUtc": "2026-12-17T15:07:38.314185+00:00",
+  "dataVersion": "adaptive-pi-r022-reconciliation-1",
+  "reconciliationSha256": "47ac3141e65fe2df09c864ce7b4ae72fd264a926b05e10ca6846c3b49bdf3902",
+  "stratifiedSamples": [
+    {
+      "category": "normal",
+      "runId": "021B:S01-repairs-v1:A0_no_history",
+      "eventsSha256": "15b3d0df318955c65eb3f5fb8ba01b440316becc87015107924c029e1a905891",
+      "traceSha256": "95c2580952a205a9c03f11de9ecb8948ddbbdd4951f85a9d45b92a985d0463b8",
+      "matched": true,
+      "diffs": {},
+      "independent": {
+        "eventsSha256": "15b3d0df318955c65eb3f5fb8ba01b440316becc87015107924c029e1a905891",
+        "traceSha256": "95c2580952a205a9c03f11de9ecb8948ddbbdd4951f85a9d45b92a985d0463b8",
+        "firstTurnSoleHandoff": true,
+        "handoffInitiatedCount": 1,
+        "handoffCommittedCount": 1,
+        "explicitHighCount": 1,
+        "onFailurePolicyCount": 1,
+        "targetFirstNormalResponse": true,
+        "targetHit503": false,
+        "returnSwitchCommitted": false,
+        "sourceRecoveryInference": false
+      }
+    },
+    {
+      "category": "timeout",
+      "runId": "021B:S06-r21-ledger-v1:A1_frozen_history",
+      "eventsSha256": "80dd45278d25a511dcf7658393f3d0d24e1fa8df43b5e31bff89fc524b141a3c",
+      "traceSha256": "92b6cc446286436ffb3031354a06f86673cdae0d2cf25c11ddaf2513bb6f1983",
+      "matched": true,
+      "diffs": {},
+      "independent": {
+        "eventsSha256": "80dd45278d25a511dcf7658393f3d0d24e1fa8df43b5e31bff89fc524b141a3c",
+        "traceSha256": "92b6cc446286436ffb3031354a06f86673cdae0d2cf25c11ddaf2513bb6f1983",
+        "firstTurnSoleHandoff": true,
+        "handoffInitiatedCount": 1,
+        "handoffCommittedCount": 1,
+        "explicitHighCount": 1,
+        "onFailurePolicyCount": 1,
+        "targetFirstNormalResponse": true,
+        "targetHit503": false,
+        "returnSwitchCommitted": false,
+        "sourceRecoveryInference": false
+      }
+    },
+    {
+      "category": "failure_return_eligible",
+      "runId": "021B:S03-r21-sched-v1:A0_no_history",
+      "eventsSha256": "d85fb047311af9b623bdd3bd0901ba709de4cbd613530c8921cfc10e102bc02c",
+      "traceSha256": "5f3e9ec3fbfae85c3bac9f0bbe6ac5d04619ea12c43c088a49c50638bd35f708",
+      "matched": true,
+      "diffs": {},
+      "independent": {
+        "eventsSha256": "d85fb047311af9b623bdd3bd0901ba709de4cbd613530c8921cfc10e102bc02c",
+        "traceSha256": "5f3e9ec3fbfae85c3bac9f0bbe6ac5d04619ea12c43c088a49c50638bd35f708",
+        "firstTurnSoleHandoff": true,
+        "handoffInitiatedCount": 1,
+        "handoffCommittedCount": 1,
+        "explicitHighCount": 1,
+        "onFailurePolicyCount": 1,
+        "targetFirstNormalResponse": false,
+        "targetHit503": true,
+        "returnSwitchCommitted": false,
+        "sourceRecoveryInference": false
+      }
+    },
+    {
+      "category": "unrecoverable_non_on_failure",
+      "runId": "021A:S07-r21-graph-v1:A0_no_history",
+      "eventsSha256": "fd6dcd4be23f1d0f21592b2cd12ab7e81b04d7ca68f33e47c007d841eb1c62c6",
+      "traceSha256": "7762b312c5018502d2da9cdfe69ad5113bfcba5c3b15651e35bbd0d29c466a35",
+      "matched": true,
+      "diffs": {},
+      "independent": {
+        "eventsSha256": "fd6dcd4be23f1d0f21592b2cd12ab7e81b04d7ca68f33e47c007d841eb1c62c6",
+        "traceSha256": "7762b312c5018502d2da9cdfe69ad5113bfcba5c3b15651e35bbd0d29c466a35",
+        "firstTurnSoleHandoff": true,
+        "handoffInitiatedCount": 1,
+        "handoffCommittedCount": 1,
+        "explicitHighCount": 1,
+        "onFailurePolicyCount": 0,
+        "targetFirstNormalResponse": true,
+        "targetHit503": false,
+        "returnSwitchCommitted": false,
+        "sourceRecoveryInference": false
+      }
+    }
+  ],
+  "fullRound021Checked": 56,
+  "unresolvedDisagreements": [],
+  "passed": true
+}

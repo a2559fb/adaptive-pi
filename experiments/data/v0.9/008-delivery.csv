@@ -1,0 +1,11 @@
+round,batch,group,seconds,status,artifact_pass,first_edit_s,completed_replies,unfinished_replies,api,compute_attempts,injected_remaining_ms
+008-memory-utility,20261215-212517-acf6c8,M0,240.039,timeout,False,,3,1,openai-responses,,
+008-memory-utility,20261215-212517-acf6c8,M1,54.349,completed,True,35.247,5,0,openai-responses,,
+008-memory-utility,20261215-212517-acf6c8,M2,39.136,completed,True,27.535,6,0,openai-responses,,
+008-memory-utility,20261215-212517-acf6c8,M3,59.076,completed,True,27.248,5,0,openai-responses,,
+008-memory-utility,20261215-212517-acf6c8,M4,48.821,completed,True,36.591,4,0,openai-responses,,
+008-memory-utility,20261215-212945-1c3c36,M0,88.437,completed,True,65.169,6,0,openai-responses,,
+008-memory-utility,20261215-212945-1c3c36,M1,44.419,completed,True,29.896,5,0,openai-responses,,
+008-memory-utility,20261215-212945-1c3c36,M2,26.54,completed,True,16.061,4,0,openai-responses,,
+008-memory-utility,20261215-212945-1c3c36,M3,48.651,completed,True,,5,0,openai-responses,,
+008-memory-utility,20261215-212945-1c3c36,M4,28.05,completed,True,,3,0,openai-responses,,

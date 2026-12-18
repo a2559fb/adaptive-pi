@@ -1,0 +1,187 @@
+# Adaptive Pi v1.1 试验设计清单。需要适配运行器，不可直接交给 v1.0 run.py。
+schema: adaptive-pi-study-draft-2
+baseline: "bbe919e"
+status: proposed
+execute: false
+document: adaptive-pi-v1.1-hydra-supplement.md
+development_only: true
+defaults:
+  root_concurrency: 1
+  replicas_per_cell: 1
+  block_key: [batch, task, window]
+  arm_order_within_block: randomized_balanced
+  order_seed: 20261218
+  deadline_s: 300
+  deadline_scope: global_from_intake_through_user_visible_delivery
+  budget_scope: shared_across_team_including_retries_returns_and_finalization
+  history: frozen_empty_per_cell
+  isolated_workspace_session_db_per_cell: true
+  peer_source: immutable_start_snapshot
+  peer_output: private_artifacts
+  peer_tools: [read, grep, find, ls]
+  peer_shell: false
+  peer_network: false
+  recursive_spawn: false
+  root_is_only_target_writer: true
+  roster_size_includes_root: true
+  fixed_team_start: simultaneous
+  terminal_result: deliver_to_active_root_when_peer_finishes
+  root_may_finish_early: true
+  on_root_terminal: cancel_peers_revoke_and_settle
+  disable_side_channels: [legacy_steer, follow_up, shared_scratch, live_partial_summary, cross_session_index]
+  opted_in_features_default: false
+  hidden_evaluator_visible_to_models: false
+  preserve_failed_attempts: true
+  models:
+    flash_low: {resource: "USTC/deepseek-flash", effort: low}
+    flash_high: {resource: "USTC/deepseek-flash", effort: high}
+    astra: {resource: "openai-codex/gpt-6.3-astra", effort: medium}
+  upgrade:
+    target: astra
+    limit_per_task: 1
+    policy: on_failure
+    cancel_and_seal_children_before_transfer: true
+    allow_cross_provider_free_text_peer_chat: false
+    enforce_acl_on_every_transfer: true
+    prohibit_further_voluntary_transfers: true
+    prohibit_post_upgrade_spawn: true
+    extra_consult_calls: false
+# 空值表示尚未冻结，对应批次不得执行。Astra 禁用组的稀缺预算固定为零。
+preflight:
+  null_is_authorization: false
+  runtime_commit: null
+  runner_commit: null
+  fixture_manifest_with_hashes: null
+  prompt_and_tool_schema_hashes: null
+  window_a_local_range: null
+  window_b_local_range: null
+  timezone: null
+  service_concurrency_ceiling: null
+  flash_team_request_cap: null
+  flash_team_io_cap: null
+  total_budget_by_batch: null
+  astra_cap_per_eligible_cell: null
+  astra_cap_035_total: null
+  release_confirmation_authorized: false
+  offline_checks: [control_identity, evidence_validity, search_diagnostics, hidden_isolation, defaults_unchanged]
+  halt_on: [permission_leak, evaluator_leak, dual_controller, duplicate_external_effect, envelope_reset, budget_oversell, unexpected_effort, corrupt_snapshot]
+# 槽位标识不传给模型。各任务须绑定独立冻结夹具；A/B 是两个时段，按同一项目聚类。
+slots:
+  K: [tail_1, tail_2, weak_ci_1, weak_ci_2]
+  development: [B1, B2, E1, E2, V1, V2, D1, D2]
+  upgrade: [daily_1, daily_2, daily_3, daily_4, hard_1, hard_2, hard_3, hard_4]
+  classes: {B: breadth, E: exploration, V: verification, D: coupled_reasoning}
+# max_team 表示同时参与的最大成员数。动态双人组全程最多创建一名子成员。
+arms:
+  W0: {root: flash_low, start: 1, max_team: 1, communication: none, upgrade: false}
+  W1: {root: flash_high, start: 1, max_team: 1, communication: none, upgrade: false}
+  W2: {root: flash_low, start: 2, max_team: 2, communication: terminal_only, upgrade: false}
+  W3: {root: flash_low, start: 2, max_team: 2, communication: bidirectional, upgrade: false}
+  W4S: {root: flash_low, start: 4, max_team: 4, communication: root_star, upgrade: false}
+  W4: {root: flash_low, start: 4, max_team: 4, communication: all_directed, upgrade: false}
+  F2: {resolve_from: frozen_032_winner, choices: [W2, W3]}
+  W5: {root: flash_low, start: 1, max_team: 2, spawn_limit: 1, communication: inherit_F2, upgrade: false}
+  R3: {root: flash_low, start: 1, max_team: 1, communication: none, upgrade: true}
+  W6: {root: flash_low, start: 1, max_team: 2, spawn_limit: 1, communication: inherit_F2, upgrade: true}
+  W7: {root: astra, start: 1, max_team: 1, communication: none, upgrade: false}
+  # 所有新增成员使用 flash_low。F2 从 032 冻结，绝不根据当前题成绩切换。
+peer_model: flash_low
+verification:
+  K1: public_ci
+  K2: same_public_ci_with_evidence
+  frozen_after_031: null
+  choose_K2_if_all: [positive_net_on_time_wins, no_new_hidden_failures, no_false_current_evidence]
+  fallback: K1
+  stop_if_evidence_integrity_broken: true
+selection_032:
+  compare_to: W0
+  candidates: [W2, W3]
+  require_nonnegative_artifact_delta: true
+  rank: [on_time_count_desc, artifact_count_desc, total_flash_io_asc, prefer_W2]
+  advance_if_any: [positive_net_on_time_wins, tied_on_time_and_negative_paired_median_time_delta_on_joint_success]
+  empty_joint_success_can_win_by_time: false
+  frozen_F2: null
+  missing_required_outcome_or_cost: hold_selection
+batches:
+  - id: "030"
+    stage: offline_only
+    expected_runs: 0
+    checks: [base_regression, two_way_delivery, sibling_acl, dedup_cancel_wait, side_channel_block, budget_atomicity, handoff_with_active_children, replay]
+  - id: "031"
+    requires: [base_regression, evidence_validity, hidden_isolation]
+    fixed: {arm: W0}
+    axes:
+      task: [tail_1, tail_2, weak_ci_1, weak_ci_2]
+      verification: [K1, K2]
+      window: [A, B]
+    primary: K2_minus_K1
+    expected_runs: 16
+  - id: "032"
+    requires: [frozen_verification, two_way_delivery, side_channel_block, budget_atomicity, replay, two_way_capacity]
+    axes:
+      task: [B1, B2, E1, E2, V1, V2, D1, D2]
+      arm: [W0, W1, W2, W3]
+      window: [A, B]
+    pilot_subset: {task: [B1, E1, V1, D1], window: [A], expected_runs: 16, included_in_batch: true}
+    primary: W3_minus_W2
+    secondary: [W2_minus_W0, W1_minus_W0, W3_minus_W1]
+    expected_runs: 64
+  - id: "033"
+    optional: true
+    requires: [frozen_F2, sibling_acl, four_way_capacity]
+    axes:
+      task: [B2, E2, V2, D2]
+      arm: [W3, W4S, W4]
+      window: [A, B]
+    primary: W4_minus_W4S
+    secondary: [W4S_minus_W3]
+    expected_runs: 24
+  - id: "034"
+    requires: [frozen_F2, dynamic_spawn_guard]
+    axes:
+      task: [B1, B2, E1, E2, V1, V2, D1, D2]
+      arm: [W0, F2, W5]
+      window: [A, B]
+    primary: W5_minus_W0
+    secondary: [W5_minus_F2]
+    expected_runs: 48
+  - id: "035"
+    requires: [frozen_verification, handoff_with_active_children, independent_upgrade_slots, astra_caps_set]
+    full_if_all: [frozen_F2, observed_spawn_in_034]
+    axes:
+      task: [daily_1, daily_2, daily_3, daily_4, hard_1, hard_2, hard_3, hard_4]
+      arm: [W0, R3, W5, W6, W7]
+      window: [A, B]
+    primary: W6_minus_R3
+    secondary: [W6_minus_W5, R3_minus_W0, W5_minus_W0]
+    interaction_on_time: "(W6-W5)-(R3-W0)"
+    quality_reference: W7
+    expected_runs: 80
+    replacement_if_full_gate_fails:
+      replace_axis: arm
+      values: [W0, R3, W7]
+      primary: R3_minus_W0
+      quality_reference: W7
+      discard_full_contrasts: true
+      expected_runs: 48
+analysis:
+  primary_outcome: on_time_pass
+  final_artifact_at: delivery_or_cutoff
+  on_time_requires: [hidden_final_pass, normal_user_visible_delivery_inside_deadline]
+  include_all_allocated_cells: true
+  cluster: independent_project_or_task
+  replay_time_is_diagnostic_only: true
+  missing_usage: unknown
+  fields: [artifact_pass, on_time_pass, wall_ms, replay_ms, censored, flash_io, astra_io, cache_read, cache_write, quota_delta, missing_usage, retries, peak_concurrency, active_overlap_ms, wait_intervals, peer_messages, explicit_reuse_refs, first_upgrade_remaining_ms, canceled_cost]
+  release_candidate_bounds:
+    min_scarce_saving_fraction: 0.30
+    min_artifact_difference_pp: -5
+    min_on_time_difference_pp: -5
+    require_one_sided_lower_bounds: true
+    require_independent_confirmation: true
+totals:
+  recommended_first_root_runs: 32
+  full_development_root_runs: 232
+  full_astra_eligible_root_runs: 48
+  full_astra_solo_root_runs: 16
+  excludes: [calibration, replacement_runs_after_configuration_change, diagnostic_branches, "029", independent_confirmation]

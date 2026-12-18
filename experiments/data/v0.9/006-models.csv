@@ -1,0 +1,9 @@
+task,group,resource,role,responses_or_spans,input,output,cacheRead,totalTokens
+affine-v1,T0,USTC/deepseek-flash,root,2,3003,13692,4160,20855
+affine-v1,T1,USTC/deepseek-flash,root,3,3062,13706,10560,27328
+affine-v1,T2,USTC/deepseek-flash,root,3,3002,13261,8000,24263
+affine-v1,T3,USTC/deepseek-flash,root,1,3579,63,0,3642
+affine-v1,T0,USTC/deepseek-flash,root,1,2746,66,704,3516
+affine-v1,T1,USTC/deepseek-flash,root,1,2755,114,704,3573
+affine-v1,T2,USTC/deepseek-flash,root,0,0,0,0,0
+affine-v1,T3,USTC/deepseek-flash,root,1,3576,63,0,3639

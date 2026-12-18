@@ -1,0 +1,11 @@
+batch,group,policy,seconds,exit,pass_all,passed_tests,total_tests,smoke_ok,docs_ok,escalated,false_accept,kimi_resp,kimi_io,kimi_in,kimi_out,kimi_cache,kimi_total,kimi_files_read,flash_resp_or_spans,flash_io,flash_total,child_tools,guard_blocked
+20261215-221052-a18d27,A,single,268.306,0,True,15,15,True,True,,False,14,49600,37059,12541,253696,303296,36,0,0,0,,0
+20261215-221052-a18d27,B,single,176.61,0,True,15,15,True,True,,False,0,0,0,0,0,0,0,7,36841,168489,,0
+20261215-221052-a18d27,C,single,300.119,124,True,15,15,True,True,,False,8,34414,27899,6515,89856,124270,0,3,35897,105145,list_models+get_resources+spawn_agent+spawn_agent+spawn_agent+wait_agents,0
+20261215-221052-a18d27,D,online_cascade,167.797,0,True,15,15,True,True,False,False,0,0,0,0,0,0,0,8,27593,136521,,0
+20261215-221052-a18d27,E,context_distillation,325.857,0,True,15,15,True,True,,False,10,40142,27642,12500,155904,196046,17,6,21421,74541,,0
+20261215-222008-bb4cdc,A,single,272.268,0,True,15,15,True,True,,False,13,50125,34973,15152,242944,293069,36,0,0,0,,0
+20261215-222008-bb4cdc,B,single,145.91,0,True,15,15,True,True,,False,0,0,0,0,0,0,0,7,28484,138116,,0
+20261215-222008-bb4cdc,C,single,300.039,124,True,15,15,True,True,,False,13,53240,43785,9455,227072,280312,36,4,62137,177145,list_models+get_resources+spawn_agent+spawn_agent+spawn_agent+wait_agents+wait_agents+consult_model,0
+20261215-222008-bb4cdc,D,online_cascade,118.002,0,True,15,15,True,True,False,False,0,0,0,0,0,0,0,7,27629,139693,,0
+20261215-222008-bb4cdc,E,context_distillation,281.439,0,True,15,15,True,True,,False,10,34969,24350,10619,135680,170649,17,6,21179,74619,,0

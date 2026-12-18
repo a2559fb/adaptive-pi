@@ -1,0 +1,43 @@
+{
+  "batchId": "030-flash-k2",
+  "completedAtUtc": "2026-12-18T02:36:22.474051+00:00",
+  "totalRuns": 16,
+  "zeroScarceRequestsVerified": true,
+  "byArm": {
+    "K1_public_ci": {
+      "runs": 8,
+      "artifactPass": 6,
+      "onTimePass": 4,
+      "prematureStops": 0,
+      "postPassRegressions": 0,
+      "timedOut": 4,
+      "sameDigestRepeats": 16,
+      "k2SummaryInjects": 0,
+      "meanWallMs": 270087.2,
+      "meanTailAfterFirstPassMs": 121289.9,
+      "totalAbundantIo": 224358
+    },
+    "K2_public_ci_with_evidence": {
+      "runs": 8,
+      "artifactPass": 6,
+      "onTimePass": 3,
+      "prematureStops": 0,
+      "postPassRegressions": 0,
+      "timedOut": 5,
+      "sameDigestRepeats": 25,
+      "k2SummaryInjects": 39,
+      "meanWallMs": 273543.0,
+      "meanTailAfterFirstPassMs": 132059.8,
+      "totalAbundantIo": 228854
+    }
+  },
+  "pairedComparison": {
+    "totalPairs": 8,
+    "k2WinsOnTime": 0,
+    "k1WinsOnTime": 1,
+    "bothFirstPassPairs": 6,
+    "meanTailK1MatchedMs": 121289.9,
+    "meanTailK2MatchedMs": 132059.8
+  },
+  "allIsolated": true
+}

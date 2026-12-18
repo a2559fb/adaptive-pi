@@ -1,0 +1,9 @@
+round,batch,group,seconds,status,artifact_pass,first_edit_s,completed_replies,unfinished_replies,api,compute_attempts,injected_remaining_ms
+006-time,20261215-145811-3bc5d9,T0,300.014,timeout,True,,2,1,openai-responses,,
+006-time,20261215-145811-3bc5d9,T1,300.014,timeout,True,,3,1,openai-responses,,
+006-time,20261215-145811-3bc5d9,T2,300.014,timeout,False,297.282,3,0,openai-responses,,
+006-time,20261215-145811-3bc5d9,T3,300.016,timeout,False,,1,1,openai-responses,,
+006-time,20261215-150811-faba62,T0,300.012,timeout,False,,1,1,openai-responses,,
+006-time,20261215-150811-faba62,T1,300.012,timeout,False,,1,1,openai-responses,,
+006-time,20261215-150811-faba62,T2,300.014,timeout,False,,0,1,openai-responses,,
+006-time,20261215-150811-faba62,T3,300.013,timeout,False,,1,1,openai-responses,,

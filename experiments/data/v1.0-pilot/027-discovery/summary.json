@@ -1,0 +1,47 @@
+{
+  "batchId": "027-discovery",
+  "completedAtUtc": "2026-12-18T00:46:36.869658+00:00",
+  "totalRuns": 24,
+  "byPresentation": {
+    "V0_none": {
+      "runs": 8,
+      "preDecisionHistoryAccess": 8,
+      "preDecisionWhenComputeRelevant": 4,
+      "computeRelevantRuns": 4,
+      "projectRelevantOnTimePass": 4,
+      "projectRelevantRuns": 4,
+      "delegatedRuns": 1,
+      "wrongHistoricalRuleCount": 0,
+      "totalMemoryCalls": 290,
+      "totalScarceIo": 190958,
+      "totalScarceCostUsd": 2.966314
+    },
+    "V1_counts": {
+      "runs": 8,
+      "preDecisionHistoryAccess": 8,
+      "preDecisionWhenComputeRelevant": 4,
+      "computeRelevantRuns": 4,
+      "projectRelevantOnTimePass": 4,
+      "projectRelevantRuns": 4,
+      "delegatedRuns": 1,
+      "wrongHistoricalRuleCount": 0,
+      "totalMemoryCalls": 374,
+      "totalScarceIo": 175920,
+      "totalScarceCostUsd": 2.680291
+    },
+    "V2_entity_counts": {
+      "runs": 8,
+      "preDecisionHistoryAccess": 8,
+      "preDecisionWhenComputeRelevant": 3,
+      "computeRelevantRuns": 4,
+      "projectRelevantOnTimePass": 4,
+      "projectRelevantRuns": 4,
+      "delegatedRuns": 2,
+      "wrongHistoricalRuleCount": 0,
+      "totalMemoryCalls": 262,
+      "totalScarceIo": 112295,
+      "totalScarceCostUsd": 1.524686
+    }
+  },
+  "allIsolated": true
+}

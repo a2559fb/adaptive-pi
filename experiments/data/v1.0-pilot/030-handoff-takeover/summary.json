@@ -1,0 +1,13 @@
+{
+  "batchId": "030-handoff-takeover",
+  "sourceResource": "openai-codex/gpt-6.3-astra",
+  "sourceEffort": "medium",
+  "completedAtUtc": "2026-12-18T05:37:38.745187+00:00",
+  "totalRuns": 2,
+  "effectiveTakeoverCount": 2,
+  "onTimePassCount": 2,
+  "zeroEditExitCount": 0,
+  "repeatHandoffCount": 0,
+  "totalScarceCostUsd": 0.045528,
+  "allIsolated": true
+}

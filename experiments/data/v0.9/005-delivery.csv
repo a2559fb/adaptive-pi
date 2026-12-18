@@ -1,0 +1,8 @@
+round,batch,group,seconds,status,artifact_pass,first_edit_s,completed_replies,unfinished_replies,api,compute_attempts
+005a-screen,20261215-143126-84f642,S,300.015,timeout,False,,1,1,openai-responses,
+005b-boundary,20261215-143627-5f6bdc,A,0.256,error,False,,1,0,openai-responses,
+005b-boundary,20261215-143627-5f6bdc,B,300.013,timeout,True,284.646,4,1,openai-responses,
+005b-boundary,20261215-143627-5f6bdc,H0,287.259,completed,True,242.206,7,0,openai-responses,
+005b-boundary,20261215-143627-5f6bdc,H1,240.984,completed,True,220.385,6,0,openai-responses,
+005b-boundary,20261215-143627-5f6bdc,H2,300.012,timeout,True,296.84,2,1,openai-responses,
+005c-kimi,20261215-143730-f1825c,A,300.013,timeout,True,231.499,6,1,openai-completions,

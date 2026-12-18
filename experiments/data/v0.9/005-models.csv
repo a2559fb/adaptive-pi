@@ -1,0 +1,8 @@
+task,group,resource,role,responses_or_spans,input,output,cacheRead,totalTokens
+affine-v1,S,USTC/deepseek-flash,root,1,1792,14233,576,16601
+affine-v1,A,Proxy/Kimi-K3.1-Pro,root,1,0,0,0,0
+affine-v1,B,USTC/deepseek-flash,root,4,2003,16099,23360,41462
+affine-v1,H0,USTC/deepseek-flash,root,7,3463,15379,92160,111002
+affine-v1,H1,USTC/deepseek-flash,root,6,3232,13353,67904,84489
+affine-v1,H2,USTC/deepseek-flash,root,2,2912,15242,4288,22442
+affine-v1,A,Proxy/Kimi-K3.1-Pro,root,6,6292,12537,18176,37005

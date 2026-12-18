@@ -1,0 +1,11 @@
+task,group,resource,role,responses_or_spans,input,output,cacheRead,totalTokens
+ledger-v1,M0,USTC/deepseek-flash,root,3,3749,1243,7168,12160
+ledger-v1,M1,USTC/deepseek-flash,root,5,49400,3163,114304,166867
+ledger-v1,M2,USTC/deepseek-flash,root,6,5363,2658,30080,38101
+ledger-v1,M3,USTC/deepseek-flash,root,5,6776,3914,32640,43330
+ledger-v1,M4,USTC/deepseek-flash,root,4,4397,2923,20032,27352
+ledger-v1,M0,USTC/deepseek-flash,root,6,27592,4953,78912,111457
+ledger-v1,M1,USTC/deepseek-flash,root,5,6566,3203,28608,38377
+ledger-v1,M2,USTC/deepseek-flash,root,4,5981,2165,20736,28882
+ledger-v1,M3,USTC/deepseek-flash,root,5,7766,3695,31488,42949
+ledger-v1,M4,USTC/deepseek-flash,root,3,4355,2182,12352,18889
