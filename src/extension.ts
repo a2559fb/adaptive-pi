@@ -1592,7 +1592,8 @@ export default function (pi: ExtensionAPI): void {
           return { block: true, reason: decision.reason };
         }
       }
-      if (features.telemetry.enabled && (event.toolName === "bash" || event.toolName === "powershell")) {
+      if (features.telemetry.enabled && (event.toolName === "bash" || event.toolName === "powershell" ||
+          (auditRequests && event.toolName === "public_ci"))) {
         const cmd = typeof (event.input as Record<string, unknown> | undefined)?.command === "string"
           ? String((event.input as Record<string, unknown>).command)
           : "";
@@ -1697,7 +1698,8 @@ export default function (pi: ExtensionAPI): void {
     }
 
     if (!features.telemetry.enabled) return appendPeerMessages(event.content);
-    if (event.toolName !== "bash" && event.toolName !== "powershell") return appendPeerMessages(event.content);
+    if (event.toolName !== "bash" && event.toolName !== "powershell" &&
+        !(auditRequests && event.toolName === "public_ci")) return appendPeerMessages(event.content);
     const cmd = typeof event.input?.command === "string" ? event.input.command : "";
     if (!isVerificationCommand(cmd)) return appendPeerMessages(event.content);
 

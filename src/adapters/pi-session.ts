@@ -22,6 +22,8 @@ import {
   UnknownResourceError,
 } from "../errors.ts";
 import { extractHttpStatus } from "../resources/provider-status.ts";
+import { extractProviderPayloadEffort } from "../resources/effort.ts";
+import { auditProviderPayload } from "../telemetry/provider-audit.ts";
 import { filterResourcesByAllowlist, resourceId, type ComputeResource } from "../resources/registry.ts";
 import type {
   ComputeExecutor,
@@ -298,6 +300,16 @@ export class PiExecutor implements ComputeExecutor {
           (pi: ExtensionAPI) => {
             if (peerCtx?.disableSideChannels) {
               registerPeerActivities(pi, peerCtx.peerId, () => peerCtx);
+              pi.on("before_provider_request", (event, ctx) => {
+                const effort = extractProviderPayloadEffort(event.payload);
+                const accepted = !input.signal.aborted && (input.effort === undefined || effort === input.effort) &&
+                  ctx.model !== undefined && resourceId(ctx.model.provider, ctx.model.id) === input.resource.id;
+                peerCtx.mailbox.recordPeerRequest(peerCtx.taskId, peerCtx.peerId, accepted, {
+                  ...auditProviderPayload(event.payload).metadata,
+                  requestedEffort: input.effort, providerPayloadEffort: effort ?? null,
+                });
+                if (!accepted) ctx.abort();
+              });
               pi.on("tool_call", (event) => {
                 if (input.signal.aborted || !peerPathAllowed("path" in event.input ? event.input.path : undefined)) {
                   return { block: true, reason: "Only relative paths inside the public snapshot are allowed" };

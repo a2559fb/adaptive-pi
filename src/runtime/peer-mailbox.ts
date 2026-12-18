@@ -200,6 +200,13 @@ export class PeerMailboxCoordinator {
     });
   }
 
+  recordPeerRequest(taskId: string, peerId: string, accepted: boolean, audit: Record<string, unknown>): void {
+    const member = this.#tasks.get(taskId)?.members.get(peerId);
+    if (!member) throw new PermissionError("Unknown peer");
+    this.#emit(taskId, peerId, member.controlVersion, "peer_request", accepted ? "started" : "rejected",
+      { ...audit, sample: "before_provider_request" }, member.resourceId);
+  }
+
   /** Record only measured work. A session's lifetime also includes queueing and waits. */
   startActivity(taskId: string, peerId: string, kind: "request" | "tool"): () => void {
     const member = this.#tasks.get(taskId)?.members.get(peerId);
