@@ -35,6 +35,8 @@ cd experiments && sha256sum -c SHA256SUMS
   - [Independent memory study](./reports/adaptive-pi-v1.1-memory-supplement.md) · [036–040 plan](./manifests/adaptive-pi-v1.1-memory-pilot.yaml) · [offline cases](./manifests/adaptive-pi-v1.1-memory-cases.yaml) · [036 review](./reports/036.md) and [assertion results](./data/v1.1/036/summary.json). Online execution disabled.
   - [037 memory pilot review](./reports/037.md) and [24 cells](./data/v1.1/037/summary.json): 24 completed, stable silent, one provider-error/missing-usage cell, pilot gate hold — 038 not started.
   - [037 offline attribution](./reports/037-attribution.md) and [changed-cell summary](./data/v1.1/037-attribution/summary.json): all archived changed failures are ignored-old-convention (0 execution omissions), with one provider-error cell lacking a final reply.
+  - [032-B0 Kimi baseline](./reports/032-B0.md) and [3 cells](./data/v1.1/032-B0/summary.json): Kimi passes u01/u02 on time but fails u03 hidden check; gate stop, 032-B not run.
+  - [037-K Kimi continuation](./reports/037-K.md) and [16 cells](./data/v1.1/037-K/summary.json): all 12 changed cells retain the old convention despite confirmed deltas; stable zero false delivery; passive delta frozen, 038–040 not started.
 - [`data/v0.9/`](./data/v0.9/)
   - Summary CSV tables from Rounds `003–017a` plus `022-reconciliation/` (`reconciliation.json`, `independent_verification.json`, `round021_handoff_table.csv`).
 - [`data/v1.0-pilot/`](./data/v1.0-pilot/)

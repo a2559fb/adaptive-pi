@@ -141,6 +141,10 @@ R2 冻结 K1。[032-W 先导](./experiments/reports/032-W-pilot-01.md)在私有�
 
 [037 24 格试点](./experiments/reports/037.md)已完成：stable 12/12 通过且零误发，changed 上 MD2 为 2/4、CUR 为 1/4、MD0 为 0/4；但 1 格 provider error 用量未知，预登记判定为 `hold`，**038–040 未放行**。原始提示、隐藏评测、工作树和凭据保持私有，仅归档脱敏汇总。
 
+[037-A 离线归因](./experiments/reports/037-attribution.md)显示 changed 失败全部为“无视旧前缀/旧约定”型（0 例执行遗漏）；[037-K 强模型续作](./experiments/reports/037-K.md)中 Kimi 在 12 个 changed 格同样 0/4 通过、全部沿用旧值，stable 4/4 通过且零误发 → **冻结被动 Delta 推送，038–040 不启动**。`MemoryViews` 仅保留为只读呈现审计基础设施。
+
+[032-B0 Kimi 从零基线](./experiments/reports/032-B0.md)在 3 道未见题上 `u01`/`u02` 按时通过、`u03` 隐藏验收失败（公开检查通过），预登记门禁触发 **STOP，不执行 `032-B`**；早期快照/预算恢复与强制接管的离线回环已通过。收敛计划执行进展见 [docs/v1.1-progress.md](./docs/v1.1-progress.md)。
+
 以下命令只做本地预览和验证，不调用在线模型：
 
 ```bash

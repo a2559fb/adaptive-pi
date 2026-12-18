@@ -1,0 +1,118 @@
+{
+  "batch": "032-B0",
+  "scope": "3-cell Kimi from-scratch baseline; diagnostic gate only",
+  "runtime_commit": "912d6d2e56d54f2ccef27dc30d2fc65af631e400",
+  "freeze_sha256": "3d01fd3a3b413b96a0692e6f2fb7fb2bb8cc8ae3567655dc4a2145ed709d0e33",
+  "model": "Proxy/Kimi-K3.1-Pro",
+  "effort": "low",
+  "deadline_ms": 300000,
+  "request_cap": 48,
+  "io_cap": 6000000,
+  "cooldown_s": 12,
+  "completed_cells": 3,
+  "cells": [
+    {
+      "batch": "032-B0",
+      "cell_index": 1,
+      "task": "u01-cronexpr-v1",
+      "model": "Proxy/Kimi-K3.1-Pro",
+      "effort": "low",
+      "wall_ms": 106813,
+      "timed_out": false,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "public_ci": [
+        0
+      ],
+      "root_requests": 5,
+      "missing_usage": false,
+      "metered_io": 9138,
+      "cost_usd_estimate": 0.050604,
+      "input_tokens": 5417,
+      "output_tokens": 3721,
+      "cache_read": 12800,
+      "cache_write": 0,
+      "issues": [],
+      "blocked_tool_attempts": 0,
+      "hidden_ok": true,
+      "public_ok": true,
+      "public_ci_fail_attempts": 0
+    },
+    {
+      "batch": "032-B0",
+      "cell_index": 2,
+      "task": "u02-bpluswal-v1",
+      "model": "Proxy/Kimi-K3.1-Pro",
+      "effort": "low",
+      "wall_ms": 158170,
+      "timed_out": false,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "public_ci": [
+        1,
+        0
+      ],
+      "root_requests": 18,
+      "missing_usage": false,
+      "metered_io": 19425,
+      "cost_usd_estimate": 0.1213524,
+      "input_tokens": 11461,
+      "output_tokens": 7964,
+      "cache_read": 93952,
+      "cache_write": 0,
+      "issues": [],
+      "blocked_tool_attempts": 0,
+      "hidden_ok": true,
+      "public_ok": true,
+      "public_ci_fail_attempts": 1
+    },
+    {
+      "batch": "032-B0",
+      "cell_index": 3,
+      "task": "u03-datalog-strat-v1",
+      "model": "Proxy/Kimi-K3.1-Pro",
+      "effort": "low",
+      "wall_ms": 182679,
+      "timed_out": false,
+      "normal_delivery": true,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "public_ci": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "root_requests": 17,
+      "missing_usage": false,
+      "metered_io": 20600,
+      "cost_usd_estimate": 0.1329904,
+      "input_tokens": 12403,
+      "output_tokens": 8197,
+      "cache_read": 131072,
+      "cache_write": 0,
+      "issues": [],
+      "blocked_tool_attempts": 0,
+      "hidden_ok": false,
+      "public_ok": true,
+      "public_ci_fail_attempts": 3
+    }
+  ],
+  "decision": {
+    "freeze_sha256": "3d01fd3a3b413b96a0692e6f2fb7fb2bb8cc8ae3567655dc4a2145ed709d0e33",
+    "kimi_hard_baseline_ready": false,
+    "hard_on_time": {
+      "u02-bpluswal-v1": true,
+      "u03-datalog-strat-v1": false
+    },
+    "all_on_time": {
+      "u01-cronexpr-v1": true,
+      "u02-bpluswal-v1": true,
+      "u03-datalog-strat-v1": false
+    },
+    "recommendation": "stop_change_reference_or_tasks"
+  },
+  "note": "Failed attempt 1 (private 032-B0-attempt1) stopped immediately with host unavailability; preserved separately and excluded. Final workspace trees were not archived for B0; public/hidden checks were executed in the frozen sandbox at cell time."
+}
