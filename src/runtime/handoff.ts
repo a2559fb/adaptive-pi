@@ -207,6 +207,40 @@ export class TaskControlManager {
     };
   }
 
+  /**
+   * Restores a quiescent study snapshot's control state (e.g. controlVersion=1 at an early
+   * prefix boundary). Rejects an in-transition or pending-return state; this is not a general
+   * recovery bypass.
+   */
+  restoreState(state: TaskControlState): TaskControlState {
+    if (!state.taskId || !Number.isSafeInteger(state.controlVersion) || state.controlVersion < 1 ||
+        state.inTransition || state.pendingReturn ||
+        !Number.isSafeInteger(state.recoveryCount) || state.recoveryCount < 0 ||
+        !Number.isSafeInteger(state.recoveryLimit) || state.recoveryLimit < 0 ||
+        state.recoveryCount > state.recoveryLimit) {
+      throw new ControlConflictError("Unsafe control-state snapshot");
+    }
+    const restored: TaskControlState = {
+      taskId: state.taskId,
+      controlVersion: state.controlVersion,
+      inTransition: false,
+      recoveryCount: state.recoveryCount,
+      recoveryLimit: state.recoveryLimit,
+      updatedAt: state.updatedAt,
+      ...(state.activeControllerId === undefined ? {} : { activeControllerId: state.activeControllerId }),
+      ...(state.activeHandoffId === undefined ? {} : { activeHandoffId: state.activeHandoffId }),
+      ...(state.returnPolicy === undefined ? {} : { returnPolicy: state.returnPolicy }),
+      ...(state.returnToResourceId === undefined ? {} : { returnToResourceId: state.returnToResourceId }),
+      ...(state.lastCheckpointId === undefined ? {} : { lastCheckpointId: state.lastCheckpointId }),
+      ...(state.lastReturnReason === undefined ? {} : { lastReturnReason: state.lastReturnReason }),
+      ...(state.lastReturnBlockedReason === undefined
+        ? {}
+        : { lastReturnBlockedReason: state.lastReturnBlockedReason }),
+    };
+    this.#tasks.set(state.taskId, restored);
+    return structuredClone(restored);
+  }
+
   initializeController(taskId: string, resourceId: string): TaskControlState {
     const existing = this.#tasks.get(taskId);
     if (existing?.activeControllerId) return structuredClone(existing);

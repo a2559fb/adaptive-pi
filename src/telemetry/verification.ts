@@ -452,6 +452,19 @@ export class VerificationLedger {
     return this.#records.map((r) => structuredClone(r));
   }
 
+  /** Restores previously captured records for a branch continuing from a study snapshot. */
+  restore(records: readonly VerificationRecord[]): void {
+    if (!Array.isArray(records)) throw new Error("Invalid verification ledger snapshot");
+    const restored = records.map((record) => {
+      if (!record || typeof record !== "object" || typeof record.checkId !== "string" ||
+          typeof record.criterionRef !== "string" || typeof record.outcome !== "string") {
+        throw new Error("Invalid verification ledger record");
+      }
+      return structuredClone(record);
+    });
+    this.#records.splice(0, this.#records.length, ...restored);
+  }
+
   assess(currentIdentity: WorkspaceIdentity): AssessedVerificationRecord[] {
     return this.#records.map((record) => {
       let validity: VerificationValidity;

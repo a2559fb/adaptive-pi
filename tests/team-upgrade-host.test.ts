@@ -9,6 +9,9 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import adaptivePiExtension from "../src/extension.ts";
 import { auditProviderPayload } from "../src/telemetry/provider-audit.ts";
+import { TaskEnvelopeTracker } from "../src/runtime/task-envelope.ts";
+import { TaskControlManager } from "../src/runtime/handoff.ts";
+import { VerificationLedger } from "../src/telemetry/verification.ts";
 
 it("032-A: first root upgrade, adapted requests 1–3, and compacted context (local HTTP only)", async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "team-upgrade-host-"));
@@ -122,4 +125,33 @@ it("032-A: audit alone does not change requests; unrecognized clock shapes are n
   assert.equal(auditProviderPayload({}, clock).metadata.clockSentMs, null);
   assert.deepEqual(auditProviderPayload(raw, clock).metadata.messageRoles, ["user", "developer"]);
   assert.equal(raw.input.length, 1);
+});
+
+it("restores a quiescent study snapshot without resetting elapsed time or spent budget", () => {
+  const parent = new TaskEnvelopeTracker({ taskId: "t", startedAt: 1000, deadlineAt: 301000,
+    limits: { maxRequests: 8, maxNonCachedTokens: 1000 } }, () => 61000);
+  const r = parent.reserveRequest("USTC/deepseek-flash", "root");
+  parent.settleReservation(r, { inputTokens: 30, outputTokens: 10, totalTokens: 40, costUsd: 0.002 });
+  const snap = parent.snapshot(61000);
+  const restored = TaskEnvelopeTracker.restore(snap, 200000, () => 200500);
+  const out = restored.snapshot();
+  assert.equal(out.startedAt, 140000);
+  assert.equal(out.deadlineAt, 440000);
+  assert.equal(out.remainingMs, 239500);
+  assert.equal(out.requests, 1);
+  assert.equal(out.nonCachedTokens, 40);
+  assert.equal(out.costUsd, 0.002);
+  assert.throws(() => TaskEnvelopeTracker.restore({ ...snap, reservedRequests: 1 }, 200000));
+  const manager = new TaskControlManager();
+  manager.initializeController("t", "USTC/deepseek-flash");
+  const control = manager.getState("t");
+  assert.equal(control.controlVersion, 1);
+  assert.throws(() => manager.restoreState({ ...control, inTransition: true }));
+  assert.equal(manager.restoreState(control).controlVersion, 1);
+  const ledger = new VerificationLedger();
+  ledger.restore([{ checkId: "c1", source: "smoke", criterionRef: "shell:x", commandSummary: "x",
+    checkerVersion: "v", workingDirLabel: "w", gitRevision: "unknown", preWorktreeDigest: "a",
+    postWorktreeDigest: "a", shortPostDigest: "a", preCheckerDigest: "b", postCheckerDigest: "b",
+    executed: true, exitCode: 0, outcome: "pass", coverageScope: "unknown", evidenceRefs: [], observedAt: 1 }]);
+  assert.equal(ledger.listAll().length, 1);
 });

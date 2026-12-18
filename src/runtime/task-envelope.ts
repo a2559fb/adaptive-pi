@@ -240,6 +240,61 @@ export class TaskEnvelopeTracker {
     return this.reserveRequest(resource.id, role, { totalTokens: bound, nonCachedTokens: bound, costUsd });
   }
 
+  /**
+   * Restores a quiescent study snapshot at a fresh branch start. Elapsed time and remaining
+   * budget are preserved; queue/copy time before `resumeAt` is outside the simulated clock and
+   * the original deadline is never reset. Only valid for a snapshot with no in-flight reservations.
+   */
+  static restore(snapshot: TaskEnvelopeSnapshot, resumeAt: number, now: () => number = Date.now): TaskEnvelopeTracker {
+    if (!Number.isSafeInteger(resumeAt) || resumeAt <= 0) throw new BudgetExceededError("invalid restore clock");
+    const nonNegativeInt = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
+    const fields = [
+      snapshot.requests, snapshot.rootRequests, snapshot.childRequests, snapshot.agentsSpawned,
+      snapshot.totalTokens, snapshot.nonCachedTokens, snapshot.unknownTokenEvents, snapshot.unknownCostEvents,
+    ] as const;
+    if (fields.some((v) => !nonNegativeInt(v)) || !Number.isFinite(snapshot.costUsd) || snapshot.costUsd < 0 ||
+        snapshot.reservedRequests !== 0 || snapshot.reservedTotalTokens !== 0 ||
+        snapshot.reservedNonCachedTokens !== 0 || snapshot.reservedCostUsd !== 0 ||
+        snapshot.requests !== snapshot.rootRequests + snapshot.childRequests) {
+      throw new BudgetExceededError("unsafe restored envelope snapshot");
+    }
+    if (snapshot.deadlineAt !== undefined) {
+      if (!Number.isSafeInteger(snapshot.startedAt) || !Number.isSafeInteger(snapshot.deadlineAt) ||
+          snapshot.deadlineAt <= snapshot.startedAt || !nonNegativeInt(snapshot.remainingMs)) {
+        throw new BudgetExceededError("unsafe restored deadline snapshot");
+      }
+      if (snapshot.remainingMs > snapshot.deadlineAt - snapshot.startedAt || snapshot.remainingMs <= 0) {
+        throw new BudgetExceededError("unsafe restored remaining time");
+      }
+    }
+    const elapsedAtCut = snapshot.deadlineAt === undefined
+      ? 0
+      : (snapshot.deadlineAt - snapshot.startedAt) - (snapshot.remainingMs as number);
+    const startedAt = resumeAt - elapsedAtCut;
+    const tracker = new TaskEnvelopeTracker({
+      taskId: snapshot.taskId,
+      startedAt,
+      ...(snapshot.deadlineAt === undefined || snapshot.remainingMs === undefined
+        ? {}
+        : { deadlineAt: resumeAt + snapshot.remainingMs }),
+      limits: snapshot.limits,
+    }, now);
+    tracker.#diagnosticCutTaken = true;
+    tracker.#requests = snapshot.requests;
+    tracker.#rootRequests = snapshot.rootRequests;
+    tracker.#childRequests = snapshot.childRequests;
+    tracker.#agentsSpawned = snapshot.agentsSpawned;
+    tracker.#totalTokens = snapshot.totalTokens;
+    tracker.#nonCachedTokens = snapshot.nonCachedTokens;
+    tracker.#costUsd = snapshot.costUsd;
+    tracker.#unknownTokenEvents = snapshot.unknownTokenEvents;
+    tracker.#unknownCostEvents = snapshot.unknownCostEvents;
+    for (const [key, usage] of Object.entries(snapshot.byResource)) {
+      tracker.#byResource.set(key, { ...usage });
+    }
+    return tracker;
+  }
+
   /** 032-B only: fork at a quiescent tool boundary, charging the prefix to both simulated paths.
    * Queue/copy time is outside the simulated clock. This is not a new production deadline. */
   diagnosticFork(): (now?: () => number) => TaskEnvelopeTracker {

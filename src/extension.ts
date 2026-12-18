@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext, SessionBoundaryDraft } from "@earendil-works/pi-coding-agent";
 import { registerPeerActivities, runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
 import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
@@ -29,10 +29,19 @@ import {
 } from "./resources/effort.ts";
 import { ComputeRuntime } from "./runtime/agent-manager.ts";
 import type { Effort } from "./runtime/executor.ts";
-import type { HandoffReturnOutcome, HandoffReturnPolicy } from "./runtime/handoff.ts";
+import type {
+  HandoffReturnOutcome,
+  HandoffReturnPolicy,
+  TaskControlState,
+} from "./runtime/handoff.ts";
 import { PeerSnapshot } from "./runtime/peer-snapshot.ts";
 import { formatPeerMessagesForModel, PeerMailboxCoordinator } from "./runtime/peer-mailbox.ts";
-import { TaskEnvelopeTracker, type EnvelopeReservation, type ResourceLimit } from "./runtime/task-envelope.ts";
+import {
+  TaskEnvelopeTracker,
+  type EnvelopeReservation,
+  type ResourceLimit,
+  type TaskEnvelopeSnapshot,
+} from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
 import { JsonlTraceRecorder } from "./telemetry/trace.ts";
@@ -47,6 +56,7 @@ import {
   parseVerificationCounts,
   sanitizeVerificationCommand,
   VerificationLedger,
+  type VerificationRecord,
   type WorkspaceIdentity,
 } from "./telemetry/verification.ts";
 import { registerAgentTools } from "./tools/agents.ts";
@@ -221,6 +231,7 @@ interface PendingRecoveryTracking {
 interface ActiveControllerTransition {
   handoffId: string;
   handoffToolCallId?: string;
+  forced?: boolean;
   fromResourceId: string;
   toResourceId: string;
   toEffort?: string;
@@ -229,6 +240,17 @@ interface ActiveControllerTransition {
   objective: string;
   constraints?: string[];
   transitionedAt: number;
+}
+
+interface StudyStateFile {
+  schema: "adaptive-pi-study-state-v1";
+  sessionId: string;
+  taskId: string;
+  publishedAt: number;
+  originalObjective?: string;
+  control: TaskControlState;
+  envelope?: TaskEnvelopeSnapshot;
+  verification: { records: VerificationRecord[] };
 }
 
 interface SessionState {
@@ -251,6 +273,9 @@ interface SessionState {
   targetVerificationNotes: string[];
   pendingRecovery?: PendingRecoveryTracking;
   activeControllerTransition?: ActiveControllerTransition;
+  originalObjective?: string;
+  forcedStudyHandoff?: boolean;
+  studyStateFile?: string;
   globalBudgetAborted: boolean;
   returnTurnSeq: number;
   verificationLedger: VerificationLedger;
@@ -311,6 +336,48 @@ function formatHandoffReturnBrief(options: {
   return lines.join("\n");
 }
 
+function readStudyRestoreState(sessionId: string): StudyStateFile | undefined {
+  const path = process.env.ADAPTIVE_PI_RESTORE_STATE_FILE?.trim();
+  if (!path) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new RuntimeError("invalid_config", `ADAPTIVE_PI_RESTORE_STATE_FILE could not be read: ${String(error)}`);
+  }
+  const state = parsed as Partial<StudyStateFile> | undefined;
+  if (!state || state.schema !== "adaptive-pi-study-state-v1" || state.taskId !== sessionId ||
+      state.sessionId !== sessionId || !state.control || state.control.taskId !== sessionId ||
+      !state.verification || !Array.isArray(state.verification.records)) {
+    throw new RuntimeError("invalid_config", "Invalid study restore state");
+  }
+  if (state.envelope && state.envelope.taskId !== sessionId) {
+    throw new RuntimeError("invalid_config", "Study restore envelope task mismatch");
+  }
+  return state as StudyStateFile;
+}
+
+function publishStudyState(current: SessionState): void {
+  const file = current.studyStateFile;
+  if (!file) return;
+  const payload: StudyStateFile = {
+    schema: "adaptive-pi-study-state-v1",
+    sessionId: current.sessionId,
+    taskId: current.sessionId,
+    publishedAt: Date.now(),
+    ...(current.originalObjective === undefined ? {} : { originalObjective: current.originalObjective }),
+    control: current.runtime.getControlState(current.sessionId),
+    ...(current.runtime.envelope === undefined
+      ? {}
+      : { envelope: current.runtime.envelope.snapshot() }),
+    verification: { records: current.verificationLedger.listAll() },
+  };
+  const temp = `${file}.${process.pid}.tmp`;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(temp, `${JSON.stringify(payload, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
+  renameSync(temp, file);
+}
+
 export default function (pi: ExtensionAPI): void {
   const features: FeatureConfiguration = loadFeatureConfiguration();
   const memoryMode = features.memory.mode;
@@ -354,6 +421,8 @@ export default function (pi: ExtensionAPI): void {
     }
     if (state) void disposeState(state);
 
+    const studyRestore = readStudyRestoreState(sessionId);
+    const restoreResumeAt = envPositiveNumber("ADAPTIVE_PI_RESTORE_RESUME_EPOCH_MS");
     const projectId = deriveProjectId(ctx.cwd);
     const tracePath = resolve(
       ctx.cwd,
@@ -388,7 +457,11 @@ export default function (pi: ExtensionAPI): void {
     const resources = applyResourceMetadataOverrides(rawResources, metadataOverrides);
 
     const allowObservations = memoryMode !== "knowledge" && memoryMode !== "off";
-    const envelope = envelopeFromEnv(sessionId);
+    const envelope = studyRestore?.envelope !== undefined
+      ? TaskEnvelopeTracker.restore(studyRestore.envelope, Math.floor(restoreResumeAt ?? Date.now()))
+      : envelopeFromEnv(sessionId);
+    const verificationLedger = new VerificationLedger();
+    if (studyRestore) verificationLedger.restore(studyRestore.verification.records);
     const registry = new ResourceRegistry(resources);
     if (allowObservations && features.compute.resourceDescriptions === "full") {
       registry.hydrateLatencies(aggregation.resourceLatencySamples({ projectId }));
@@ -513,9 +586,11 @@ export default function (pi: ExtensionAPI): void {
             controlVersion: prevVersion + 1,
             returnPolicy: request.returnPolicy ?? "explicit",
             objective: request.objective,
+            ...(state.forcedStudyHandoff ? { forced: true } : {}),
             ...(request.constraints && request.constraints.length > 0 ? { constraints: [...request.constraints] } : {}),
             transitionedAt: Date.now(),
           };
+          publishStudyState(state);
         }
       },
       onHandoffReturn: async (targetResource, pending) => {
@@ -524,6 +599,7 @@ export default function (pi: ExtensionAPI): void {
           state.activeControllerTransition = undefined;
         }
         await atomicHostModelSwitch(targetResource.id, pending.returnToEffort);
+        if (state) publishStudyState(state);
       },
       isReturnResourceAuthorized: (resId: string) => {
         const liveAllowlist = envAllowedResources();
@@ -595,7 +671,13 @@ export default function (pi: ExtensionAPI): void {
       },
     });
 
-    if (ctx.model) {
+    if (studyRestore?.control) {
+      const restoredControl = runtime.control.restoreState(studyRestore.control);
+      const activeRes = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
+      if (activeRes !== undefined && restoredControl.activeControllerId !== activeRes) {
+        throw new RuntimeError("invalid_config", "Restored active controller does not match host model");
+      }
+    } else if (ctx.model) {
       runtime.control.initializeController(sessionId, resourceId(ctx.model.provider, ctx.model.id));
     }
     if (peerMailbox) {
@@ -628,15 +710,65 @@ export default function (pi: ExtensionAPI): void {
       disclosureDelivered: false,
       targetModifiedFiles: new Set<string>(),
       targetVerificationNotes: [],
+      ...(studyRestore?.originalObjective === undefined
+        ? {}
+        : { originalObjective: studyRestore.originalObjective }),
+      ...(process.env.ADAPTIVE_PI_STUDY_STATE_FILE?.trim()
+        ? { studyStateFile: process.env.ADAPTIVE_PI_STUDY_STATE_FILE.trim() }
+        : {}),
       globalBudgetAborted: false,
       returnTurnSeq: 0,
-      verificationLedger: new VerificationLedger(),
+      verificationLedger,
       pendingPreVerifyIdentity: new Map<string, WorkspaceIdentity>(),
     };
+    publishStudyState(state);
     return state;
   };
 
   const getRuntime = (ctx: ExtensionContext): ComputeRuntime => getState(ctx).runtime;
+
+  if (upgradeTarget && process.env.ADAPTIVE_PI_STUDY_FORCE_HANDOFF === "1") {
+    pi.registerCommand("__adaptive-pi-study-force-handoff", {
+      description: "Runner-only one-shot forced upgrade handoff (study diagnostics)",
+      handler: async (_args, ctx) => {
+        const current = getState(ctx);
+        if (!upgradeTarget || current.forcedStudyHandoff ||
+            current.runtime.getControlState(current.sessionId).controlVersion !== 1 ||
+            !current.originalObjective) {
+          throw new RuntimeError("control_conflict", "Runner forced handoff is not available in this state");
+        }
+        let fromEffort: string | undefined = ctx.thinkingLevel;
+        if (!fromEffort) {
+          try {
+            fromEffort = pi.getThinkingLevel();
+          } catch {
+            // Runner actions may not be bound in isolated unit execution.
+          }
+        }
+        const git = getGitRepoInfo(ctx.cwd);
+        current.forcedStudyHandoff = true;
+        try {
+          await current.runtime.handoff(
+            {
+              taskId: current.sessionId,
+              targetResourceId: upgradeTarget,
+              objective: current.originalObjective,
+              expectedControlVersion: current.runtime.getControlState(current.sessionId).controlVersion,
+              ...(fromEffort === undefined ? {} : { fromEffort }),
+              ...(git?.revision === undefined ? {} : { repositoryRevision: git.revision }),
+              workspace: ctx.cwd,
+              returnPolicy: "on_failure",
+              targetEffort: upgradeEffort,
+            },
+            { sessionId: current.sessionId },
+          );
+        } finally {
+          current.forcedStudyHandoff = false;
+        }
+        publishStudyState(current);
+      },
+    });
+  }
 
   const getMemoryBundle = (ctx: ExtensionContext): MemoryToolBundle => {
     const current = getState(ctx);
@@ -785,6 +917,10 @@ export default function (pi: ExtensionAPI): void {
   pi.on("before_agent_start", (event, ctx) => {
     // Eagerly initialize session state so passive background telemetry is identical across H1–H5 & M0–M4.
     const current = getState(ctx);
+    if (event.messageType === "user" && current.originalObjective === undefined &&
+        typeof event.prompt === "string" && event.prompt.trim().length > 0) {
+      current.originalObjective = event.prompt;
+    }
     const sections: string[] = [];
     if (fixedSize > 1 && !current.fixedPeers && event.messageType === "user") {
       const launched = new Set<string>();
@@ -1127,14 +1263,36 @@ export default function (pi: ExtensionAPI): void {
           }
           // Pi adapts custom messages as user turns. For audited handoffs attach the host
           // status to the matching tool result instead, without elevating model-written text.
-          const previous = nextMessages[insertIdx - 1];
+          let attached = false;
+          const previous = nextMessages[insertIdx - 1] as {
+            role?: string;
+            toolName?: string;
+            toolCallId?: string;
+            content?: Array<{ type?: string; text?: string }>;
+          } | undefined;
           if (auditRequests && previous?.role === "toolResult" && previous.toolName === "handoff" &&
               previous.toolCallId === transition.handoffToolCallId) {
-            nextMessages[insertIdx - 1] = { ...previous, content: [...previous.content,
-              { type: "text", text: `\n${statusLines.join("\n")}` }] };
-          } else {
-            nextMessages.splice(insertIdx, 0, transitionMsg);
+            nextMessages[insertIdx - 1] = { ...previous, content: [...(previous.content ?? []),
+              { type: "text", text: `\n${statusLines.join("\n")}` }] } as (typeof event.messages)[number];
+            attached = true;
           }
+          // Runner-forced takeover starts at a quiescent tool boundary with no handoff tool call in
+          // the transcript. Attach the host status to that last tool result so it stays host-owned
+          // data rather than a synthesized user turn.
+          if (!attached && auditRequests && transition.forced && transition.handoffToolCallId === undefined) {
+            for (let i = nextMessages.length - 1; i >= 0; i -= 1) {
+              const m = nextMessages[i] as {
+                role?: string;
+                content?: Array<{ type?: string; text?: string }>;
+              };
+              if (m.role !== "toolResult") continue;
+              nextMessages[i] = { ...m, content: [...(m.content ?? []),
+                { type: "text", text: `\n${statusLines.join("\n")}` }] } as (typeof event.messages)[number];
+              attached = true;
+              break;
+            }
+          }
+          if (!attached) nextMessages.splice(insertIdx, 0, transitionMsg);
           changed = true;
         }
       }
@@ -1781,6 +1939,15 @@ export default function (pi: ExtensionAPI): void {
     }
     return appendPeerMessages(event.content);
   });
+
+  if (process.env.ADAPTIVE_PI_STUDY_STATE_FILE?.trim()) {
+    pi.on("message_end", (_event, ctx) => {
+      if (state && state.sessionId === ctx.sessionManager.getSessionId()) publishStudyState(state);
+    });
+    pi.on("agent_settled", (_event, ctx) => {
+      if (state && state.sessionId === ctx.sessionManager.getSessionId()) publishStudyState(state);
+    });
+  }
 
   pi.on("session_shutdown", async () => {
     const current = state;
