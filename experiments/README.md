@@ -29,7 +29,9 @@ cd experiments && sha256sum -c SHA256SUMS
   - [`v1.0-independent-review.md`](./reports/v1.0-independent-review.md) — Independent v1.0 review (Rounds `022–028`, runtime `bbe919e`, with offline reproducers).
   - [`v1.0.1-review-followup.md`](./reports/v1.0.1-review-followup.md) — Post-review fixes (`2acfa2d`) and follow-up live experiments (`030-flash-k2`, `030-handoff-takeover`, `031-unseen-escalation`, 29 live runs).
   - [v1.1 R2](./reports/adaptive-pi-v1.1-supplement-r2.md) supersedes the [historical supplement](./reports/v1.1-supplement.md).
-  - [032-A offline report](./reports/032-A.md) and [sanitized audit + pilot preview](./data/v1.1/032-A/summary.json). No online R2 runs.
+  - [032-A offline report](./reports/032-A.md) and [sanitized audit + pilot preview](./data/v1.1/032-A/summary.json).
+  - [032-W calibration and pilot freeze](./reports/032-preflight.md) — private execution copy authorized for the first 16 Flash cells only. Calibration is outside the matrix.
+  - [032-W pilot review](./reports/032-W-pilot-01.md) and [16 cells](./data/v1.1/032-W-pilot-01/summary.json): 16 on time, six incomplete usage totals, no continuation or F2 selection.
 - [`data/v0.9/`](./data/v0.9/)
   - Summary CSV tables from Rounds `003–017a` plus `022-reconciliation/` (`reconciliation.json`, `independent_verification.json`, `round021_handoff_table.csv`).
 - [`data/v1.0-pilot/`](./data/v1.0-pilot/)

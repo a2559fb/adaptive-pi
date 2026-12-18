@@ -1,0 +1,411 @@
+{
+  "batch": "032-W",
+  "window": "A",
+  "scope": "pilot_only",
+  "freeze_sha256": "c0e7350e7cbeed6409e0cc55f4f5847a1ecadb44067c99076f219d2b3ae24c98",
+  "runtime_commit": "0affcb8408fcb8f31c28e9dbaf1720c2c8cecb7d",
+  "continuation": false,
+  "selection": "hold_selection",
+  "by_arm": {
+    "W0": {
+      "on_time": 4,
+      "median_s": 41.709,
+      "metered_io_lower_bound": 17037,
+      "missing_usage": 0,
+      "cancelled": 0
+    },
+    "W1": {
+      "on_time": 4,
+      "median_s": 52.398,
+      "metered_io_lower_bound": 18198,
+      "missing_usage": 0,
+      "cancelled": 0
+    },
+    "W2": {
+      "on_time": 4,
+      "median_s": 34.958,
+      "metered_io_lower_bound": 33476,
+      "missing_usage": 2,
+      "cancelled": 2
+    },
+    "W3": {
+      "on_time": 4,
+      "median_s": 31.768,
+      "metered_io_lower_bound": 25458,
+      "missing_usage": 4,
+      "cancelled": 4
+    }
+  },
+  "cells": [
+    {
+      "cell_index": 1,
+      "task": "B1",
+      "arm": "W0",
+      "wall_ms": 17390.3,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 0,
+      "peer_status": [],
+      "active_overlap_ms": 0,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 2675,
+      "flash_io": 2675,
+      "price_usd_estimate": 0.001935648
+    },
+    {
+      "cell_index": 2,
+      "task": "B1",
+      "arm": "W2",
+      "wall_ms": 22749.4,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 4,
+      "peer_status": [
+        "cancelled"
+      ],
+      "active_overlap_ms": 22449,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": true,
+      "metered_io": 5888,
+      "flash_io": null,
+      "price_usd_estimate": null
+    },
+    {
+      "cell_index": 3,
+      "task": "B1",
+      "arm": "W1",
+      "wall_ms": 26360.0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 0,
+      "peer_status": [],
+      "active_overlap_ms": 0,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 3955,
+      "flash_io": 3955,
+      "price_usd_estimate": 0.0030196919999999996
+    },
+    {
+      "cell_index": 4,
+      "task": "B1",
+      "arm": "W3",
+      "wall_ms": 33662.5,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 3,
+      "peer_status": [
+        "cancelled"
+      ],
+      "active_overlap_ms": 33347,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": true,
+      "metered_io": 6229,
+      "flash_io": null,
+      "price_usd_estimate": null
+    },
+    {
+      "cell_index": 5,
+      "task": "E1",
+      "arm": "W2",
+      "wall_ms": 35078.0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 2,
+      "peer_status": [
+        "cancelled"
+      ],
+      "active_overlap_ms": 34735,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": true,
+      "metered_io": 6865,
+      "flash_io": null,
+      "price_usd_estimate": null
+    },
+    {
+      "cell_index": 6,
+      "task": "E1",
+      "arm": "W1",
+      "wall_ms": 70119.8,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 6,
+      "peer_requests": 0,
+      "peer_status": [],
+      "active_overlap_ms": 0,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0,
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 5828,
+      "flash_io": 5828,
+      "price_usd_estimate": 0.005518932000000001
+    },
+    {
+      "cell_index": 7,
+      "task": "E1",
+      "arm": "W3",
+      "wall_ms": 38723.1,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 4,
+      "peer_status": [
+        "cancelled"
+      ],
+      "active_overlap_ms": 38409,
+      "peer_messages": 1,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": true,
+      "metered_io": 7770,
+      "flash_io": null,
+      "price_usd_estimate": null
+    },
+    {
+      "cell_index": 8,
+      "task": "E1",
+      "arm": "W0",
+      "wall_ms": 60609.9,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 0,
+      "peer_status": [],
+      "active_overlap_ms": 0,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 4992,
+      "flash_io": 4992,
+      "price_usd_estimate": 0.00404574
+    },
+    {
+      "cell_index": 9,
+      "task": "V1",
+      "arm": "W1",
+      "wall_ms": 43995.8,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 5,
+      "peer_requests": 0,
+      "peer_status": [],
+      "active_overlap_ms": 0,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 3693,
+      "flash_io": 3693,
+      "price_usd_estimate": 0.002949732
+    },
+    {
+      "cell_index": 10,
+      "task": "V1",
+      "arm": "W3",
+      "wall_ms": 12743.1,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 2,
+      "peer_status": [
+        "cancelled"
+      ],
+      "active_overlap_ms": 12410,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": true,
+      "metered_io": 4191,
+      "flash_io": null,
+      "price_usd_estimate": null
+    },
+    {
+      "cell_index": 11,
+      "task": "V1",
+      "arm": "W0",
+      "wall_ms": 22809.1,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 0,
+      "peer_status": [],
+      "active_overlap_ms": 0,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 2991,
+      "flash_io": 2991,
+      "price_usd_estimate": 0.0020016599999999997
+    },
+    {
+      "cell_index": 12,
+      "task": "V1",
+      "arm": "W2",
+      "wall_ms": 34838.1,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 6,
+      "peer_requests": 2,
+      "peer_status": [
+        "completed"
+      ],
+      "active_overlap_ms": 30974,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        1,
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 8101,
+      "flash_io": 8101,
+      "price_usd_estimate": 0.005983884
+    },
+    {
+      "cell_index": 13,
+      "task": "D1",
+      "arm": "W3",
+      "wall_ms": 29874.5,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 3,
+      "peer_status": [
+        "cancelled"
+      ],
+      "active_overlap_ms": 29573,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": true,
+      "metered_io": 7268,
+      "flash_io": null,
+      "price_usd_estimate": null
+    },
+    {
+      "cell_index": 14,
+      "task": "D1",
+      "arm": "W0",
+      "wall_ms": 66499.7,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 5,
+      "peer_requests": 0,
+      "peer_status": [],
+      "active_overlap_ms": 0,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 6379,
+      "flash_io": 6379,
+      "price_usd_estimate": 0.005813651999999999
+    },
+    {
+      "cell_index": 15,
+      "task": "D1",
+      "arm": "W2",
+      "wall_ms": 79877.5,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 5,
+      "peer_requests": 3,
+      "peer_status": [
+        "completed"
+      ],
+      "active_overlap_ms": 70093,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 12622,
+      "flash_io": 12622,
+      "price_usd_estimate": 0.010810919999999998
+    },
+    {
+      "cell_index": 16,
+      "task": "D1",
+      "arm": "W1",
+      "wall_ms": 60799.5,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "root_requests": 4,
+      "peer_requests": 0,
+      "peer_status": [],
+      "active_overlap_ms": 0,
+      "peer_messages": 0,
+      "delivered": 0,
+      "public_ci": [
+        0
+      ],
+      "missing_usage": false,
+      "metered_io": 4722,
+      "flash_io": 4722,
+      "price_usd_estimate": 0.004324452
+    }
+  ]
+}
