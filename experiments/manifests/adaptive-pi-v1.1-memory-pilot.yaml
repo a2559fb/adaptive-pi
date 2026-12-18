@@ -14,7 +14,11 @@ defaults:
   global_deadline_from: continuation_intake
   root_concurrency: 1
   independent_cell: [db, workspace, session, log, viewer]
-  paid_astra_calls_allowed: 0
+  allowed_resources: [USTC/deepseek-flash, Proxy/Kimi-K3.1-Pro]
+  provider_quotas:
+    USTC: unlimited
+    Proxy/Kimi-K3.1-Pro: unlimited
+  other_provider_calls_allowed: 0
   disabled: [handoff, consult, spawn, external_router, automatic_experience_writeback]
   verification: K1
   verification_evidence: "off"

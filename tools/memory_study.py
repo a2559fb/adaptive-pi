@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'experiments/manifests/adaptive-pi-v1.1-memory-pilot.yaml'
 FLASH = 'USTC/deepseek-flash'
+KIMI = 'Proxy/Kimi-K3.1-Pro'
 ARMS_037 = ['MD0', 'CUR', 'MD2']
 PREFLIGHT_KEYS = ['runtime_commit', 'runner_commit', 'fixture_and_seed_hashes',
                   'prompt_tool_and_adapter_hashes', 'flash_requests_per_cell',
@@ -43,7 +44,7 @@ def validate_manifest(m):
         raise ValueError('not the memory study draft-1 protocol')
     d, p, v = m['defaults'], m['preflight'], m['delivery']
     expected_flags = dict(model=FLASH, effort='low', deadline_s=300, global_deadline_from='continuation_intake',
-                          root_concurrency=1, paid_astra_calls_allowed=0, verification='K1',
+                          root_concurrency=1, other_provider_calls_allowed=0, verification='K1',
                           verification_evidence='off', hidden_evaluator_visible=False,
                           active_search_and_read=True, seed_history='synthetic_provider_confirmed_prefix',
                           initial_payload_match_across_arms='before_experimental_presentation',
@@ -53,6 +54,10 @@ def validate_manifest(m):
     for k, val in expected_flags.items():
         if d.get(k) != val:
             raise ValueError(f'unexpected default {k}')
+    if (d.get('allowed_resources') != [FLASH, KIMI]
+            or d.get('provider_quotas') != {'USTC': 'unlimited', KIMI: 'unlimited'}
+            or d.get('model') not in d.get('allowed_resources', [])):
+        raise ValueError('unexpected memory study resource or quota policy')
     if (d.get('features_off_in_production') != ['view', 'delta', 'fork', 'merge']
             or set(d.get('disabled', [])) != {'handoff', 'consult', 'spawn', 'external_router', 'automatic_experience_writeback'}
             or d.get('independent_cell') != ['db', 'workspace', 'session', 'log', 'viewer']
@@ -262,7 +267,9 @@ def evaluate_037(m, rows, evidence=None):
 
 
 def preview(m):
-    return dict(validation=validate_manifest(m), blockers={'037': evaluate_gate(m, '037'), '038': evaluate_gate(m, '038')},
+    return dict(validation=validate_manifest(m), allowed_resources=m['defaults']['allowed_resources'],
+                provider_quotas=m['defaults']['provider_quotas'],
+                blockers={'037': evaluate_gate(m, '037'), '038': evaluate_gate(m, '038')},
                 schedule_037=generate_037_schedule(m))
 
 

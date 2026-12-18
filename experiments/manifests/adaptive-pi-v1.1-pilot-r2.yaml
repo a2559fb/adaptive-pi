@@ -44,6 +44,9 @@ defaults:
   opted_in_features_default: false
   hidden_evaluator_visible_to_models: false
   preserve_failed_attempts: true
+  allowed_resources:
+  - USTC/deepseek-flash
+  - Proxy/Kimi-K3.1-Pro
   models:
     flash_low:
       resource: USTC/deepseek-flash

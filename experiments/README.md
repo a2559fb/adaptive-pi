@@ -20,7 +20,7 @@ cd experiments && sha256sum -c SHA256SUMS
 
 - [`manifests/`](./manifests/)
   - `adaptive-pi-v1.0-pilot.yaml` — v1.0 pilot study manifest (Rounds `022–028`).
-  - [`adaptive-pi-v1.1-pilot-r2.yaml`](./manifests/adaptive-pi-v1.1-pilot-r2.yaml) — current draft-3, K1, `032-A/B/C/W` → `033–035`, **execute: false**. The unsuffixed draft-2 is historical only. New studies use `USTC/deepseek-flash` and `Proxy/Kimi-K3.1-Pro@low` without provider spending caps. Astra is paused; historical results remain attributed to the original models.
+  - [`adaptive-pi-v1.1-pilot-r2.yaml`](./manifests/adaptive-pi-v1.1-pilot-r2.yaml) — current draft-3, K1, `032-A/B/C/W` → `033–035`, **execute: false**. The unsuffixed draft-2 is historical only. Current online studies are restricted to `USTC/deepseek-flash` and proxied `Proxy/Kimi-K3.1-Pro@low` (both provider quotas `unlimited`, no amount cap). Astra is outside the current resource whitelist; historical results remain attributed to the original models.
   - `pilot_readiness.json` — sanitized preflight & static tool-schema overhead readiness snapshot.
 - [`reports/`](./reports/)
   - [`v0.9-summary-report.md`](./reports/v0.9-summary-report.md) — Rounds `001–021` summary across compute routing, memory ablation, goal sensitivity, causal history, and long-term adaptation.

@@ -57,6 +57,15 @@ class R2(unittest.TestCase):
 
     def test_unlimited_quota_does_not_authorize_other_models(self):
         self.assertEqual(self.m['defaults']['provider_quotas'], {'USTC': 'unlimited', h.KIMI: 'unlimited'})
+        self.assertEqual(self.m['defaults']['allowed_resources'], [h.FLASH, h.KIMI])
+        bad = copy.deepcopy(self.m)
+        bad['defaults']['allowed_resources'].append('openai-codex/gpt-6.3-astra')
+        with self.assertRaises(ValueError):
+            h.validate_manifest(bad)
+        bad = copy.deepcopy(self.m)
+        bad['defaults']['provider_quotas']['USTC'] = 0
+        with self.assertRaises(ValueError):
+            h.validate_manifest(bad)
         for resource in ['Proxy/unlisted', 'openai-codex/gpt-6.3-astra']:
             m = copy.deepcopy(self.m)
             m['defaults']['models']['kimi']['resource'] = resource

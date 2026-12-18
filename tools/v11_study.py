@@ -42,6 +42,7 @@ def validate_manifest(m):
     if (d['models'] != {'flash_low': dict(resource=FLASH, effort='low'),
                         'flash_high': dict(resource=FLASH, effort='high'),
                         'kimi': dict(resource=KIMI, effort='low')}
+            or d.get('allowed_resources') != [FLASH, KIMI]
             or d['upgrade']['target'] != 'kimi' or m['arms']['W7']['root'] != 'kimi'
             or d.get('provider_quotas') != {'USTC': 'unlimited', KIMI: 'unlimited'}):
         raise ValueError('unexpected study resource, effort or quota policy')
@@ -290,7 +291,8 @@ def select_clock(m, rows):
 
 def preview(m):
     return dict(validation=validate_manifest(m), models=m['defaults']['models'],
-                provider_quotas=m['defaults']['provider_quotas'], blockers={k: evaluate_batch_gate(m,k) for k in batches(m)},
+                allowed_resources=m['defaults']['allowed_resources'], provider_quotas=m['defaults']['provider_quotas'],
+                blockers={k: evaluate_batch_gate(m,k) for k in batches(m)},
                 pilot_preview=generate_batch_schedule(m, W, pilot_only=True))
 
 

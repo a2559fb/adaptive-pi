@@ -35,6 +35,16 @@ class MemoryStudy(unittest.TestCase):
 
     def test_locked_defaults_and_unknown_not_zero(self):
         x = s.validate_manifest(self.m)
+        self.assertEqual(self.m['defaults']['allowed_resources'], [s.FLASH, s.KIMI])
+        self.assertEqual(self.m['defaults']['provider_quotas'], {'USTC': 'unlimited', s.KIMI: 'unlimited'})
+        bad = copy.deepcopy(self.m)
+        bad['defaults']['allowed_resources'].append('openai-codex/gpt-6.3-astra')
+        with self.assertRaises(ValueError):
+            s.validate_manifest(bad)
+        bad = copy.deepcopy(self.m)
+        bad['defaults']['provider_quotas']['USTC'] = 'capped'
+        with self.assertRaises(ValueError):
+            s.validate_manifest(bad)
         self.assertEqual(x['batch_runs']['037'], 24)
         self.assertEqual(x['max_development_root_runs'], 120)
         self.assertFalse(x['execute'])

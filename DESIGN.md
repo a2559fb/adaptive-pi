@@ -1219,7 +1219,7 @@ Harness 提供能力，Runtime 执行约束，Telemetry 记录事实，Memory �
 
 ## 30.3 R2 证据、边界和预注册选择
 
-`030` / `031` 已用于 v1.0.1。主线冻结公开 CI + 后台账本 K1，保持 V2 可选，029 暂缓。以 [draft-3](./experiments/manifests/adaptive-pi-v1.1-pilot-r2.yaml) 为准；无后缀 draft-2 仅供历史复核。新批次不继承旧预算。暂停 Astra，所有升级、直接入口强模型与 W7 对照统一为 `Proxy/Kimi-K3.1-Pro@low`（当前映射不支持 `medium`）。该资源与 USTC 不限供应商额度；团队工作量、期限、权限、并发、用量审计均保留。历史结果与新模型分表。`tools/v11_study.py` 只校验与预览，不能代替调度器、沙箱或支付授权。
+`030` / `031` 已用于 v1.0.1。主线冻结公开 CI + 后台账本 K1，保持 V2 可选，029 暂缓。以 [draft-3](./experiments/manifests/adaptive-pi-v1.1-pilot-r2.yaml) 为准；无后缀 draft-2 仅供历史复核。新批次不继承旧预算。当前允许资源白名单仅为 `USTC/deepseek-flash` 与反代 `Proxy/Kimi-K3.1-Pro`，两供应商额度均为 `unlimited`，不设金额上限。所有升级、直接入口强模型与 W7 对照统一为 `Proxy/Kimi-K3.1-Pro@low`（当前映射不支持 `medium`）；Astra 不在白名单内。团队工作量、期限、权限、并发、用量审计均保留。历史结果与新模型分表。`tools/v11_study.py` 只校验与预览，不能代替调度器、沙箱或支付授权。
 
 - **032-A**：[逐请求复核](./experiments/reports/032-A.md) 分开记录宿主工具、适配后载荷、授权、调用、接管和最终交付。`tests/team-upgrade-host.test.ts` 用本地 HTTP 验证首发升级与重复上下文；`tests/peer-mailbox.test.ts` 覆盖协作、子任务封存与预算。审计路径的交接信息附在匹配的工具结果，避免 Pi 将 custom 映射成新的用户发言。时钟仅在适配后请求添加，不写回历史。失败回切策略不等于在触顶时自动升级。
 - **032-B/C**：取 60–90 秒内首个安全工具边界；不可恢复不重选。`diagnosticFork` 只分叉无在途调用的预算状态，模拟路径各计一次前缀、实际账单只计一次。不将完整重跑当作分支。缺 Kimi 实际困难题挽救、可重建且不等价的基线时钟或目标档位核验时不做 C0/C1 消融。

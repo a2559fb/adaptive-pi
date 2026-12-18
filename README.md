@@ -133,7 +133,7 @@ pi -e ./src/extension.ts
 - [`experiments/reports/v1.0.1-review-followup.md`](./experiments/reports/v1.0.1-review-followup.md)
 - [v1.1 R2 方案](./experiments/reports/adaptive-pi-v1.1-supplement-r2.md) · [清单](./experiments/manifests/adaptive-pi-v1.1-pilot-r2.yaml) · [032-A 审计及未放行项](./experiments/reports/032-A.md)
 
-v1.1 新实验暂停 Astra。首发/协作者用 `USTC/deepseek-flash`，升级和 W7 单模型对照用 `Proxy/Kimi-K3.1-Pro@low`。USTC 与该 Kimi 资源均不限供应商额度，不设单格或批次金额上限。仍记录消耗，保留 300 秒、并发限制和各臂一致的 Flash 团队工作量上限。历史 Astra 数据不改名、不并入 Kimi 结果。
+当前在线实验资源白名单只包含 `USTC/deepseek-flash`（`low`/`high`）与反代 `Proxy/Kimi-K3.1-Pro@low`，两家供应商额度均设为 `unlimited`，不设单格或批次金额上限；其他模型（包括 Astra）不允许由当前规划器授权执行。仍记录实际用量，保留 300 秒全局期限、并发限制和各臂一致的工作量上限。历史 Astra 清单、脱敏数据与离线测试桩只作历史复现和回归，不会成为在线调用目标。
 
 R2 冻结 K1。[032-W 先导](./experiments/reports/032-W-pilot-01.md)在私有执行副本完成 16 格，全部按时通过；6 格用量不完整，W3 无中途投递。暂不续跑其余 48 格，不选择 F2。公开清单仍为 `execute: false`。
 
