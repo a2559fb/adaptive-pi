@@ -1189,3 +1189,32 @@ Harness 提供能力，Runtime 执行约束，Telemetry 记录事实，Memory �
 依据实证证据与最小核心原则：
 1. **保留**：`FeatureConfiguration` 解耦、全局 `TaskEnvelope`、被动 `Session Journal`、`SearchDiagnostics` 缓存、时间窗与跨供应商统一权限控制、隔离 `CustomMessage` 自动召回、`ResourceDescription` 真实资源描述、以及解耦的可选 `Cascade` / `ContextDistillation` 策略。
 2. **不引入**：不建设独立 `metacognition/`、`experience/`、`learning/` 生产模块、常驻后台记忆整理 Agent、向量数据库、自动提示词改写器或黑盒统计路由器。
+
+---
+
+# 30. v1.0–v1.1 (Hydra) 架构演进与实证收口（Rounds 022–031 & v1.1 `030`）
+
+在 v0.9 离线对账（Round `022`，纠正 Round `021` 的 43 次交接与 0/19 的 503 恢复缺口，独立复核 56/56 零分歧）之后，项目进入 **v1.0 宿主级可靠性与验证证据**、**v1.0.1 独立评审回归修复** 以及 **v1.1 Hydra 受限协作与升级交互** 阶段。脱敏后的全套清单、报告与结构化数据归档于仓库 [`experiments/`](./experiments/README.md)。
+
+## 30.1 v1.0 与 v1.0.1 核心实现（`bbe919e` → `2acfa2d`）
+
+1. **事务性控制权回切与宿主交接状态投递（`src/runtime/handoff.ts`、`src/extension.ts`）**
+   - 实现 `explicit` / `on_failure` / `on_completion` 返回契约、单 `pendingReturn` 约束、终态事件幂等去重、以及目标模型 `503` / 专属资源超限时在 Pi `turn_end` 与 `agent_before_settle` 边界原子回切并保留已验证工作树编辑。
+   - 在 `context` 钩子中仅于 `handoff` 控制版本号递增时注入非用户伪装的 `custom` 宿主状态消息（`adaptive-pi-controller-transition`），携带前任/现任控制者、`controlVersion`、剩余期限与目标约束，根除接管模型误读角色导致的零编辑空退。
+2. **工作树摘要验证账本（`src/telemetry/verification.ts`）**
+   - `computeWorkspaceIdentity` 对源码、测试集、配置文件与锁文件分别计算摘要，区分同一 Git commit 下的连续未提交编辑；当扫描超出 2,000 文件截断、缺失前快照或命令执行中途文件发生变异时显式标记不确定性（`worktree_scan_truncated` / `pre_snapshot_missing` / `artifact_mutated_during_check`），绝不宣称全树当前有效。
+   - `K2` 事实摘要反馈严格保持默认关闭（`ADAPTIVE_PI_VERIFICATION_EVIDENCE=off`）。
+3. **推理强度载荷审计与记忆检索诊断修复（`src/resources/effort.ts`、`src/memory/store.ts`、`src/memory/search-diagnostics.ts`、`src/memory/disclosure.ts`）**
+   - 区分 `requestedEffort`、`piResolvedEffort`、`providerPayloadEffort` 与 `providerObservedEffort`，显式标记如 `USTC/deepseek-flash` 的 `medium: null` 静默钳位风险。
+   - 分离缓存失效版本（`indexRevision`）与会话搜索历史失效条件（`deletionRevision` + 授权范围 + 内容指纹），防止无关观测写入重置连续空检计数；按真实 TypeBox Schema 修复 V2 `entity_counts` 查询示例。
+
+## 30.2 v1.1 Hydra 受限协作邮箱与并发控制（Batch `030` 离线放行）
+
+为回答“同一任务中何时独立求解、增加同模型协作者或升级至更强模型”（见 [`experiments/reports/v1.1-hydra-supplement.md`](./experiments/reports/v1.1-hydra-supplement.md)），新增以下全部**默认关闭**的最小运行时机制：
+
+- **任务隔离同伴邮箱（`src/runtime/peer-mailbox.ts`）**：支持 `none` / `terminal_only` / `bidirectional` / `root_star` / `all_directed` 拓扑；宿主强绑定 `fromPeerId` 与 `taskId`，校验成员可见性、兄弟直连 ACL、跨供应商自由文本禁令与引用重验；支持 `(taskId, fromPeerId, clientMessageId)` 幂等去重、自动投递与 `wait_messages` 共享游标、截止时间截断、收件人退出/取消/撤权唤醒以及私有未发布产物隔离。
+- **受控子会话工厂（`src/adapters/pi-session.ts`）**：子会话保持 `noExtensions: true` 与只读最小工具集（零 `bash`、零网络、零二次 `spawn_agent`），仅在启用 `ADAPTIVE_PI_PEER_COMMUNICATION` 时向获准成员注册 `list_peers` / `send_message` / `wait_messages`，并将到达的同伴消息以明确非用户数据标签封装于工具结果中。
+- **并发预算原子性与交接前封存（`src/runtime/task-envelope.ts`、`src/runtime/agent-manager.ts`）**：`TaskEnvelopeTracker` 新增原子 `reserveRequest` / `recordTurnUsageOnReservation` / `settleReservation` / `releaseReservation`，防止并发成员超卖共享 `maxRequests` 或 `maxNonCachedTokens`；`handoff` 在启用 `ADAPTIVE_PI_HANDOFF_SEAL_CHILDREN=1` 时于控制权切换提交前取消并封存所有活动子会话、推进 `controlVersion` 并过期旧版本未读消息，并支持 `ADAPTIVE_PI_POST_UPGRADE_LOCK=1` 阻止升级后继续扩员或二次主动交接。
+- **离线确定性时间线重放（`replayTeamTimeline`）**：仅凭 Trace 事件即可无状态复算所有 `controlVersion`、成员起止状态、排除纯等待的并行活跃重叠时间（`activeOverlapMs`）、消息投递/拒绝/过期计数及各资源 Token 与 USD 费用。
+
+Batch `030` 全部 8 项离线放行验收（`base_regression`、`two_way_delivery`、`sibling_acl`、`dedup_cancel_wait`、`side_channel_block`、`budget_atomicity`、`handoff_with_active_children`、`replay`）已落地于 `tests/hydra-mailbox.test.ts`（96/96 测试通过），在线批次 `031–035` 遵循 `adaptive-pi-v1.1-hydra-pilot.yaml` 的 fail-closed 预检门禁（`execute: false`，`null_is_authorization: false`）。
