@@ -1234,7 +1234,7 @@ Harness 提供能力，Runtime 执行约束，Telemetry 记录事实，Memory �
 
 基线指向已确认的不可变记录及字段，不复制正文。沿唯一、授权且明确的替换关系求净变化；不以时间戳排序修订。只有结构化同键值才展示前后值。撤回不代表原命题为假，适用期结束与保留期删除分开处理。每次最多 4 项、960 个 Unicode 码点（含封装），放不下的整项延后。授权过滤先于格式化；删除触发器随数据库保留，禁用投递后也能清理视图引用。
 
-`memoryStudyProbe` 仅用于本地 Pi 测试。由独立接收端比对实际消息与适配后清单，并结合有效的模型响应确认。离线断言不能代替真实供应商接受证据。默认扩展不安装探针；线上适配、自动召回记账和更广的历史清理仍需验收。见 [036 范围和限制](./experiments/reports/036.md)。037–038 保持 `execute: false`；039–040 需实际分支需求及隔离证据。
+`memoryStudyProbe` 仅用于本地 Pi 测试。由独立接收端比对实际消息与适配后清单，并结合有效的模型响应确认。离线断言不能代替真实供应商接受证据。默认扩展不安装探针；线上适配、自动召回记账和更广的历史清理仍需验收。见 [036 范围和限制](./experiments/reports/036.md)。038 仍为 `execute: false`；039–040 需实际分支需求及隔离证据。
 
 
 ## 30.4 同伴取消计量与 037 准备
@@ -1242,3 +1242,10 @@ Harness 提供能力，Runtime 执行约束，Telemetry 记录事实，Memory �
 受限团队同伴改为**按实际派发计账**，不在工具执行期间预扣下一次假设请求。取消、超时和重试各自只结束一次派发。适配器可从 Responses `response.completed` 或 chat-completions 最终 usage 块取得与已观测请求关联的计数回执（仅接受一致的非零计数；成本仍不推算）；否则在 `message_end` 明确上报未知。运行时不会把未知空用量并入已有已知轮次，未知派发会保留 `usageIncomplete` 与 `unknownUsageRequests`，并以保守预留阻止超卖；预算 token 上限下未知尾部仍阻止后续派发。旧版非受限路径保持原失败语义。
 
 `tools/memory_study.py` 校验独立记忆清单（037=24、038=96、039/040 离线为 0）、生成确定性块内平衡排程、列出冻结门禁并按预登记规则判定 `advance_to_038` / `prefer_current_only_for_validation` / `hold`；缺判定与未知用量不计作零。私有实验工具 `memory_037_fixtures.py`（不进入公开归档）为四个任务分别提供 changed/stable 版本、项目约定旧/新记录、公开检查和隐藏验收：缺陷种子不能通过公开检查，参考实现通过隐藏验收，旧规则实现可识别为过时动作。它们只是合成开发夹具，不是已验证的线上运行器；037 仍需冻结前缀与观察者基线、运行器、预算、服务窗口和明确执行授权。
+
+
+### 037 在线试点结果
+
+[037 报告](./experiments/reports/037.md)在私有冻结副本完成 24 格（仅 `USTC/deepseek-flash@low`，窗口 A）。假供应商在真实 Pi 宿主生成同一旧约定前缀并确认基线，随后 changed 组显式 `supersede`、stable 组只写无关遥测，仅改变 resume 表明：MD0 无、CUR 当前值、MD2 旧值/新值/关系。开始前一次 2 格路径守卫试跑被保留且未计入本批，修复后从零重新冻结运行。
+
+stable 12/12 按时通过、零 Delta 误发；changed 上 MD0 0/4、CUR 1/4、MD2 2/4 按时通过，MD2 相对 CUR 在 4 对可判定比较中净少 1 次过时规则，但 MD2 在 retry/export 仍沿用旧约定。第 9 格（pagination changed CUR）在编辑后遇到 `provider_error`，失败请求用量未知，总量与总价不计零；预登记判定为 `hold`（`unresolved_usage_for_behavior_alignment`），不启动 038。CUR/MD2 changed 的 Delta 均实际进入请求并确认一次；6 格读取守卫拦截仅涉及不存在 `README.md` 或目录 `.`，无越权。原始轨迹、隐藏验收与凭据保持私有。

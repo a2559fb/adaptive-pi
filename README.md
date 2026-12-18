@@ -120,7 +120,7 @@ pi -e ./src/extension.ts
 
 ## 实验数据与实证结论（`experiments/`）
 
-仓库内 [`experiments/`](./experiments/README.md) 收录了经过自动化脱敏脚本清理并经零泄漏审计 + `SHA256SUMS` 校验的完整实验清单、阶段报告与结构化 CSV/JSON 数据（涵盖 **v0.9 Rounds `001–022`**、**v1.0 Live Pilot `023–028`** 与独立评审、**v1.0.1 复核实验 `030–031`** 共 122 次隔离隐藏评测实测，以及 **v1.1 R2 离线复核 `032-A`、`032-W` 先导与独立记忆线 `036–040`**）：
+仓库内 [`experiments/`](./experiments/README.md) 收录了经过自动化脱敏脚本清理并经零泄漏审计 + `SHA256SUMS` 校验的完整实验清单、阶段报告与结构化 CSV/JSON 数据（涵盖 **v0.9 Rounds `001–022`**、**v1.0 Live Pilot `023–028`** 与独立评审、**v1.0.1 复核实验 `030–031`** 共 122 次隔离隐藏评测实测，以及 **v1.1 R2 离线复核 `032-A`、`032-W` 先导、独立记忆线 `036–037` 与规划 `038–040`**）：
 
 - **交接与故障回切（`023-live` & `030-handoff-takeover`）**：注入真实 `HTTP 503` 时 `on_failure` 实现 **4/4（100%）** 完整回切与按时通过，`explicit` 保持 0 次误回切；修复宿主控制权切换状态投递后，跨模型接管实测 **4/4（100%）** 有效接管与按时交付（0 次零编辑空退）。
 - **验证账本与推理档位（`024-calibrate`、`025-verify`、`030-flash-k2`）**：验证账本 `K2` 在 `gpt-6.3-astra` 上将按时通过率从 `2/4` 提升至 **`4/4`（+50pp，两次改善均在 `mvccdb` 家族）**、尾程缩短 `23.8s`；但在 `deepseek-flash` 上 `K1`（4/8）略优于 `K2`（3/8），因此默认保持 `off`（opt-in）。
@@ -137,7 +137,9 @@ pi -e ./src/extension.ts
 
 R2 冻结 K1。[032-W 先导](./experiments/reports/032-W-pilot-01.md)在私有执行副本完成 16 格，全部按时通过；6 格用量不完整，W3 无中途投递。暂不续跑其余 48 格，不选择 F2。公开清单仍为 `execute: false`。
 
-[独立记忆线](./experiments/reports/adaptive-pi-v1.1-memory-supplement.md)先做 [036 离线验收](./experiments/reports/036.md)。观察者快照及语义差异只供显式创建的离线测试使用，不注册默认工具或修改生产提示。`node tools/audit_036.mjs` 运行独立 SQLite 用例和两种 Pi 本地回环适配测试；不发起线上模型请求。037 已准备 24 格排程、冻结门禁、配对判定和 8 个 changed/stable 合成开发夹具（旧规则对照可被识别，stable 仅加无关遥测），但尚无在线运行器、冻结前缀或执行授权；038–040 尚未放行。
+[独立记忆线](./experiments/reports/adaptive-pi-v1.1-memory-supplement.md)先做 [036 离线验收](./experiments/reports/036.md)。观察者快照及语义差异只供显式创建的离线测试使用，不注册默认工具或修改生产提示。`node tools/audit_036.mjs` 运行独立 SQLite 用例与两种 Pi 本地回环测试。
+
+[037 24 格试点](./experiments/reports/037.md)已完成：stable 12/12 通过且零误发，changed 上 MD2 为 2/4、CUR 为 1/4、MD0 为 0/4；但 1 格 provider error 用量未知，预登记判定为 `hold`，**038–040 未放行**。原始提示、隐藏评测、工作树和凭据保持私有，仅归档脱敏汇总。
 
 以下命令只做本地预览和验证，不调用在线模型：
 
@@ -195,6 +197,6 @@ src/
     ├── agents.ts                 计算、控制与可选同伴邮箱工具注册
     └── memory.ts                 统一记忆工具注册（按 M0–M4 门控）
 tests/                            TypeScript 单测与真实 Pi 宿主集成测试
-tools/                            R2/记忆线离线排程、门禁、筛选、037 开发夹具与档案复算
+tools/                            R2/记忆线离线排程、门禁、筛选与档案复算
 experiments/                      脱敏后的 v0.9–v1.1 实验清单、报告、CSV/JSON 数据与 SHA256SUMS
 ```
