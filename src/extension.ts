@@ -30,6 +30,7 @@ import {
 import { ComputeRuntime } from "./runtime/agent-manager.ts";
 import type { Effort } from "./runtime/executor.ts";
 import type { HandoffReturnOutcome, HandoffReturnPolicy } from "./runtime/handoff.ts";
+import { formatPeerMessagesForModel, PeerMailboxCoordinator } from "./runtime/peer-mailbox.ts";
 import { TaskEnvelopeTracker, type ResourceLimit } from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
@@ -361,6 +362,18 @@ export default function (pi: ExtensionAPI): void {
     }
 
     const recoveryLimit = envInteger("ADAPTIVE_PI_RECOVERY_LIMIT", 1, 0);
+    const traceRecorder = new JsonlTraceRecorder(tracePath);
+    const peerMailbox =
+      features.compute.peerCommunication !== "off"
+        ? new PeerMailboxCoordinator({
+            communicationMode: features.compute.peerCommunication,
+            getRemainingDeadlineMs: () => envelope?.remainingMs(),
+            onTraceEvent: (ev) => {
+              traceRecorder.append(ev);
+              if (features.telemetry.indexObservations) indexer.indexTraceEvent(ev);
+            },
+          })
+        : undefined;
 
     const atomicHostModelSwitch = async (targetResId: string, targetEffort?: string): Promise<void> => {
       const targetModel = executor.getModel(targetResId);
@@ -406,11 +419,16 @@ export default function (pi: ExtensionAPI): void {
     const runtime = new ComputeRuntime({
       registry,
       executor,
-      trace: new JsonlTraceRecorder(tracePath),
+      trace: traceRecorder,
       constraints: constraintsFromEnv(),
       ...(envelope === undefined ? {} : { envelope }),
       artifacts,
       recoveryLimit,
+      ...(peerMailbox === undefined ? {} : { peerMailbox }),
+      cancelAndSealChildrenBeforeTransfer: features.compute.handoffSealChildren,
+      disableSideChannels: features.compute.disableSideChannels,
+      prohibitPostUpgradeSpawn: features.compute.postUpgradeLock,
+      prohibitFurtherVoluntaryTransfers: features.compute.postUpgradeLock,
       onSetEffort: (effort: Effort) => {
         let prev: Effort | undefined;
         try {
@@ -541,6 +559,18 @@ export default function (pi: ExtensionAPI): void {
     if (ctx.model) {
       runtime.control.initializeController(sessionId, resourceId(ctx.model.provider, ctx.model.id));
     }
+    if (peerMailbox) {
+      const rootResId = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : "root/default";
+      const rootProvider = ctx.model?.provider ?? "unknown";
+      peerMailbox.registerMember({
+        taskId: sessionId,
+        peerId: "root",
+        role: "root",
+        resourceId: rootResId,
+        provider: rootProvider,
+        controlVersion: runtime.getControlState(sessionId).controlVersion,
+      });
+    }
 
     state = {
       sessionId,
@@ -591,7 +621,13 @@ export default function (pi: ExtensionAPI): void {
   };
 
   if (features.compute.enabled) {
-    registerAgentTools(pi, getRuntime, features.compute.exposure, features.compute.resourceDescriptions);
+    registerAgentTools(
+      pi,
+      getRuntime,
+      features.compute.exposure,
+      features.compute.resourceDescriptions,
+      features.compute.peerCommunication,
+    );
   }
   registerMemoryTools(pi, memoryMode, getMemoryBundle);
 
@@ -1362,6 +1398,10 @@ export default function (pi: ExtensionAPI): void {
   pi.on("agent_settled", async (event, ctx) => {
     const current = getState(ctx);
     if (!event.aborted) return;
+    if (current.runtime.peerMailbox) {
+      await current.runtime.cancelActiveChildrenForTask(current.sessionId);
+      current.runtime.peerMailbox.revokeMember(current.sessionId, "root", "session_aborted");
+    }
     const controlState = current.runtime.getControlState(current.sessionId);
     if (!controlState.pendingReturn) return;
     await current.runtime.returnHandoff(
@@ -1465,6 +1505,25 @@ export default function (pi: ExtensionAPI): void {
       };
     }
 
+    // Opt-in v1.1 Hydra root peer-mailbox auto-delivery after tool_result (shares cursor with wait_messages).
+    const appendPeerMessages = (
+      baseContent: typeof event.content,
+    ): { content: NonNullable<typeof event.content> } | undefined => {
+      if (
+        features.compute.peerCommunication !== "bidirectional" &&
+        features.compute.peerCommunication !== "root_star" &&
+        features.compute.peerCommunication !== "all_directed"
+      ) {
+        return undefined;
+      }
+      if (event.toolName === "wait_messages") return undefined;
+      const drained = current.runtime.peerMailbox?.drainUnreadForModel(current.sessionId, "root");
+      if (!drained || drained.messages.length === 0) return undefined;
+      return {
+        content: [...(baseContent ?? []), { type: "text", text: `\n${formatPeerMessagesForModel(drained.messages)}` }],
+      };
+    };
+
     // Opt-in K2 post-edit invalidation note (off by default so K0/K1 remain byte-identical).
     if (
       features.telemetry.verificationEvidence === "summary" &&
@@ -1475,15 +1534,14 @@ export default function (pi: ExtensionAPI): void {
       const postEditIdentity = computeWorkspaceIdentity(ctx.cwd);
       const declared = loadDeclaredProjectChecks(ctx.cwd);
       const summary = current.verificationLedger.formatFactualSummary(postEditIdentity, declared);
-      return {
-        content: [...(event.content ?? []), { type: "text", text: `\n${summary}` }],
-      };
+      const withSummary = [...(event.content ?? []), { type: "text" as const, text: `\n${summary}` }];
+      return appendPeerMessages(withSummary) ?? { content: withSummary };
     }
 
-    if (!features.telemetry.enabled) return;
-    if (event.toolName !== "bash" && event.toolName !== "powershell") return;
+    if (!features.telemetry.enabled) return appendPeerMessages(event.content);
+    if (event.toolName !== "bash" && event.toolName !== "powershell") return appendPeerMessages(event.content);
     const cmd = typeof event.input?.command === "string" ? event.input.command : "";
-    if (!isVerificationCommand(cmd)) return;
+    if (!isVerificationCommand(cmd)) return appendPeerMessages(event.content);
 
     const preIdentity = current.pendingPreVerifyIdentity.get(event.toolCallId);
     current.pendingPreVerifyIdentity.delete(event.toolCallId);
@@ -1558,11 +1616,10 @@ export default function (pi: ExtensionAPI): void {
 
     if (features.telemetry.verificationEvidence === "summary") {
       const summary = current.verificationLedger.formatFactualSummary(postIdentity, declared);
-      return {
-        content: [...(event.content ?? []), { type: "text", text: `\n${summary}` }],
-      };
+      const withSummary = [...(event.content ?? []), { type: "text" as const, text: `\n${summary}` }];
+      return appendPeerMessages(withSummary) ?? { content: withSummary };
     }
-    return;
+    return appendPeerMessages(event.content);
   });
 
   pi.on("session_shutdown", async () => {

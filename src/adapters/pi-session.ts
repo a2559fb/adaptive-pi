@@ -10,6 +10,7 @@ import {
   type ModelRegistry,
 } from "@earendil-works/pi-coding-agent";
 import type { Model } from "@earendil-works/pi-ai";
+import { Type } from "typebox";
 import type { ArtifactStore } from "../context/context-pack.ts";
 import {
   BudgetExceededError,
@@ -29,6 +30,7 @@ import type {
   SpawnOutput,
   SpawnValidationInput,
 } from "../runtime/executor.ts";
+import { formatPeerMessagesForModel } from "../runtime/peer-mailbox.ts";
 import { createIsolatedWorktree, getGitRepoInfo, type IsolatedWorktree } from "../runtime/worktree.ts";
 import { mergeUsage, nonCachedTokens, normalizeUsage, type UsageRecord } from "../telemetry/usage.ts";
 
@@ -88,6 +90,7 @@ export class PiExecutor implements ComputeExecutor {
   readonly #cwd: string;
   readonly #agentDir: string;
   readonly #artifacts?: ArtifactStore;
+  readonly #modelRuntime?: unknown;
 
   constructor(options: {
     modelRegistry: ModelRegistry;
@@ -95,11 +98,13 @@ export class PiExecutor implements ComputeExecutor {
     cwd: string;
     agentDir?: string;
     artifacts?: ArtifactStore;
+    modelRuntime?: unknown;
   }) {
     this.#registry = options.modelRegistry;
     this.#cwd = options.cwd;
     this.#agentDir = options.agentDir ?? getAgentDir();
     if (options.artifacts) this.#artifacts = options.artifacts;
+    if (options.modelRuntime) this.#modelRuntime = options.modelRuntime;
     for (const model of options.models) this.#models.set(resourceId(model.provider, model.id), model);
   }
 
@@ -168,6 +173,15 @@ export class PiExecutor implements ComputeExecutor {
     this.validateSpawn(input);
     const model = this.#models.get(input.resource.id)!;
     const requestedTools = input.tools ?? ["read", "grep", "find", "ls"];
+    const peerCtx = input.peerContext;
+    const peerMode = peerCtx?.mailbox.communicationMode ?? "none";
+    const enablePeerList = Boolean(peerCtx && peerMode !== "none");
+    const enablePeerMessaging = Boolean(
+      peerCtx && (peerMode === "bidirectional" || peerMode === "root_star" || peerMode === "all_directed"),
+    );
+    const peerToolNames: string[] = [];
+    if (enablePeerList) peerToolNames.push("list_peers");
+    if (enablePeerMessaging) peerToolNames.push("send_message", "wait_messages");
 
     let worktree: IsolatedWorktree | undefined;
     let effectiveCwd = this.#cwd;
@@ -267,6 +281,89 @@ export class PiExecutor implements ComputeExecutor {
                 };
               });
             }
+            if (peerCtx && enablePeerList) {
+              pi.registerTool({
+                name: "list_peers",
+                label: "List Peers",
+                description: "List visible task-scoped peers and their allowed communication channels.",
+                promptSnippet: "List visible peers in current task",
+                parameters: Type.Object({}),
+                async execute() {
+                  const peers = peerCtx.mailbox.listPeers(peerCtx.taskId, peerCtx.peerId);
+                  return {
+                    content: [{ type: "text", text: JSON.stringify({ peers }) }],
+                    details: { peers },
+                  };
+                },
+              });
+            }
+            if (peerCtx && enablePeerMessaging) {
+              pi.registerTool({
+                name: "send_message",
+                label: "Send Peer Message",
+                description: "Send a bounded peer message to an authorized peer in the same task.",
+                promptSnippet: "Send message to an authorized peer",
+                parameters: Type.Object({
+                  to: Type.String({ minLength: 1 }),
+                  text: Type.String(),
+                  refs: Type.Optional(Type.Array(Type.String())),
+                  clientMessageId: Type.Optional(Type.String()),
+                }),
+                async execute(_toolCallId, params) {
+                  const res = peerCtx.mailbox.sendMessage({
+                    taskId: peerCtx.taskId,
+                    fromPeerId: peerCtx.peerId,
+                    toPeerId: params.to,
+                    text: params.text,
+                    controlVersion: peerCtx.controlVersion,
+                    ...(params.refs === undefined ? {} : { refs: params.refs }),
+                    ...(params.clientMessageId === undefined ? {} : { clientMessageId: params.clientMessageId }),
+                  });
+                  return {
+                    content: [{ type: "text", text: JSON.stringify(res) }],
+                    details: res as unknown as Record<string, unknown>,
+                  };
+                },
+              });
+              pi.registerTool({
+                name: "wait_messages",
+                label: "Wait Peer Messages",
+                description: "Wait for incoming peer messages (clamped by shared task deadline).",
+                promptSnippet: "Wait for incoming peer messages",
+                parameters: Type.Object({
+                  cursor: Type.Optional(Type.Number({ minimum: 0 })),
+                  timeoutMs: Type.Optional(Type.Number({ minimum: 0 })),
+                }),
+                async execute(_toolCallId, params, signal) {
+                  const res = await peerCtx.mailbox.waitMessages(
+                    peerCtx.taskId,
+                    peerCtx.peerId,
+                    params.cursor ?? 0,
+                    params.timeoutMs ?? 15_000,
+                    ...(signal ? [{ signal }] : []),
+                  );
+                  const formatted = formatPeerMessagesForModel(res.messages);
+                  const payloadText = formatted
+                    ? `${JSON.stringify({ cursor: res.cursor, reason: res.reason, waitMs: res.waitMs, count: res.messages.length })}\n\n${formatted}`
+                    : JSON.stringify(res);
+                  return {
+                    content: [{ type: "text", text: payloadText }],
+                    details: res as unknown as Record<string, unknown>,
+                  };
+                },
+              });
+              // Auto-deliver unread peer messages at tool_result boundaries sharing the same cursor as wait_messages,
+              // wrapped strictly as peer data (never impersonating a user message).
+              pi.on("tool_result", (event) => {
+                if (event.toolName === "wait_messages") return;
+                const drained = peerCtx.mailbox.drainUnreadForModel(peerCtx.taskId, peerCtx.peerId);
+                if (drained.messages.length === 0) return;
+                const formatted = formatPeerMessagesForModel(drained.messages);
+                return {
+                  content: [...(event.content ?? []), { type: "text", text: `\n${formatted}` }],
+                };
+              });
+            }
           },
         ],
       });
@@ -278,19 +375,22 @@ export class PiExecutor implements ComputeExecutor {
         agentDir: this.#agentDir,
         model,
         ...(input.effort === undefined ? {} : { thinkingLevel: input.effort }),
-        tools: [...requestedTools],
+        tools: [...requestedTools, ...peerToolNames],
         resourceLoader,
+        ...(this.#modelRuntime ? { modelRuntime: this.#modelRuntime as any } : {}),
         sessionManager: SessionManager.inMemory(),
         settingsManager: SettingsManager.inMemory(),
       });
       session = created.session;
       input.onSession?.(created.session.sessionManager.getSessionId());
-      input.onMessageChannel?.({
-        send: async (message: string, mode: MessageDeliveryMode = "followUp") => {
-          if (mode === "steer") await created.session.steer(message);
-          else await created.session.followUp(message);
-        },
-      });
+      if (!peerCtx?.disableSideChannels) {
+        input.onMessageChannel?.({
+          send: async (message: string, mode: MessageDeliveryMode = "followUp") => {
+            if (mode === "steer") await created.session.steer(message);
+            else await created.session.followUp(message);
+          },
+        });
+      }
 
       const unsubscribe = created.session.subscribe((event) => {
         if (event.type === "message_end" && event.message.role === "assistant") {
@@ -302,7 +402,7 @@ export class PiExecutor implements ComputeExecutor {
             .map((block) => block.text)
             .join("")
             .trim();
-          if (turnText.length > 0) {
+          if (turnText.length > 0 && !peerCtx?.disableSideChannels) {
             input.onPartialSummary?.(turnText);
           }
           const requestsMore =

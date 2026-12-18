@@ -34,6 +34,22 @@ export interface ResourceEnvelopeUsage {
   unknownCostEvents: number;
 }
 
+export interface EnvelopeReservation {
+  readonly id: number;
+  readonly resourceId?: string;
+  readonly role: "root" | "child" | "agent";
+  reservedTotalTokens: number;
+  reservedNonCachedTokens: number;
+  reservedCostUsd: number;
+  settled: boolean;
+}
+
+export interface EnvelopeReservationEstimate {
+  totalTokens?: number;
+  nonCachedTokens?: number;
+  costUsd?: number;
+}
+
 export interface TaskEnvelopeSnapshot {
   taskId: string;
   startedAt: number;
@@ -46,6 +62,10 @@ export interface TaskEnvelopeSnapshot {
   totalTokens: number;
   nonCachedTokens: number;
   costUsd: number;
+  reservedRequests: number;
+  reservedTotalTokens: number;
+  reservedNonCachedTokens: number;
+  reservedCostUsd: number;
   unknownTokenEvents: number;
   unknownCostEvents: number;
   byResource: Record<string, ResourceEnvelopeUsage>;
@@ -69,7 +89,17 @@ export class TaskEnvelopeTracker {
   #costUsd = 0;
   #unknownTokenEvents = 0;
   #unknownCostEvents = 0;
+  #reservedRequests = 0;
+  #reservedAgents = 0;
+  #reservedTotalTokens = 0;
+  #reservedNonCachedTokens = 0;
+  #reservedCostUsd = 0;
+  #nextReservationId = 1;
   readonly #byResource = new Map<string, ResourceEnvelopeUsage>();
+  readonly #reservedByResource = new Map<
+    string,
+    { requests: number; totalTokens: number; nonCachedTokens: number; costUsd: number }
+  >();
 
   constructor(envelope: TaskEnvelope, now: () => number = Date.now) {
     this.envelope = {
@@ -100,57 +130,182 @@ export class TaskEnvelopeTracker {
     return Math.min(requestedMs, rem);
   }
 
-  assertWithinLimits(resourceId?: string, kind: "root" | "child" | "agent" = "child", now = this.#now()): void {
+  assertWithinLimits(
+    resourceId?: string,
+    kind: "root" | "child" | "agent" = "child",
+    now = this.#now(),
+    additional?: EnvelopeReservationEstimate,
+  ): void {
     const lim = this.envelope.limits;
     if (this.envelope.deadlineAt !== undefined && now >= this.envelope.deadlineAt) {
       throw new TimeoutError(Math.max(1, now - this.envelope.startedAt));
     }
-    if (lim.maxRequests !== undefined && this.#requests >= lim.maxRequests) {
+    const addTotal = Math.max(0, additional?.totalTokens ?? 0);
+    const addNonCached = Math.max(0, additional?.nonCachedTokens ?? 0);
+    const addCost = Math.max(0, additional?.costUsd ?? 0);
+
+    const effRequests = this.#requests + this.#reservedRequests;
+    const effAgents = this.#agentsSpawned + this.#reservedAgents;
+    const effTotalTokens = this.#totalTokens + this.#reservedTotalTokens;
+    const effNonCachedTokens = this.#nonCachedTokens + this.#reservedNonCachedTokens;
+    const effCostUsd = this.#costUsd + this.#reservedCostUsd;
+
+    if (lim.maxRequests !== undefined && effRequests >= lim.maxRequests) {
       throw new BudgetExceededError("envelope.maxRequests");
     }
-    if (kind === "agent" && lim.maxAgents !== undefined && this.#agentsSpawned >= lim.maxAgents) {
+    if (kind === "agent" && lim.maxAgents !== undefined && effAgents >= lim.maxAgents) {
       throw new BudgetExceededError("envelope.maxAgents");
     }
-    if (lim.maxTotalTokens !== undefined && (this.#unknownTokenEvents > 0 || this.#totalTokens >= lim.maxTotalTokens)) {
+    if (
+      lim.maxTotalTokens !== undefined &&
+      (this.#unknownTokenEvents > 0 ||
+        effTotalTokens >= lim.maxTotalTokens ||
+        (addTotal > 0 && effTotalTokens + addTotal > lim.maxTotalTokens))
+    ) {
       throw new BudgetExceededError("envelope.maxTotalTokens");
     }
     if (
       lim.maxNonCachedTokens !== undefined &&
-      (this.#unknownTokenEvents > 0 || this.#nonCachedTokens >= lim.maxNonCachedTokens)
+      (this.#unknownTokenEvents > 0 ||
+        effNonCachedTokens >= lim.maxNonCachedTokens ||
+        (addNonCached > 0 && effNonCachedTokens + addNonCached > lim.maxNonCachedTokens))
     ) {
       throw new BudgetExceededError("envelope.maxNonCachedTokens");
     }
-    if (lim.maxCostUsd !== undefined && (this.#unknownCostEvents > 0 || this.#costUsd >= lim.maxCostUsd)) {
+    if (
+      lim.maxCostUsd !== undefined &&
+      (this.#unknownCostEvents > 0 ||
+        effCostUsd >= lim.maxCostUsd ||
+        (addCost > 0 && effCostUsd + addCost > lim.maxCostUsd))
+    ) {
       throw new BudgetExceededError("envelope.maxCostUsd");
     }
 
     if (resourceId && lim.resourceLimits?.[resourceId]) {
       const rLim = lim.resourceLimits[resourceId]!;
       const rUsage = this.#byResource.get(resourceId);
-      if (rUsage) {
-        if (rLim.maxRequests !== undefined && rUsage.requests >= rLim.maxRequests) {
-          throw new BudgetExceededError(`envelope.resource.${resourceId}.maxRequests`);
-        }
-        if (
-          rLim.maxTotalTokens !== undefined &&
-          (rUsage.unknownTokenEvents > 0 || rUsage.totalTokens >= rLim.maxTotalTokens)
-        ) {
-          throw new BudgetExceededError(`envelope.resource.${resourceId}.maxTotalTokens`);
-        }
-        if (
-          rLim.maxNonCachedTokens !== undefined &&
-          (rUsage.unknownTokenEvents > 0 || rUsage.nonCachedTokens >= rLim.maxNonCachedTokens)
-        ) {
-          throw new BudgetExceededError(`envelope.resource.${resourceId}.maxNonCachedTokens`);
-        }
-        if (
-          rLim.maxCostUsd !== undefined &&
-          (rUsage.unknownCostEvents > 0 || rUsage.costUsd >= rLim.maxCostUsd)
-        ) {
-          throw new BudgetExceededError(`envelope.resource.${resourceId}.maxCostUsd`);
+      const rRes = this.#reservedByResource.get(resourceId);
+      const rEffReq = (rUsage?.requests ?? 0) + (rRes?.requests ?? 0);
+      const rEffTot = (rUsage?.totalTokens ?? 0) + (rRes?.totalTokens ?? 0);
+      const rEffNc = (rUsage?.nonCachedTokens ?? 0) + (rRes?.nonCachedTokens ?? 0);
+      const rEffCost = (rUsage?.costUsd ?? 0) + (rRes?.costUsd ?? 0);
+      const rUnkTok = rUsage?.unknownTokenEvents ?? 0;
+      const rUnkCost = rUsage?.unknownCostEvents ?? 0;
+
+      if (rLim.maxRequests !== undefined && rEffReq >= rLim.maxRequests) {
+        throw new BudgetExceededError(`envelope.resource.${resourceId}.maxRequests`);
+      }
+      if (
+        rLim.maxTotalTokens !== undefined &&
+        (rUnkTok > 0 || rEffTot >= rLim.maxTotalTokens || (addTotal > 0 && rEffTot + addTotal > rLim.maxTotalTokens))
+      ) {
+        throw new BudgetExceededError(`envelope.resource.${resourceId}.maxTotalTokens`);
+      }
+      if (
+        rLim.maxNonCachedTokens !== undefined &&
+        (rUnkTok > 0 ||
+          rEffNc >= rLim.maxNonCachedTokens ||
+          (addNonCached > 0 && rEffNc + addNonCached > rLim.maxNonCachedTokens))
+      ) {
+        throw new BudgetExceededError(`envelope.resource.${resourceId}.maxNonCachedTokens`);
+      }
+      if (
+        rLim.maxCostUsd !== undefined &&
+        (rUnkCost > 0 || rEffCost >= rLim.maxCostUsd || (addCost > 0 && rEffCost + addCost > rLim.maxCostUsd))
+      ) {
+        throw new BudgetExceededError(`envelope.resource.${resourceId}.maxCostUsd`);
+      }
+    }
+  }
+
+  /**
+   * Atomically checks limits (including in-flight reservations) and reserves a request slot
+   * plus optional estimated token/cost headroom so concurrent peers cannot oversell a shared envelope.
+   */
+  reserveRequest(
+    resourceId: string | undefined,
+    role: "root" | "child" | "agent",
+    estimates?: EnvelopeReservationEstimate,
+    now = this.#now(),
+  ): EnvelopeReservation {
+    const reservedTotalTokens = Math.max(0, estimates?.totalTokens ?? 0);
+    const reservedNonCachedTokens = Math.max(0, estimates?.nonCachedTokens ?? 0);
+    const reservedCostUsd = Math.max(0, estimates?.costUsd ?? 0);
+
+    this.assertWithinLimits(resourceId, role, now, {
+      totalTokens: reservedTotalTokens,
+      nonCachedTokens: reservedNonCachedTokens,
+      costUsd: reservedCostUsd,
+    });
+
+    this.#reservedRequests += 1;
+    if (role === "agent") this.#reservedAgents += 1;
+    this.#reservedTotalTokens += reservedTotalTokens;
+    this.#reservedNonCachedTokens += reservedNonCachedTokens;
+    this.#reservedCostUsd += reservedCostUsd;
+
+    if (resourceId) {
+      const rRes = this.#ensureReservedResource(resourceId);
+      rRes.requests += 1;
+      rRes.totalTokens += reservedTotalTokens;
+      rRes.nonCachedTokens += reservedNonCachedTokens;
+      rRes.costUsd += reservedCostUsd;
+    }
+
+    return {
+      id: this.#nextReservationId++,
+      ...(resourceId === undefined ? {} : { resourceId }),
+      role,
+      reservedTotalTokens,
+      reservedNonCachedTokens,
+      reservedCostUsd,
+      settled: false,
+    };
+  }
+
+  /**
+   * Records incremental turn usage against an active reservation without double-counting
+   * against the reservation's reserved headroom.
+   */
+  recordTurnUsageOnReservation(reservation: EnvelopeReservation, usage?: UsageRecord): void {
+    if (!usage) return;
+    if (!reservation.settled) {
+      const total = usage.totalTokens ?? 0;
+      const nc = nonCachedTokens(usage) ?? 0;
+      const cost = usage.costUsd ?? 0;
+      const decTotal = Math.min(reservation.reservedTotalTokens, Math.max(0, total));
+      const decNc = Math.min(reservation.reservedNonCachedTokens, Math.max(0, nc));
+      const decCost = Math.min(reservation.reservedCostUsd, Math.max(0, cost));
+      reservation.reservedTotalTokens -= decTotal;
+      reservation.reservedNonCachedTokens -= decNc;
+      reservation.reservedCostUsd -= decCost;
+      this.#reservedTotalTokens = Math.max(0, this.#reservedTotalTokens - decTotal);
+      this.#reservedNonCachedTokens = Math.max(0, this.#reservedNonCachedTokens - decNc);
+      this.#reservedCostUsd = Math.max(0, this.#reservedCostUsd - decCost);
+      if (reservation.resourceId) {
+        const rRes = this.#reservedByResource.get(reservation.resourceId);
+        if (rRes) {
+          rRes.totalTokens = Math.max(0, rRes.totalTokens - decTotal);
+          rRes.nonCachedTokens = Math.max(0, rRes.nonCachedTokens - decNc);
+          rRes.costUsd = Math.max(0, rRes.costUsd - decCost);
         }
       }
     }
+    this.recordUsage(reservation.resourceId, usage);
+  }
+
+  settleReservation(reservation: EnvelopeReservation, usage?: UsageRecord): void {
+    if (reservation.settled) return;
+    this.#releaseReservationCounters(reservation);
+    reservation.settled = true;
+    this.recordRequest(reservation.resourceId, reservation.role);
+    this.recordUsage(reservation.resourceId, usage);
+  }
+
+  releaseReservation(reservation: EnvelopeReservation): void {
+    if (reservation.settled) return;
+    this.#releaseReservationCounters(reservation);
+    reservation.settled = true;
   }
 
   canResourceProceed(
@@ -270,11 +425,48 @@ export class TaskEnvelopeTracker {
       totalTokens: this.#totalTokens,
       nonCachedTokens: this.#nonCachedTokens,
       costUsd: this.#costUsd,
+      reservedRequests: this.#reservedRequests,
+      reservedTotalTokens: this.#reservedTotalTokens,
+      reservedNonCachedTokens: this.#reservedNonCachedTokens,
+      reservedCostUsd: this.#reservedCostUsd,
       unknownTokenEvents: this.#unknownTokenEvents,
       unknownCostEvents: this.#unknownCostEvents,
       byResource,
       limits: structuredClone(this.envelope.limits),
     };
+  }
+
+  #ensureReservedResource(resourceId: string): {
+    requests: number;
+    totalTokens: number;
+    nonCachedTokens: number;
+    costUsd: number;
+  } {
+    let entry = this.#reservedByResource.get(resourceId);
+    if (!entry) {
+      entry = { requests: 0, totalTokens: 0, nonCachedTokens: 0, costUsd: 0 };
+      this.#reservedByResource.set(resourceId, entry);
+    }
+    return entry;
+  }
+
+  #releaseReservationCounters(reservation: EnvelopeReservation): void {
+    this.#reservedRequests = Math.max(0, this.#reservedRequests - 1);
+    if (reservation.role === "agent") {
+      this.#reservedAgents = Math.max(0, this.#reservedAgents - 1);
+    }
+    this.#reservedTotalTokens = Math.max(0, this.#reservedTotalTokens - reservation.reservedTotalTokens);
+    this.#reservedNonCachedTokens = Math.max(0, this.#reservedNonCachedTokens - reservation.reservedNonCachedTokens);
+    this.#reservedCostUsd = Math.max(0, this.#reservedCostUsd - reservation.reservedCostUsd);
+    if (reservation.resourceId) {
+      const rRes = this.#reservedByResource.get(reservation.resourceId);
+      if (rRes) {
+        rRes.requests = Math.max(0, rRes.requests - 1);
+        rRes.totalTokens = Math.max(0, rRes.totalTokens - reservation.reservedTotalTokens);
+        rRes.nonCachedTokens = Math.max(0, rRes.nonCachedTokens - reservation.reservedNonCachedTokens);
+        rRes.costUsd = Math.max(0, rRes.costUsd - reservation.reservedCostUsd);
+      }
+    }
   }
 
   #ensureResource(resourceId: string): ResourceEnvelopeUsage {

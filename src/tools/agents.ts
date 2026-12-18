@@ -1,8 +1,10 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import type { ComputeExposure, ResourceDescriptionMode } from "../config.ts";
+import type { ComputeExposure, PeerCommunicationConfigMode, ResourceDescriptionMode } from "../config.ts";
+import { PermissionError, RuntimeError } from "../errors.ts";
 import { stripToMinimalResource } from "../resources/registry.ts";
 import type { ComputeRuntime } from "../runtime/agent-manager.ts";
+import { formatPeerMessagesForModel } from "../runtime/peer-mailbox.ts";
 import { getGitRepoInfo } from "../runtime/worktree.ts";
 import { stringEnum } from "./schema.ts";
 
@@ -21,10 +23,16 @@ export function registerAgentTools(
   getRuntime: (ctx: ExtensionContext) => ComputeRuntime,
   exposure: ComputeExposure = "full",
   resourceDescriptions: ResourceDescriptionMode = "full",
+  peerCommunication: PeerCommunicationConfigMode = "off",
 ): void {
   const compact = exposure === "compact";
   const minimalDesc = resourceDescriptions === "minimal";
   const desc = (fullText: string, compactText: string): string => (compact ? compactText : fullText);
+  const peerMailboxEnabled = peerCommunication !== "off";
+  const peerMidRunEnabled =
+    peerCommunication === "bidirectional" ||
+    peerCommunication === "root_star" ||
+    peerCommunication === "all_directed";
 
   pi.registerTool({
     name: "list_models",
@@ -211,27 +219,116 @@ export function registerAgentTools(
     },
   });
 
-  pi.registerTool({
-    name: "send_message",
-    label: "Send Message",
-    description: "Send a followUp or steer message to a running agent.",
-    promptSnippet: "Message a running agent",
-    parameters: Type.Object({
-      agentId: Type.String(),
-      message: Type.String({ minLength: 1 }),
-      mode: Type.Optional(DeliveryModeSchema),
-    }),
-    async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
-      const runtime = getRuntime(ctx);
-      const sessionId = ctx.sessionManager.getSessionId();
-      const res = await runtime.sendMessage(params.agentId, params.message, {
-        ...(params.mode === undefined ? {} : { mode: params.mode }),
-        taskId: sessionId,
-        sessionId,
+  if (!peerMailboxEnabled) {
+    pi.registerTool({
+      name: "send_message",
+      label: "Send Message",
+      description: "Send a followUp or steer message to a running agent.",
+      promptSnippet: "Message a running agent",
+      parameters: Type.Object({
+        agentId: Type.String(),
+        message: Type.String({ minLength: 1 }),
+        mode: Type.Optional(DeliveryModeSchema),
+      }),
+      async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
+        const runtime = getRuntime(ctx);
+        const sessionId = ctx.sessionManager.getSessionId();
+        const res = await runtime.sendMessage(params.agentId, params.message, {
+          ...(params.mode === undefined ? {} : { mode: params.mode }),
+          taskId: sessionId,
+          sessionId,
+        });
+        return result(res);
+      },
+    });
+  } else {
+    pi.registerTool({
+      name: "list_peers",
+      label: "List Peers",
+      description: "List task-scoped peers and their allowed communication channels.",
+      promptSnippet: "List task-scoped peers",
+      parameters: Type.Object({}),
+      async execute(_toolCallId, _params, _signal, _onUpdate, ctx) {
+        const runtime = getRuntime(ctx);
+        const sessionId = ctx.sessionManager.getSessionId();
+        if (!runtime.peerMailbox) {
+          throw new PermissionError("Peer mailbox is not enabled for this session");
+        }
+        return result({ peers: runtime.peerMailbox.listPeers(sessionId, "root") });
+      },
+    });
+
+    pi.registerTool({
+      name: "send_message",
+      label: "Send Message",
+      description: "Send a bounded peer message to an authorized task peer.",
+      promptSnippet: "Message an authorized peer",
+      parameters: Type.Object({
+        to: Type.Optional(Type.String({ minLength: 1 })),
+        agentId: Type.Optional(Type.String({ minLength: 1 })),
+        text: Type.Optional(Type.String()),
+        message: Type.Optional(Type.String()),
+        refs: Type.Optional(Type.Array(Type.String())),
+        clientMessageId: Type.Optional(Type.String()),
+      }),
+      async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
+        const runtime = getRuntime(ctx);
+        const sessionId = ctx.sessionManager.getSessionId();
+        if (!runtime.peerMailbox) {
+          throw new PermissionError("Peer mailbox is not enabled for this session");
+        }
+        const toPeerId = params.to ?? params.agentId;
+        if (!toPeerId) {
+          throw new RuntimeError("invalid_argument", "send_message requires 'to' (or 'agentId')");
+        }
+        const text = params.text ?? params.message ?? "";
+        const res = runtime.peerMailbox.sendMessage({
+          taskId: sessionId,
+          fromPeerId: "root",
+          toPeerId,
+          text,
+          ...(params.refs === undefined ? {} : { refs: params.refs }),
+          ...(params.clientMessageId === undefined ? {} : { clientMessageId: params.clientMessageId }),
+        });
+        return result(res);
+      },
+    });
+
+    if (peerMidRunEnabled) {
+      pi.registerTool({
+        name: "wait_messages",
+        label: "Wait Messages",
+        description: "Wait for incoming peer messages (clamped by shared task deadline).",
+        promptSnippet: "Wait for incoming peer messages",
+        parameters: Type.Object({
+          cursor: Type.Optional(Type.Number({ minimum: 0 })),
+          timeoutMs: Type.Optional(Type.Number({ minimum: 0 })),
+        }),
+        async execute(_toolCallId, params, signal, _onUpdate, ctx) {
+          const runtime = getRuntime(ctx);
+          const sessionId = ctx.sessionManager.getSessionId();
+          if (!runtime.peerMailbox) {
+            throw new PermissionError("Peer mailbox is not enabled for this session");
+          }
+          const res = await runtime.peerMailbox.waitMessages(
+            sessionId,
+            "root",
+            params.cursor ?? 0,
+            params.timeoutMs ?? 15_000,
+            ...(signal ? [{ signal }] : []),
+          );
+          const formatted = formatPeerMessagesForModel(res.messages);
+          const payloadText = formatted
+            ? `${JSON.stringify({ cursor: res.cursor, reason: res.reason, waitMs: res.waitMs, count: res.messages.length })}\n\n${formatted}`
+            : JSON.stringify(res);
+          return {
+            content: [{ type: "text", text: payloadText }],
+            details: res as unknown as Record<string, unknown>,
+          };
+        },
       });
-      return result(res);
-    },
-  });
+    }
+  }
 
   pi.registerTool({
     name: "set_next_effort",

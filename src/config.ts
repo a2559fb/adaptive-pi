@@ -7,6 +7,12 @@ export type JournalMode = "off" | "refs" | "indexed";
 export type RecallDelivery = "system" | "message";
 export type DisclosureMode = "off" | "counts" | "directory" | "recall" | "entity_counts";
 export type VerificationEvidenceMode = "off" | "summary";
+export type PeerCommunicationConfigMode =
+  | "off"
+  | "terminal_only"
+  | "bidirectional"
+  | "root_star"
+  | "all_directed";
 
 /**
  * Decoupled internal feature configuration (v0.5.x–v1.0).
@@ -24,6 +30,10 @@ export interface FeatureConfiguration {
     enabled: boolean;
     exposure: ComputeExposure;
     resourceDescriptions: ResourceDescriptionMode;
+    peerCommunication: PeerCommunicationConfigMode;
+    handoffSealChildren: boolean;
+    disableSideChannels: boolean;
+    postUpgradeLock: boolean;
   };
   memory: {
     enabled: boolean;
@@ -45,6 +55,13 @@ const VALID_MEMORY_MODES = new Set<MemoryMode>(["off", "knowledge", "observation
 const VALID_COMPUTE_MODES = new Set(["off", "full", "compact"]);
 const VALID_JOURNAL_MODES = new Set<JournalMode>(["off", "refs", "indexed"]);
 const VALID_DISCLOSURE_MODES = new Set<DisclosureMode>(["off", "counts", "directory", "recall", "entity_counts"]);
+const VALID_PEER_COMM_MODES = new Set<PeerCommunicationConfigMode>([
+  "off",
+  "terminal_only",
+  "bidirectional",
+  "root_star",
+  "all_directed",
+]);
 
 export function loadFeatureConfiguration(env: Record<string, string | undefined> = process.env): FeatureConfiguration {
   const telemetryRaw = (env.ADAPTIVE_PI_TELEMETRY_MODE ?? "on").trim();
@@ -116,6 +133,26 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
   }
   const snippetMaxChars = Math.max(64, Math.min(Number(snippetMaxRaw), 4000));
 
+  const peerCommRaw = (env.ADAPTIVE_PI_PEER_COMMUNICATION ?? "off").trim() as PeerCommunicationConfigMode;
+  if (!VALID_PEER_COMM_MODES.has(peerCommRaw)) {
+    throw new RuntimeError(
+      "invalid_config",
+      "ADAPTIVE_PI_PEER_COMMUNICATION must be 'off', 'terminal_only', 'bidirectional', 'root_star', or 'all_directed'",
+    );
+  }
+  const sealChildrenRaw = (env.ADAPTIVE_PI_HANDOFF_SEAL_CHILDREN ?? "0").trim();
+  if (sealChildrenRaw !== "0" && sealChildrenRaw !== "1") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_HANDOFF_SEAL_CHILDREN must be '0' or '1'");
+  }
+  const disableSideChannelsRaw = (env.ADAPTIVE_PI_DISABLE_SIDE_CHANNELS ?? "0").trim();
+  if (disableSideChannelsRaw !== "0" && disableSideChannelsRaw !== "1") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_DISABLE_SIDE_CHANNELS must be '0' or '1'");
+  }
+  const postUpgradeLockRaw = (env.ADAPTIVE_PI_POST_UPGRADE_LOCK ?? "0").trim();
+  if (postUpgradeLockRaw !== "0" && postUpgradeLockRaw !== "1") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_POST_UPGRADE_LOCK must be '0' or '1'");
+  }
+
   const memoryEnabled = memoryRaw !== "off";
   return {
     telemetry: {
@@ -127,6 +164,10 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
       enabled: computeRaw !== "off",
       exposure: computeRaw === "compact" ? "compact" : "full",
       resourceDescriptions: resDescRaw,
+      peerCommunication: computeRaw !== "off" ? peerCommRaw : "off",
+      handoffSealChildren: sealChildrenRaw === "1",
+      disableSideChannels: disableSideChannelsRaw === "1",
+      postUpgradeLock: postUpgradeLockRaw === "1",
     },
     memory: {
       enabled: memoryEnabled,

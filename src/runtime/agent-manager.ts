@@ -35,7 +35,8 @@ import {
   type PendingHandoffReturn,
   type TaskControlState,
 } from "./handoff.ts";
-import type { TaskEnvelopeTracker } from "./task-envelope.ts";
+import type { PeerMailboxCoordinator } from "./peer-mailbox.ts";
+import type { EnvelopeReservation, TaskEnvelopeTracker } from "./task-envelope.ts";
 
 export type AgentStatus = "running" | "completed" | "failed" | "blocked" | "cancelled" | "timeout";
 
@@ -144,9 +145,20 @@ export interface ComputeRuntimeOptions {
   onEvaluation?: (evaluation: Evaluation) => void;
   /** Optional observer invoked whenever settled child usage is finalized (e.g., pi.appendUsage). */
   onChildUsage?: (resource: ComputeResource, usage: UsageRecord, kind: "consult" | "spawn") => void;
+  /** Optional v1.1 Hydra bounded peer mailbox coordinator (off by default). */
+  peerMailbox?: PeerMailboxCoordinator;
+  /** When true, handoff cancels and seals all active child agents before committing control switch (v1.1 §2.2). */
+  cancelAndSealChildrenBeforeTransfer?: boolean;
+  /** When true, blocks legacy steer/followUp/partial-summary side channels (v1.1 §2.2). */
+  disableSideChannels?: boolean;
+  /** When true, prohibits spawning new child agents after a handoff upgrade commits (v1.1 §3.2). */
+  prohibitPostUpgradeSpawn?: boolean;
+  /** When true, prohibits further voluntary handoff transfers after an upgrade commits (v1.1 §3.2). */
+  prohibitFurtherVoluntaryTransfers?: boolean;
 }
 
 interface ManagedAgent {
+  readonly taskId: string;
   view: AgentView;
   controller: AbortController;
   done: Promise<void>;
@@ -159,6 +171,7 @@ export class ComputeRuntime {
   readonly envelope?: TaskEnvelopeTracker;
   readonly control: TaskControlManager;
   readonly artifacts?: ArtifactStore;
+  readonly peerMailbox?: PeerMailboxCoordinator;
   readonly #registry: ResourceRegistry;
   readonly #executor: ComputeExecutor;
   readonly #trace: TraceRecorder;
@@ -174,6 +187,11 @@ export class ComputeRuntime {
   readonly #onTraceEvent?: ComputeRuntimeOptions["onTraceEvent"];
   readonly #onEvaluation?: ComputeRuntimeOptions["onEvaluation"];
   readonly #onChildUsage?: ComputeRuntimeOptions["onChildUsage"];
+  readonly #cancelAndSealChildrenBeforeTransfer: boolean;
+  readonly #disableSideChannels: boolean;
+  readonly #prohibitPostUpgradeSpawn: boolean;
+  readonly #prohibitFurtherVoluntaryTransfers: boolean;
+  readonly #upgradedTasks = new Set<string>();
   #currentEffort?: Effort;
 
   constructor(options: ComputeRuntimeOptions) {
@@ -189,6 +207,11 @@ export class ComputeRuntime {
       });
     if (options.envelope) this.envelope = options.envelope;
     if (options.artifacts) this.artifacts = options.artifacts;
+    if (options.peerMailbox) this.peerMailbox = options.peerMailbox;
+    this.#cancelAndSealChildrenBeforeTransfer = options.cancelAndSealChildrenBeforeTransfer ?? false;
+    this.#disableSideChannels = options.disableSideChannels ?? false;
+    this.#prohibitPostUpgradeSpawn = options.prohibitPostUpgradeSpawn ?? false;
+    this.#prohibitFurtherVoluntaryTransfers = options.prohibitFurtherVoluntaryTransfers ?? false;
     if (options.onSetEffort) this.#onSetEffort = options.onSetEffort;
     if (options.validateHandoffPolicy) this.#validateHandoffPolicy = options.validateHandoffPolicy;
     if (options.onHandoff) this.#onHandoff = options.onHandoff;
@@ -367,6 +390,9 @@ export class ComputeRuntime {
     if (this.#validateHandoffPolicy) {
       this.#validateHandoffPolicy(policy, request);
     }
+    if (this.#prohibitFurtherVoluntaryTransfers && this.#upgradedTasks.has(request.taskId)) {
+      throw new ControlConflictError("Further voluntary handoff transfers are prohibited after post-upgrade lock");
+    }
     const targetResource = this.#resolveResource(request.targetResourceId);
     if (request.returnToResourceId) {
       this.#resolveResource(request.returnToResourceId);
@@ -395,9 +421,13 @@ export class ComputeRuntime {
     const startedAt = this.#now();
     const traceId = randomUUID();
     const spanId = randomUUID();
+    let sealedChildren: AgentView[] = [];
 
     try {
       const result = await this.control.transfer(request, this.stats(), async (checkpoint) => {
+        if (this.#cancelAndSealChildrenBeforeTransfer) {
+          sealedChildren = await this.cancelActiveChildrenForTask(request.taskId);
+        }
         if (this.artifacts) {
           this.artifacts.writeTextArtifact({
             id: `checkpoint:${checkpoint.checkpointId}`,
@@ -413,6 +443,16 @@ export class ComputeRuntime {
           await this.#onHandoff(targetResource, checkpoint, request);
         }
       });
+
+      if (this.peerMailbox) {
+        this.peerMailbox.advanceControlVersion(request.taskId, result.controlVersion, {
+          rootResourceId: targetResource.id,
+          rootProvider: targetResource.provider,
+        });
+      }
+      if (this.#prohibitPostUpgradeSpawn || this.#prohibitFurtherVoluntaryTransfers) {
+        this.#upgradedTasks.add(request.taskId);
+      }
 
       this.#emitTrace({
         traceId,
@@ -436,6 +476,12 @@ export class ComputeRuntime {
           returnPolicy: result.returnPolicy,
           ...(result.returnToResourceId === undefined ? {} : { returnToResourceId: result.returnToResourceId }),
           ...(result.returnToEffort === undefined ? {} : { returnToEffort: result.returnToEffort }),
+          ...(sealedChildren.length > 0
+            ? {
+                sealedChildrenCount: sealedChildren.length,
+                sealedChildIds: sealedChildren.map((c) => c.agentId),
+              }
+            : {}),
           ...(context?.sessionId === undefined ? {} : { sessionId: context.sessionId }),
         },
       });
@@ -570,6 +616,12 @@ export class ComputeRuntime {
     );
 
     if (outcome.returned) {
+      if (this.peerMailbox) {
+        this.peerMailbox.advanceControlVersion(request.taskId, outcome.controlVersion, {
+          rootResourceId: outcome.toResourceId,
+          rootProvider: outcome.toResourceId.split("/", 1)[0] ?? "unknown",
+        });
+      }
       this.#emitTrace({
         traceId,
         spanId,
@@ -659,18 +711,24 @@ export class ComputeRuntime {
         : Math.min(request.maxTokens, resource.capabilities.maxOutputTokens ?? request.maxTokens);
 
     let reservation: BudgetReservation;
+    let envelopeReservation: EnvelopeReservation | undefined;
     try {
+      envelopeReservation = this.envelope?.reserveRequest(resource.id, "child", {
+        ...(cappedMaxTokens !== undefined && this.envelope.envelope.limits.maxNonCachedTokens !== undefined
+          ? { nonCachedTokens: cappedMaxTokens }
+          : {}),
+      });
       reservation = this.budget.startOperation("consult", {
         ...(cappedMaxTokens !== undefined && this.budget.constraints.maxTokens !== undefined
           ? { tokens: cappedMaxTokens }
           : {}),
       });
     } catch (error) {
+      if (envelopeReservation) this.envelope?.releaseReservation(envelopeReservation);
       clearTimeout(timer);
       request.signal?.removeEventListener("abort", onExternalAbort);
       throw error;
     }
-    this.envelope?.recordRequest(resource.id, "child");
 
     const traceId = randomUUID();
     const spanId = randomUUID();
@@ -700,6 +758,7 @@ export class ComputeRuntime {
     } catch (error) {
       clearTimeout(timer);
       request.signal?.removeEventListener("abort", onExternalAbort);
+      if (envelopeReservation) this.envelope?.releaseReservation(envelopeReservation);
       this.budget.abortStart("consult", reservation);
       throw error;
     }
@@ -723,7 +782,11 @@ export class ComputeRuntime {
     }
 
     this.budget.settleReservation(reservation, result?.usage);
-    this.envelope?.recordUsage(resource.id, result?.usage);
+    if (envelopeReservation) {
+      this.envelope?.settleReservation(envelopeReservation, result?.usage);
+    } else {
+      this.envelope?.recordUsage(resource.id, result?.usage);
+    }
     this.budget.release();
 
     if (failure) {
@@ -776,6 +839,9 @@ export class ComputeRuntime {
 
     const workspace: WorkspaceMode = request.workspace ?? "readonly";
     const taskId = request.taskId ?? "local";
+    if (this.#prohibitPostUpgradeSpawn && this.#upgradedTasks.has(taskId)) {
+      throw new ControlConflictError("Spawning child agents is prohibited after post-upgrade lock");
+    }
     const timeoutMs = this.#timeout(request.limits?.timeoutMs);
 
     // Synchronous pre-flight permission validation (Rounds 002/003 finding):
@@ -817,11 +883,22 @@ export class ComputeRuntime {
 
     const resolvedContextText = this.#buildSpawnContext(request.context, resource);
 
-    const reservation = this.budget.startOperation("spawn", {
-      ...(request.limits?.maxTokens !== undefined && this.budget.constraints.maxTokens !== undefined
-        ? { tokens: request.limits.maxTokens }
+    const envelopeReservation = this.envelope?.reserveRequest(resource.id, "agent", {
+      ...(request.limits?.maxTokens !== undefined && this.envelope.envelope.limits.maxNonCachedTokens !== undefined
+        ? { nonCachedTokens: request.limits.maxTokens }
         : {}),
     });
+    let reservation: BudgetReservation;
+    try {
+      reservation = this.budget.startOperation("spawn", {
+        ...(request.limits?.maxTokens !== undefined && this.budget.constraints.maxTokens !== undefined
+          ? { tokens: request.limits.maxTokens }
+          : {}),
+      });
+    } catch (error) {
+      if (envelopeReservation) this.envelope?.releaseReservation(envelopeReservation);
+      throw error;
+    }
 
     const agentId = randomUUID();
     const traceId = randomUUID();
@@ -862,13 +939,23 @@ export class ComputeRuntime {
     try {
       this.#emitTrace({ ...baseEvent, status: "running", metadata: configMetadata });
     } catch (error) {
+      if (envelopeReservation) this.envelope?.releaseReservation(envelopeReservation);
       this.budget.abortStart("spawn", reservation);
       throw error;
     }
-    this.envelope?.recordRequest(resource.id, "agent");
+
+    const controlVersion = this.control.getState(taskId).controlVersion;
+    this.peerMailbox?.registerMember({
+      taskId,
+      peerId: agentId,
+      role: "peer",
+      resourceId: resource.id,
+      provider: resource.provider,
+      controlVersion,
+    });
 
     const controller = new AbortController();
-    const managed: ManagedAgent = { view, controller, timedOut: false, done: Promise.resolve() };
+    const managed: ManagedAgent = { taskId, view, controller, timedOut: false, done: Promise.resolve() };
     this.#agents.set(agentId, managed);
 
     let externallyAborted = false;
@@ -892,6 +979,7 @@ export class ComputeRuntime {
       let evidence: string[] = [];
       let unresolvedIssues: string[] = [];
       let failure: unknown;
+      let reportedTurnUsageToEnvelope = false;
 
       try {
         const output = await this.#executor.spawn({
@@ -905,11 +993,27 @@ export class ComputeRuntime {
           ...(request.context === undefined ? {} : { context: request.context }),
           ...(resolvedContextText === undefined ? {} : { resolvedContextText }),
           ...(request.limits === undefined ? {} : { limits: request.limits }),
+          ...(this.peerMailbox
+            ? {
+                peerContext: {
+                  taskId,
+                  peerId: agentId,
+                  controlVersion,
+                  mailbox: this.peerMailbox,
+                  disableSideChannels: this.#disableSideChannels,
+                },
+              }
+            : {}),
           signal: controller.signal,
           claimRequest: () => {
-            this.envelope?.assertWithinLimits(resource.id, "child");
-            this.budget.chargeRequest();
-            this.envelope?.recordRequest(resource.id, "child");
+            const turnRes = this.envelope?.reserveRequest(resource.id, "child");
+            try {
+              this.budget.chargeRequest();
+            } catch (error) {
+              if (turnRes) this.envelope?.releaseReservation(turnRes);
+              throw error;
+            }
+            if (turnRes) this.envelope?.settleReservation(turnRes);
           },
           onSession: (id) => {
             sessionId = id;
@@ -918,8 +1022,13 @@ export class ComputeRuntime {
           onUsage: (turnUsage) => {
             partialUsage = mergeUsage(partialUsage, turnUsage);
             view.usage = structuredClone(partialUsage);
+            if (envelopeReservation) {
+              this.envelope?.recordTurnUsageOnReservation(envelopeReservation, turnUsage);
+              reportedTurnUsageToEnvelope = true;
+            }
           },
           onPartialSummary: (text) => {
+            if (this.#disableSideChannels) return;
             partialSummary = text;
             view.summary = text;
           },
@@ -930,6 +1039,7 @@ export class ComputeRuntime {
             view.evidence = [...partialEvidence];
           },
           onMessageChannel: (channel) => {
+            if (this.#disableSideChannels) return;
             managed.channel = channel;
           },
         });
@@ -948,7 +1058,14 @@ export class ComputeRuntime {
         // Preserve partial settled usage even on timeout/cancel/failure (Rounds 004-006, DESIGN §13.1, §20.3).
         const settledUsage = failure ? partialUsage : usage;
         this.budget.settleReservation(reservation, settledUsage);
-        this.envelope?.recordUsage(resource.id, settledUsage);
+        if (envelopeReservation) {
+          this.envelope?.settleReservation(
+            envelopeReservation,
+            reportedTurnUsageToEnvelope ? undefined : settledUsage,
+          );
+        } else {
+          this.envelope?.recordUsage(resource.id, settledUsage);
+        }
         this.budget.release();
       }
 
@@ -998,6 +1115,18 @@ export class ComputeRuntime {
         view.failureCategory = classified.category;
       }
 
+      if (this.peerMailbox) {
+        if (!failure) {
+          this.peerMailbox.publishPeerArtifacts(taskId, agentId);
+        }
+        this.peerMailbox.updateMemberStatus(
+          taskId,
+          agentId,
+          status,
+          failure ? safeErrorMessage(failure) : undefined,
+        );
+      }
+
       try {
         this.#emitTrace({
           ...baseEvent,
@@ -1028,6 +1157,9 @@ export class ComputeRuntime {
     message: string,
     options: { mode?: MessageDeliveryMode; taskId?: string; sessionId?: string } = {},
   ): Promise<SendMessageResult> {
+    if (this.#disableSideChannels) {
+      throw new PermissionError("Legacy steer/followUp side-channel messaging is disabled; use the bounded peer mailbox");
+    }
     assertNonEmpty(message, "message");
     const agent = this.#getAgent(agentId);
     if (agent.view.status !== "running") {
@@ -1071,6 +1203,21 @@ export class ComputeRuntime {
       await agent.done;
     }
     return structuredClone(agent.view);
+  }
+
+  /**
+   * Cancels and seals all running child agents belonging to `taskId`, awaiting settlement
+   * so partial usage, cancellation trace events, and sealed artifacts are recorded before handoff.
+   */
+  async cancelActiveChildrenForTask(taskId: string): Promise<AgentView[]> {
+    const active = [...this.#agents.values()].filter(
+      (agent) => agent.taskId === taskId && agent.view.status === "running",
+    );
+    for (const agent of active) {
+      agent.controller.abort();
+    }
+    await Promise.allSettled(active.map((agent) => agent.done));
+    return active.map((agent) => structuredClone(agent.view));
   }
 
   async wait(

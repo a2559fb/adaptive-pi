@@ -1,5 +1,6 @@
 import type { ComputeResource } from "../resources/registry.ts";
 import type { UsageRecord } from "../telemetry/usage.ts";
+import type { PeerMailboxCoordinator } from "./peer-mailbox.ts";
 
 export type Effort = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 export type WorkspaceMode = "readonly" | "isolated" | "shared";
@@ -38,6 +39,14 @@ export interface SpawnValidationInput {
   context?: SpawnContextSpec;
 }
 
+export interface SpawnPeerContext {
+  taskId: string;
+  peerId: string;
+  controlVersion: number;
+  mailbox: PeerMailboxCoordinator;
+  disableSideChannels?: boolean;
+}
+
 export interface SpawnInput {
   agentId: string;
   resource: ComputeResource;
@@ -66,6 +75,8 @@ export interface SpawnInput {
   onPartialArtifacts?: (artifacts: string[], evidence: string[]) => void;
   /** Registers a live communication channel for `send_message` while the child session is running. */
   onMessageChannel?: (channel: AgentMessageChannel) => void;
+  /** Optional v1.1 Hydra bounded peer mailbox context (only set when peer communication is enabled). */
+  peerContext?: SpawnPeerContext;
 }
 
 export interface SpawnOutput {
