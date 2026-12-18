@@ -120,7 +120,7 @@ pi -e ./src/extension.ts
 
 ## 实验数据与实证结论（`experiments/`）
 
-仓库内 [`experiments/`](./experiments/README.md) 收录了经过自动化脱敏脚本清理并经零泄漏审计 + `SHA256SUMS` 校验的完整实验清单、阶段报告与结构化 CSV/JSON 数据（涵盖 **v0.9 Rounds `001–022`**、**v1.0 Live Pilot `023–028`** 与独立评审、**v1.0.1 复核实验 `030–031`** 共 122 次隔离隐藏评测实测，以及 **v1.1 R2 离线复核 `032-A` 与规划 `032-B/C/W`、`033–035`**）：
+仓库内 [`experiments/`](./experiments/README.md) 收录了经过自动化脱敏脚本清理并经零泄漏审计 + `SHA256SUMS` 校验的完整实验清单、阶段报告与结构化 CSV/JSON 数据（涵盖 **v0.9 Rounds `001–022`**、**v1.0 Live Pilot `023–028`** 与独立评审、**v1.0.1 复核实验 `030–031`** 共 122 次隔离隐藏评测实测，以及 **v1.1 R2 离线复核 `032-A`、`032-W` 先导与独立记忆线 `036–040`**）：
 
 - **交接与故障回切（`023-live` & `030-handoff-takeover`）**：注入真实 `HTTP 503` 时 `on_failure` 实现 **4/4（100%）** 完整回切与按时通过，`explicit` 保持 0 次误回切；修复宿主控制权切换状态投递后，跨模型接管实测 **4/4（100%）** 有效接管与按时交付（0 次零编辑空退）。
 - **验证账本与推理档位（`024-calibrate`、`025-verify`、`030-flash-k2`）**：验证账本 `K2` 在 `gpt-6.3-astra` 上将按时通过率从 `2/4` 提升至 **`4/4`（+50pp，两次改善均在 `mvccdb` 家族）**、尾程缩短 `23.8s`；但在 `deepseek-flash` 上 `K1`（4/8）略优于 `K2`（3/8），因此默认保持 `off`（opt-in）。
@@ -135,7 +135,11 @@ pi -e ./src/extension.ts
 
 v1.1 新实验暂停 Astra。首发/协作者用 `USTC/deepseek-flash`，升级和 W7 单模型对照用 `Proxy/Kimi-K3.1-Pro@low`。USTC 与该 Kimi 资源均不限供应商额度，不设单格或批次金额上限。仍记录消耗，保留 300 秒、并发限制和各臂一致的 Flash 团队工作量上限。历史 Astra 数据不改名、不并入 Kimi 结果。
 
-R2 冻结 K1，优先查早期接管是否有用。`execute: false`，先导 16 格已计入 032-W 的 64 格，**不是已运行数据**。以下命令只做本地预览和验证，不调用在线模型：
+R2 冻结 K1。[032-W 先导](./experiments/reports/032-W-pilot-01.md)在私有执行副本完成 16 格，全部按时通过；6 格用量不完整，W3 无中途投递。暂不续跑其余 48 格，不选择 F2。公开清单仍为 `execute: false`。
+
+[独立记忆线](./experiments/reports/adaptive-pi-v1.1-memory-supplement.md)先做 [036 离线验收](./experiments/reports/036.md)。观察者快照及语义差异只供显式创建的离线测试使用，不注册默认工具或修改生产提示。`node tools/audit_036.mjs` 运行独立 SQLite 用例和两种 Pi 本地回环适配测试；不发起线上模型请求。037–040 尚未放行。
+
+以下命令只做本地预览和验证，不调用在线模型：
 
 ```bash
 python3 -B tools/v11_study.py

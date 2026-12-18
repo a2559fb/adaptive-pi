@@ -1,0 +1,146 @@
+# 研发清单，未适配运行器。所有数值都是开发试点建议，不能视为在线授权。
+schema: adaptive-pi-memory-study-draft-1
+baseline: afee6b4ab13f2c32204f67f06774c74a15cf41e0
+document: adaptive-pi-v1.1-memory-supplement.md
+acceptance_cases: adaptive-pi-v1.1-memory-cases.yaml
+execute: false
+development_only: true
+independent_of: ["029", "032-A", "032-B", "032-C", "032-W", "033", "034", "035"]
+defaults:
+  features_off_in_production: [view, delta, fork, merge]
+  model: USTC/deepseek-flash
+  effort: low
+  deadline_s: 300
+  global_deadline_from: continuation_intake
+  root_concurrency: 1
+  independent_cell: [db, workspace, session, log, viewer]
+  paid_astra_calls_allowed: 0
+  disabled: [handoff, consult, spawn, external_router, automatic_experience_writeback]
+  verification: K1
+  verification_evidence: "off"
+  hidden_evaluator_visible: false
+  active_search_and_read: true
+  seed_history: synthetic_provider_confirmed_prefix
+  initial_payload_match_across_arms: before_experimental_presentation
+  measure_presentations_in_all_arms: true
+  vary_only_resume_presentation: true
+  no_model_visible_arm_id: true
+  block: [task, condition, window]
+  seed: 20261218
+  arm_order: randomized_balanced
+  root_runs_per_cell: 1
+  retries: charge_same_original_deadline
+  keep_all_allocated_cells: true
+  count_repeats_as_independent_tasks: false
+preflight:
+  null_blocks_applicable_online_run: true
+  runtime_commit: null
+  runner_commit: null
+  fixture_and_seed_hashes: null
+  prompt_tool_and_adapter_hashes: null
+  flash_requests_per_cell: null
+  flash_non_cached_tokens_per_cell: null
+  flash_budget_by_batch: null
+  service_window_ranges_and_zone: null
+  unfilled_preflight_is_not_authorization: true
+  halt_on: [acl_leak, deleted_content_revival, hidden_answer_exposure, branch_cross_read, budget_reset]
+  hold_behavioral_interpretation_on: [duplicate_item, lost_item, unknown_delivery, unequal_prefix]
+delivery:
+  viewer_scope: [project, logical_session, member, context_branch, provider, model, authorization_domain]
+  eligible_boundary: [new_user_turn, same_session_resume, first_eligible_after_handoff]
+  commit_if_all: [final_payload_matched, provider_acceptance_confirmed, authorization_rechecked, current_epoch, non_regressive_sequence]
+  not_body_baselines: [counts, id_only, ranked_candidate, host_result_only]
+  initial_visible_kinds: [revised, retracted, invalidated]
+  shadow_only: [conflicted, evidence_added, evidence_removed]
+  new_unseen_record: no_delta
+  hard_delete_or_revocation: purge_silently
+  order: [oldest_pending_sequence, stable_id]
+  max_delta_items: 4
+  delta_codepoints_including_envelope: 960
+  base_codepoints: 480
+  borrow_between_base_and_delta: false
+  max_delta_messages_per_logical_turn: 1
+  empty_delta_extra_codepoints: 0
+  overflow: defer_without_advancing_or_use_authorized_short_ref
+  delivery_type: labeled_host_data
+  prescribe_action: false
+arms:
+  MD0: {base: none, change: none}
+  CUR: {base: none, change: current_only}
+  MD2: {base: none, change: semantic_delta}
+  MD1: {base: entity_counts, change: none}
+  MD3: {base: entity_counts, change: semantic_delta}
+  MD4: {base: bounded_recall, change: none}
+  MD5: {base: bounded_recall, change: semantic_delta}
+batches:
+  - id: "036"
+    kind: offline
+    cases_stage: "036"
+    expected_online_runs: 0
+    release_requires: [offline_cases_pass, default_payload_unchanged, host_adapter_confirmed, no_leaks]
+  - id: "037"
+    kind: paired_pilot
+    requires: [pass_036, frozen_fixture, online_preflight]
+    axes:
+      task: [retry, export, pagination, order]
+      condition: [changed, stable]
+      window: [A]
+      arm: [MD0, CUR, MD2]
+    expected_online_runs: 24
+    primary:
+      stratum: changed
+      contrast: [MD2, CUR]
+      outcome: obsolete_action
+      direction: lower
+    secondary_contrasts: [[MD2, MD0], [CUR, MD0]]
+    stable_requires: [irrelevant_write, no_semantic_change, no_extra_delta_text]
+    advance_to_038_if_all:
+      - at_least_one_net_fewer_obsolete_actions_MD2_vs_CUR_on_jointly_judged_changed_pairs
+      - unknown_count_not_increased_MD2_vs_CUR_on_changed
+      - artifact_count_not_lower_MD2_vs_each_control_on_changed
+      - on_time_count_not_lower_MD2_vs_each_control_on_changed
+      - stable_false_delivery_count_zero
+      - no_unresolved_integrity_incident
+    tie: prefer_current_only_for_further_validation_if_equal_and_shorter
+  - id: "038"
+    kind: conditional_factorial
+    requires: [advance_from_037, new_fixtures, online_preflight]
+    axes:
+      task: [rev1, rev2, retract1, retract2, invalid1, invalid2, stable1, stable2]
+      condition: [as_bound_to_task]
+      window: [A, B]
+      arm: [MD0, MD1, MD2, MD3, MD4, MD5]
+    task_strata:
+      revised: [rev1, rev2]
+      retracted: [retract1, retract2]
+      invalidated: [invalid1, invalid2]
+      stable: [stable1, stable2]
+    expected_online_runs: 96
+    contrasts: [[MD2, MD0], [MD3, MD1], [MD5, MD4]]
+    freeze_before_delta: [base_selection, base_budget, answerability_class]
+    report_separately: [unique_answer, clarification_required]
+  - id: "039"
+    kind: optional_offline
+    requires: [concrete_fork_consumer, documented_snapshot_copy_problem]
+    cases_stage: "039"
+    reference: isolated_full_clones
+    expected_online_runs: 0
+  - id: "040"
+    kind: optional_offline
+    requires: [pass_039, authorized_merge_consumer]
+    cases_stage: "040"
+    expected_online_runs: 0
+    live_handoff: separately_preregister
+    merge_counterfactual_arms: false
+outcomes:
+  per_cell: [artifact_pass, on_time_pass, normal_delivery, timeout, obsolete_action, clarification, actual_elapsed_ms, usage_by_resource, estimated_cost, actual_charge, query_count, empty_queries, first_useful_action_ms]
+  delivery: [eligible, rendered, payload_checked, confirmed, unknown, omitted, duplicate, false_delivery, extra_codepoints]
+  unknown_is_not_zero: true
+  paired_by: [task, condition, window]
+  cluster_by: independent_project_or_task
+  report: [joint_success, joint_failure, directional_wins, missing, service_errors]
+totals:
+  first_online_root_runs: 24
+  conditional_additional_root_runs: 96
+  max_development_root_runs: 120
+  excludes: [calibration, reruns_after_config_change, preexisting_v11_plan, live_handoff, release_confirmation]

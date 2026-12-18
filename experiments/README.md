@@ -32,6 +32,7 @@ cd experiments && sha256sum -c SHA256SUMS
   - [032-A offline report](./reports/032-A.md) and [sanitized audit + pilot preview](./data/v1.1/032-A/summary.json).
   - [032-W calibration and pilot freeze](./reports/032-preflight.md) — private execution copy authorized for the first 16 Flash cells only. Calibration is outside the matrix.
   - [032-W pilot review](./reports/032-W-pilot-01.md) and [16 cells](./data/v1.1/032-W-pilot-01/summary.json): 16 on time, six incomplete usage totals, no continuation or F2 selection.
+  - [Independent memory study](./reports/adaptive-pi-v1.1-memory-supplement.md) · [036–040 plan](./manifests/adaptive-pi-v1.1-memory-pilot.yaml) · [offline cases](./manifests/adaptive-pi-v1.1-memory-cases.yaml) · [036 review](./reports/036.md) and [assertion results](./data/v1.1/036/summary.json). Online execution disabled.
 - [`data/v0.9/`](./data/v0.9/)
   - Summary CSV tables from Rounds `003–017a` plus `022-reconciliation/` (`reconciliation.json`, `independent_verification.json`, `round021_handoff_table.csv`).
 - [`data/v1.0-pilot/`](./data/v1.0-pilot/)

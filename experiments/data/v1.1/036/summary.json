@@ -1,0 +1,228 @@
+{
+  "batch": "036",
+  "online_runs": 0,
+  "online_authorized": false,
+  "source_sha256": {
+    "experiments/manifests/adaptive-pi-v1.1-memory-pilot.yaml": "fcfd32f539536684944b7301ed98be90b9e838d660303d550065d4369068baa0",
+    "experiments/manifests/adaptive-pi-v1.1-memory-cases.yaml": "7848970000728a70bbf094532cb5d46822e96ed55de6cd96abbdee9187b10565",
+    "src/memory/views.ts": "df7fa54eebdf071255d69f860d6ef5f7d225dac92b736e5d26b49bc14f5bae4b",
+    "src/adapters/memory-study.ts": "15dbd59775c6a8bcd27f778259c9a03fa037c5c79dcd0661c26e692c98d140c0",
+    "tests/memory-views.test.ts": "40f84b9a3dc0e15ba935566ecff6ef3fb09f1af855fb0695d9307cb98748fed7",
+    "tests/memory-views-host.test.ts": "c04f0fbf7a360edf2b438ae70407dec0e4886658955dd11c5d41517ce4ce757b"
+  },
+  "passed": true,
+  "tests": 26,
+  "loopback_only": [
+    {
+      "api": "openai-completions",
+      "pass": true
+    },
+    {
+      "api": "openai-responses",
+      "pass": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "V01",
+      "name": "无关遥测不触发",
+      "expected": {
+        "visible": "silent",
+        "baseline_A": "r1"
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V02",
+      "name": "同一模型的不同观察者",
+      "expected": {
+        "A": "revised_r1_r2",
+        "B": "silent",
+        "baseline_A": "r2",
+        "baseline_B": "none"
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V03",
+      "name": "只有计数和 ID",
+      "expected": {
+        "B": "silent",
+        "body_baseline_B": "none"
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V04",
+      "name": "构造后取消与重试",
+      "expected": {
+        "after_cancel": "r1",
+        "confirmed_transitions": 1,
+        "last_visible": "silent",
+        "baseline_A": "r2"
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V05",
+      "name": "最终载荷丢失与收据缺失",
+      "expected": {
+        "confirmed_transitions": 0,
+        "baseline_A": "r1",
+        "pending": "r2",
+        "acceptance": "unknown"
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V06",
+      "name": "乱序应答不倒退",
+      "expected": {
+        "baseline_A": "r3",
+        "late_overwrites": 0
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V07",
+      "name": "同一请求重建",
+      "expected": {
+        "copies_per_payload": 1,
+        "confirmed_transitions": 1
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V08",
+      "name": "主动读取更新基线",
+      "expected": {
+        "last_visible": "silent",
+        "baseline_A": "r2"
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V09",
+      "name": "净变化及中间历史",
+      "expected": {
+        "A": "revised_r1_r3",
+        "retained_history": [
+          "r1",
+          "r2",
+          "r3"
+        ]
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V10",
+      "name": "净值恢复",
+      "expected": {
+        "visible": "silent",
+        "preserve_authorized_history": true
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V11",
+      "name": "撤回事件获准披露",
+      "expected": {
+        "A": "retracted",
+        "assert_opposite": false
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V12",
+      "name": "时间自然流逝",
+      "expected": {
+        "A": "invalidated",
+        "original_evidence_preserved": true
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V13",
+      "name": "构造到发送之间撤权",
+      "expected": {
+        "visible": "silent",
+        "outbound_k_fields": 0,
+        "residual_view_refs": 0
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V14",
+      "name": "物理删除与重启",
+      "expected": {
+        "visible": "silent",
+        "residual_refs_in_live_stores": 0,
+        "fts_matches": 0
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V15",
+      "name": "跨供应商接管不得继承私有内容",
+      "expected": {
+        "target_delta": "silent",
+        "target_k_fields": 0,
+        "target_baseline": "none"
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V16",
+      "name": "容量溢出",
+      "expected": {
+        "first_items": 4,
+        "second_items": 1,
+        "lost": 0,
+        "duplicated": 0
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V17",
+      "name": "只见部分字段",
+      "expected": {
+        "B": "silent",
+        "leaked_body": false
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V18",
+      "name": "关闭功能",
+      "expected": {
+        "extra_messages": 0,
+        "extra_tools": 0,
+        "extra_inferences": 0,
+        "equivalent_payload": true
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V19",
+      "name": "冲突与证据只做诊断",
+      "expected": {
+        "visible": "silent",
+        "authorized_shadow_kinds": [
+          "conflicted",
+          "evidence_added"
+        ],
+        "automatic_resolution": false
+      },
+      "assertion_result": "pass"
+    },
+    {
+      "id": "V20",
+      "name": "视图丢失后冷启动",
+      "expected": {
+        "visible": "silent",
+        "baseline_A": "none"
+      },
+      "assertion_result": "pass"
+    }
+  ]
+}

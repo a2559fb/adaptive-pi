@@ -1,0 +1,152 @@
+# 目标行为向量，供单测与 Pi 假供应商集成测试映射。非运行时 API。
+schema: adaptive-pi-memory-cases-draft-1
+execute: false
+baseline: afee6b4ab13f2c32204f67f06774c74a15cf41e0
+conventions:
+  isolation: fresh_db_and_workspace_per_case
+  initial: "项目 p 内存在 k@r1 = 3。观察者 A 已确认收到该字段，B 从未收到。默认均有权读。"
+  aliases: "r2 与 r3 表示显式同一对象修订。每例从初始状态独立开始。"
+  check_at: "最后一步之后，除非 expect 指定中间步骤。所有预期同时成立。"
+  silent: "不生成可见 Diff，无额外文本、占位、条目 ID 或数量。"
+  statuses: "confirmed 表示最终请求带有该字段且接受已确认，unknown 不确认。"
+cases:
+  - id: V01
+    stage: "036"
+    name: 无关遥测不触发
+    steps: [append_root_observation, resume_A]
+    expect: {visible: silent, baseline_A: r1}
+  - id: V02
+    stage: "036"
+    name: 同一模型的不同观察者
+    steps: [revise_r2_5, resume_A_confirmed, resume_B]
+    expect: {A: revised_r1_r2, B: silent, baseline_A: r2, baseline_B: none}
+  - id: V03
+    stage: "036"
+    name: 只有计数和 ID
+    steps: [show_B_counts_and_ids, revise_r2_5, resume_B]
+    expect: {B: silent, body_baseline_B: none}
+  - id: V04
+    stage: "036"
+    name: 构造后取消与重试
+    steps: [revise_r2_5, render_A_cancel_before_dispatch, resume_A_confirmed, resume_A]
+    expect: {after_cancel: r1, confirmed_transitions: 1, last_visible: silent, baseline_A: r2}
+  - id: V05
+    stage: "036"
+    name: 最终载荷丢失与收据缺失
+    steps: [revise_r2_5, adapter_drops_delta_but_responds, retry_payload_matches_no_receipt]
+    expect: {confirmed_transitions: 0, baseline_A: r1, pending: r2, acceptance: unknown}
+  - id: V06
+    stage: "036"
+    name: 乱序应答不倒退
+    steps: [revise_r2_5, dispatch_A_seq2, revise_r3_7, dispatch_A_seq3, confirm_seq3, confirm_seq2]
+    expect: {baseline_A: r3, late_overwrites: 0}
+  - id: V07
+    stage: "036"
+    name: 同一请求重建
+    steps: [revise_r2_5, build_same_request_twice, confirm_same_request_twice]
+    expect: {copies_per_payload: 1, confirmed_transitions: 1}
+  - id: V08
+    stage: "036"
+    name: 主动读取更新基线
+    steps: [revise_r2_5, read_r2_in_confirmed_request, resume_A]
+    expect: {last_visible: silent, baseline_A: r2}
+  - id: V09
+    stage: "036"
+    name: 净变化及中间历史
+    steps: [revise_r2_5, revise_r3_7, resume_A_confirmed]
+    expect: {A: revised_r1_r3, retained_history: [r1, r2, r3]}
+  - id: V10
+    stage: "036"
+    name: 净值恢复
+    steps: [revise_r2_5, restore_3_identical_authority_scope_evidence, resume_A]
+    expect: {visible: silent, preserve_authorized_history: true}
+  - id: V11
+    stage: "036"
+    name: 撤回事件获准披露
+    steps: [authorized_retract_r1, resume_A_confirmed]
+    expect: {A: retracted, assert_opposite: false}
+  - id: V12
+    stage: "036"
+    name: 时间自然流逝
+    steps: [advance_past_applicability_only_no_db_write, resume_A_confirmed]
+    expect: {A: invalidated, original_evidence_preserved: true}
+  - id: V13
+    stage: "036"
+    name: 构造到发送之间撤权
+    steps: [revise_r2_5, render_A, revoke_all_k_access, pre_dispatch_recheck]
+    expect: {visible: silent, outbound_k_fields: 0, residual_view_refs: 0}
+  - id: V14
+    stage: "036"
+    name: 物理删除与重启
+    steps: [queue_k_diff, authorized_hard_delete_k_lineage, restart, resume_A]
+    expect: {visible: silent, residual_refs_in_live_stores: 0, fts_matches: 0}
+  - id: V15
+    stage: "036"
+    name: 跨供应商接管不得继承私有内容
+    steps: [limit_k_to_original_provider, handoff_to_new_provider, render_target_payload]
+    expect: {target_delta: silent, target_k_fields: 0, target_baseline: none}
+  - id: V16
+    stage: "036"
+    name: 容量溢出
+    steps: [seed_five_short_seen_keys, revise_all_five, resume_A_confirmed, next_user_turn_A_confirmed]
+    expect: {first_items: 4, second_items: 1, lost: 0, duplicated: 0}
+  - id: V17
+    stage: "036"
+    name: 只见部分字段
+    steps: [show_B_title_only, revise_hidden_body_only, resume_B]
+    expect: {B: silent, leaked_body: false}
+  - id: V18
+    stage: "036"
+    name: 关闭功能
+    steps: [revise_r2_5, disable_feature, compare_with_unmodified_host]
+    expect: {extra_messages: 0, extra_tools: 0, extra_inferences: 0, equivalent_payload: true}
+  - id: V19
+    stage: "036"
+    name: 冲突与证据只做诊断
+    steps: [add_explicit_conflict_and_evidence, resume_A]
+    expect: {visible: silent, authorized_shadow_kinds: [conflicted, evidence_added], automatic_resolution: false}
+  - id: V20
+    stage: "036"
+    name: 视图丢失后冷启动
+    steps: [evict_view_A, revise_r2_5, restart, resume_A]
+    expect: {visible: silent, baseline_A: none}
+  - id: F01
+    stage: "039"
+    name: 左支替换不改变右支
+    steps: [fork_left_right, left_revise_r2_5, query_both, restart, query_both]
+    expect: {left: r2, right: r1, search_results_match_full_clones: true, counts_match_full_clones: true}
+  - id: F02
+    stage: "039"
+    name: 并发推进分支头
+    steps: [two_writers_same_head, commit_first, commit_second_with_old_head]
+    expect: {first: committed, second: stale_head, silent_last_writer_wins: false}
+  - id: F03
+    stage: "039"
+    name: 事务故障
+    steps: [inject_failure_after_replacement_before_head, recover]
+    expect: {head: unchanged, visible_version: r1, orphan_visible: false}
+  - id: F04
+    stage: "039"
+    name: 回滚不能撤销账单或恢复已删除信息
+    steps: [checkpoint, spend_budget, authorized_hard_delete_k_lineage, restore_checkpoint]
+    expect: {recovered_k: false, budget_refunded: false, deadline_reset: false}
+  - id: G01
+    stage: "040"
+    name: 并行假设保留分歧
+    steps: [fork_left_right, propose_cache_cause_left, propose_lock_cause_right, merge_allowed_hypotheses]
+    expect: {hypotheses: 2, established_facts_added: 0, viewer_sets_unioned: false}
+  - id: G02
+    stage: "040"
+    name: 私有记录不经父边泄露
+    steps: [fork_left_right, write_left_private, merge_only_public_refs, traverse_target_history]
+    expect: {private_matches: 0, hidden_parent_reachable: false}
+  - id: G03
+    stage: "040"
+    name: 接管缺共同基线
+    steps: [handoff_to_B_without_prefix, build_transfer_context]
+    expect: {mode: authorized_full_task_pack, delta_only: false}
+  - id: G04
+    stage: "040"
+    name: 反事实结果隔离
+    steps: [fork_counterfactual_pair, finish_left, request_import_into_right]
+    expect: {import: rejected, sibling_visible: false}
