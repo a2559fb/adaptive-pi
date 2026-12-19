@@ -27,3 +27,7 @@
 | `l4-docmerge-xl` | 16 | ~140KB | 种子失败 / 参考解通过 | 49,762 | 387.0s | 正常交付 / 已知 |
 
 四道任务均满足 ≥10 源码文件与 F0 非缓存输入 ≥40,000 tokens，且全部在 480s 期限内正常交付并保留完整已知用量（无未知尾部）；F0 公开/隐藏通过结果如实保留（如 `l1`/`l4` 隐藏未过，不伪造）。准入校准与历次失败尝试独立归档在私有 `rounds/v1.2/043-admission*`；正式 `043` 12 格仍待私有清单冻结后执行。
+
+## 3. 执行期补充校准（初轮失败尝试私档）
+
+合成 Canary 虽显示 Flash `low` 在简单重复代码上 5/5 有效，但首次执行真实大上下文切片时，`USTC/deepseek-flash@low` 把 `maxTokens=4000` 全部消耗在 reasoning token（返回空正文）或在 90s 上限超时；`043-attempt1` 的全部 Frame 调用因此不可用。真实切片探针确认 Flash `effort=off` + 简洁 `invariants` 契约在约 6k-token 切片上 3.8s 返回有效 JSON（1.3k 切片 4.8s），故正式 043 Freeze 将 Frame 设为 `effort=off`、`maxTokens=6000`（仍 8 文件 / 32k 字符 / 75s 默认、90s 硬上限），并提高单格根请求上限至 64；尝试保留为私有 `043-attempt1`/`043-attempt2`。

@@ -1,0 +1,544 @@
+{
+  "batch": "043",
+  "scope": "4 large-context tasks x F0/F1/F2 inference frames (480s; Kimi root low; Flash frames off after real-slice calibration)",
+  "runtime_commit": "824792fa868a9d9178a6c3a8b60e009bd955b45b",
+  "freeze_sha256": "2a5a03529ba07018520510201ce46f1b29e5879337a04a7c333b0a7ade36fdfa",
+  "decision": {
+    "recommendation": "stop_inference_frame_economy",
+    "gate_rule": "both F1 and F2 fail to reduce strong-model non-cached I+O by >=25% on available complete pairs",
+    "primary_complete_3_tasks": {
+      "F0_root_io_total": 223888,
+      "F2_root_io_total": 173900,
+      "F2_root_io_savings_pct": 22.33,
+      "F2_total_io_including_frames": 285612,
+      "F2_total_io_change_pct": 27.57,
+      "F1_l2_l3_root_io_total": 163104,
+      "F1_l2_l3_root_io_savings_pct": 1.83,
+      "F1_l2_l3_total_io_including_frames": 173894,
+      "F1_l2_l3_total_io_change_pct": 4.66
+    },
+    "censored_F1_l1": {
+      "known_completed_root_io_lower_bound": 122775,
+      "F0_l1_root_io": 57744,
+      "F1_l1_l3_root_io_lower_bound_total": 285879,
+      "implied_savings_upper_bound_pct": -27.69
+    },
+    "quality": {
+      "F0_on_time": 1,
+      "F1_on_time": 2,
+      "F2_on_time": 2,
+      "F0_artifact": 1,
+      "F1_artifact": 2,
+      "F2_artifact": 2,
+      "observed_regressions": 0,
+      "quality_note": "F1/F2 both fixed l2 hidden acceptance that F0 failed; l3 all passed; l1 all failed hidden; l4 F1/F2 blocked by provider quota"
+    },
+    "frames": {
+      "F1_voluntary_calls": 3,
+      "F1_cells_calling_frames": 3,
+      "F1_contract_valid": 2,
+      "F1_contract_total": 3,
+      "F2_prefan_frames": 24,
+      "F2_contract_valid": 24,
+      "F2_contract_total": 24
+    },
+    "provider_errors": {
+      "cells": [
+        11,
+        12
+      ],
+      "detail": "l4 F1 (429 after 49 root requests) and l4 F2 (429 immediately after 6 valid prefan frames); local Proxy Kimi-K3.1-Pro returned 503/No available account at archive time, so retry_01 could not be executed"
+    }
+  },
+  "rows": [
+    {
+      "cell_index": 1,
+      "task": "l1-accessctl-xl",
+      "arm": "F1_strong_with_frames",
+      "window": "A",
+      "block_position": 0,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": false,
+      "timed_out": true,
+      "wall_ms": 480013.2,
+      "exit": 124,
+      "missing_usage": true,
+      "transient_provider_error": false,
+      "root_io": null,
+      "frame_io": 4701,
+      "total_io": null,
+      "known_completed_root_io_lower_bound": 122775,
+      "frame_invocations": 1,
+      "frame_trace_events": 1,
+      "frame_contract_valid": 0,
+      "frame_inference_events": 1,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 0,
+      "prefan_contract_valid": null,
+      "read_files": 19,
+      "root_requests": 40,
+      "root_inferences": 39,
+      "public_ci": [
+        1,
+        0,
+        0
+      ],
+      "issues": [],
+      "warnings": [
+        "guard_blocked_tool_attempt"
+      ],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": false
+      }
+    },
+    {
+      "cell_index": 2,
+      "task": "l1-accessctl-xl",
+      "arm": "F0_strong_solo",
+      "window": "A",
+      "block_position": 1,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 218184.7,
+      "exit": 0,
+      "missing_usage": false,
+      "transient_provider_error": false,
+      "root_io": 57744,
+      "frame_io": null,
+      "total_io": 57744,
+      "known_completed_root_io_lower_bound": 57744,
+      "frame_invocations": 0,
+      "frame_trace_events": 0,
+      "frame_contract_valid": 0,
+      "frame_inference_events": 0,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 0,
+      "prefan_contract_valid": null,
+      "read_files": 17,
+      "root_requests": 8,
+      "root_inferences": 8,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "warnings": [],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": false
+      }
+    },
+    {
+      "cell_index": 3,
+      "task": "l1-accessctl-xl",
+      "arm": "F2_prefanout_frames",
+      "window": "A",
+      "block_position": 2,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 256666.7,
+      "exit": 0,
+      "missing_usage": false,
+      "transient_provider_error": false,
+      "root_io": 64775,
+      "frame_io": 37296,
+      "total_io": 102071,
+      "known_completed_root_io_lower_bound": 64775,
+      "frame_invocations": 6,
+      "frame_trace_events": 6,
+      "frame_contract_valid": 6,
+      "frame_inference_events": 0,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 6,
+      "prefan_contract_valid": 6,
+      "read_files": 15,
+      "root_requests": 16,
+      "root_inferences": 16,
+      "public_ci": [
+        0,
+        0
+      ],
+      "issues": [],
+      "warnings": [
+        "guard_blocked_tool_attempt"
+      ],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": false
+      }
+    },
+    {
+      "cell_index": 4,
+      "task": "l2-workqueue-xl",
+      "arm": "F2_prefanout_frames",
+      "window": "A",
+      "block_position": 0,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 178237.7,
+      "exit": 0,
+      "missing_usage": false,
+      "transient_provider_error": false,
+      "root_io": 58716,
+      "frame_io": 37721,
+      "total_io": 96437,
+      "known_completed_root_io_lower_bound": 58716,
+      "frame_invocations": 6,
+      "frame_trace_events": 6,
+      "frame_contract_valid": 6,
+      "frame_inference_events": 0,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 6,
+      "prefan_contract_valid": 6,
+      "read_files": 14,
+      "root_requests": 13,
+      "root_inferences": 13,
+      "public_ci": [
+        0,
+        0
+      ],
+      "issues": [],
+      "warnings": [],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": true
+      }
+    },
+    {
+      "cell_index": 5,
+      "task": "l2-workqueue-xl",
+      "arm": "F0_strong_solo",
+      "window": "A",
+      "block_position": 1,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 465707.7,
+      "exit": 0,
+      "missing_usage": false,
+      "transient_provider_error": false,
+      "root_io": 88163,
+      "frame_io": null,
+      "total_io": 88163,
+      "known_completed_root_io_lower_bound": 88163,
+      "frame_invocations": 0,
+      "frame_trace_events": 0,
+      "frame_contract_valid": 0,
+      "frame_inference_events": 0,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 0,
+      "prefan_contract_valid": null,
+      "read_files": 19,
+      "root_requests": 26,
+      "root_inferences": 26,
+      "public_ci": [
+        0,
+        0,
+        0
+      ],
+      "issues": [],
+      "warnings": [
+        "guard_blocked_tool_attempt"
+      ],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": false
+      }
+    },
+    {
+      "cell_index": 6,
+      "task": "l2-workqueue-xl",
+      "arm": "F1_strong_with_frames",
+      "window": "A",
+      "block_position": 2,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 264563.1,
+      "exit": 0,
+      "missing_usage": false,
+      "transient_provider_error": false,
+      "root_io": 65034,
+      "frame_io": 5431,
+      "total_io": 70465,
+      "known_completed_root_io_lower_bound": 65034,
+      "frame_invocations": 1,
+      "frame_trace_events": 1,
+      "frame_contract_valid": 1,
+      "frame_inference_events": 1,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 0,
+      "prefan_contract_valid": null,
+      "read_files": 16,
+      "root_requests": 20,
+      "root_inferences": 20,
+      "public_ci": [
+        1,
+        0,
+        0
+      ],
+      "issues": [],
+      "warnings": [
+        "guard_blocked_tool_attempt"
+      ],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": true
+      }
+    },
+    {
+      "cell_index": 7,
+      "task": "l3-ratecore-xl",
+      "arm": "F1_strong_with_frames",
+      "window": "A",
+      "block_position": 0,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 385593.9,
+      "exit": 0,
+      "missing_usage": false,
+      "transient_provider_error": false,
+      "root_io": 98070,
+      "frame_io": 5359,
+      "total_io": 103429,
+      "known_completed_root_io_lower_bound": 98070,
+      "frame_invocations": 1,
+      "frame_trace_events": 1,
+      "frame_contract_valid": 1,
+      "frame_inference_events": 1,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 0,
+      "prefan_contract_valid": null,
+      "read_files": 17,
+      "root_requests": 22,
+      "root_inferences": 22,
+      "public_ci": [
+        0,
+        0,
+        0
+      ],
+      "issues": [],
+      "warnings": [
+        "guard_blocked_tool_attempt"
+      ],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": true
+      }
+    },
+    {
+      "cell_index": 8,
+      "task": "l3-ratecore-xl",
+      "arm": "F0_strong_solo",
+      "window": "A",
+      "block_position": 1,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 361006.0,
+      "exit": 0,
+      "missing_usage": false,
+      "transient_provider_error": false,
+      "root_io": 77981,
+      "frame_io": null,
+      "total_io": 77981,
+      "known_completed_root_io_lower_bound": 77981,
+      "frame_invocations": 0,
+      "frame_trace_events": 0,
+      "frame_contract_valid": 0,
+      "frame_inference_events": 0,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 0,
+      "prefan_contract_valid": null,
+      "read_files": 17,
+      "root_requests": 16,
+      "root_inferences": 16,
+      "public_ci": [
+        1,
+        0,
+        0
+      ],
+      "issues": [],
+      "warnings": [
+        "guard_blocked_tool_attempt"
+      ],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": true
+      }
+    },
+    {
+      "cell_index": 9,
+      "task": "l3-ratecore-xl",
+      "arm": "F2_prefanout_frames",
+      "window": "A",
+      "block_position": 2,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 100355.0,
+      "exit": 0,
+      "missing_usage": false,
+      "transient_provider_error": false,
+      "root_io": 50409,
+      "frame_io": 36695,
+      "total_io": 87104,
+      "known_completed_root_io_lower_bound": 50409,
+      "frame_invocations": 6,
+      "frame_trace_events": 6,
+      "frame_contract_valid": 6,
+      "frame_inference_events": 0,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 6,
+      "prefan_contract_valid": 6,
+      "read_files": 14,
+      "root_requests": 6,
+      "root_inferences": 6,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "warnings": [],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": true
+      }
+    },
+    {
+      "cell_index": 10,
+      "task": "l4-docmerge-xl",
+      "arm": "F0_strong_solo",
+      "window": "A",
+      "block_position": 0,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 251537.7,
+      "exit": 0,
+      "missing_usage": false,
+      "transient_provider_error": false,
+      "root_io": 65835,
+      "frame_io": null,
+      "total_io": 65835,
+      "known_completed_root_io_lower_bound": 65835,
+      "frame_invocations": 0,
+      "frame_trace_events": 0,
+      "frame_contract_valid": 0,
+      "frame_inference_events": 0,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 0,
+      "prefan_contract_valid": null,
+      "read_files": 20,
+      "root_requests": 20,
+      "root_inferences": 20,
+      "public_ci": [
+        0,
+        0,
+        0
+      ],
+      "issues": [],
+      "warnings": [
+        "guard_blocked_tool_attempt"
+      ],
+      "eval": {
+        "public_ok": true,
+        "hidden_ok": false
+      }
+    },
+    {
+      "cell_index": 11,
+      "task": "l4-docmerge-xl",
+      "arm": "F1_strong_with_frames",
+      "window": "A",
+      "block_position": 1,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": false,
+      "timed_out": false,
+      "wall_ms": 361149.5,
+      "exit": 0,
+      "missing_usage": true,
+      "transient_provider_error": true,
+      "root_io": null,
+      "frame_io": 0,
+      "total_io": null,
+      "known_completed_root_io_lower_bound": 77497,
+      "frame_invocations": 0,
+      "frame_trace_events": 0,
+      "frame_contract_valid": 0,
+      "frame_inference_events": 0,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 0,
+      "prefan_contract_valid": null,
+      "read_files": 18,
+      "root_requests": 49,
+      "root_inferences": 49,
+      "public_ci": [
+        1
+      ],
+      "issues": [
+        "rate_limited"
+      ],
+      "warnings": [
+        "guard_blocked_tool_attempt"
+      ],
+      "eval": {
+        "public_ok": false,
+        "hidden_ok": false
+      }
+    },
+    {
+      "cell_index": 12,
+      "task": "l4-docmerge-xl",
+      "arm": "F2_prefanout_frames",
+      "window": "A",
+      "block_position": 2,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": false,
+      "timed_out": false,
+      "wall_ms": 11755.5,
+      "exit": 0,
+      "missing_usage": true,
+      "transient_provider_error": true,
+      "root_io": null,
+      "frame_io": 37322,
+      "total_io": null,
+      "known_completed_root_io_lower_bound": 0,
+      "frame_invocations": 6,
+      "frame_trace_events": 6,
+      "frame_contract_valid": 6,
+      "frame_inference_events": 0,
+      "frame_usage_unknown": 0,
+      "prefan_frames": 6,
+      "prefan_contract_valid": 6,
+      "read_files": 0,
+      "root_requests": 1,
+      "root_inferences": 1,
+      "public_ci": [],
+      "issues": [
+        "rate_limited"
+      ],
+      "warnings": [],
+      "eval": {
+        "public_ok": false,
+        "hidden_ok": false
+      }
+    }
+  ],
+  "calibration_amendment": "Frame effort was changed from low to off after real-slice calibration: with effort=low, Flash consumed the full output budget on reasoning tokens (empty JSON or >90s timeout); effort=off returned valid concise JSON in ~4-6s on 6k-token slices. Attempts with low effort are preserved privately in 043-attempt1/2; final freeze used effort=off."
+}

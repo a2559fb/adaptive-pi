@@ -25,7 +25,8 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 - Offline tests for all three directions and a draft `execute: false` v1.2
   experimental manifest. Online `041` diagnostic (28 cells) passed on Kimi and
   Flash; online `042` (18 cells + 2 transient retries) hit STOP gate and froze
-  the pre-delivery gate; `043` online batch remains pending fixture admission.
+  the pre-delivery gate; online `043` (12 cells, 2 l4 cells hit provider 429)
+  hit STOP gate and froze the inference-frame economy line.
 
 ### Changed
 

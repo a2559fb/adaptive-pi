@@ -135,13 +135,13 @@ batches:
     root_model: Proxy/Kimi-K3.1-Pro
     root_effort: low
     frame_model: USTC/deepseek-flash
-    frame_effort: low
+    frame_effort: off
     max_concurrent_frames: 2
     cooldown_s: 65
     frame_defaults:
       timeout_s: 75
       timeout_cap_s: 90
-      max_tokens: 4000
+      max_tokens: 6000
       max_files: 8
       max_file_chars: 8000
       max_total_chars: 32000
@@ -159,6 +159,7 @@ batches:
       p50_ms: {4000_tokens: 12274, 8000_tokens: 13369, 12000_tokens: 12824}
       p95_ms: {4000_tokens: 28713, 8000_tokens: 19857, 12000_tokens: 39344}
       rationale: cap one frame near ~8k token slices to keep p95 comfortably below the 60-90s frame timeout band
+      amendment: after 043-attempt1, real-slice calibration showed Flash low exhausted output budget on reasoning (empty JSON/timeout); final 043 freeze used frame_effort=off, max_tokens=6000, per-cell root request cap 64, deadline_s 480
     primary:
       outcome: strong_model_non_cached_io_savings_pct
       threshold: 25
@@ -178,6 +179,7 @@ batches:
       - F1_quality_not_lower
       - zero_permission_or_budget_incidents
     followup_on_go: independent_8_task_large_repo_confirmation
+    final_status: stopped_2026-12-20
 preflight:
   runtime_commit: null
   runner_commit: null
