@@ -796,10 +796,13 @@ export class ComputeRuntime {
     }
 
     this.budget.settleReservation(reservation, result?.usage);
+    // Explicit cancellation/failure accounting: an in-flight reservation with no receipt is
+    // recorded as an unknown usage event (never silently zero) on the shared TaskEnvelope.
+    const envelopeUsage = result?.usage ?? (failure ? {} : undefined);
     if (envelopeReservation) {
-      this.envelope?.settleReservation(envelopeReservation, result?.usage);
+      this.envelope?.settleReservation(envelopeReservation, envelopeUsage);
     } else {
-      this.envelope?.recordUsage(resource.id, result?.usage);
+      this.envelope?.recordUsage(resource.id, envelopeUsage);
     }
     this.budget.release();
 

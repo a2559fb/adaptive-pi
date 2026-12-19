@@ -1,5 +1,6 @@
 import { RuntimeError } from "./errors.ts";
 import type { MemoryMode } from "./tools/memory.ts";
+import type { PreDeliveryReviewMode } from "./runtime/review-gate.ts";
 
 export type ComputeExposure = "full" | "compact";
 export type ResourceDescriptionMode = "minimal" | "full";
@@ -34,6 +35,7 @@ export interface FeatureConfiguration {
     handoffSealChildren: boolean;
     disableSideChannels: boolean;
     postUpgradeLock: boolean;
+    inferenceFrames: boolean;
   };
   memory: {
     enabled: boolean;
@@ -44,10 +46,17 @@ export interface FeatureConfiguration {
     disclosureMaxChars: number;
     snippetMaxChars: number;
     journal: JournalMode;
+    /** v1.2 direction A: rewrite stale memory_read outputs in the outbound projection only (default off). */
+    inplaceSupersession: boolean;
+    /** IS0 vs IS1 arm for the same mechanism (default replace_value). */
+    inplaceSupersessionMode: "mark_only" | "replace_value";
   };
   prompt: {
     capabilityDescription: boolean;
     archivalHint: boolean;
+  };
+  review: {
+    preDelivery: PreDeliveryReviewMode;
   };
 }
 
@@ -153,6 +162,23 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
     throw new RuntimeError("invalid_config", "ADAPTIVE_PI_POST_UPGRADE_LOCK must be '0' or '1'");
   }
 
+  const reviewRaw = (env.ADAPTIVE_PI_PREDELIVERY_REVIEW ?? "off").trim() as PreDeliveryReviewMode;
+  if (reviewRaw !== "off" && reviewRaw !== "tool_only" && reviewRaw !== "gate") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_PREDELIVERY_REVIEW must be 'off', 'tool_only', or 'gate'");
+  }
+  const inplaceRaw = (env.ADAPTIVE_PI_MEMORY_INPLACE_SUPERSESSION ?? "0").trim();
+  if (inplaceRaw !== "0" && inplaceRaw !== "1") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_MEMORY_INPLACE_SUPERSESSION must be '0' or '1'");
+  }
+  const inplaceModeRaw = (env.ADAPTIVE_PI_MEMORY_INPLACE_MODE ?? "replace_value").trim();
+  if (inplaceModeRaw !== "mark_only" && inplaceModeRaw !== "replace_value") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_MEMORY_INPLACE_MODE must be 'mark_only' or 'replace_value'");
+  }
+
+  const framesRaw = (env.ADAPTIVE_PI_INFERENCE_FRAMES ?? "0").trim();
+  if (framesRaw !== "0" && framesRaw !== "1") {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_INFERENCE_FRAMES must be '0' or '1'");
+  }
   const memoryEnabled = memoryRaw !== "off";
   return {
     telemetry: {
@@ -168,6 +194,7 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
       handoffSealChildren: sealChildrenRaw === "1",
       disableSideChannels: disableSideChannelsRaw === "1",
       postUpgradeLock: postUpgradeLockRaw === "1",
+      inferenceFrames: framesRaw === "1",
     },
     memory: {
       enabled: memoryEnabled,
@@ -178,10 +205,15 @@ export function loadFeatureConfiguration(env: Record<string, string | undefined>
       disclosureMaxChars,
       snippetMaxChars,
       journal: journalRaw,
+      inplaceSupersession: inplaceRaw === "1",
+      inplaceSupersessionMode: inplaceModeRaw,
     },
     prompt: {
       capabilityDescription: promptRaw === "default",
       archivalHint: promptRaw === "default" && memoryEnabled && archivalRaw === "hint",
+    },
+    review: {
+      preDelivery: reviewRaw,
     },
   };
 }

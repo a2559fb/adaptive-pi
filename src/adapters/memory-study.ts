@@ -20,6 +20,28 @@ function fingerprint(messages: StudyMessage[]): string {
   return createHash("sha256").update(JSON.stringify(messages)).digest("hex");
 }
 
+export interface ParsedMemoryReadOutput {
+  recordId: string;
+  content: string;
+  raw: unknown;
+}
+
+/** Parse a trusted memory_read tool result payload (never arbitrary conversation text). */
+export function parseMemoryReadOutput(text: string): ParsedMemoryReadOutput | undefined {
+  try {
+    const parsed = JSON.parse(text) as { record?: { id?: unknown; content?: unknown } } | undefined;
+    const id = parsed?.record?.id;
+    const content = parsed?.record?.content;
+    if (typeof id !== "string" || typeof content !== "string" || !Array.isArray((parsed as { links?: unknown }).links) ||
+        !Array.isArray((parsed as { revisions?: unknown }).revisions)) {
+      return undefined;
+    }
+    return { recordId: id, content, raw: parsed };
+  } catch {
+    return undefined;
+  }
+}
+
 /** 036 offline Pi fixture only. The loopback receiver independently checks the wire
  * history. Neither a local hook alone nor HTTP headers constitute acceptance.
  * Install last in a single-flight test session, never in the default extension. */

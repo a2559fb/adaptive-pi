@@ -4,7 +4,7 @@
 
 - 架构、协议与设计约束：[DESIGN.md](./DESIGN.md)
 - 实验档案、脱敏数据与实证报告：[experiments/README.md](./experiments/README.md)
-- 当前收敛计划与执行进展：[docs/v1.1-progress.md](./docs/v1.1-progress.md)
+- 当前收敛计划与执行进展：[docs/v1.2-progress.md](./docs/v1.2-progress.md)（v1.1.0 归档见 [docs/v1.1-progress.md](./docs/v1.1-progress.md)）
 
 ## 特性概览
 
@@ -13,6 +13,8 @@
 - 验证账本（`VerificationLedger`）：跟踪工作树/检查脚本摘要与验证结果，默认仅静默记录。
 - 统一记忆系统：SQLite + FTS5 存储、权限与来源隔离、修订/撤销链、可选自动召回与披露。
 - 可选团队协作（v1.1，默认关闭）：受限同伴邮箱、不可变公开快照与拓扑 ACL；实验开关默认关闭，不改变生产默认行为。
+
+- 可选 v1.2 实验原语（默认关闭）：出站投影原地失效覆写（`ADAPTIVE_PI_MEMORY_INPLACE_SUPERSESSION`）、交付前只读边界对抗审查（`ADAPTIVE_PI_PREDELIVERY_REVIEW`）、有界局部推理帧 `run_frame`（`ADAPTIVE_PI_INFERENCE_FRAMES`）。
 
 具体机制、协议边界与全部配置项见 [DESIGN.md](./DESIGN.md)。
 
@@ -71,6 +73,9 @@ pi -e ./src/extension.ts
 | `ADAPTIVE_PI_MEMORY_DB` | `.adaptive-pi/memory.sqlite` | SQLite 记忆数据库路径（支持 `:memory:`） |
 | `ADAPTIVE_PI_TRACE` | `.adaptive-pi/traces.jsonl` | JSONL Trace 文件路径 |
 | `ADAPTIVE_PI_PEER_COMMUNICATION` | `off` | 受限同伴通信拓扑：`off` / `terminal_only` / `bidirectional` / `root_star` / `all_directed` |
+| `ADAPTIVE_PI_MEMORY_INPLACE_SUPERSESSION` | `0` | v1.2：设为 `1` 仅在出站投影原地覆写已失效的历史 `memory_read` 输出 |
+| `ADAPTIVE_PI_PREDELIVERY_REVIEW` | `off` | v1.2：交付前只读边界审查 `off` / `tool_only` / `gate` |
+| `ADAPTIVE_PI_INFERENCE_FRAMES` | `0` | v1.2：设为 `1` 注册有界只读局部推理帧工具 `run_frame` |
 
 完整环境变量、实验开关与默认值见 [DESIGN.md 附录 A](./DESIGN.md#附录-a环境变量与开关)。
 

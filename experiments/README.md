@@ -1,6 +1,6 @@
 # Adaptive Pi Experimental Archive (Sanitized)
 
-This directory contains the curated, sanitized experimental manifests, summary reports, and structured CSV/JSON datasets for **Adaptive Pi v0.9 → v1.0 → v1.0.1 → v1.1**.
+This directory contains the curated, sanitized experimental manifests, summary reports, and structured CSV/JSON datasets for **Adaptive Pi v0.9 → v1.0 → v1.0.1 → v1.1 → v1.2 (offline draft)**.
 
 ## Sanitization & Privacy Policy
 
@@ -20,6 +20,7 @@ cd experiments && sha256sum -c SHA256SUMS
 
 - [`manifests/`](./manifests/)
   - `adaptive-pi-v1.0-pilot.yaml` — v1.0 pilot study manifest (Rounds `022–028`).
+  - [`adaptive-pi-v1.2-pilot.yaml`](./manifests/adaptive-pi-v1.2-pilot.yaml) — **v1.2 offline draft (`execute: false`)**: `041-memory-inplace`, `042-predelivery-review`, `043-inference-frame`; all new production switches remain off and no online runs are authorized.
   - [`adaptive-pi-v1.1-pilot-r2.yaml`](./manifests/adaptive-pi-v1.1-pilot-r2.yaml) — current draft-3, K1, `032-A/B/C/W` → `033–035`, **execute: false**. The unsuffixed draft-2 is historical only. Current online studies are restricted to `USTC/deepseek-flash` and proxied `Proxy/Kimi-K3.1-Pro@low` (both provider quotas `unlimited`, no amount cap). Astra is outside the current resource whitelist; historical results remain attributed to the original models.
   - `pilot_readiness.json` — sanitized preflight & static tool-schema overhead readiness snapshot.
 - [`reports/`](./reports/)
@@ -59,7 +60,7 @@ cd experiments && sha256sum -c SHA256SUMS
 
 ## Updating With Future Experiments
 
-After sealing any new v1.1 batch, re-run the exporter to sanitize, audit, and refresh `experiments/SHA256SUMS`:
+After sealing any new v1.1/v1.2 batch, re-run the exporter to sanitize, audit, and refresh `experiments/SHA256SUMS`:
 
 ```bash
 python3 <EXPERIMENTS_ROOT>/tools/export_sanitized_experiments.py \

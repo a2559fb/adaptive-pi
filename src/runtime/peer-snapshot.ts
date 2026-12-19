@@ -4,6 +4,27 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { PermissionError } from "../errors.ts";
 
+/**
+ * Resolve a safe relative workspace file (no traversal/absolute path, no symlink).
+ * Shared by PeerSnapshot and v1.2 bounded inference frames.
+ */
+export function resolveSafeWorkspaceFile(cwd: string, name: string): string {
+  if (typeof name !== "string" || !safeRelative(name)) {
+    throw new PermissionError("Invalid workspace-relative file path");
+  }
+  const root = realpathSync(cwd);
+  const path = join(root, name);
+  try {
+    if (realpathSync(path) !== path || !lstatSync(path).isFile() || lstatSync(path).isSymbolicLink()) {
+      throw new PermissionError("Invalid workspace-relative file path");
+    }
+  } catch (error) {
+    if (error instanceof PermissionError) throw error;
+    throw new PermissionError(`Workspace file is unavailable: ${name}`);
+  }
+  return path;
+}
+
 // Only public fixture files are supplied. Do not copy the whole workspace (logs, .git, answers).
 export class PeerSnapshot {
   readonly #files = new Map<string, Buffer>();
@@ -11,10 +32,7 @@ export class PeerSnapshot {
   constructor(cwd: string, manifest: Record<string, string>) {
     const root = realpathSync(cwd);
     for (const [name, digest] of Object.entries(manifest)) {
-      const path = join(root, name);
-      if (!safeRelative(name) || realpathSync(path) !== path || !lstatSync(path).isFile()) {
-        throw new PermissionError("Invalid peer snapshot path");
-      }
+      const path = resolveSafeWorkspaceFile(root, name);
       const content = readFileSync(path);
       if (createHash("sha256").update(content).digest("hex") !== digest) {
         throw new PermissionError("Corrupt peer snapshot");

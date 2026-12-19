@@ -5,6 +5,8 @@ import { PermissionError, RuntimeError } from "../errors.ts";
 import { stripToMinimalResource } from "../resources/registry.ts";
 import type { ComputeRuntime } from "../runtime/agent-manager.ts";
 import type { Effort } from "../runtime/executor.ts";
+import { InferenceFrameRunner, MAX_FRAME_CONCURRENCY, type InferenceFrameRequest } from "../runtime/inference-frame.ts";
+import { CancelledError } from "../errors.ts";
 import { formatPeerMessagesForModel } from "../runtime/peer-mailbox.ts";
 import { getGitRepoInfo } from "../runtime/worktree.ts";
 import { stringEnum } from "./schema.ts";
@@ -13,6 +15,24 @@ const EffortSchema = stringEnum(["off", "minimal", "low", "medium", "high", "xhi
 const WorkspaceSchema = stringEnum(["readonly", "isolated", "shared"]);
 const DeliveryModeSchema = stringEnum(["steer", "followUp"]);
 const ReturnPolicySchema = stringEnum(["on_completion", "on_failure", "explicit"]);
+const FrameContractSchema = stringEnum(["invariants", "call_graph", "interface_constraints", "custom_schema"]);
+const FrameFileSchema = Type.Object({
+  path: Type.String({ minLength: 1 }),
+  startLine: Type.Optional(Type.Integer({ minimum: 1 })),
+  endLine: Type.Optional(Type.Integer({ minimum: 1 })),
+  summary: Type.Optional(Type.String()),
+});
+const FrameSpecSchema = Type.Object({
+  resourceId: Type.String({ minLength: 1 }),
+  effort: Type.Optional(EffortSchema),
+  files: Type.Array(FrameFileSchema, { minItems: 1, maxItems: 32 }),
+  objective: Type.String({ minLength: 1 }),
+  contract: FrameContractSchema,
+  customSchema: Type.Optional(Type.Any()),
+  maxCalls: Type.Optional(Type.Integer({ minimum: 1 })),
+  maxTokens: Type.Integer({ minimum: 1 }),
+  timeoutMs: Type.Number({ minimum: 1 }),
+});
 
 function result(value: unknown): { content: Array<{ type: "text"; text: string }>; details: Record<string, unknown> } {
   const details = value as Record<string, unknown>;
@@ -29,6 +49,7 @@ export function registerAgentTools(
   peerCommunication: PeerCommunicationConfigMode = "off",
   upgrade?: StudyUpgrade,
   fixedTeam = false,
+  inferenceFrames = false,
 ): void {
   const compact = exposure === "compact";
   const minimalDesc = resourceDescriptions === "minimal";
@@ -337,6 +358,10 @@ export function registerAgentTools(
     }
   }
 
+  if (inferenceFrames && !fixedTeam) {
+    registerInferenceFrameTool(pi, getRuntime, { compact, minimalDesc });
+  }
+
   if (fixedTeam) return;
   pi.registerTool({
     name: "set_next_effort",
@@ -423,6 +448,91 @@ function registerHandoff(pi: ExtensionAPI, getRuntime: (ctx: ExtensionContext) =
         activeController: outcome.toResourceId,
         controlNote: `Session control has transferred directly to ${outcome.toResourceId}. Proceed immediately with the objective as the active controller; do not call wait_agents or inspect_agent on handoffId.`,
       });
+    },
+  });
+}
+
+export function registerInferenceFrameTool(
+  pi: ExtensionAPI,
+  getRuntime: (ctx: ExtensionContext) => ComputeRuntime,
+  options: { compact?: boolean; minimalDesc?: boolean } = {},
+): void {
+  const compact = options.compact === true;
+  const description = compact
+    ? "Bounded read-only file-slice inference frame (<=4 concurrent)."
+    : "Run one bounded read-only inference frame (or up to 4 concurrent frames[]) over explicit workspace file slices; returns TypeBox-validated ContextPack evidence.";
+  pi.registerTool({
+    name: "run_frame",
+    label: "Run Bounded Inference Frame",
+    description,
+    promptSnippet: "Run bounded read-only local inference frame(s)",
+    parameters: Type.Object({
+      resourceId: Type.Optional(Type.String({ minLength: 1 })),
+      effort: Type.Optional(EffortSchema),
+      files: Type.Optional(Type.Array(FrameFileSchema, { minItems: 1, maxItems: 32 })),
+      objective: Type.Optional(Type.String({ minLength: 1 })),
+      contract: Type.Optional(FrameContractSchema),
+      customSchema: Type.Optional(Type.Any()),
+      maxCalls: Type.Optional(Type.Integer({ minimum: 1 })),
+      maxTokens: Type.Optional(Type.Integer({ minimum: 1 })),
+      timeoutMs: Type.Optional(Type.Number({ minimum: 1 })),
+      frames: Type.Optional(Type.Array(FrameSpecSchema, { minItems: 1, maxItems: MAX_FRAME_CONCURRENCY })),
+    }),
+    async execute(_toolCallId, params, signal, _onUpdate, ctx) {
+      const runtime = getRuntime(ctx);
+      const taskId = ctx.sessionManager.getSessionId();
+      if (params.frames && params.frames.length > MAX_FRAME_CONCURRENCY) {
+        throw new RuntimeError("invalid_argument", `frames supports at most ${MAX_FRAME_CONCURRENCY} concurrent frames`);
+      }
+      if (params.frames && params.frames.length === 0) {
+        throw new RuntimeError("invalid_argument", "frames must contain at least one frame");
+      }
+      if (signal?.aborted) throw new CancelledError();
+      const rawFrames: InferenceFrameRequest[] = params.frames
+        ? params.frames.map((frame) => ({
+            resourceId: frame.resourceId,
+            ...(frame.effort === undefined ? {} : { effort: frame.effort }),
+            files: frame.files,
+            objective: frame.objective,
+            contract: frame.contract,
+            ...(frame.customSchema === undefined ? {} : { customSchema: frame.customSchema }),
+            ...(frame.maxCalls === undefined ? {} : { maxCalls: frame.maxCalls }),
+            maxTokens: frame.maxTokens,
+            timeoutMs: frame.timeoutMs,
+            taskId,
+            sessionId: taskId,
+            ...(signal === undefined ? {} : { signal }),
+          }))
+        : [{
+            resourceId: params.resourceId ?? "",
+            ...(params.effort === undefined ? {} : { effort: params.effort }),
+            files: params.files ?? [],
+            objective: params.objective ?? "",
+            contract: params.contract ?? "invariants",
+            ...(params.customSchema === undefined ? {} : { customSchema: params.customSchema }),
+            ...(params.maxCalls === undefined ? {} : { maxCalls: params.maxCalls }),
+            maxTokens: params.maxTokens ?? 0,
+            timeoutMs: params.timeoutMs ?? 0,
+            taskId,
+            sessionId: taskId,
+            ...(signal === undefined ? {} : { signal }),
+          }];
+      const runner = new InferenceFrameRunner({ cwd: ctx.cwd, runtime });
+      const settled = await Promise.allSettled(
+        rawFrames.map((frame) => runner.run(frame, { taskId, sessionId: taskId, ...(signal === undefined ? {} : { signal }) })),
+      );
+      if (signal?.aborted) throw new CancelledError();
+      const frames = settled.map((entry, index) => {
+        if (entry.status === "fulfilled") return entry.value;
+        const error = entry.reason as { code?: string; message?: string } | undefined;
+        return {
+          status: "failed",
+          resourceId: rawFrames[index]?.resourceId,
+          error: error?.message ?? String(entry.reason),
+          ...(error?.code === undefined ? {} : { code: error.code }),
+        };
+      });
+      return result({ count: frames.length, ordered: true, frames });
     },
   });
 }

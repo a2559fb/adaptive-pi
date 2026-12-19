@@ -1,0 +1,147 @@
+# Adaptive Pi v1.2 研发草案（未授权在线执行；所有开关默认关闭）
+schema: adaptive-pi-v1.2-study-draft-1
+baseline: v1.1.0
+document: v1.2-progress.md
+execute: false
+development_only: true
+not_authorized_online: true
+defaults:
+  production_defaults_frozen: true
+  features_off_in_production:
+    - ADAPTIVE_PI_MEMORY_INPLACE_SUPERSESSION
+    - ADAPTIVE_PI_PREDELIVERY_REVIEW
+    - ADAPTIVE_PI_INFERENCE_FRAMES
+  allowed_resources: [USTC/deepseek-flash, Proxy/Kimi-K3.1-Pro]
+  provider_quotas:
+    USTC: unlimited
+    Proxy/Kimi-K3.1-Pro: unlimited
+  other_provider_calls_allowed: 0
+  deadline_s: 300
+  verification: K1
+  hidden_evaluator_visible: false
+  unknown_usage_policy:
+    never_impute_zero: true
+    classes: [cancelled_with_metered_bounds, transient_provider_error, instrumentation_missing]
+    instrumentation_missing_blocks_advance: true
+    retry_01_max_per_cell: 1
+    report_both_main_and_sensitivity: true
+  frozen_projects: ["029", "032-B", "033", "034", "035", "038", "039", "040"]
+batches:
+  - id: "041-memory-inplace"
+    direction: A
+    kind: diagnostic_paired_pilot
+    requires: [offline_041_tests_pass, frozen_037_fixtures, online_preflight]
+    fixture: 037 changed retry/export/pagination/order + stable controls
+    step_1a:
+      model: Proxy/Kimi-K3.1-Pro
+      effort: low
+      cells: 16
+      axes:
+        condition: [changed, stable]
+        arm: [MD0, IS0_mark_only, IS1_replace_value]
+      # 12 changed (4 tasks × 3 arms) + 4 stable IS1 = 16
+      primary:
+        stratum: changed
+        arm: IS1_replace_value
+        outcome: on_time_pass
+        threshold_pass_at: ">= 3/4"
+      stable_safety:
+        arm: IS1_replace_value
+        required_no_false_rewrite: true
+    step_1b:
+      conditional_on: step_1a_go
+      model: USTC/deepseek-flash
+      effort: low
+      cells: 12
+      axes:
+        condition: [changed]
+        arm: [MD0, IS0_mark_only, IS1_replace_value]
+    stop_rules:
+      - stable_false_rewrite_or_regression
+      - IS1_kimi_changed_below_3_of_4
+    go_rules:
+      - IS1_kimi_changed_at_least_3_of_4
+      - stable_4_of_4_zero_false_rewrite
+  - id: "042-predelivery-review"
+    direction: B
+    kind: paired_three_arm
+    requires: [offline_042_tests_pass, fixture_admission_m5_m6, online_preflight]
+    tasks:
+      reused_from_032_w2: [m1-accessctl-v4, m2-workqueue-v2, m3-ledgercore-v1, m4-docmerge-v1]
+      new_required_before_freeze: [m5, m6]
+    fixture_admission:
+      single_worker_w0_wall_s_at_least: 120
+      OR_hidden_acceptance_below_100_percent: true
+      offline_seed_fails_public_and_hidden: true
+      private_reference_passes_100_percent: true
+    arms: [P0_baseline, P1_same_model_gate, P2_strong_model_gate]
+    cells: 18
+    deadline_s: 300
+    reviewer:
+      same_model_resource: USTC/deepseek-flash
+      strong_model_resource: Proxy/Kimi-K3.1-Pro
+      effort: low
+      timeout_cap_s: 35
+      max_requests: 2
+      skip_if_remaining_s_below: 60
+    primary:
+      outcome: hidden_acceptance_on_time_pass
+      compare: [P1_same_model_gate, P2_strong_model_gate]
+      vs: P0_baseline
+    guardrails:
+      regression_pass_to_fail_count: 0
+      median_review_wall_s_max: 35
+      total_non_cached_io_increase_max_pct: 30
+    stop_rules:
+      - net_on_time_gain_below_2_tasks
+      - any_pass_to_fail_or_timeout_regression
+    go_rules:
+      - net_on_time_gain_at_least_2_tasks
+      - zero_regressions
+      - median_review_wall_s_at_most_35
+      - total_non_cached_io_increase_at_most_30pct
+    followup_on_go: tool_only_control_and_independent_6_task_confirmation
+  - id: "043-inference-frame"
+    direction: C
+    kind: paired_three_arm
+    requires: [offline_043_tests_pass, large_context_fixture_admission, online_preflight]
+    fixture_admission:
+      source_files_at_least: 10
+      strong_solo_non_cached_input_tokens_at_least: 40000
+      independent_tasks: 4
+      offline_seed_fails: true
+      private_reference_passes_100_percent: true
+    arms: [F0_strong_solo, F1_strong_with_frames, F2_prefanout_frames]
+    cells: 12
+    deadline_s: 300
+    root_model: Proxy/Kimi-K3.1-Pro
+    root_effort: low
+    frame_model: USTC/deepseek-flash
+    frame_effort: low
+    max_concurrent_frames: 4
+    primary:
+      outcome: strong_model_non_cached_io_savings_pct
+      threshold: 25
+      quality_not_lower_than: F0_strong_solo
+    secondary:
+      - on_time_hidden_acceptance
+      - redundant_file_read_rate
+      - frame_contract_first_pass_rate
+    stop_rules:
+      - F1_and_F2_savings_below_25pct
+      - artifact_or_on_time_quality_below_F0
+    scoped_go_rule:
+      - F2_meets_savings_and_quality
+      - F1_voluntary_call_rate_zero
+    go_rule:
+      - F1_savings_at_least_25pct
+      - F1_quality_not_lower
+      - zero_permission_or_budget_incidents
+    followup_on_go: independent_8_task_large_repo_confirmation
+preflight:
+  runtime_commit: null
+  runner_commit: null
+  fixture_and_seed_hashes: null
+  prompt_tool_and_adapter_hashes: null
+  unfilled_preflight_is_not_authorization: true
+  halt_on: [hidden_answer_exposure, hidden_test_leak, budget_reset, permission_escalation, instrumentation_missing]

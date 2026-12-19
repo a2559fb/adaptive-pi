@@ -433,6 +433,7 @@ export function classifyVerificationFailure(
  */
 export class VerificationLedger {
   readonly #records: VerificationRecord[] = [];
+  readonly #preDeliveryReviews = new Set<string>();
 
   record(input: Omit<VerificationRecord, "checkId" | "shortPostDigest"> & { checkId?: string }): VerificationRecord {
     const shortPostDigest =
@@ -450,6 +451,53 @@ export class VerificationLedger {
 
   listAll(): VerificationRecord[] {
     return this.#records.map((r) => structuredClone(r));
+  }
+
+  /** Latest passing project-public check that is still current for the given workspace identity. */
+  latestPassingPublicCheck(currentIdentity: WorkspaceIdentity): VerificationRecord | undefined {
+    const assessed = this.assess(currentIdentity);
+    for (let i = assessed.length - 1; i >= 0; i -= 1) {
+      const item = assessed[i]!;
+      if (item.validity !== "current") continue;
+      if (item.record.source !== "project_public_test") continue;
+      if (item.record.outcome !== "pass") continue;
+      return structuredClone(item.record);
+    }
+    return undefined;
+  }
+
+  hasCurrentPublicCheckPass(currentIdentity: WorkspaceIdentity): boolean {
+    return this.latestPassingPublicCheck(currentIdentity) !== undefined;
+  }
+
+  /** Alias kept for callers using the shorter public-check terminology. */
+  hasPassingPublicCheck(currentIdentity: WorkspaceIdentity): boolean {
+    return this.hasCurrentPublicCheckPass(currentIdentity);
+  }
+
+  hasPreDeliveryReview(worktreeDigest: string): boolean {
+    return this.#preDeliveryReviews.has(worktreeDigest);
+  }
+
+  /** Atomically claims the at-most-once pre-delivery review slot for a worktree digest. */
+  markPreDeliveryReview(worktreeDigest: string): boolean {
+    if (!worktreeDigest || worktreeDigest === "unknown" || worktreeDigest === "empty") return false;
+    if (this.#preDeliveryReviews.has(worktreeDigest)) return false;
+    this.#preDeliveryReviews.add(worktreeDigest);
+    return true;
+  }
+
+  reviewedWorktreeDigests(): string[] {
+    return [...this.#preDeliveryReviews];
+  }
+
+  /** Alias for at-most-once per-digest review claim. */
+  markReviewTriggered(worktreeDigest: string): boolean {
+    return this.markPreDeliveryReview(worktreeDigest);
+  }
+
+  isReviewTriggered(worktreeDigest: string): boolean {
+    return this.hasPreDeliveryReview(worktreeDigest);
   }
 
   /** Restores previously captured records for a branch continuing from a study snapshot. */

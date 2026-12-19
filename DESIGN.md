@@ -1,4 +1,4 @@
-# Adaptive Pi 设计文档（v1.1）
+# Adaptive Pi 设计文档（v1.2）
 
 **资源感知、经验驱动的异构智能计算运行时**
 
@@ -6,9 +6,9 @@
 - 实现语言：TypeScript（`node:sqlite` + FTS5，无新增原生依赖）
 - 运行形态：Pi 扩展 `src/extension.ts`，可作为本地 Pi 包加载
 - 实验档案与实证结论：[experiments/README.md](./experiments/README.md)
-- 收敛计划与当前进展：[docs/v1.1-progress.md](./docs/v1.1-progress.md)
+- 收敛计划与当前进展：[docs/v1.2-progress.md](./docs/v1.2-progress.md)
 
-> 本文描述 **v1.1 当前设计**。实验批次、逐格结果、失败尝试与统计裁决全部归档在 `experiments/`；本文不重复实验报告，只记录运行时的能力、边界、协议和不变量。
+> 本文描述 **v1.2 当前设计**（v1.1.0 生产默认冻结；v1.2 原语默认关闭）。实验批次、逐格结果、失败尝试与统计裁决全部归档在 `experiments/`；本文不重复实验报告，只记录运行时的能力、边界、协议和不变量。
 
 ---
 
@@ -78,7 +78,8 @@ src/
 ├── adapters/
 │   ├── pi-session.ts         Pi 模型/受控子会话执行器（noExtensions、只读工具、Peer 上下文、终止用量回执）
 │   ├── session-journal.ts    被动 Session Journal 采集
-│   └── memory-study.ts       036 观察者内存探针（仅离线/显式测试使用）
+│   ├── study-hooks.ts        v1.2：研究状态发布/恢复/强制交接钩子（仅研究环境变量）
+│   └── memory-study.ts       036 观察者内存探针与 memory_read 投影解析（仅离线/显式测试）
 ├── context/
 │   └── context-pack.ts       ContextPack、ArtifactRef、EvidenceRef 存储
 ├── resources/
@@ -92,7 +93,9 @@ src/
 │   ├── handoff.ts            单控制者锁、controlVersion、检查点、回滚、自动回切状态机
 │   ├── task-envelope.ts      共享不可重置 TaskEnvelope、原子预留/结算、诊断快照恢复
 │   ├── peer-mailbox.ts       任务隔离同伴邮箱、拓扑 ACL、去重/投递/撤销、时间线重放
-│   ├── peer-snapshot.ts      固定团队只读公开文件快照（路径白名单 + SHA-256 校验）
+│   ├── peer-snapshot.ts      固定团队只读公开文件快照（路径白名单 + SHA-256 校验 + 安全文件解析）
+│   ├── review-gate.ts        v1.2：交付前只读边界对抗审查上下文/契约/预算门控
+│   ├── inference-frame.ts    v1.2：有界局部推理帧（切片输入、契约校验、ContextPack）
 │   ├── workspace-guard.ts    可选工作区越界/运行时窥探拦截与验证命令识别
 │   └── worktree.ts           Git detached worktree 隔离、补丁提取与清理
 ├── telemetry/
@@ -154,6 +157,8 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 | `set_next_effort` | 调整 | 调整当前会话后续轮次推理强度并记录解析/载荷/回执档位 |
 | `handoff` | 控制权转移 | 事务性控制权交接、检查点、回滚与 `on_failure`/`on_completion`/`explicit` 回切 |
 | `list_peers` / `wait_messages` | v1.1 受限同伴 | 仅当 `ADAPTIVE_PI_PEER_COMMUNICATION != off` 时注册；见第 5 节 |
+| `review_diff` | v1.2 交付前审查 | 仅当 `ADAPTIVE_PI_PREDELIVERY_REVIEW=tool_only` 时注册；只读公开 diff/改动文件，输出结构化 findings |
+| `run_frame` | v1.2 局部推理帧 | 仅当 `ADAPTIVE_PI_INFERENCE_FRAMES=1` 时注册；支持单帧或最多 4 路并发 `frames[]`，只读文件切片并返回 `ContextPack` |
 
 **子会话权限**：
 
@@ -272,6 +277,16 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 - 单次最多 4 项、960 个 Unicode 码点（含封装），放不下整项延后；授权过滤先于格式化；硬删除触发器同步清理展示引用/FTS。
 - `memoryStudyProbe` 仅用于本地回环测试/私有研究运行器，通过最终适配载荷匹配与有效模型响应确认展示；未确认不推进基线。
 - 当前状态：被动记忆 Delta 推送在 037/037-K 实验中无行为采纳证据，生产/后续矩阵不启用；`MemoryViews` 仅保留为只读上下文呈现审计基础设施。实验细节见 [experiments/README.md](./experiments/README.md)。
+
+---
+
+### 5.6 v1.2 默认关闭原语（experiment-only）
+
+所有 v1.2 新增能力默认关闭，未显式开启时工具表、系统提示、上下文投影与计费路径与 v1.1.0 保持一致：
+
+- **上下文原地失效覆写（方向 A，`ADAPTIVE_PI_MEMORY_INPLACE_SUPERSESSION=1`）**：`MemoryViews.computeInplaceSupersessions` 基于观察者已确认基线（`memory_presentations`）与显式修订链计算过期记录；宿主 `context` 出站投影仅将命中失效的 `memory_read` 工具输出原地替换为 `superseded_in_projection` 投影（保留记录 ID、旧值/当前值、修订 ID 与 `changeKind`），不附加处方式指令；硬删除/不可见记录同步清理对应工具输出与 assistant toolCall。SQLite 原始历史、Session Journal 与 Trace 源记录永不被篡改，Trace 单独记录 `memory_inplace_rewrite` 事件（`memoryInplaceRewrites` 计数与 `toolCallIds`）。无变化时出站载荷字节级不变。
+- **交付前轻量边界对抗审查（方向 B，`ADAPTIVE_PI_PREDELIVERY_REVIEW=off|tool_only|gate`）**：`VerificationLedger` 记录当前 `worktreeDigest` 是否通过最近公开检查以及是否已占用该摘要的交付前审查（同一摘要至多 1 次）。`src/runtime/review-gate.ts` 只收集原始需求、公开 `git diff`（按允许路径过滤）、改动源码完整内容与最近公开检查输出，显式排除隐藏目录、`check.py`、符号链接与越界路径；TypeBox 输出 `{ findings, verdict }` 最多 3 条含路径/行号/可复现边界条件的具体反例，拒绝泛泛建议；单次 1 请求、独立超时上限 35s、严格从共享 `TaskEnvelope` 扣减预算，剩余期限 `<60s` 自动跳过。`tool_only` 注册只读工具 `review_diff`；`gate` 在“公开检查通过 + 最近尝试无工具调用结束 + 剩余 ≥60s”时由宿主自动执行一次并以宿主数据消息反馈根模型，由根模型自主决定是否修补。
+- **有界局部推理帧（方向 C，`ADAPTIVE_PI_INFERENCE_FRAMES=1`）**：`InferenceFrameRunner` 接收显式文件/行号切片、局部目标与 `contract`（`invariants`/`call_graph`/`interface_constraints`/`custom_schema`），复用 `PeerSnapshot` 的工作区边界与非符号链接校验读取公开源码切片，经共享 `TaskEnvelope` 原子预留/结算扣减一次有界请求，输出经 TypeBox 校验并封装为 `ContextPack`（含 `resourceId`、实际 `meteredIO`、截断标记与契约校验状态）。`run_frame` 支持单个 Frame 或最多 4 路并发 `frames[]`，结果按序聚合；取消/失败无回执时在包络中显式记未知用量，不补零。
 
 ---
 
@@ -443,6 +458,11 @@ python3 -B tools/memory_study.py
 | `ADAPTIVE_PI_STUDY_STATE_FILE` | 未设置 | 仅研究：原子发布 study 状态快照（control/envelope/verification/objective） |
 | `ADAPTIVE_PI_RESTORE_STATE_FILE` / `ADAPTIVE_PI_RESTORE_RESUME_EPOCH_MS` | 未设置 | 仅研究：从静默快照恢复状态与预算（重基分支时钟，不重置期限） |
 | `ADAPTIVE_PI_STUDY_FORCE_HANDOFF` | 未设置 | 仅研究：配置升级目标后注册 runner 强制一次 handoff 命令 |
+| `ADAPTIVE_PI_MEMORY_INPLACE_SUPERSESSION` | `0` | v1.2 方向 A：设为 `1` 仅对出站投影原地失效覆写过期 `memory_read` 输出（默认关闭） |
+| `ADAPTIVE_PI_MEMORY_INPLACE_MODE` | `replace_value` | v1.2 方向 A 研究臂：`replace_value`（IS1，附当前值）或 `mark_only`（IS0，仅标注失效并保留旧值） |
+| `ADAPTIVE_PI_PREDELIVERY_REVIEW` | `off` | v1.2 方向 B：`off` / `tool_only`（注册只读 `review_diff`） / `gate`（宿主自动单次审查反馈） |
+| `ADAPTIVE_PI_PREDELIVERY_REVIEW_RESOURCE` | 未设置 | v1.2：指定交付前审查资源 ID（默认使用当前根模型，环境可用资源白名单仍生效） |
+| `ADAPTIVE_PI_INFERENCE_FRAMES` | `0` | v1.2 方向 C：设为 `1` 注册有界局部推理帧工具 `run_frame`（默认关闭） |
 | `ADAPTIVE_PI_TRACE` | `.adaptive-pi/traces.jsonl` | JSONL Trace 文件路径 |
 | `ADAPTIVE_PI_MEMORY_DB` | `.adaptive-pi/memory.sqlite` | SQLite 记忆数据库路径（支持 `:memory:`） |
 | `ADAPTIVE_PI_PROJECT_ID` | 自动推导 | 显式项目隔离 ID（默认基于 Git 根路径哈希） |

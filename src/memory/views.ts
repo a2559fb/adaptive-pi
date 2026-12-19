@@ -54,6 +54,54 @@ export interface PendingDelta {
   shadow: Array<"conflicted" | "evidence_added" | "evidence_removed">;
 }
 
+/** Outbound projection-only supersession descriptor (v1.2 direction A). */
+export interface InplaceSupersession {
+  /** Stable lineage root record id (never changes across revisions). */
+  recordId: string;
+  previousRevisionId: string;
+  currentRevisionId: string;
+  previousValue: unknown;
+  currentValue?: unknown;
+  changeKind: "revised" | "retracted" | "invalidated";
+}
+
+export type InplaceSupersessionResult =
+  | { status: "unchanged" }
+  | { status: "superseded"; change: InplaceSupersession }
+  | { status: "deleted" };
+
+export interface InplaceProjection {
+  recordId: string;
+  status: "superseded_in_projection";
+  previouslyRead: { revisionId: string; value: unknown };
+  current: {
+    revisionId: string;
+    value?: unknown;
+    change: InplaceSupersession["changeKind"];
+  };
+}
+
+export function formatInplaceProjection(
+  change: InplaceSupersession,
+  mode: "mark_only" | "replace_value" = "replace_value",
+): InplaceProjection {
+  return {
+    recordId: change.recordId,
+    status: "superseded_in_projection",
+    previouslyRead: { revisionId: change.previousRevisionId, value: change.previousValue },
+    current: {
+      revisionId: change.currentRevisionId,
+      ...(mode === "mark_only" || change.currentValue === undefined ? {} : { value: change.currentValue }),
+      change: change.changeKind,
+    },
+  };
+}
+
+/** Public host-owned viewer identity (same digest used for memory_viewers.viewer). */
+export function viewerIdentity(v: Viewer): string {
+  return identity(v);
+}
+
 function identity(v: Viewer): string {
   const parts = [v.project, v.session, v.member, v.branch, v.provider, v.model, v.domain];
   if (parts.some(p => !p) || ![v.contextEpoch, v.aclEpoch, v.controlVersion].every(n => Number.isSafeInteger(n) && n >= 0)) {
@@ -224,6 +272,148 @@ export class MemoryViews {
       }
       return result.revisions.every((entry: {targetId?: string}) => entry?.targetId === id);
     });
+  }
+
+  #rawChain(id: string, now: number): MemoryRecord[] | undefined {
+    const chain: MemoryRecord[] = [];
+    const seen = new Set<string>();
+    let r = this.#store.getByIdUnsafe(id);
+    if (!r) return;
+    while (r?.revisionOf) {
+      if (seen.has(r.id)) return;
+      seen.add(r.id);
+      r = this.#store.getByIdUnsafe(r.revisionOf);
+    }
+    const children = this.#store.db.prepare("SELECT id FROM memory_records WHERE revision_of=? LIMIT 2");
+    let cursor = r;
+    while (cursor) {
+      const c: MemoryRecord = cursor;
+      chain.push(c);
+      const next = children.all(c.id);
+      if (!next.length) return chain.some(x => x.id === id) ? chain : undefined;
+      if (c.status !== "superseded" || next.length !== 1) return;
+      const child = this.#store.getByIdUnsafe(String(next[0]!.id));
+      if (!child?.supersedes?.includes(c.id)) return;
+      cursor = child;
+    }
+    return chain.some(x => x.id === id) ? chain : undefined;
+  }
+
+  #stateRaw(r: MemoryRecord, now: number): State | undefined {
+    if (r.status === "retracted") return "retracted";
+    if (r.status === "obsolete" || !isWithinApplicabilityWindow(r.applicability, now)) return "invalidated";
+    return "active";
+  }
+
+  #fieldValue(r: MemoryRecord, field: Field): unknown {
+    if (field === "title") {
+      return typeof r.metadata?.title === "string" ? r.metadata.title : undefined;
+    }
+    try {
+      const p = JSON.parse(r.content);
+      if (typeof p?.key === "string" && Object.hasOwn(p, "value") && Object.keys(p).length === 2) {
+        return p.value;
+      }
+    } catch { /* free text */ }
+    return r.content;
+  }
+
+  /**
+   * v1.2 direction A: compute stale presented records for a viewer.
+   * Accepts either a Viewer (authorized chain) or a viewer identity digest (presentation rows only).
+   */
+  computeInplaceSupersessions(viewerOrId: Viewer | string): InplaceSupersession[] {
+    return this.#atomic(() => {
+      const now = this.#now();
+      let viewer: string | undefined;
+      let v: Viewer | undefined;
+      if (typeof viewerOrId === "string") {
+        viewer = viewerOrId;
+      } else {
+        v = viewerOrId;
+        viewer = this.#viewer(v) ?? undefined;
+      }
+      if (!viewer) return [];
+      const rows = this.#store.db.prepare("SELECT * FROM memory_presentations WHERE viewer=? ORDER BY seq,lineage,field")
+        .all(viewer) as unknown as Projection[];
+      const changes: InplaceSupersession[] = [];
+      for (const row of rows) {
+        const old = this.#store.getByIdUnsafe(row.record);
+        if (!old) continue;
+        const base = this.#resolveRead(v, row.lineage, row.record, now, row.field);
+        if (base.status === "superseded") changes.push(base.change);
+      }
+      return changes;
+    });
+  }
+
+  /** Resolve one actual memory_read tool output against the current explicit revision chain. */
+  computeInplaceSupersessionForRead(
+    v: Viewer,
+    recordId: string,
+    field: Field = "content",
+  ): InplaceSupersessionResult {
+    return this.#atomic(() => {
+      const now = this.#now();
+      if (!this.#viewer(v)) return { status: "deleted" };
+      const old = this.#store.getByIdUnsafe(recordId);
+      if (!old) return { status: "deleted" };
+      let root = old;
+      const seen = new Set<string>();
+      while (root.revisionOf) {
+        if (seen.has(root.id)) break;
+        seen.add(root.id);
+        const parent = this.#store.getByIdUnsafe(root.revisionOf);
+        if (!parent) break;
+        root = parent;
+      }
+      return this.#resolveRead(v, root.id, recordId, now, field);
+    });
+  }
+
+  #resolveRead(
+    v: Viewer | undefined,
+    lineage: string,
+    previousRevisionId: string,
+    now: number,
+    field: Field = "content",
+  ): InplaceSupersessionResult {
+    const old = this.#store.getByIdUnsafe(previousRevisionId);
+    if (!old) return { status: "deleted" };
+    let current: MemoryRecord | undefined;
+    let state: State | undefined;
+    if (v) {
+      const chain = this.#chain(v, previousRevisionId, now);
+      if (!chain || chain[0]?.id !== lineage || !chain.some(r => r.id === previousRevisionId)) {
+        return { status: "deleted" };
+      }
+      current = chain.at(-1);
+      if (current) state = this.#state(v, current, now);
+    } else {
+      const chain = this.#rawChain(previousRevisionId, now);
+      if (!chain || chain[0]?.id !== lineage || !chain.some(r => r.id === previousRevisionId)) {
+        return { status: "deleted" };
+      }
+      current = chain.at(-1);
+      if (current) state = this.#stateRaw(current, now);
+    }
+    if (!current || !state) return { status: "deleted" };
+    if (current.id === previousRevisionId && state === "active") return { status: "unchanged" };
+    const before = this.#fieldValue(old, field);
+    const after = state === "active" ? this.#fieldValue(current, field) : undefined;
+    const changeKind: InplaceSupersession["changeKind"] =
+      state === "retracted" ? "retracted" : state === "invalidated" ? "invalidated" : "revised";
+    return {
+      status: "superseded",
+      change: {
+        recordId: lineage,
+        previousRevisionId,
+        currentRevisionId: current.id,
+        previousValue: before,
+        ...(after === undefined ? {} : { currentValue: after }),
+        changeKind,
+      },
+    };
   }
 
   prepareDelta(v: Viewer, mode: ChangeMode = "semantic_delta"): PendingDelta {

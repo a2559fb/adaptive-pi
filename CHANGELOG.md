@@ -3,6 +3,34 @@
 All notable changes to Adaptive Pi are documented here. The format is concise and
 release-oriented; detailed experiment evidence lives under `experiments/`.
 
+## [Unreleased] - v1.2 offline primitives (default-off)
+
+### Added
+
+- **Direction A (`041`)**: `MemoryViews.computeInplaceSupersessions` /
+  `computeInplaceSupersessionForRead` plus opt-in outbound projection rewrite
+  for stale `memory_read` results (`ADAPTIVE_PI_MEMORY_INPLACE_SUPERSESSION=1`).
+  Rewrites only model-bound projection; SQLite history, journal, and trace
+  source remain immutable; hard-deleted records remove stale tool outputs.
+- **Direction B (`042`)**: `ReviewGate` / `review_diff` read-only pre-delivery
+  adversarial review (`ADAPTIVE_PI_PREDELIVERY_REVIEW=off|tool_only|gate`) with
+  strict hidden-path/symlink isolation, TypeBox structured findings, shared
+  `TaskEnvelope` deduction, 35s timeout cap, <60s skip, and per-digest at-most-once
+  trigger recorded by `VerificationLedger`.
+- **Direction C (`043`)**: `InferenceFrameRunner` and `run_frame` bounded local
+  file-slice inference frames (`ADAPTIVE_PI_INFERENCE_FRAMES=1`), TypeBox
+  contract validation, `ContextPack` output, up to 4 concurrent ordered frames,
+  workspace/symlink boundary guards, and explicit unknown-usage metering on
+  cancellation.
+- Offline tests for all three directions and a draft `execute: false` v1.2
+  experimental manifest; no online calls were authorized or run.
+
+### Changed
+
+- Failed/cancelled `ComputeRuntime.consult` reservations now settle as explicit
+  unknown usage events on the shared `TaskEnvelope` rather than silently
+  recording no usage.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext, SessionBoundaryDraft } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import { registerPeerActivities, runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
 import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
 import {
@@ -12,6 +13,7 @@ import {
   studyStateFileFromEnv,
 } from "./adapters/study-hooks.ts";
 import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
+import { parseMemoryReadOutput } from "./adapters/memory-study.ts";
 import { ArtifactStore } from "./context/context-pack.ts";
 import { RuntimeError } from "./errors.ts";
 import { MemoryAggregation } from "./memory/aggregation.ts";
@@ -21,6 +23,7 @@ import type { MemoryAccessContext } from "./memory/provenance.ts";
 import { MemoryRecall } from "./memory/recall.ts";
 import { MemoryRetrieval } from "./memory/retrieval.ts";
 import { MemoryStore } from "./memory/store.ts";
+import { formatInplaceProjection, MemoryViews, type Viewer } from "./memory/views.ts";
 import type { RuntimeConstraints } from "./resources/budget.ts";
 import {
   applyResourceMetadataOverrides,
@@ -35,6 +38,12 @@ import {
   resolveEffortAudit,
 } from "./resources/effort.ts";
 import { ComputeRuntime } from "./runtime/agent-manager.ts";
+import {
+  canTriggerPreDeliveryReview,
+  formatReviewForModel,
+  ReviewGate,
+  type PreDeliveryReviewOutcome,
+} from "./runtime/review-gate.ts";
 import type { Effort } from "./runtime/executor.ts";
 import type {
   HandoffReturnOutcome,
@@ -66,7 +75,7 @@ import {
   type VerificationRecord,
   type WorkspaceIdentity,
 } from "./telemetry/verification.ts";
-import { registerAgentTools } from "./tools/agents.ts";
+import { registerAgentTools, registerInferenceFrameTool } from "./tools/agents.ts";
 import { registerMemoryTools, type MemoryToolBundle } from "./tools/memory.ts";
 
 /** Default additive system prompt (DESIGN §19.1): capability & authority boundary only, no forced cognitive loop. */
@@ -221,6 +230,7 @@ interface LastAssistantTerminalInfo {
   errorMessage?: string;
   failureCategory?: string;
   textSummary?: string;
+  hadToolCalls?: boolean;
   timestamp: number;
   controlVersion: number;
 }
@@ -263,6 +273,7 @@ interface SessionState {
   aggregation: MemoryAggregation;
   recall: MemoryRecall;
   disclosure: MemoryDisclosure;
+  views?: MemoryViews;
   disclosureDelivered: boolean;
   lastAssistant?: LastAssistantTerminalInfo;
   targetModifiedFiles: Set<string>;
@@ -282,6 +293,7 @@ interface SessionState {
   deliveredTransitionVersion?: number;
   fixedPeers?: Set<string>;
   lastToolCount?: number;
+  lastPublicCheckOutput?: string;
 }
 
 function formatHandoffReturnBrief(options: {
@@ -396,6 +408,7 @@ export default function (pi: ExtensionAPI): void {
     const aggregation = new MemoryAggregation(memoryStore);
     const recall = new MemoryRecall(retrieval);
     const disclosure = new MemoryDisclosure(memoryStore, recall);
+    const views = features.memory.inplaceSupersession ? new MemoryViews(memoryStore) : undefined;
     const artifacts = new ArtifactStore(artifactsDir, {
       onRegister: (artifact) => {
         if (features.telemetry.indexObservations) indexer.indexArtifact(artifact);
@@ -661,6 +674,7 @@ export default function (pi: ExtensionAPI): void {
       aggregation,
       recall,
       disclosure,
+      ...(views === undefined ? {} : { views }),
       disclosureDelivered: false,
       targetModifiedFiles: new Set<string>(),
       targetVerificationNotes: [],
@@ -728,9 +742,57 @@ export default function (pi: ExtensionAPI): void {
       features.compute.peerCommunication,
       upgradeTarget ? { target: upgradeTarget, effort: upgradeEffort } : undefined,
       fixedSize > 1,
+      features.compute.inferenceFrames,
     );
+  } else if (features.compute.inferenceFrames) {
+    registerInferenceFrameTool(pi, getRuntime, { compact: true });
   }
   registerMemoryTools(pi, memoryMode, getMemoryBundle);
+
+  const reviewResourceFor = (ctx: ExtensionContext): string | undefined => {
+    const explicit = process.env.ADAPTIVE_PI_PREDELIVERY_REVIEW_RESOURCE?.trim();
+    if (explicit) return explicit;
+    return ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
+  };
+
+  const makeReviewGate = (ctx: ExtensionContext, current: SessionState): ReviewGate | undefined => {
+    const reviewer = reviewResourceFor(ctx);
+    if (!reviewer) return undefined;
+    return new ReviewGate({
+      cwd: ctx.cwd,
+      runtime: current.runtime,
+      ledger: current.verificationLedger,
+      reviewerResourceId: reviewer,
+      effort: "low",
+    });
+  };
+
+  if (features.review.preDelivery === "tool_only") {
+    pi.registerTool({
+      name: "review_diff",
+      label: "Review Diff",
+      description: "Run one bounded read-only pre-delivery adversarial review of the current public diff and changed files.",
+      promptSnippet: "Read-only pre-delivery boundary review of current diff",
+      parameters: Type.Object({}),
+      async execute(_toolCallId, _params, signal, _onUpdate, ctx) {
+        const current = getState(ctx);
+        const gate = makeReviewGate(ctx, current);
+        if (!gate) throw new RuntimeError("model_not_found", "No reviewer resource available for review_diff");
+        const outcome = await gate.review({
+          objective: current.originalObjective ?? "",
+          ...(current.lastPublicCheckOutput === undefined ? {} : { publicCheckOutput: current.lastPublicCheckOutput }),
+          taskId: current.sessionId,
+          sessionId: current.sessionId,
+          ...(signal === undefined ? {} : { signal }),
+          enforceOnce: false,
+        });
+        return {
+          content: [{ type: "text", text: formatReviewForModel(outcome) }],
+          details: outcome as unknown as Record<string, unknown>,
+        };
+      },
+    });
+  }
 
   const journalContextFor = (current: SessionState, cwd: string): JournalSessionContext => {
     const git = getGitRepoInfo(cwd);
@@ -1229,6 +1291,143 @@ export default function (pi: ExtensionAPI): void {
     });
   }
 
+  // v1.2 direction A: outbound-projection-only in-place supersession of stale memory_read outputs.
+  // Strictly never mutates SQLite history, SessionJournal or the JSONL trace source transcript.
+  if (features.memory.inplaceSupersession) {
+    pi.on("context", (event, ctx) => {
+      const current = getState(ctx);
+      if (!current.views) return;
+      const activeModel = ctx.model;
+      const viewer: Viewer = {
+        project: current.projectId,
+        session: current.sessionId,
+        member: "root",
+        branch: "main",
+        provider: activeModel?.provider ?? "unknown",
+        model: activeModel?.id ?? "unknown",
+        domain: "inplace-projection",
+        contextEpoch: 1,
+        aclEpoch: 1,
+        controlVersion: current.runtime.getControlState(current.sessionId).controlVersion,
+        allow: (record) => {
+          if (record.kind !== "observation") return true;
+          return memoryMode !== "knowledge" && memoryMode !== "off";
+        },
+        allowEvidence: () => true,
+        discloseRetraction: () => true,
+      };
+      type PlannedRewrite =
+        | { action: "rewrite"; toolCallId: string; text: string; recordId: string; previousRevisionId: string; currentRevisionId: string; changeKind: string }
+        | { action: "delete"; toolCallId: string; recordId: string };
+      const planned = new Map<number, PlannedRewrite>();
+      for (let i = 0; i < event.messages.length; i += 1) {
+        const msg = event.messages[i] as {
+          role?: string;
+          toolName?: string;
+          toolCallId?: string;
+          isError?: boolean;
+          content?: Array<{ type?: string; text?: string }>;
+        };
+        if (msg.role !== "toolResult" || msg.toolName !== "memory_read" || msg.isError) continue;
+        if (msg.content?.length !== 1 || msg.content[0]?.type !== "text" || typeof msg.content[0].text !== "string") continue;
+        if (!msg.toolCallId) continue;
+        const parsed = parseMemoryReadOutput(msg.content[0].text);
+        if (!parsed) continue;
+        const outcome = current.views.computeInplaceSupersessionForRead(viewer, parsed.recordId, "content");
+        if (outcome.status === "deleted") {
+          planned.set(i, { action: "delete", toolCallId: msg.toolCallId, recordId: parsed.recordId });
+        } else if (outcome.status === "superseded") {
+          const projection = JSON.stringify(formatInplaceProjection(outcome.change, features.memory.inplaceSupersessionMode));
+          planned.set(i, {
+            action: "rewrite",
+            toolCallId: msg.toolCallId,
+            text: projection,
+            recordId: outcome.change.recordId,
+            previousRevisionId: outcome.change.previousRevisionId,
+            currentRevisionId: outcome.change.currentRevisionId,
+            changeKind: outcome.change.changeKind,
+          });
+        }
+      }
+      if (planned.size === 0) return;
+      const deletedToolCallIds = new Set<string>();
+      for (const item of planned.values()) {
+        if (item.action === "delete") {
+          deletedToolCallIds.add(item.toolCallId);
+          deletedToolCallIds.add(item.toolCallId.split("|")[0] ?? item.toolCallId);
+        }
+      }
+      let changed = false;
+      const nextMessages: typeof event.messages = [];
+      for (let i = 0; i < event.messages.length; i += 1) {
+        const raw = event.messages[i] as {
+          role?: string;
+          toolName?: string;
+          toolCallId?: string;
+          content?: Array<{ type?: string; text?: string }> | string;
+        };
+        const plan = planned.get(i);
+        if (plan?.action === "delete") {
+          changed = true;
+          continue;
+        }
+        if (plan?.action === "rewrite" && Array.isArray(raw.content)) {
+          const content = raw.content.map((block, idx) =>
+            idx === 0 && block.type === "text" ? { ...block, text: plan.text } : block,
+          );
+          nextMessages.push({ ...raw, content } as (typeof event.messages)[number]);
+          changed = true;
+          continue;
+        }
+        if (raw.role === "assistant" && Array.isArray(raw.content) && deletedToolCallIds.size > 0) {
+          const content = raw.content.filter((block) => {
+            const cast = block as { type?: string; name?: string; id?: string };
+            return !(cast.type === "toolCall" && cast.name === "memory_read" &&
+              typeof cast.id === "string" &&
+              (deletedToolCallIds.has(cast.id) || deletedToolCallIds.has(cast.id.split("|")[0] ?? cast.id)));
+          });
+          if (content.length !== raw.content.length) {
+            changed = true;
+            if (content.length > 0) {
+              nextMessages.push({ ...raw, content } as (typeof event.messages)[number]);
+            }
+            continue;
+          }
+        }
+        nextMessages.push(event.messages[i]!);
+      }
+      if (!changed) return;
+      const now = Date.now();
+      const rewrites = [...planned.values()].filter((p) => p.action === "rewrite");
+      const deletions = [...planned.values()].filter((p) => p.action === "delete");
+      const activeId = activeModel ? resourceId(activeModel.provider, activeModel.id) : undefined;
+      current.runtime.recordExternalEvent({
+        taskId: current.sessionId,
+        ...(activeId === undefined ? {} : { resourceId: activeId }),
+        type: "memory_inplace_rewrite",
+        startedAt: now,
+        endedAt: now,
+        status: "completed",
+        metadata: {
+          memoryInplaceRewrites: rewrites.length,
+          memoryInplaceDeletions: deletions.length,
+          toolCallIds: rewrites.map((p) => p.toolCallId.split("|")[0] ?? p.toolCallId),
+          piToolCallIds: rewrites.map((p) => p.toolCallId),
+          deletedToolCallIds: deletions.map((p) => p.toolCallId),
+          rewrites: rewrites.map((p) => ({
+            toolCallId: p.toolCallId,
+            recordId: p.recordId,
+            previousRevisionId: p.previousRevisionId,
+            currentRevisionId: p.currentRevisionId,
+            changeKind: p.changeKind,
+          })),
+          sessionId: current.sessionId,
+        },
+      });
+      return { messages: nextMessages };
+    });
+  }
+
   // Passive root inference telemetry (zero extra LLM calls, DESIGN §13.1, §21.3).
   pi.on("message_end", (event, ctx) => {
     const current = getState(ctx);
@@ -1278,6 +1477,7 @@ export default function (pi: ExtensionAPI): void {
           .join("")
           .trim()
       : "";
+    const hadToolCalls = Boolean(msg.content?.some(b => b.type === "toolCall"));
     if (auditRequests) current.lastToolCount = msg.content?.filter(b => b.type === "toolCall").length;
     current.lastAssistant = {
       resourceId: resId,
@@ -1285,6 +1485,7 @@ export default function (pi: ExtensionAPI): void {
       ...(msg.errorMessage === undefined ? {} : { errorMessage: msg.errorMessage }),
       ...(failureCategory === undefined ? {} : { failureCategory }),
       ...(textSummary.length > 0 ? { textSummary } : {}),
+      ...(hadToolCalls ? { hadToolCalls: true } : {}),
       timestamp: endedAt,
       controlVersion: controlState.controlVersion,
     };
@@ -1614,6 +1815,61 @@ export default function (pi: ExtensionAPI): void {
     }
   });
 
+  // v1.2 direction B: optional single pre-delivery read-only adversarial review gate.
+  if (features.review.preDelivery === "gate") {
+    pi.on("agent_before_settle", async (event, ctx) => {
+      const current = getState(ctx);
+      if (current.globalBudgetAborted) return;
+      const controlState = current.runtime.getControlState(current.sessionId);
+      if (controlState.pendingReturn) return;
+      const last = current.lastAssistant;
+      if (!last || last.stopReason !== "stop" || last.hadToolCalls ||
+          last.controlVersion !== controlState.controlVersion) return;
+      const identity = computeWorkspaceIdentity(ctx.cwd);
+      const remaining = current.runtime.envelope?.remainingMs();
+      const eligibility = canTriggerPreDeliveryReview({
+        mode: "gate",
+        identity,
+        ledger: current.verificationLedger,
+        ...(remaining === undefined ? {} : { remainingMs: remaining }),
+        outcome: event.outcome,
+        latestAttemptHadToolCalls: Boolean(last.hadToolCalls),
+      });
+      if (!eligibility.ok) return;
+      const gate = makeReviewGate(ctx, current);
+      if (!gate) return;
+      let outcome: PreDeliveryReviewOutcome;
+      try {
+        outcome = await gate.review({
+          objective: current.originalObjective ?? "",
+          ...(current.lastPublicCheckOutput === undefined ? {} : { publicCheckOutput: current.lastPublicCheckOutput }),
+          taskId: current.sessionId,
+          sessionId: current.sessionId,
+          resourceId: reviewResourceFor(ctx),
+        });
+      } catch {
+        return;
+      }
+      if (outcome.status !== "completed") return;
+      return {
+        entries: [{
+          type: "custom_message",
+          customType: "adaptive-pi-predelivery-review",
+          display: false,
+          content: formatReviewForModel(outcome),
+          details: {
+            verdict: outcome.result.verdict,
+            findings: outcome.result.findings,
+            worktreeDigest: outcome.worktreeDigest,
+            resourceId: outcome.resourceId,
+            requestsUsed: outcome.requestsUsed,
+          },
+        }],
+        continue: true,
+      };
+    });
+  }
+
   // Record explicit cancellation when session.abort() skips agent_before_settle (§4.2, §4.3).
   pi.on("agent_settled", async (event, ctx) => {
     const current = getState(ctx);
@@ -1796,6 +2052,7 @@ export default function (pi: ExtensionAPI): void {
       .filter((b): b is { type: "text"; text: string } => b.type === "text" && typeof b.text === "string")
       .map((b) => b.text)
       .join("\n");
+    current.lastPublicCheckOutput = outputText;
     const checkSource = classifyVerificationSource(cmd, ctx.cwd);
     const commandSummary = sanitizeVerificationCommand(cmd);
     const criterionRef = summarizeShellCriterionRef(commandSummary);
