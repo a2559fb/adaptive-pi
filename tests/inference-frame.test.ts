@@ -11,6 +11,7 @@ import { ResourceRegistry, type ComputeResource } from "../src/resources/registr
 import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
 import type { ComputeExecutor, ConsultInput, SpawnInput } from "../src/runtime/executor.ts";
 import {
+  DEFAULT_FRAME_MAX_TOKENS,
   DEFAULT_FRAME_TIMEOUT_MS,
   InferenceFrameRunner,
   MAX_FRAME_FILES,
@@ -68,6 +69,7 @@ it("043: config default-off flag and frame path/symlink boundaries", t => {
   assert.equal(MAX_FRAME_FILES, 8);
   assert.equal(MAX_FRAME_TIMEOUT_MS, 90_000);
   assert.equal(DEFAULT_FRAME_TIMEOUT_MS, 75_000);
+  assert.equal(DEFAULT_FRAME_MAX_TOKENS, 6_000);
   assert.equal(validateFrameOutput("custom_schema", { value: 3 }, Type.Object({ value: Type.Integer() })).valid, true);
   assert.equal(validateFrameOutput("custom_schema", { value: "x" }, Type.Object({ value: Type.Integer() })).valid, false);
 });
