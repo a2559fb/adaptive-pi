@@ -24,7 +24,8 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
   cancellation.
 - Offline tests for all three directions and a draft `execute: false` v1.2
   experimental manifest. Online `041` diagnostic (28 cells) passed on Kimi and
-  Flash; `042`/`043` online batches remain pending fixture admission.
+  Flash; online `042` (18 cells + 2 transient retries) hit STOP gate and froze
+  the pre-delivery gate; `043` online batch remains pending fixture admission.
 
 ### Changed
 

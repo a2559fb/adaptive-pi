@@ -41,6 +41,7 @@ cd experiments && sha256sum -c SHA256SUMS
   - [032-W2 calibration](./reports/032-W2-calibration.md) and [two W0 rows](./data/v1.1/032-W2-calibration/summary.json): two new multi-module medium tasks qualify by wall time (147.5s / 170.1s).
   - [032-W-pilot-02](./reports/032-W-pilot-02.md) and [8 cells](./data/v1.1/032-W-pilot-02/summary.json): W2 median joint-success time -28.6% vs W0 and W3 real peer message entered requests; gate GO to extend new 032-W, F2 not yet frozen, 033–035 frozen.
   - [041 memory in-place supersession](./reports/041.md) and [28 cells](./data/v1.2/041/summary.json): Kimi Step 1A IS1 4/4 changed, stable 4/4 zero false rewrite; Flash Step 1B IS1 4/4 changed — dual-model GO, remaining default-off.
+  - [042 pre-delivery review gate](./reports/042.md) and [18+2 cells](./data/v1.2/042/summary.json): P0/P1/P2 on-time 4/6, 4/6, 3/6 (P2 transient drop recovered by retry_01); net gain 0, P1 review timeouts at 35s — STOP gate, review gate frozen default-off.
 - [`data/v0.9/`](./data/v0.9/)
   - Summary CSV tables from Rounds `003–017a` plus `022-reconciliation/` (`reconciliation.json`, `independent_verification.json`, `round021_handoff_table.csv`).
 - [`data/v1.0-pilot/`](./data/v1.0-pilot/)
