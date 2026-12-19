@@ -99,6 +99,7 @@ export interface InferenceFrameResult {
   omittedAreas: string[];
   callsUsed: number;
   durationMs: number;
+  timeoutMs?: number;
 }
 
 export interface FrameConsultInput {
@@ -125,11 +126,17 @@ export interface InferenceFrameRuntime {
   envelope?: unknown;
 }
 
-export const MAX_FRAME_FILES = 32;
+// Calibrated from the non-matrix 043 Flash-low throughput canary (2026-12-19):
+// 4k/8k/12k-token slices had 100% structured first-pass at p50 12-13s, p95 20-40s.
+// Keep one frame within the ~8k-token slice cap and a 60-90s independent timeout so
+// frames stay bounded while avoiding the 042 35s timeout failure mode.
+export const MAX_FRAME_FILES = 8;
 export const MAX_FRAME_CONCURRENCY = 4;
-const MAX_FRAME_LINES = 400;
-const MAX_FRAME_FILE_CHARS = 12_000;
-const MAX_FRAME_TOTAL_CHARS = 48_000;
+export const DEFAULT_FRAME_TIMEOUT_MS = 75_000;
+export const MAX_FRAME_TIMEOUT_MS = 90_000;
+export const MAX_FRAME_LINES = 300;
+export const MAX_FRAME_FILE_CHARS = 8_000;
+export const MAX_FRAME_TOTAL_CHARS = 32_000;
 
 function parseSlice(request: InferenceFrameFileReference, cwd: string): LoadedFrameFile {
   const path = resolveSafeWorkspaceFile(cwd, request.path);
@@ -326,6 +333,7 @@ export class InferenceFrameRunner {
     if (!Number.isFinite(request.timeoutMs) || request.timeoutMs <= 0) {
       throw new RuntimeError("invalid_argument", "timeoutMs must be positive");
     }
+    const effectiveTimeoutMs = Math.min(request.timeoutMs, MAX_FRAME_TIMEOUT_MS);
     const maxCalls = request.maxCalls ?? 1;
     if (!Number.isInteger(maxCalls) || maxCalls < 1) {
       throw new RuntimeError("invalid_argument", "maxCalls must be a positive integer");
@@ -346,7 +354,7 @@ export class InferenceFrameRunner {
         systemPrompt: FRAME_SYSTEM_PROMPT,
         ...(request.effort === undefined ? {} : { effort: request.effort }),
         maxTokens: request.maxTokens,
-        timeoutMs: request.timeoutMs,
+        timeoutMs: effectiveTimeoutMs,
         taskId,
         ...(sessionId === undefined ? {} : { sessionId }),
         ...(signal === undefined ? {} : { signal }),
@@ -429,6 +437,7 @@ export class InferenceFrameRunner {
       omittedAreas,
       callsUsed: 1,
       durationMs: Math.max(0, endedAt - startedAt),
+      timeoutMs: effectiveTimeoutMs,
     };
     this.#runtime.recordExternalEvent?.({
       taskId,

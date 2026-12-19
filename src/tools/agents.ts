@@ -5,7 +5,7 @@ import { PermissionError, RuntimeError } from "../errors.ts";
 import { stripToMinimalResource } from "../resources/registry.ts";
 import type { ComputeRuntime } from "../runtime/agent-manager.ts";
 import type { Effort } from "../runtime/executor.ts";
-import { InferenceFrameRunner, MAX_FRAME_CONCURRENCY, type InferenceFrameRequest } from "../runtime/inference-frame.ts";
+import { DEFAULT_FRAME_TIMEOUT_MS, InferenceFrameRunner, MAX_FRAME_CONCURRENCY, MAX_FRAME_FILES, MAX_FRAME_TIMEOUT_MS, type InferenceFrameRequest } from "../runtime/inference-frame.ts";
 import { CancelledError } from "../errors.ts";
 import { formatPeerMessagesForModel } from "../runtime/peer-mailbox.ts";
 import { getGitRepoInfo } from "../runtime/worktree.ts";
@@ -25,13 +25,13 @@ const FrameFileSchema = Type.Object({
 const FrameSpecSchema = Type.Object({
   resourceId: Type.String({ minLength: 1 }),
   effort: Type.Optional(EffortSchema),
-  files: Type.Array(FrameFileSchema, { minItems: 1, maxItems: 32 }),
+  files: Type.Array(FrameFileSchema, { minItems: 1, maxItems: MAX_FRAME_FILES }),
   objective: Type.String({ minLength: 1 }),
   contract: FrameContractSchema,
   customSchema: Type.Optional(Type.Any()),
   maxCalls: Type.Optional(Type.Integer({ minimum: 1 })),
   maxTokens: Type.Integer({ minimum: 1 }),
-  timeoutMs: Type.Number({ minimum: 1 }),
+  timeoutMs: Type.Optional(Type.Number({ minimum: 1, maximum: MAX_FRAME_TIMEOUT_MS })),
 });
 
 function result(value: unknown): { content: Array<{ type: "text"; text: string }>; details: Record<string, unknown> } {
@@ -133,7 +133,7 @@ export function registerAgentTools(
       systemPrompt: Type.Optional(Type.String()),
       effort: Type.Optional(EffortSchema),
       maxTokens: Type.Optional(Type.Number({ minimum: 1 })),
-      timeoutMs: Type.Optional(Type.Number({ minimum: 1 })),
+      timeoutMs: Type.Optional(Type.Number({ minimum: 1, maximum: MAX_FRAME_TIMEOUT_MS })),
     }),
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
       const runtime = getRuntime(ctx);
@@ -183,7 +183,7 @@ export function registerAgentTools(
               ? Type.Number({ minimum: 1 })
               : Type.Number({ minimum: 1, description: "Non-cached I+O token cap (excludes cacheRead)" }),
           ),
-          timeoutMs: Type.Optional(Type.Number({ minimum: 1 })),
+          timeoutMs: Type.Optional(Type.Number({ minimum: 1, maximum: MAX_FRAME_TIMEOUT_MS })),
         }),
       ),
     }),
@@ -469,13 +469,13 @@ export function registerInferenceFrameTool(
     parameters: Type.Object({
       resourceId: Type.Optional(Type.String({ minLength: 1 })),
       effort: Type.Optional(EffortSchema),
-      files: Type.Optional(Type.Array(FrameFileSchema, { minItems: 1, maxItems: 32 })),
+      files: Type.Optional(Type.Array(FrameFileSchema, { minItems: 1, maxItems: MAX_FRAME_FILES })),
       objective: Type.Optional(Type.String({ minLength: 1 })),
       contract: Type.Optional(FrameContractSchema),
       customSchema: Type.Optional(Type.Any()),
       maxCalls: Type.Optional(Type.Integer({ minimum: 1 })),
       maxTokens: Type.Optional(Type.Integer({ minimum: 1 })),
-      timeoutMs: Type.Optional(Type.Number({ minimum: 1 })),
+      timeoutMs: Type.Optional(Type.Number({ minimum: 1, maximum: MAX_FRAME_TIMEOUT_MS })),
       frames: Type.Optional(Type.Array(FrameSpecSchema, { minItems: 1, maxItems: MAX_FRAME_CONCURRENCY })),
     }),
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
@@ -498,7 +498,7 @@ export function registerInferenceFrameTool(
             ...(frame.customSchema === undefined ? {} : { customSchema: frame.customSchema }),
             ...(frame.maxCalls === undefined ? {} : { maxCalls: frame.maxCalls }),
             maxTokens: frame.maxTokens,
-            timeoutMs: frame.timeoutMs,
+            timeoutMs: frame.timeoutMs ?? DEFAULT_FRAME_TIMEOUT_MS,
             taskId,
             sessionId: taskId,
             ...(signal === undefined ? {} : { signal }),
@@ -512,7 +512,7 @@ export function registerInferenceFrameTool(
             ...(params.customSchema === undefined ? {} : { customSchema: params.customSchema }),
             ...(params.maxCalls === undefined ? {} : { maxCalls: params.maxCalls }),
             maxTokens: params.maxTokens ?? 0,
-            timeoutMs: params.timeoutMs ?? 0,
+            timeoutMs: params.timeoutMs ?? DEFAULT_FRAME_TIMEOUT_MS,
             taskId,
             sessionId: taskId,
             ...(signal === undefined ? {} : { signal }),

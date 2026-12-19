@@ -11,7 +11,10 @@ import { ResourceRegistry, type ComputeResource } from "../src/resources/registr
 import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
 import type { ComputeExecutor, ConsultInput, SpawnInput } from "../src/runtime/executor.ts";
 import {
+  DEFAULT_FRAME_TIMEOUT_MS,
   InferenceFrameRunner,
+  MAX_FRAME_FILES,
+  MAX_FRAME_TIMEOUT_MS,
   loadFrameFiles,
   validateFrameOutput,
   type FrameConsultInput,
@@ -62,6 +65,9 @@ it("043: config default-off flag and frame path/symlink boundaries", t => {
   assert.ok(truncated.files[0]!.endLine <= 20);
   assert.equal(validateFrameOutput("invariants", { findings: [{ claim: "x", evidenceRefs: ["src/a.ts:2"] }] }).valid, true);
   assert.equal(validateFrameOutput("invariants", { findings: [] }).valid, false);
+  assert.equal(MAX_FRAME_FILES, 8);
+  assert.equal(MAX_FRAME_TIMEOUT_MS, 90_000);
+  assert.equal(DEFAULT_FRAME_TIMEOUT_MS, 75_000);
   assert.equal(validateFrameOutput("custom_schema", { value: 3 }, Type.Object({ value: Type.Integer() })).valid, true);
   assert.equal(validateFrameOutput("custom_schema", { value: "x" }, Type.Object({ value: Type.Integer() })).valid, false);
 });
@@ -101,6 +107,10 @@ it("043: bounded frame returns TypeBox-validated ContextPack, meteredIO and cont
   assert.equal(result.meteredIO.cacheReadTokens, 700);
   assert.match(result.brief, /ContextPack/);
   assert.equal(seen[0]?.maxTokens, 512);
+  assert.equal(seen[0]?.timeoutMs, 5_000);
+  const capped = await new InferenceFrameRunner({ cwd, runtime }).run(request({ timeoutMs: 999_999 }));
+  assert.equal(capped.timeoutMs, 90_000);
+  assert.equal(seen.at(-1)?.timeoutMs, 90_000);
   assert.match(seen[0]?.prompt ?? "", /line 2/);
   assert.doesNotMatch(seen[0]?.prompt ?? "", /line 10/);
   assert.equal(seen[0]?.systemPrompt?.includes("no tools"), true);
