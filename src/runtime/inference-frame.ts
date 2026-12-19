@@ -133,6 +133,7 @@ export interface InferenceFrameRuntime {
 export const MAX_FRAME_FILES = 8;
 export const MAX_FRAME_CONCURRENCY = 4;
 export const DEFAULT_FRAME_TIMEOUT_MS = 75_000;
+export const DEFAULT_FRAME_MAX_TOKENS = 4000;
 export const MAX_FRAME_TIMEOUT_MS = 90_000;
 export const MAX_FRAME_LINES = 300;
 export const MAX_FRAME_FILE_CHARS = 8_000;

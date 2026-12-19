@@ -5,7 +5,7 @@ import { PermissionError, RuntimeError } from "../errors.ts";
 import { stripToMinimalResource } from "../resources/registry.ts";
 import type { ComputeRuntime } from "../runtime/agent-manager.ts";
 import type { Effort } from "../runtime/executor.ts";
-import { DEFAULT_FRAME_TIMEOUT_MS, InferenceFrameRunner, MAX_FRAME_CONCURRENCY, MAX_FRAME_FILES, MAX_FRAME_TIMEOUT_MS, type InferenceFrameRequest } from "../runtime/inference-frame.ts";
+import { DEFAULT_FRAME_MAX_TOKENS, DEFAULT_FRAME_TIMEOUT_MS, InferenceFrameRunner, MAX_FRAME_CONCURRENCY, MAX_FRAME_FILES, MAX_FRAME_TIMEOUT_MS, type InferenceFrameRequest } from "../runtime/inference-frame.ts";
 import { CancelledError } from "../errors.ts";
 import { formatPeerMessagesForModel } from "../runtime/peer-mailbox.ts";
 import { getGitRepoInfo } from "../runtime/worktree.ts";
@@ -30,7 +30,7 @@ const FrameSpecSchema = Type.Object({
   contract: FrameContractSchema,
   customSchema: Type.Optional(Type.Any()),
   maxCalls: Type.Optional(Type.Integer({ minimum: 1 })),
-  maxTokens: Type.Integer({ minimum: 1 }),
+  maxTokens: Type.Optional(Type.Integer({ minimum: 1 })),
   timeoutMs: Type.Optional(Type.Number({ minimum: 1, maximum: MAX_FRAME_TIMEOUT_MS })),
 });
 
@@ -497,7 +497,7 @@ export function registerInferenceFrameTool(
             contract: frame.contract,
             ...(frame.customSchema === undefined ? {} : { customSchema: frame.customSchema }),
             ...(frame.maxCalls === undefined ? {} : { maxCalls: frame.maxCalls }),
-            maxTokens: frame.maxTokens,
+            maxTokens: frame.maxTokens ?? DEFAULT_FRAME_MAX_TOKENS,
             timeoutMs: frame.timeoutMs ?? DEFAULT_FRAME_TIMEOUT_MS,
             taskId,
             sessionId: taskId,
@@ -511,7 +511,7 @@ export function registerInferenceFrameTool(
             contract: params.contract ?? "invariants",
             ...(params.customSchema === undefined ? {} : { customSchema: params.customSchema }),
             ...(params.maxCalls === undefined ? {} : { maxCalls: params.maxCalls }),
-            maxTokens: params.maxTokens ?? 0,
+            maxTokens: params.maxTokens ?? DEFAULT_FRAME_MAX_TOKENS,
             timeoutMs: params.timeoutMs ?? DEFAULT_FRAME_TIMEOUT_MS,
             taskId,
             sessionId: taskId,
