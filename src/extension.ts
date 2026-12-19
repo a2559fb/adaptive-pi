@@ -1,9 +1,16 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext, SessionBoundaryDraft } from "@earendil-works/pi-coding-agent";
 import { registerPeerActivities, runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
 import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
+import {
+  publishStudyState,
+  readStudyRestoreState,
+  registerForcedStudyHandoff,
+  registerStudyStatePublishing,
+  studyStateFileFromEnv,
+} from "./adapters/study-hooks.ts";
 import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
 import { ArtifactStore } from "./context/context-pack.ts";
 import { RuntimeError } from "./errors.ts";
@@ -242,17 +249,6 @@ interface ActiveControllerTransition {
   transitionedAt: number;
 }
 
-interface StudyStateFile {
-  schema: "adaptive-pi-study-state-v1";
-  sessionId: string;
-  taskId: string;
-  publishedAt: number;
-  originalObjective?: string;
-  control: TaskControlState;
-  envelope?: TaskEnvelopeSnapshot;
-  verification: { records: VerificationRecord[] };
-}
-
 interface SessionState {
   sessionId: string;
   projectId: string;
@@ -334,48 +330,6 @@ function formatHandoffReturnBrief(options: {
       : "You are now the active controller under the same shared task budget/deadline. Verify artifacts if needed and deliver the final answer to the user.",
   );
   return lines.join("\n");
-}
-
-function readStudyRestoreState(sessionId: string): StudyStateFile | undefined {
-  const path = process.env.ADAPTIVE_PI_RESTORE_STATE_FILE?.trim();
-  if (!path) return undefined;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readFileSync(path, "utf8"));
-  } catch (error) {
-    throw new RuntimeError("invalid_config", `ADAPTIVE_PI_RESTORE_STATE_FILE could not be read: ${String(error)}`);
-  }
-  const state = parsed as Partial<StudyStateFile> | undefined;
-  if (!state || state.schema !== "adaptive-pi-study-state-v1" || state.taskId !== sessionId ||
-      state.sessionId !== sessionId || !state.control || state.control.taskId !== sessionId ||
-      !state.verification || !Array.isArray(state.verification.records)) {
-    throw new RuntimeError("invalid_config", "Invalid study restore state");
-  }
-  if (state.envelope && state.envelope.taskId !== sessionId) {
-    throw new RuntimeError("invalid_config", "Study restore envelope task mismatch");
-  }
-  return state as StudyStateFile;
-}
-
-function publishStudyState(current: SessionState): void {
-  const file = current.studyStateFile;
-  if (!file) return;
-  const payload: StudyStateFile = {
-    schema: "adaptive-pi-study-state-v1",
-    sessionId: current.sessionId,
-    taskId: current.sessionId,
-    publishedAt: Date.now(),
-    ...(current.originalObjective === undefined ? {} : { originalObjective: current.originalObjective }),
-    control: current.runtime.getControlState(current.sessionId),
-    ...(current.runtime.envelope === undefined
-      ? {}
-      : { envelope: current.runtime.envelope.snapshot() }),
-    verification: { records: current.verificationLedger.listAll() },
-  };
-  const temp = `${file}.${process.pid}.tmp`;
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(temp, `${JSON.stringify(payload, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
-  renameSync(temp, file);
 }
 
 export default function (pi: ExtensionAPI): void {
@@ -713,9 +667,9 @@ export default function (pi: ExtensionAPI): void {
       ...(studyRestore?.originalObjective === undefined
         ? {}
         : { originalObjective: studyRestore.originalObjective }),
-      ...(process.env.ADAPTIVE_PI_STUDY_STATE_FILE?.trim()
-        ? { studyStateFile: process.env.ADAPTIVE_PI_STUDY_STATE_FILE.trim() }
-        : {}),
+      ...(studyStateFileFromEnv() === undefined
+        ? {}
+        : { studyStateFile: studyStateFileFromEnv() }),
       globalBudgetAborted: false,
       returnTurnSeq: 0,
       verificationLedger,
@@ -727,48 +681,22 @@ export default function (pi: ExtensionAPI): void {
 
   const getRuntime = (ctx: ExtensionContext): ComputeRuntime => getState(ctx).runtime;
 
-  if (upgradeTarget && process.env.ADAPTIVE_PI_STUDY_FORCE_HANDOFF === "1") {
-    pi.registerCommand("__adaptive-pi-study-force-handoff", {
-      description: "Runner-only one-shot forced upgrade handoff (study diagnostics)",
-      handler: async (_args, ctx) => {
-        const current = getState(ctx);
-        if (!upgradeTarget || current.forcedStudyHandoff ||
-            current.runtime.getControlState(current.sessionId).controlVersion !== 1 ||
-            !current.originalObjective) {
-          throw new RuntimeError("control_conflict", "Runner forced handoff is not available in this state");
-        }
-        let fromEffort: string | undefined = ctx.thinkingLevel;
-        if (!fromEffort) {
-          try {
-            fromEffort = pi.getThinkingLevel();
-          } catch {
-            // Runner actions may not be bound in isolated unit execution.
-          }
-        }
-        const git = getGitRepoInfo(ctx.cwd);
-        current.forcedStudyHandoff = true;
+  registerForcedStudyHandoff(pi, {
+    upgradeTarget,
+    upgradeEffort,
+    getState: (ctx) => getState(ctx),
+    getFromEffort: (ctx) => {
+      let fromEffort: string | undefined = ctx.thinkingLevel;
+      if (!fromEffort) {
         try {
-          await current.runtime.handoff(
-            {
-              taskId: current.sessionId,
-              targetResourceId: upgradeTarget,
-              objective: current.originalObjective,
-              expectedControlVersion: current.runtime.getControlState(current.sessionId).controlVersion,
-              ...(fromEffort === undefined ? {} : { fromEffort }),
-              ...(git?.revision === undefined ? {} : { repositoryRevision: git.revision }),
-              workspace: ctx.cwd,
-              returnPolicy: "on_failure",
-              targetEffort: upgradeEffort,
-            },
-            { sessionId: current.sessionId },
-          );
-        } finally {
-          current.forcedStudyHandoff = false;
+          fromEffort = pi.getThinkingLevel();
+        } catch {
+          // Runner actions may not be bound in isolated unit execution.
         }
-        publishStudyState(current);
-      },
-    });
-  }
+      }
+      return fromEffort;
+    },
+  });
 
   const getMemoryBundle = (ctx: ExtensionContext): MemoryToolBundle => {
     const current = getState(ctx);
@@ -1940,14 +1868,9 @@ export default function (pi: ExtensionAPI): void {
     return appendPeerMessages(event.content);
   });
 
-  if (process.env.ADAPTIVE_PI_STUDY_STATE_FILE?.trim()) {
-    pi.on("message_end", (_event, ctx) => {
-      if (state && state.sessionId === ctx.sessionManager.getSessionId()) publishStudyState(state);
-    });
-    pi.on("agent_settled", (_event, ctx) => {
-      if (state && state.sessionId === ctx.sessionManager.getSessionId()) publishStudyState(state);
-    });
-  }
+  registerStudyStatePublishing(pi, (ctx) =>
+    state && state.sessionId === ctx.sessionManager.getSessionId() ? state : undefined,
+  );
 
   pi.on("session_shutdown", async () => {
     const current = state;

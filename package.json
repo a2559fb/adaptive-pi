@@ -1,11 +1,19 @@
 {
   "name": "adaptive-pi",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.19.0" },
-  "keywords": ["pi-package"],
-  "pi": { "extensions": ["./src/extension.ts"] },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/extension.ts"
+    ]
+  },
   "scripts": {
     "start": "pi -e ./src/extension.ts",
     "check": "tsc --noEmit",
