@@ -294,6 +294,7 @@ interface SessionState {
   fixedPeers?: Set<string>;
   lastToolCount?: number;
   lastPublicCheckOutput?: string;
+  preDeliveryReviewAttempted?: boolean;
 }
 
 function formatHandoffReturnBrief(options: {
@@ -1827,6 +1828,7 @@ export default function (pi: ExtensionAPI): void {
           last.controlVersion !== controlState.controlVersion) return;
       const identity = computeWorkspaceIdentity(ctx.cwd);
       const remaining = current.runtime.envelope?.remainingMs();
+      if (current.preDeliveryReviewAttempted) return;
       const eligibility = canTriggerPreDeliveryReview({
         mode: "gate",
         identity,
@@ -1838,6 +1840,7 @@ export default function (pi: ExtensionAPI): void {
       if (!eligibility.ok) return;
       const gate = makeReviewGate(ctx, current);
       if (!gate) return;
+      current.preDeliveryReviewAttempted = true;
       let outcome: PreDeliveryReviewOutcome;
       try {
         outcome = await gate.review({
