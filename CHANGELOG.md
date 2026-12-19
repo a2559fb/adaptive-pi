@@ -23,7 +23,8 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
   workspace/symlink boundary guards, and explicit unknown-usage metering on
   cancellation.
 - Offline tests for all three directions and a draft `execute: false` v1.2
-  experimental manifest; no online calls were authorized or run.
+  experimental manifest. Online `041` diagnostic (28 cells) passed on Kimi and
+  Flash; `042`/`043` online batches remain pending fixture admission.
 
 ### Changed
 
