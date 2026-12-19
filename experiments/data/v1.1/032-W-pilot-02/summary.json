@@ -1,27 +1,27 @@
 {
   "batch": "032-W-pilot-02",
   "scope": "2 medium multi-module tasks x 4 arms W0/W1/W2/W3",
-  "runtime_commit": "2bcba433dbe6f53b6db8830d5e12fa6438b4da0f",
-  "freeze_sha256": "42d5e45fe8dc936232452930916e2521b37da977427424a255da2e77070b7744",
-  "cal_freeze": "161d32736f26d7a88d9b0b73346f9053ffb524dc1c07fc646e768c07a834eda9",
+  "runtime_commit": "34959b07c26370127927566e1542a5d9dbd65607",
+  "freeze_sha256": "9e5c464c519801cf8e56e4f82f9aae5a726ff47a6d9bcb9fced193036d2fb10f",
+  "cal_freeze": "03237141c8296af43afa356b7a7e6925b2dcc35ceb3b1041676537543dc96ae0",
   "cal1_freeze": "bc1c43e03c0a7e2beea7331b0540a6e5c2250a54312cd380b7d830acfccf01de",
   "timeout_ms": 300000,
   "cooldown_s": 65,
   "deadline_ms": 300000,
   "request_cap": 18,
   "io_cap": 3200000,
-  "completed_cells": 8,
+  "completed_cells": 16,
   "initial_input_equivalent": false,
   "decision": {
-    "freeze_sha256": "42d5e45fe8dc936232452930916e2521b37da977427424a255da2e77070b7744",
-    "cal_freeze": "161d32736f26d7a88d9b0b73346f9053ffb524dc1c07fc646e768c07a834eda9",
+    "freeze_sha256": "9e5c464c519801cf8e56e4f82f9aae5a726ff47a6d9bcb9fced193036d2fb10f",
+    "cal_freeze": "03237141c8296af43afa356b7a7e6925b2dcc35ceb3b1041676537543dc96ae0",
     "by_arm": {
       "W0": {
-        "cells": 2,
+        "cells": 4,
         "artifact_pass": 2,
         "on_time_pass": 2,
-        "normal_delivery": 2,
-        "median_wall_ms": 173455.3,
+        "normal_delivery": 4,
+        "median_wall_ms": 104517.35,
         "peer_requests": 0,
         "peer_messages": 0,
         "delivered": 0,
@@ -30,69 +30,75 @@
         "peer_statuses": [],
         "missing_usage": 0,
         "active_overlap_total_ms": 0,
-        "median_io": 21717.5,
+        "median_io": 18170.0,
         "warnings": []
       },
       "W1": {
-        "cells": 2,
+        "cells": 4,
         "artifact_pass": 2,
         "on_time_pass": 2,
         "normal_delivery": 2,
-        "median_wall_ms": 181076.1,
+        "median_wall_ms": 203867.8,
         "peer_requests": 0,
         "peer_messages": 0,
         "delivered": 0,
         "peer_message_requests": 0,
         "peer_message_blocks": 0,
         "peer_statuses": [],
-        "missing_usage": 0,
+        "missing_usage": 2,
         "active_overlap_total_ms": 0,
-        "median_io": 23201.0,
-        "warnings": []
+        "median_io": 23611.0,
+        "warnings": [
+          "usage_review"
+        ]
       },
       "W2": {
-        "cells": 2,
+        "cells": 4,
         "artifact_pass": 2,
         "on_time_pass": 2,
-        "normal_delivery": 2,
-        "median_wall_ms": 123857.6,
-        "peer_requests": 7,
+        "normal_delivery": 4,
+        "median_wall_ms": 132151.65,
+        "peer_requests": 19,
         "peer_messages": 0,
         "delivered": 0,
         "peer_message_requests": 0,
         "peer_message_blocks": 0,
         "peer_statuses": [
+          "completed",
+          "completed",
           "cancelled",
-          "cancelled"
+          "completed"
         ],
-        "missing_usage": 2,
-        "active_overlap_total_ms": 246278,
-        "median_io": 21379.5,
+        "missing_usage": 1,
+        "active_overlap_total_ms": 461185,
+        "median_io": 41570.0,
         "warnings": [
           "peer_cancelled",
           "usage_review"
         ]
       },
       "W3": {
-        "cells": 2,
-        "artifact_pass": 1,
-        "on_time_pass": 1,
-        "normal_delivery": 2,
-        "median_wall_ms": 129856.0,
-        "peer_requests": 11,
-        "peer_messages": 1,
-        "delivered": 1,
-        "peer_message_requests": 2,
-        "peer_message_blocks": 2,
+        "cells": 4,
+        "artifact_pass": 2,
+        "on_time_pass": 2,
+        "normal_delivery": 3,
+        "median_wall_ms": 118547.6,
+        "peer_requests": 25,
+        "peer_messages": 4,
+        "delivered": 4,
+        "peer_message_requests": 13,
+        "peer_message_blocks": 13,
         "peer_statuses": [
-          "cancelled",
+          "completed",
+          "completed",
+          "completed",
           "completed"
         ],
         "missing_usage": 1,
-        "active_overlap_total_ms": 172919,
-        "median_io": 26378.5,
+        "active_overlap_total_ms": 375843,
+        "median_io": 43575.0,
         "warnings": [
-          "peer_cancelled",
+          "budget_cap_rejected",
           "usage_review"
         ]
       }
@@ -100,25 +106,27 @@
     "joint_deltas": {
       "W1": {
         "joint_successes": 2,
-        "median_delta_ms": 7620.80000000001,
-        "relative_reduction": 0.04393523864649861
+        "median_delta_ms": 99350.45,
+        "relative_reduction": 0.950564188625142
       },
       "W2": {
         "joint_successes": 2,
-        "median_delta_ms": -49597.7,
-        "relative_reduction": -0.2859393745823852
+        "median_delta_ms": 27634.299999999996,
+        "relative_reduction": 0.26439916434926825
       },
       "W3": {
-        "joint_successes": 1,
-        "median_delta_ms": -67985.09999999998,
-        "relative_reduction": -0.3919459365035256
+        "joint_successes": 2,
+        "median_delta_ms": 9205.25,
+        "relative_reduction": 0.08807389395157837
       }
     },
     "on_time_improved_pairs": [],
     "w3_real_delivery": true,
     "w3_systematic_cancel": false,
-    "recommendation": "go_extend_032W",
-    "reasons": []
+    "recommendation": "stop_freeze_team_branch",
+    "reasons": [
+      "no_clear_on_time_or_time_gain"
+    ]
   },
   "cells": [
     {
@@ -129,213 +137,7 @@
       "window": "A",
       "block_position": 0,
       "effort": "low",
-      "wall_ms": 217663.3,
-      "censored": false,
-      "exit": 0,
-      "normal_delivery": true,
-      "artifact_pass": true,
-      "on_time_pass": true,
-      "active_overlap_ms": 0,
-      "peer_count": 0,
-      "peer_status": [],
-      "peer_requests": 0,
-      "root_requests": 9,
-      "peer_messages": 0,
-      "delivered": 0,
-      "peer_message_requests": 0,
-      "peer_message_blocks": 0,
-      "payload_requests": 9,
-      "metered_io": 23694,
-      "flash_io": 23694,
-      "missing_usage": false,
-      "price_usd_estimate": 0.024424044,
-      "input_tokens": 5261,
-      "output_tokens": 18433,
-      "cache_read": 121024,
-      "cache_write": 0,
-      "public_ci": [
-        1,
-        0,
-        0
-      ],
-      "tool_hashes": {
-        "root_request": [
-          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
-        ],
-        "peer_request": []
-      },
-      "issues": [],
-      "warnings": [],
-      "peer_completion": null,
-      "eval_hidden_ok": true,
-      "eval_public_ok": true
-    },
-    {
-      "cell_index": 2,
-      "batch": "032-W-pilot-02",
-      "task": "m1-accessctl-v4",
-      "arm": "W1",
-      "window": "A",
-      "block_position": 1,
-      "effort": "high",
-      "wall_ms": 172611.7,
-      "censored": false,
-      "exit": 0,
-      "normal_delivery": true,
-      "artifact_pass": true,
-      "on_time_pass": true,
-      "active_overlap_ms": 0,
-      "peer_count": 0,
-      "peer_status": [],
-      "peer_requests": 0,
-      "root_requests": 9,
-      "peer_messages": 0,
-      "delivered": 0,
-      "peer_message_requests": 0,
-      "peer_message_blocks": 0,
-      "payload_requests": 9,
-      "metered_io": 20916,
-      "flash_io": 20916,
-      "missing_usage": false,
-      "price_usd_estimate": 0.020914020000000002,
-      "input_tokens": 5271,
-      "output_tokens": 15645,
-      "cache_read": 93120,
-      "cache_write": 0,
-      "public_ci": [
-        0,
-        0
-      ],
-      "tool_hashes": {
-        "root_request": [
-          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
-        ],
-        "peer_request": []
-      },
-      "issues": [],
-      "warnings": [],
-      "peer_completion": null,
-      "eval_hidden_ok": true,
-      "eval_public_ok": true
-    },
-    {
-      "cell_index": 3,
-      "batch": "032-W-pilot-02",
-      "task": "m1-accessctl-v4",
-      "arm": "W3",
-      "window": "A",
-      "block_position": 2,
-      "effort": "low",
-      "wall_ms": 149678.2,
-      "censored": false,
-      "exit": 0,
-      "normal_delivery": true,
-      "artifact_pass": true,
-      "on_time_pass": true,
-      "active_overlap_ms": 148954,
-      "peer_count": 1,
-      "peer_status": [
-        "cancelled"
-      ],
-      "peer_requests": 5,
-      "root_requests": 5,
-      "peer_messages": 0,
-      "delivered": 0,
-      "peer_message_requests": 0,
-      "peer_message_blocks": 0,
-      "payload_requests": 5,
-      "metered_io": 26204,
-      "flash_io": null,
-      "missing_usage": true,
-      "price_usd_estimate": null,
-      "input_tokens": 10587,
-      "output_tokens": 15617,
-      "cache_read": 56704,
-      "cache_write": 0,
-      "public_ci": [
-        0
-      ],
-      "tool_hashes": {
-        "root_request": [
-          "ebfbe851c72eb1c61565c130a3f801f6c8a5070e1346749d1f290cc1eb9aea44"
-        ],
-        "peer_request": [
-          "0664d592eb165d0b4770525c2c2d27e57a616c1de3a073ff90c3fb0e8aab1a63"
-        ]
-      },
-      "issues": [],
-      "warnings": [
-        "peer_cancelled",
-        "usage_review"
-      ],
-      "peer_completion": "cancelled",
-      "eval_hidden_ok": true,
-      "eval_public_ok": true
-    },
-    {
-      "cell_index": 4,
-      "batch": "032-W-pilot-02",
-      "task": "m1-accessctl-v4",
-      "arm": "W2",
-      "window": "A",
-      "block_position": 3,
-      "effort": "low",
-      "wall_ms": 117260.3,
-      "censored": false,
-      "exit": 0,
-      "normal_delivery": true,
-      "artifact_pass": true,
-      "on_time_pass": true,
-      "active_overlap_ms": 116558,
-      "peer_count": 1,
-      "peer_status": [
-        "cancelled"
-      ],
-      "peer_requests": 4,
-      "root_requests": 8,
-      "peer_messages": 0,
-      "delivered": 0,
-      "peer_message_requests": 0,
-      "peer_message_blocks": 0,
-      "payload_requests": 8,
-      "metered_io": 22044,
-      "flash_io": null,
-      "missing_usage": true,
-      "price_usd_estimate": null,
-      "input_tokens": 9759,
-      "output_tokens": 12285,
-      "cache_read": 87936,
-      "cache_write": 0,
-      "public_ci": [
-        0,
-        0
-      ],
-      "tool_hashes": {
-        "root_request": [
-          "e68d306945507775d015d121de643b846bd260acda085b3517155d76359ba180"
-        ],
-        "peer_request": [
-          "572fc922183251923bad40c70ae6f8022267d52610e588a54ef2af45b9adbad0"
-        ]
-      },
-      "issues": [],
-      "warnings": [
-        "peer_cancelled",
-        "usage_review"
-      ],
-      "peer_completion": "cancelled",
-      "eval_hidden_ok": true,
-      "eval_public_ok": true
-    },
-    {
-      "cell_index": 5,
-      "batch": "032-W-pilot-02",
-      "task": "m2-workqueue-v2",
-      "arm": "W0",
-      "window": "A",
-      "block_position": 0,
-      "effort": "low",
-      "wall_ms": 129247.3,
+      "wall_ms": 127055.1,
       "censored": false,
       "exit": 0,
       "normal_delivery": true,
@@ -351,13 +153,13 @@
       "peer_message_requests": 0,
       "peer_message_blocks": 0,
       "payload_requests": 10,
-      "metered_io": 19741,
-      "flash_io": 19741,
+      "metered_io": 19204,
+      "flash_io": 19204,
       "missing_usage": false,
-      "price_usd_estimate": 0.018314472,
-      "input_tokens": 6690,
-      "output_tokens": 13051,
-      "cache_read": 107712,
+      "price_usd_estimate": 0.018625812,
+      "input_tokens": 5643,
+      "output_tokens": 13561,
+      "cache_read": 109952,
       "cache_write": 0,
       "public_ci": [
         0,
@@ -373,7 +175,212 @@
       "warnings": [],
       "peer_completion": null,
       "eval_hidden_ok": true,
-      "eval_public_ok": true
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 2,
+      "batch": "032-W-pilot-02",
+      "task": "m1-accessctl-v4",
+      "arm": "W1",
+      "window": "A",
+      "block_position": 1,
+      "effort": "high",
+      "wall_ms": 181784.7,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "active_overlap_ms": 0,
+      "peer_count": 0,
+      "peer_status": [],
+      "peer_requests": 0,
+      "root_requests": 7,
+      "peer_messages": 0,
+      "delivered": 0,
+      "peer_message_requests": 0,
+      "peer_message_blocks": 0,
+      "payload_requests": 7,
+      "metered_io": 28140,
+      "flash_io": 28140,
+      "missing_usage": false,
+      "price_usd_estimate": 0.029679444,
+      "input_tokens": 4987,
+      "output_tokens": 23153,
+      "cache_read": 66624,
+      "cache_write": 0,
+      "public_ci": [
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
+        ],
+        "peer_request": []
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": null,
+      "eval_hidden_ok": true,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 3,
+      "batch": "032-W-pilot-02",
+      "task": "m1-accessctl-v4",
+      "arm": "W3",
+      "window": "A",
+      "block_position": 2,
+      "effort": "low",
+      "wall_ms": 141712.7,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "active_overlap_ms": 112134,
+      "peer_count": 1,
+      "peer_status": [
+        "completed"
+      ],
+      "peer_requests": 6,
+      "root_requests": 7,
+      "peer_messages": 1,
+      "delivered": 1,
+      "peer_message_requests": 2,
+      "peer_message_blocks": 2,
+      "payload_requests": 7,
+      "metered_io": 50235,
+      "flash_io": 50235,
+      "missing_usage": false,
+      "price_usd_estimate": 0.04538682,
+      "input_tokens": 17395,
+      "output_tokens": 32840,
+      "cache_read": 126720,
+      "cache_write": 0,
+      "public_ci": [
+        0,
+        0,
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "ebfbe851c72eb1c61565c130a3f801f6c8a5070e1346749d1f290cc1eb9aea44"
+        ],
+        "peer_request": [
+          "0664d592eb165d0b4770525c2c2d27e57a616c1de3a073ff90c3fb0e8aab1a63"
+        ]
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": "completed",
+      "eval_hidden_ok": true,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 4,
+      "batch": "032-W-pilot-02",
+      "task": "m1-accessctl-v4",
+      "arm": "W2",
+      "window": "A",
+      "block_position": 3,
+      "effort": "low",
+      "wall_ms": 151527.5,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "active_overlap_ms": 132145,
+      "peer_count": 1,
+      "peer_status": [
+        "completed"
+      ],
+      "peer_requests": 5,
+      "root_requests": 10,
+      "peer_messages": 0,
+      "delivered": 0,
+      "peer_message_requests": 0,
+      "peer_message_blocks": 0,
+      "payload_requests": 10,
+      "metered_io": 50831,
+      "flash_io": 50831,
+      "missing_usage": false,
+      "price_usd_estimate": 0.046030932000000004,
+      "input_tokens": 17535,
+      "output_tokens": 33296,
+      "cache_read": 135872,
+      "cache_write": 0,
+      "public_ci": [
+        0,
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "e68d306945507775d015d121de643b846bd260acda085b3517155d76359ba180"
+        ],
+        "peer_request": [
+          "572fc922183251923bad40c70ae6f8022267d52610e588a54ef2af45b9adbad0"
+        ]
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": "completed",
+      "eval_hidden_ok": true,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 5,
+      "batch": "032-W-pilot-02",
+      "task": "m2-workqueue-v2",
+      "arm": "W0",
+      "window": "A",
+      "block_position": 0,
+      "effort": "low",
+      "wall_ms": 81979.6,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "active_overlap_ms": 0,
+      "peer_count": 0,
+      "peer_status": [],
+      "peer_requests": 0,
+      "root_requests": 9,
+      "peer_messages": 0,
+      "delivered": 0,
+      "peer_message_requests": 0,
+      "peer_message_blocks": 0,
+      "payload_requests": 9,
+      "metered_io": 17136,
+      "flash_io": 17136,
+      "missing_usage": false,
+      "price_usd_estimate": 0.015581531999999999,
+      "input_tokens": 6057,
+      "output_tokens": 11079,
+      "cache_read": 78272,
+      "cache_write": 0,
+      "public_ci": [
+        0,
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
+        ],
+        "peer_request": []
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": null,
+      "eval_hidden_ok": true,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
     },
     {
       "cell_index": 6,
@@ -383,33 +390,238 @@
       "window": "A",
       "block_position": 1,
       "effort": "low",
-      "wall_ms": 130454.9,
+      "wall_ms": 112775.8,
       "censored": false,
       "exit": 0,
       "normal_delivery": true,
       "artifact_pass": true,
       "on_time_pass": true,
-      "active_overlap_ms": 129720,
+      "active_overlap_ms": 82887,
       "peer_count": 1,
       "peer_status": [
-        "cancelled"
+        "completed"
       ],
-      "peer_requests": 3,
+      "peer_requests": 6,
       "root_requests": 6,
       "peer_messages": 0,
       "delivered": 0,
       "peer_message_requests": 0,
       "peer_message_blocks": 0,
       "payload_requests": 6,
-      "metered_io": 20715,
+      "metered_io": 32309,
+      "flash_io": 32309,
+      "missing_usage": false,
+      "price_usd_estimate": 0.028560791999999998,
+      "input_tokens": 11830,
+      "output_tokens": 20479,
+      "cache_read": 72832,
+      "cache_write": 0,
+      "public_ci": [
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "e68d306945507775d015d121de643b846bd260acda085b3517155d76359ba180"
+        ],
+        "peer_request": [
+          "572fc922183251923bad40c70ae6f8022267d52610e588a54ef2af45b9adbad0"
+        ]
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": "completed",
+      "eval_hidden_ok": true,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 7,
+      "batch": "032-W-pilot-02",
+      "task": "m2-workqueue-v2",
+      "arm": "W3",
+      "window": "A",
+      "block_position": 2,
+      "effort": "low",
+      "wall_ms": 85732.5,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "active_overlap_ms": 55829,
+      "peer_count": 1,
+      "peer_status": [
+        "completed"
+      ],
+      "peer_requests": 7,
+      "root_requests": 7,
+      "peer_messages": 1,
+      "delivered": 1,
+      "peer_message_requests": 3,
+      "peer_message_blocks": 3,
+      "payload_requests": 7,
+      "metered_io": 30106,
+      "flash_io": 30106,
+      "missing_usage": false,
+      "price_usd_estimate": 0.024679295999999996,
+      "input_tokens": 13368,
+      "output_tokens": 16738,
+      "cache_read": 97216,
+      "cache_write": 0,
+      "public_ci": [
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "ebfbe851c72eb1c61565c130a3f801f6c8a5070e1346749d1f290cc1eb9aea44"
+        ],
+        "peer_request": [
+          "0664d592eb165d0b4770525c2c2d27e57a616c1de3a073ff90c3fb0e8aab1a63"
+        ]
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": "completed",
+      "eval_hidden_ok": true,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 8,
+      "batch": "032-W-pilot-02",
+      "task": "m2-workqueue-v2",
+      "arm": "W1",
+      "window": "A",
+      "block_position": 3,
+      "effort": "high",
+      "wall_ms": 225950.9,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "active_overlap_ms": 0,
+      "peer_count": 0,
+      "peer_status": [],
+      "peer_requests": 0,
+      "root_requests": 6,
+      "peer_messages": 0,
+      "delivered": 0,
+      "peer_message_requests": 0,
+      "peer_message_blocks": 0,
+      "payload_requests": 6,
+      "metered_io": 25013,
+      "flash_io": 25013,
+      "missing_usage": false,
+      "price_usd_estimate": 0.0259626,
+      "input_tokens": 4866,
+      "output_tokens": 20147,
+      "cache_read": 54400,
+      "cache_write": 0,
+      "public_ci": [
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
+        ],
+        "peer_request": []
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": null,
+      "eval_hidden_ok": true,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 9,
+      "batch": "032-W-pilot-02",
+      "task": "m3-ledgercore-v1",
+      "arm": "W1",
+      "window": "A",
+      "block_position": 0,
+      "effort": "high",
+      "wall_ms": 162849.3,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": false,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "active_overlap_ms": 0,
+      "peer_count": 0,
+      "peer_status": [],
+      "peer_requests": 0,
+      "root_requests": 10,
+      "peer_messages": 0,
+      "delivered": 0,
+      "peer_message_requests": 0,
+      "peer_message_blocks": 0,
+      "payload_requests": 10,
+      "metered_io": 17746,
       "flash_io": null,
       "missing_usage": true,
       "price_usd_estimate": null,
-      "input_tokens": 7584,
-      "output_tokens": 13131,
-      "cache_read": 45248,
+      "input_tokens": 5528,
+      "output_tokens": 12218,
+      "cache_read": 94272,
       "cache_write": 0,
       "public_ci": [
+        1,
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
+        ],
+        "peer_request": []
+      },
+      "issues": [],
+      "warnings": [
+        "usage_review"
+      ],
+      "peer_completion": null,
+      "eval_hidden_ok": false,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 10,
+      "batch": "032-W-pilot-02",
+      "task": "m3-ledgercore-v1",
+      "arm": "W2",
+      "window": "A",
+      "block_position": 1,
+      "effort": "low",
+      "wall_ms": 104229.1,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "active_overlap_ms": 103871,
+      "peer_count": 1,
+      "peer_status": [
+        "cancelled"
+      ],
+      "peer_requests": 4,
+      "root_requests": 9,
+      "peer_messages": 0,
+      "delivered": 0,
+      "peer_message_requests": 0,
+      "peer_message_blocks": 0,
+      "payload_requests": 9,
+      "metered_io": 19071,
+      "flash_io": null,
+      "missing_usage": true,
+      "price_usd_estimate": null,
+      "input_tokens": 9845,
+      "output_tokens": 9226,
+      "cache_read": 88576,
+      "cache_write": 0,
+      "public_ci": [
+        1,
+        0,
         0
       ],
       "tool_hashes": {
@@ -426,44 +638,200 @@
         "usage_review"
       ],
       "peer_completion": "cancelled",
-      "eval_hidden_ok": true,
-      "eval_public_ok": true
+      "eval_hidden_ok": false,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
     },
     {
-      "cell_index": 7,
+      "cell_index": 11,
       "batch": "032-W-pilot-02",
-      "task": "m2-workqueue-v2",
-      "arm": "W3",
+      "task": "m3-ledgercore-v1",
+      "arm": "W0",
       "window": "A",
       "block_position": 2,
       "effort": "low",
-      "wall_ms": 110033.8,
+      "wall_ms": 45418.3,
       "censored": false,
       "exit": 0,
       "normal_delivery": true,
       "artifact_pass": false,
       "on_time_pass": false,
-      "active_overlap_ms": 23965,
+      "active_overlap_ms": 0,
+      "peer_count": 0,
+      "peer_status": [],
+      "peer_requests": 0,
+      "root_requests": 7,
+      "peer_messages": 0,
+      "delivered": 0,
+      "peer_message_requests": 0,
+      "peer_message_blocks": 0,
+      "payload_requests": 7,
+      "metered_io": 11725,
+      "flash_io": 11725,
+      "missing_usage": false,
+      "price_usd_estimate": 0.009658836,
+      "input_tokens": 5223,
+      "output_tokens": 6502,
+      "cache_read": 48256,
+      "cache_write": 0,
+      "public_ci": [
+        1,
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
+        ],
+        "peer_request": []
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": null,
+      "eval_hidden_ok": false,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 12,
+      "batch": "032-W-pilot-02",
+      "task": "m3-ledgercore-v1",
+      "arm": "W3",
+      "window": "A",
+      "block_position": 3,
+      "effort": "low",
+      "wall_ms": 95382.5,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": false,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "active_overlap_ms": 74222,
       "peer_count": 1,
       "peer_status": [
         "completed"
       ],
-      "peer_requests": 6,
-      "root_requests": 7,
+      "peer_requests": 7,
+      "root_requests": 12,
       "peer_messages": 1,
       "delivered": 1,
-      "peer_message_requests": 2,
-      "peer_message_blocks": 2,
-      "payload_requests": 7,
-      "metered_io": 26553,
-      "flash_io": 26553,
-      "missing_usage": false,
-      "price_usd_estimate": 0.021454728,
-      "input_tokens": 12042,
-      "output_tokens": 14511,
-      "cache_read": 71488,
+      "peer_message_requests": 3,
+      "peer_message_blocks": 3,
+      "payload_requests": 12,
+      "metered_io": 37919,
+      "flash_io": null,
+      "missing_usage": true,
+      "price_usd_estimate": null,
+      "input_tokens": 16754,
+      "output_tokens": 21165,
+      "cache_read": 166592,
       "cache_write": 0,
       "public_ci": [
+        1,
+        0,
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "ebfbe851c72eb1c61565c130a3f801f6c8a5070e1346749d1f290cc1eb9aea44"
+        ],
+        "peer_request": [
+          "0664d592eb165d0b4770525c2c2d27e57a616c1de3a073ff90c3fb0e8aab1a63"
+        ]
+      },
+      "issues": [],
+      "warnings": [
+        "budget_cap_rejected",
+        "usage_review"
+      ],
+      "peer_completion": "completed",
+      "eval_hidden_ok": false,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": true
+    },
+    {
+      "cell_index": 13,
+      "batch": "032-W-pilot-02",
+      "task": "m4-docmerge-v1",
+      "arm": "W0",
+      "window": "A",
+      "block_position": 0,
+      "effort": "low",
+      "wall_ms": 196575.0,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "active_overlap_ms": 0,
+      "peer_count": 0,
+      "peer_status": [],
+      "peer_requests": 0,
+      "root_requests": 7,
+      "peer_messages": 0,
+      "delivered": 0,
+      "peer_message_requests": 0,
+      "peer_message_blocks": 0,
+      "payload_requests": 7,
+      "metered_io": 25678,
+      "flash_io": 25678,
+      "missing_usage": false,
+      "price_usd_estimate": 0.02661198,
+      "input_tokens": 5125,
+      "output_tokens": 20553,
+      "cache_read": 68480,
+      "cache_write": 0,
+      "public_ci": [
+        0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "0a519d0c41d78331532f89be80c9337975910b992f2afdd2f628db1fd4b236f2"
+        ],
+        "peer_request": []
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": null,
+      "eval_hidden_ok": false,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 14,
+      "batch": "032-W-pilot-02",
+      "task": "m4-docmerge-v1",
+      "arm": "W3",
+      "window": "A",
+      "block_position": 1,
+      "effort": "low",
+      "wall_ms": 216542.8,
+      "censored": false,
+      "exit": 0,
+      "normal_delivery": true,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "active_overlap_ms": 133658,
+      "peer_count": 1,
+      "peer_status": [
+        "completed"
+      ],
+      "peer_requests": 5,
+      "root_requests": 11,
+      "peer_messages": 1,
+      "delivered": 1,
+      "peer_message_requests": 5,
+      "peer_message_blocks": 5,
+      "payload_requests": 11,
+      "metered_io": 49231,
+      "flash_io": 49231,
+      "missing_usage": false,
+      "price_usd_estimate": 0.044337815999999995,
+      "input_tokens": 17614,
+      "output_tokens": 31617,
+      "cache_read": 185536,
+      "cache_write": 0,
+      "public_ci": [
+        0,
         0
       ],
       "tool_hashes": {
@@ -478,43 +846,96 @@
       "warnings": [],
       "peer_completion": "completed",
       "eval_hidden_ok": false,
-      "eval_public_ok": true
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
     },
     {
-      "cell_index": 8,
+      "cell_index": 15,
       "batch": "032-W-pilot-02",
-      "task": "m2-workqueue-v2",
-      "arm": "W1",
+      "task": "m4-docmerge-v1",
+      "arm": "W2",
       "window": "A",
-      "block_position": 3,
-      "effort": "high",
-      "wall_ms": 189540.5,
+      "block_position": 2,
+      "effort": "low",
+      "wall_ms": 278392.5,
       "censored": false,
       "exit": 0,
       "normal_delivery": true,
-      "artifact_pass": true,
-      "on_time_pass": true,
-      "active_overlap_ms": 0,
-      "peer_count": 0,
-      "peer_status": [],
-      "peer_requests": 0,
-      "root_requests": 8,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "active_overlap_ms": 142282,
+      "peer_count": 1,
+      "peer_status": [
+        "completed"
+      ],
+      "peer_requests": 4,
+      "root_requests": 12,
       "peer_messages": 0,
       "delivered": 0,
       "peer_message_requests": 0,
       "peer_message_blocks": 0,
-      "payload_requests": 8,
-      "metered_io": 25486,
-      "flash_io": 25486,
+      "payload_requests": 12,
+      "metered_io": 61999,
+      "flash_io": 61999,
       "missing_usage": false,
-      "price_usd_estimate": 0.026290944,
-      "input_tokens": 5448,
-      "output_tokens": 20038,
-      "cache_read": 101824,
+      "price_usd_estimate": 0.057339876,
+      "input_tokens": 20379,
+      "output_tokens": 41620,
+      "cache_read": 213696,
       "cache_write": 0,
       "public_ci": [
-        0,
+        1,
         0
+      ],
+      "tool_hashes": {
+        "root_request": [
+          "e68d306945507775d015d121de643b846bd260acda085b3517155d76359ba180"
+        ],
+        "peer_request": [
+          "572fc922183251923bad40c70ae6f8022267d52610e588a54ef2af45b9adbad0"
+        ]
+      },
+      "issues": [],
+      "warnings": [],
+      "peer_completion": "completed",
+      "eval_hidden_ok": false,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
+    },
+    {
+      "cell_index": 16,
+      "batch": "032-W-pilot-02",
+      "task": "m4-docmerge-v1",
+      "arm": "W1",
+      "window": "A",
+      "block_position": 3,
+      "effort": "high",
+      "wall_ms": 300062.7,
+      "censored": true,
+      "exit": 124,
+      "normal_delivery": false,
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "active_overlap_ms": 0,
+      "peer_count": 0,
+      "peer_status": [],
+      "peer_requests": 0,
+      "root_requests": 6,
+      "peer_messages": 0,
+      "delivered": 0,
+      "peer_message_requests": 0,
+      "peer_message_blocks": 0,
+      "payload_requests": 6,
+      "metered_io": 22209,
+      "flash_io": null,
+      "missing_usage": true,
+      "price_usd_estimate": null,
+      "input_tokens": 4587,
+      "output_tokens": 17622,
+      "cache_read": 17088,
+      "cache_write": 0,
+      "public_ci": [
+        1
       ],
       "tool_hashes": {
         "root_request": [
@@ -523,15 +944,19 @@
         "peer_request": []
       },
       "issues": [],
-      "warnings": [],
+      "warnings": [
+        "usage_review"
+      ],
       "peer_completion": null,
-      "eval_hidden_ok": true,
-      "eval_public_ok": true
+      "eval_hidden_ok": false,
+      "eval_public_ok": true,
+      "reviewed_budget_cap": false
     }
   ],
   "missing_usage_cells": [
-    3,
-    4,
-    6
+    9,
+    10,
+    12,
+    16
   ]
 }
