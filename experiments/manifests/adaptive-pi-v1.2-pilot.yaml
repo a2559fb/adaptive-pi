@@ -111,19 +111,27 @@ batches:
       independent_tasks: 4
       offline_seed_fails: true
       private_reference_passes_100_percent: true
-      admitted_tasks: [l1-accessctl-xl, l2-workqueue-xl, l3-ledgercore-xl, l4-docmerge-xl]
+      admitted_tasks: [l1-accessctl-xl, l2-workqueue-xl, l3-ratecore-xl, l4-docmerge-xl]
       f0_observed_input_tokens_lower_bound:
-        l1-accessctl-xl: 80806
-        l2-workqueue-xl: 157178
-        l3-ledgercore-xl: 90895
-        l4-docmerge-xl: 80118
+        l1-accessctl-xl: 62537
+        l2-workqueue-xl: 47639
+        l3-ratecore-xl: 65413
+        l4-docmerge-xl: 49762
+      f0_observed_wall_ms:
+        l1-accessctl-xl: 206737
+        l2-workqueue-xl: 398252
+        l3-ratecore-xl: 189619
+        l4-docmerge-xl: 386983
+      f0_all_completed_with_known_usage: true
       offline_checks:
         seed_fails_public_and_hidden: true
         reference_passes_public_and_hidden: true
-      source_python_files: {l1-accessctl-xl: 15, l2-workqueue-xl: 13, l3-ledgercore-xl: 14, l4-docmerge-xl: 16}
+      source_python_files: {l1-accessctl-xl: 15, l2-workqueue-xl: 13, l3-ratecore-xl: 14, l4-docmerge-xl: 16}
+      source_bytes_approx_kb: 140
+      admission_deadline_s: 480
     arms: [F0_strong_solo, F1_strong_with_frames, F2_prefanout_frames]
     cells: 12
-    deadline_s: 300
+    deadline_s: 480
     root_model: Proxy/Kimi-K3.1-Pro
     root_effort: low
     frame_model: USTC/deepseek-flash

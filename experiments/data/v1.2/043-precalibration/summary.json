@@ -281,101 +281,101 @@
     "tasks": [
       {
         "task": "l1-accessctl-xl",
-        "wall_ms": 300011.0,
-        "exit": 124,
-        "censored": true,
-        "normal_delivery": false,
-        "root_requests": 11,
-        "completed_inferences": 10,
-        "missing_usage": true,
-        "input_tokens_sum": 80806,
-        "cache_read_sum": 409088,
+        "wall_ms": 206737.0,
+        "exit": 0,
+        "normal_delivery": true,
+        "missing_usage": false,
+        "root_requests": 13,
+        "completed_inferences": 13,
+        "input_tokens_sum": 62537,
+        "cache_read_sum": 357120,
         "cache_write_sum": 0,
-        "output_tokens_sum": 13545,
-        "non_cached_input_tokens": 80806,
-        "price_usd_estimate": null,
+        "output_tokens_sum": 9803,
+        "non_cached_input_tokens": 62537,
+        "price_usd_estimate": 0.294528,
         "public_ok": true,
         "hidden_ok": false,
-        "public_ci": [],
         "ads_min_input": true
       },
       {
         "task": "l2-workqueue-xl",
-        "wall_ms": 300011.3,
-        "exit": 124,
-        "censored": true,
-        "normal_delivery": false,
-        "root_requests": 20,
-        "completed_inferences": 19,
-        "missing_usage": true,
-        "input_tokens_sum": 157178,
-        "cache_read_sum": 1109504,
+        "wall_ms": 398252.4,
+        "exit": 0,
+        "normal_delivery": true,
+        "missing_usage": false,
+        "root_requests": 13,
+        "completed_inferences": 13,
+        "input_tokens_sum": 47639,
+        "cache_read_sum": 430848,
         "cache_write_sum": 0,
-        "output_tokens_sum": 11718,
-        "non_cached_input_tokens": 157178,
-        "price_usd_estimate": null,
+        "output_tokens_sum": 13882,
+        "non_cached_input_tokens": 47639,
+        "price_usd_estimate": 0.3202676,
         "public_ok": true,
-        "hidden_ok": false,
-        "public_ci": [
-          1,
-          0
-        ],
+        "hidden_ok": true,
         "ads_min_input": true
       },
       {
-        "task": "l3-ledgercore-xl",
-        "wall_ms": 300010.8,
-        "exit": 124,
-        "censored": true,
-        "normal_delivery": false,
-        "root_requests": 22,
-        "completed_inferences": 21,
-        "missing_usage": true,
-        "input_tokens_sum": 90895,
-        "cache_read_sum": 772608,
+        "task": "l3-ratecore-xl",
+        "wall_ms": 189618.7,
+        "exit": 0,
+        "normal_delivery": true,
+        "missing_usage": false,
+        "root_requests": 11,
+        "completed_inferences": 11,
+        "input_tokens_sum": 65413,
+        "cache_read_sum": 315136,
         "cache_write_sum": 0,
-        "output_tokens_sum": 15306,
-        "non_cached_input_tokens": 90895,
-        "price_usd_estimate": null,
+        "output_tokens_sum": 8119,
+        "non_cached_input_tokens": 65413,
+        "price_usd_estimate": 0.2750432,
         "public_ok": true,
-        "hidden_ok": false,
-        "public_ci": [
-          1,
-          0
-        ],
+        "hidden_ok": true,
         "ads_min_input": true
       },
       {
         "task": "l4-docmerge-xl",
-        "wall_ms": 290756.2,
+        "wall_ms": 386982.6,
         "exit": 0,
-        "censored": false,
         "normal_delivery": true,
-        "root_requests": 16,
-        "completed_inferences": 16,
         "missing_usage": false,
-        "input_tokens_sum": 80118,
-        "cache_read_sum": 965120,
+        "root_requests": 12,
+        "completed_inferences": 12,
+        "input_tokens_sum": 49762,
+        "cache_read_sum": 394752,
         "cache_write_sum": 0,
-        "output_tokens_sum": 13980,
-        "non_cached_input_tokens": 80118,
-        "price_usd_estimate": 0.49306,
+        "output_tokens_sum": 15535,
+        "non_cached_input_tokens": 49762,
+        "price_usd_estimate": 0.3338244,
         "public_ok": true,
         "hidden_ok": false,
-        "public_ci": [
-          0,
-          0
-        ],
         "ads_min_input": true
       }
     ],
     "admitted": [
       "l1-accessctl-xl",
       "l2-workqueue-xl",
-      "l3-ledgercore-xl",
+      "l3-ratecore-xl",
       "l4-docmerge-xl"
     ],
-    "checks": {},
-    "note": "F0 input tokens are lower bounds from known completed turns; l1-l3 were externally terminated at 300s with unknown tail preserved; l4 completed normally. Offline seed fails public/hidden and private reference passes public/hidden."
+    "checks": {
+      "l1-accessctl-xl": {
+        "source_py_files": 15,
+        "source_bytes": 140956
+      },
+      "l2-workqueue-xl": {
+        "source_py_files": 13,
+        "source_bytes": 141807
+      },
+      "l3-ratecore-xl": {
+        "source_py_files": 14,
+        "source_bytes": 138355
+      },
+      "l4-docmerge-xl": {
+        "source_py_files": 16,
+        "source_bytes": 140294
+      }
+    },
+    "note": "All four F0 runs completed normally with known usage under the 480s admission deadline (reduced ~140KB fixtures after shrinkage); offline seeds fail public/hidden and private references pass both."
   }
 }

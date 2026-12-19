@@ -133,7 +133,7 @@ export function registerAgentTools(
       systemPrompt: Type.Optional(Type.String()),
       effort: Type.Optional(EffortSchema),
       maxTokens: Type.Optional(Type.Number({ minimum: 1 })),
-      timeoutMs: Type.Optional(Type.Number({ minimum: 1, maximum: MAX_FRAME_TIMEOUT_MS })),
+      timeoutMs: Type.Optional(Type.Number({ minimum: 1 })),
     }),
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
       const runtime = getRuntime(ctx);
@@ -183,7 +183,7 @@ export function registerAgentTools(
               ? Type.Number({ minimum: 1 })
               : Type.Number({ minimum: 1, description: "Non-cached I+O token cap (excludes cacheRead)" }),
           ),
-          timeoutMs: Type.Optional(Type.Number({ minimum: 1, maximum: MAX_FRAME_TIMEOUT_MS })),
+          timeoutMs: Type.Optional(Type.Number({ minimum: 1 })),
         }),
       ),
     }),
