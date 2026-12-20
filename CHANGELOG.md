@@ -3,43 +3,12 @@
 All notable changes to Adaptive Pi are documented here. The format is concise and
 release-oriented; detailed experiment evidence lives under `experiments/`.
 
-## [Unreleased] - runtime architecture and v1.3 offline primitives
+## [Unreleased]
 
-### Changed
+## [1.3.0] - 2026-12-20
 
-- Record host-only `action` receipts for tool execution across files, memory,
-  agents, control transfer and shell commands. Reconfirm the active controller
-  before every tool, and reject a handoff that shares its assistant batch with
-  another tool call. Trace keeps bounded references and gaps only; model-visible
-  tool output is unchanged.
-- Read the final shell exit status from the last status marker and report no
-  numeric exit code when a command times out or is killed.
-- Isolate 032 request audits, fixed-team setup and one-shot upgrade checks in
-  `src/adapters/study-profile.ts`. Ordinary startup installs none of these
-  handlers. Legacy manifests, live authorization checks and tool schemas remain
-  unchanged.
-
-### Fixed
-
-- Publish study snapshots outside model switch transactions. A failed snapshot
-  write can no longer roll back runtime control after Pi has switched models.
-  The extension no longer imports the runner's causal analysis and clock helpers;
-  `src/adapters/study-hooks.ts` remains compatible with existing runners.
-- Enforce task and per-resource limits before Pi retries a failed root turn.
-  Eligible `on_failure` returns resume once; explicit returns stay manual. Root
-  dispatches now retain their controller generation and settle missing receipts
-  as unknown. Control transfers and request audits no longer inflate invocation
-  counts or resource latency samples.
-- Separate child startup, speculative holds and dispatched turns. A one-request
-  child now fits a one-request, one-concurrency task. Runtime and task budgets
-  settle each turn once, retain known usage on cancellation and release unused
-  holds on exit or handoff. Ordinary Pi children also validate terminal stream
-  receipts instead of treating missing usage as zero.
-- Reconcile Consult, Frame and Review by executor dispatch ID. Trace and SQLite
-  summaries no longer bill the tagged parent a second time. A dispatched failure
-  counts once, a preflight rejection counts zero, and late metering cannot turn
-  cancellation into success. Runtime hard limits now treat unmetered failures
-  conservatively, matching the shared task envelope. No new model tools or defaults.
+Includes the default-off v1.2 primitives (`041`/`042`/`043`) merged into this
+release; no separate `v1.2.0` tag is issued.
 
 ### Added
 
@@ -111,7 +80,43 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
   `045` (not started). One aborted attempt cell preserved and counted in physical
   cost. Results archived in `experiments/reports/044.md`.
 
-## [v1.2] - offline primitives (default-off)
+### Changed
+
+- Record host-only `action` receipts for tool execution across files, memory,
+  agents, control transfer and shell commands. Reconfirm the active controller
+  before every tool, and reject a handoff that shares its assistant batch with
+  another tool call. Trace keeps bounded references and gaps only; model-visible
+  tool output is unchanged.
+- Read the final shell exit status from the last status marker and report no
+  numeric exit code when a command times out or is killed.
+- Isolate 032 request audits, fixed-team setup and one-shot upgrade checks in
+  `src/adapters/study-profile.ts`. Ordinary startup installs none of these
+  handlers. Legacy manifests, live authorization checks and tool schemas remain
+  unchanged.
+
+### Fixed
+
+- Publish study snapshots outside model switch transactions. A failed snapshot
+  write can no longer roll back runtime control after Pi has switched models.
+  The extension no longer imports the runner's causal analysis and clock helpers;
+  `src/adapters/study-hooks.ts` remains compatible with existing runners.
+- Enforce task and per-resource limits before Pi retries a failed root turn.
+  Eligible `on_failure` returns resume once; explicit returns stay manual. Root
+  dispatches now retain their controller generation and settle missing receipts
+  as unknown. Control transfers and request audits no longer inflate invocation
+  counts or resource latency samples.
+- Separate child startup, speculative holds and dispatched turns. A one-request
+  child now fits a one-request, one-concurrency task. Runtime and task budgets
+  settle each turn once, retain known usage on cancellation and release unused
+  holds on exit or handoff. Ordinary Pi children also validate terminal stream
+  receipts instead of treating missing usage as zero.
+- Reconcile Consult, Frame and Review by executor dispatch ID. Trace and SQLite
+  summaries no longer bill the tagged parent a second time. A dispatched failure
+  counts once, a preflight rejection counts zero, and late metering cannot turn
+  cancellation into success. Runtime hard limits now treat unmetered failures
+  conservatively, matching the shared task envelope. No new model tools or defaults.
+
+## [v1.2] - offline primitives (default-off; merged into 1.3.0, no independent tag)
 
 ### Added
 
