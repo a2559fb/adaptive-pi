@@ -345,9 +345,16 @@ export function sanitizeVerificationCommand(command: string): string {
 }
 
 export function extractExitCode(outputText: string, isError: boolean): number | null {
-  const m = /(?:exit(?:ed)?(?:\s+with)?\s+code|returncode)\s*[:=]?\s*(\d+)/i.exec(outputText);
-  if (m) return Number(m[1]);
-  return isError ? 1 : 0;
+  if (!isError) return 0;
+  // Pi appends its own exit status after command output. Take the last match so
+  // output from a child process cannot impersonate the shell's final status.
+  let resolved: number | undefined;
+  for (const m of outputText.matchAll(/(?:exit(?:ed)?(?:\s+with)?\s+code|returncode)\s*[:=]?\s*(\d+)/gi)) {
+    resolved = Number(m[1]);
+  }
+  if (resolved !== undefined) return resolved;
+  if (/(?:timed out|killed|aborted|cancelled)/i.test(outputText)) return null;
+  return 1;
 }
 
 export function parseVerificationCounts(outputText: string): { passed: number; total: number } | undefined {

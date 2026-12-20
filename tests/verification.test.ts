@@ -11,6 +11,7 @@ import {
   classifyVerificationFailure,
   classifyVerificationSource,
   computeWorkspaceIdentity,
+  extractExitCode,
   loadDeclaredProjectChecks,
   parseVerificationCounts,
   sanitizeVerificationCommand,
@@ -104,6 +105,10 @@ describe("Round 025 verification evidence, worktree digests, and invalidation", 
 
     assert.deepEqual(parseVerificationCounts("Ran 5 tests in 0.01s\n\nOK"), { passed: 5, total: 5 });
     assert.deepEqual(parseVerificationCounts("4 passed, 1 failed in 0.2s"), { passed: 4, total: 5 });
+    assert.equal(extractExitCode("worker exited with code 1\n\nCommand exited with code 2", true), 2);
+    assert.equal(extractExitCode("worker exited with code 1", false), 0);
+    assert.equal(extractExitCode("Command timed out after 2 seconds", true), null);
+    assert.equal(extractExitCode("mysterious non-zero exit", true), 1);
 
     // Secret redaction in commands
     const sanitized = sanitizeVerificationCommand("API_KEY=sk-1234567890abcdef12345678 python3 ci_gate.py");

@@ -73,7 +73,7 @@ Environment / Compute / Memory 是模型可调用的能力。维护代码时，�
 |---|---|---|
 | State 状态与证据 | `memory/store.ts` 的显式修订、`telemetry/verification.ts` 的历史检查、`state/evidence.ts` 的只读核对 | 不依据文本相似度合并版本，不决定把哪些事实放进提示 |
 | Observation 当前可见信息 | `memory/views.ts` 的主体和回执、`memory/disclosure.ts` 的可选披露、`telemetry/provider-audit.ts` 的请求形状 | 搜索命中不等于完整读取；进入载荷不等于模型采纳 |
-| Action 授权与执行 | `extension.ts` 事件钩子、`tools/`、`runtime/workspace-guard.ts`、`runtime/handoff.ts` | 旧控制者不能凭历史消息取得权限；工具成功不等于独立验收通过 |
+| Action 授权与执行 | `action/receipt.ts`、`extension.ts` 事件钩子、`tools/`、`runtime/workspace-guard.ts`、`runtime/handoff.ts` | 执行前重新确认控制；动作回执只记引用/摘要，不存正文或命令输出；工具成功不等于独立验收通过 |
 | Compute 计算与结算 | `runtime/agent-manager.ts`、`adapters/pi-session.ts`、`resources/`、`runtime/task-envelope.ts`、`telemetry/usage.ts` | 独立推理、持续子会话、控制转移的生命周期不同；不默认选择路由 |
 | 独立研究层 | 显式加载的 `adapters/memory-study.ts`、研究快照钩子、仓库根目录 `tools/`、`experiments/` | 不自动注册研究投影，不把隐藏验收或历史结论注入生产上下文 |
 
@@ -92,6 +92,8 @@ src/
 │   ├── study-session.ts      研究状态发布、恢复与强制交接钩子（仅研究环境变量）
 │   ├── study-hooks.ts        旧运行器兼容入口、单调时钟、请求摘要与 045 因果归因（生产入口不导入）
 │   └── memory-study.ts       036 探针、044–045-B 的 M0–M7 出站投影（显式研究入口）
+├── action/
+│   └── receipt.ts            宿主动作回执：主体/控制代际、读写引用、证据、用量与缺失项
 ├── state/
 │   └── evidence.ts           StateRef、Evidence、assessEvidence 宿主只读适配器
 ├── observation/
@@ -186,6 +188,7 @@ const test = assessEvidence({ kind: "check", scope, ledger, checkId, current, al
 | 子会话逐轮对账已接入 | 普通与受限子会话分开核算启动、预留、请求和用量。取消、交接封存不扣未派发的预留；不将单次推理回执直接套用到整个会话 |
 | 根请求与控制转移已对账 | 保留现有交接状态机。在 Pi 可观测边界逐次核对根请求、失败重试和回切；控制转移本身不计推理 |
 | 研究入口已隔离 | 普通配置不注册 032 研究钩子，不加载 045 归因、记忆投影或固定工作流。保留旧运行器导出、环境变量和快照格式，研究快照写盘不参与控制切换事务 |
+| 动作回执已接入宿主 | 文件、记忆、子 Agent、控制转移和 shell 动作统一绑定实际主体、控制代际、读写引用、证据与缺失项；交接批次不再允许并行旁路；默认工具输出不变 |
 
 ---
 
@@ -310,7 +313,23 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 
 可执行例子：[双预算与并发](./tests/agent-meter.test.ts) · [本地 HTTP 工具循环和取消](./tests/cancellation-usage.test.ts) · [交接封存](./tests/peer-mailbox.test.ts)。
 
-### 4.3 VerificationLedger（工作树验证账本）
+### 4.3 动作回执与重新授权
+
+[ActionObserver](./src/action/receipt.ts) 在 Pi 工具边界记录 `type=action` Trace 事件，不修改模型可见输出，也不写入模型可查的事件聚合。每条回执绑定工具调用 `toolCallId`、实际提交时的 `resourceId`、`controlVersion`、最终控制代际、`reads`/`writes`（file、memory、agent、control）、`evidenceRefs`、已知用量、`missing` 与错误类别。`properties` 只是回执完备性，不代表产物正确性。
+
+| 情况 | 回执与边界 |
+|---|---|
+| 工具执行并成功 | `completed`，`executed=true`；文件/记忆/子 Agent 引用来自输入参数或可信结果详情 |
+| 工具执行后报错 | `failed`，错误类别为受限枚举，不含异常文本或输出 |
+| 执行前被阻止、参数无效或取消 | `rejected` / `cancelled`，`executed=false`，`missing` 包含 `not_executed`，不产生检查证据 |
+| shell 命令或未收回结果 | 外部副作用允许部分依赖（`untracked_side_effects`）；无终态时显式 `unknown`/`result_unobserved`，不补零 |
+| 交接成功 | 原主体与控制版本保留在回执中；`controlChanged=true`，记录目标控制引用与新版本 |
+
+所有写操作在执行前重新检查当前控制版本和主体；`handoff` 必须是当前 assistant 批次的唯一工具调用，避免并行批次中的旧控制者操作在交接后继续生效。工具执行成功、公开检查 `Evaluation` 与产物验收仍是独立记录；检查记录通过 `check:<id>` 关联回执。Trace 中路径在工作区外时只保存稳定摘要，命令、文件内容、记忆正文与异常文本不进入动作事件。
+
+可执行例子：[引用与缺失项](./tests/action-receipt.test.ts) · [本地 Pi 文件/记忆/检查/阻断](./tests/action-host.test.ts) · [交接竞争与回执](./tests/handoff-host.test.ts)。
+
+### 4.4 VerificationLedger（工作树验证账本）
 
 `computeWorkspaceIdentity(cwd)` 计算：
 

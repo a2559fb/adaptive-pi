@@ -62,6 +62,11 @@ export type ScriptedTurnAction =
       usage?: Partial<AssistantMessage["usage"]>;
     }
   | {
+      kind: "toolCalls";
+      calls: Array<{ toolCallId: string; name: string; arguments: Record<string, any> }>;
+      usage?: Partial<AssistantMessage["usage"]>;
+    }
+  | {
       kind: "text";
       text: string;
       usage?: Partial<AssistantMessage["usage"]>;
@@ -107,6 +112,16 @@ function makeStream(model: Model<Api>, action: ScriptedTurnAction) {
       };
       stream.push({ type: "error", reason: action.stopReason ?? "error", error: errMsg });
       stream.end(errMsg);
+      return;
+    }
+
+    if (action.kind === "toolCalls") {
+      const content: AssistantMessage["content"] = action.calls.map(call => ({ type: "toolCall" as const,
+        id: call.toolCallId, name: call.name, arguments: call.arguments }));
+      const msg: AssistantMessage = { role: "assistant", content, api: model.api, provider: model.provider,
+        model: model.id, usage: makeUsage(action.usage), stopReason: "toolUse", timestamp: now };
+      stream.push({ type: "done", reason: "toolUse", message: msg });
+      stream.end(msg);
       return;
     }
 
@@ -362,6 +377,14 @@ describe("Round 023 Pi host integration — handoff return protocol", () => {
           e.metadata?.postReturnRecovery === true,
       );
       assert.ok(postReturnRootRequest, "expected distinct milestone #2 root_request trace event");
+      const handoffAction = traceLines.find(e => e.type === "action" && e.metadata?.toolName === "handoff");
+      assert.equal(handoffAction?.status, "completed");
+      assert.equal(handoffAction?.metadata?.actorResourceId, "scarce-prov/astra");
+      assert.equal(handoffAction?.metadata?.controlVersion, 1);
+      assert.equal(handoffAction?.metadata?.finalControlVersion, 2);
+      assert.equal(handoffAction?.metadata?.controlChanged, true);
+      assert.deepEqual(handoffAction?.metadata?.writes,
+        [{ kind: "control", id: "abundant-prov/flash", revision: "v2" }]);
       const events = new JsonlTraceRecorder(tracePath).read();
       const roots = events.filter(e => e.type === "root_inference");
       assert.deepEqual(roots.map(e => e.resourceId), calls.map(c => c.resourceId));
@@ -391,6 +414,38 @@ describe("Round 023 Pi host integration — handoff return protocol", () => {
       return { kind: "text", text: "recovered" };
     } });
   }
+
+  it("blocks a handoff mixed with another tool call so the old controller cannot race a control transfer", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-host-mixed-batch-"));
+    tempDirs.push(cwd);
+    const host = await createScriptedPiHost({ cwd, maxRetries: 0, handler: call => {
+      if (!call.index) return { kind: "toolCalls", calls: [
+        { toolCallId: "handoff-race", name: "handoff", arguments: {
+          targetResourceId: "abundant-prov/flash", objective: "Take over", returnPolicy: "on_failure",
+        } },
+        { toolCallId: "write-race", name: "write", arguments: { path: "race.txt", content: "old controller" } },
+      ] };
+      return { kind: "text", text: "stayed with source" };
+    } });
+    try {
+      await host.session.prompt("Try a mixed batch.");
+      assert.deepEqual(host.calls.map(c => c.resourceId), ["scarce-prov/astra", "scarce-prov/astra"]);
+      assert.equal(host.session.model?.id, "astra");
+      assert.equal(host.session.getLastAssistantText(), "stayed with source");
+      const trace = new JsonlTraceRecorder(host.tracePath).read();
+      assert.equal(trace.some(e => e.type === "handoff"), false);
+      const actions = trace.filter(e => e.type === "action");
+      const handoff = actions.find(e => e.metadata?.toolCallId === "handoff-race")!;
+      assert.equal(handoff.status, "rejected");
+      assert.equal(handoff.metadata?.executed, false);
+      assert.ok((handoff.metadata?.missing as string[]).includes("not_executed"));
+      assert.equal(handoff.metadata?.controlVersion, 1);
+      assert.equal(handoff.metadata?.finalControlVersion, 1);
+      const write = actions.find(e => e.metadata?.toolCallId === "write-race")!;
+      assert.equal(write.status, "completed");
+      assert.deepEqual(write.metadata?.writes, [{ kind: "file", id: "race.txt" }]);
+    } finally { host.session.dispose(); }
+  });
 
   for (const maxRetries of [0, 2]) it(`returns once after target-specific request exhaustion (retries=${maxRetries})`, async () => {
     process.env.ADAPTIVE_PI_RESOURCE_LIMITS = JSON.stringify({ "abundant-prov/flash": { maxRequests: 1 } });

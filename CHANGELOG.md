@@ -7,6 +7,13 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Changed
 
+- Record host-only `action` receipts for tool execution across files, memory,
+  agents, control transfer and shell commands. Reconfirm the active controller
+  before every tool, and reject a handoff that shares its assistant batch with
+  another tool call. Trace keeps bounded references and gaps only; model-visible
+  tool output is unchanged.
+- Read the final shell exit status from the last status marker and report no
+  numeric exit code when a command times out or is killed.
 - Isolate 032 request audits, fixed-team setup and one-shot upgrade checks in
   `src/adapters/study-profile.ts`. Ordinary startup installs none of these
   handlers. Legacy manifests, live authorization checks and tool schemas remain

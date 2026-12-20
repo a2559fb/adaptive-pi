@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext, SessionBoundaryDraft } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import { ActionObserver, actionTraceEvent, type ActionReceipt } from "./action/receipt.ts";
 import { runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
 import {
   fixedTeamReports, launchFixedTeam, loadStudyProfile, registerStudyProfileHooks, validateStudyUpgrade,
@@ -213,6 +214,8 @@ interface SessionState {
   projectId: string;
   latestCtx: ExtensionContext;
   runtime: ComputeRuntime;
+  traceRecorder: JsonlTraceRecorder;
+  actionObserver: ActionObserver;
   executor: PiExecutor;
   artifacts: ArtifactStore;
   memoryStore: MemoryStore;
@@ -306,10 +309,29 @@ export default function (pi: ExtensionAPI): void {
     const event = current.rootMeter.interrupt(current.sessionId, reason);
     if (event && features.telemetry.enabled) current.runtime.recordExternalEvent(event);
   };
+  const actorFrom = (ctx: ExtensionContext) => ctx.model
+    ? { resourceId: resourceId(ctx.model.provider, ctx.model.id), provider: ctx.model.provider }
+    : {};
+  const emitAction = (current: SessionState, receipt: ActionReceipt): void => {
+    if (features.telemetry.enabled) {
+      current.traceRecorder.append(actionTraceEvent(receipt, current.sessionId, current.sessionId));
+    }
+  };
+  const flushActions = (current: SessionState): void => {
+    if (!features.telemetry.enabled) return;
+    const ctx = current.latestCtx;
+    const control = current.runtime.getControlState(current.sessionId);
+    for (const receipt of current.actionObserver.flush({
+      cwd: ctx.cwd, actor: actorFrom(ctx),
+      ...(control.activeControllerId === undefined ? {} : { controllerId: control.activeControllerId }),
+      controlVersion: control.controlVersion,
+    })) emitAction(current, receipt);
+  };
 
   const disposeState = async (current: SessionState | undefined): Promise<void> => {
     if (!current) return;
     closeOpenRoot(current, "shutdown");
+    flushActions(current);
     await current.runtime.dispose();
     current.memoryStore.close();
   };
@@ -593,6 +615,8 @@ export default function (pi: ExtensionAPI): void {
       projectId,
       latestCtx: ctx,
       runtime,
+      traceRecorder,
+      actionObserver: new ActionObserver(),
       rootMeter: new RootMeter(envelope),
       executor,
       artifacts,
@@ -1345,7 +1369,7 @@ export default function (pi: ExtensionAPI): void {
           .trim()
       : "";
     const hadToolCalls = Boolean(msg.content?.some(b => b.type === "toolCall"));
-    if (auditRequests) current.lastToolCount = msg.content?.filter(b => b.type === "toolCall").length;
+    current.lastToolCount = msg.content?.filter(b => b.type === "toolCall").length ?? 0;
     current.lastAssistant = {
       resourceId: resId,
       ...(msg.stopReason === undefined ? {} : { stopReason: msg.stopReason }),
@@ -1768,6 +1792,7 @@ export default function (pi: ExtensionAPI): void {
   pi.on("agent_settled", async (event, ctx) => {
     const current = getState(ctx);
     closeOpenRoot(current, "settled");
+    flushActions(current);
     if (current.runtime.peerMailbox) {
       current.runtime.peerMailbox.revokeMember(current.sessionId, "root", event.aborted ? "session_aborted" : "root_settled");
       await current.runtime.cancelActiveChildrenForTask(current.sessionId);
@@ -1788,9 +1813,31 @@ export default function (pi: ExtensionAPI): void {
     );
   });
 
-  // Workspace boundary guard (when enabled) + pre-verification worktree digest capture (v1.0 §6.1).
-  if (workspaceGuardEnabled || features.telemetry.enabled) {
-    pi.on("tool_call", (event, ctx) => {
+  // Revalidate the active control before any tool runs. A mixed batch or a
+  // stale turn cannot mutate the workspace as the old controller. This handler
+  // is always present so disabled telemetry cannot weaken the control boundary.
+  pi.on("tool_call", (event, ctx) => {
+      const current = getState(ctx);
+      const control = current.runtime.getControlState(current.sessionId);
+      if (features.telemetry.enabled) {
+        current.actionObserver.observeCall({
+          toolCallId: event.toolCallId, toolName: event.toolName, input: event.input,
+          ...(event.parentToolCallId === undefined ? {} : { parentToolCallId: event.parentToolCallId }),
+        }, {
+          cwd: ctx.cwd, actor: actorFrom(ctx),
+          ...(control.activeControllerId === undefined ? {} : { controllerId: control.activeControllerId }),
+          controlVersion: control.controlVersion,
+        });
+      }
+      if (current.lastAssistant) {
+        if (current.lastAssistant.controlVersion !== control.controlVersion ||
+            current.lastAssistant.resourceId !== control.activeControllerId) {
+          return { block: true, reason: "Stale controller: re-confirm control before this action" };
+        }
+        if (event.toolName === "handoff" && current.lastToolCount !== undefined && current.lastToolCount !== 1) {
+          return { block: true, reason: "handoff must be the only tool call in its assistant batch" };
+        }
+      }
       if (workspaceGuardEnabled) {
         const decision = evaluateWorkspaceGuard(
           ctx.cwd,
@@ -1827,12 +1874,32 @@ export default function (pi: ExtensionAPI): void {
         }
       }
       return;
+  });
+
+  if (features.telemetry.enabled) {
+    pi.on("tool_execution_end", (event, ctx) => {
+      const current = getState(ctx);
+      const control = current.runtime.getControlState(current.sessionId);
+      const receipt = current.actionObserver.observeEnd({
+        toolCallId: event.toolCallId, toolName: event.toolName, isError: event.isError,
+        ...(event.durationMs === undefined ? {} : { durationMs: event.durationMs }), result: event.result,
+      }, {
+        cwd: ctx.cwd, actor: actorFrom(ctx),
+        ...(control.activeControllerId === undefined ? {} : { controllerId: control.activeControllerId }),
+        controlVersion: control.controlVersion,
+      });
+      emitAction(current, receipt);
     });
   }
 
   // Passive natural quality signal recording from test/verification command exit codes (DESIGN §14.1, v1.0 §6.1).
   pi.on("tool_result", (event, ctx) => {
     const current = getState(ctx);
+    if (features.telemetry.enabled) {
+      current.actionObserver.noteResult({
+        toolCallId: event.toolCallId, toolName: event.toolName, details: event.details, usage: event.usage,
+      });
+    }
     const pendingReturn = current.runtime.getControlState(current.sessionId).pendingReturn;
     if (pendingReturn) {
       if ((event.toolName === "write" || event.toolName === "edit") && !event.isError) {
@@ -1962,6 +2029,7 @@ export default function (pi: ExtensionAPI): void {
       truncated: Boolean(preIdentity?.truncated || postIdentity.truncated),
     });
 
+    if (features.telemetry.enabled) current.actionObserver.addEvidence(event.toolCallId, `check:${vRecord.checkId}`);
     const activeResource = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
     current.runtime.recordEvaluation(
       {

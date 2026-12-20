@@ -72,7 +72,7 @@ it("the legacy runner command requires both switches and telemetry-off cannot di
     install({ registerTool() {}, registerCommand(name: string) { commands.push(name); },
       on(name: string) { handlers.push(name); } } as unknown as ExtensionAPI);
     assert.deepEqual(commands, force && upgrade ? ["__adaptive-pi-study-force-handoff"] : []);
-    assert.equal(handlers.includes("tool_call"), upgrade);
+    assert.equal(handlers.includes("tool_call"), true);
     assert.equal(handlers.includes("before_provider_request"), upgrade);
   }
 });
