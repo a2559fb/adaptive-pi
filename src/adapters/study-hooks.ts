@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
@@ -153,4 +154,96 @@ export function registerForcedStudyHandoff(
       publishStudyState(current);
     },
   });
+}
+
+/** Monotonic study clock: one origin from intake acceptance to final delivery/expiry.
+ * Root inference, frames, review, handoff/queue/wait all share this clock in v1.3 runners.
+ * External hidden-evaluation time is recorded separately by the caller. */
+export interface StudyClockPhase {
+  name: string;
+  startedAtMs: number;
+  endedAtMs?: number;
+  elapsedMs?: number;
+  metadata?: Record<string, unknown>;
+}
+
+export class StudyMonotonicClock {
+  readonly originMonoMs: number;
+  readonly deadlineMonoMs?: number;
+  readonly #now: () => number;
+  readonly #phases: StudyClockPhase[] = [];
+  readonly #marks: Array<{ name: string; atMs: number; metadata?: Record<string, unknown> }> = [];
+  #deliveredAtMs?: number;
+
+  constructor(options: { now?: () => number; originMonoMs?: number; deadlineMs?: number } = {}) {
+    this.#now = options.now ?? (() => performance.now());
+    this.originMonoMs = options.originMonoMs ?? this.#now();
+    this.deadlineMonoMs = options.deadlineMs === undefined ? undefined : this.originMonoMs + options.deadlineMs;
+  }
+
+  elapsedMs(atMs = this.#now()): number {
+    return Math.max(0, atMs - this.originMonoMs);
+  }
+
+  remainingMs(atMs = this.#now()): number | undefined {
+    return this.deadlineMonoMs === undefined ? undefined : Math.max(0, this.deadlineMonoMs - atMs);
+  }
+
+  expired(atMs = this.#now()): boolean {
+    return this.deadlineMonoMs !== undefined && atMs >= this.deadlineMonoMs;
+  }
+
+  mark(name: string, metadata?: Record<string, unknown>): number {
+    const atMs = this.#now();
+    this.#marks.push({ name, atMs: this.elapsedMs(atMs), ...(metadata === undefined ? {} : { metadata }) });
+    return atMs;
+  }
+
+  startPhase(name: string, metadata?: Record<string, unknown>): number {
+    const startedAtMs = this.elapsedMs();
+    this.#phases.push({ name, startedAtMs, ...(metadata === undefined ? {} : { metadata }) });
+    return startedAtMs;
+  }
+
+  endPhase(name: string): StudyClockPhase | undefined {
+    const phase = [...this.#phases].reverse().find(item => item.name === name && item.endedAtMs === undefined);
+    if (!phase) return;
+    phase.endedAtMs = this.elapsedMs();
+    phase.elapsedMs = Math.max(0, phase.endedAtMs - phase.startedAtMs);
+    return phase;
+  }
+
+  deliver(atMs = this.#now()): void {
+    if (this.#deliveredAtMs !== undefined) return;
+    this.#deliveredAtMs = this.elapsedMs(atMs);
+  }
+
+  snapshot(atMs = this.#now()) {
+    const elapsed = this.#deliveredAtMs ?? this.elapsedMs(atMs);
+    return {
+      originMonoMs: this.originMonoMs,
+      ...(this.deadlineMonoMs === undefined ? {} : { deadlineMonoMs: this.deadlineMonoMs }),
+      elapsedMs: elapsed,
+      ...(this.deadlineMonoMs === undefined ? {} : { remainingMs: Math.max(0, this.deadlineMonoMs - (this.originMonoMs + elapsed)) }),
+      delivered: this.#deliveredAtMs !== undefined,
+      phases: this.#phases.map(phase => ({ ...phase })),
+      marks: this.#marks.map(mark => ({ ...mark })),
+    };
+  }
+}
+
+/** Stable digest for frozen prefix messages; used to verify copied branches share one prefix. */
+export function studyPrefixDigest(messages: unknown): string {
+  return createHash("sha256").update(JSON.stringify(messages)).digest("hex");
+}
+
+/** Final-request verification: compare the planned outbound history digest to the request observed on wire. */
+export function verifyFinalRequestDigest(
+  plannedDigest: string,
+  payload: { messages?: unknown; input?: unknown },
+  historyMapper?: (payload: { messages?: unknown; input?: unknown }) => unknown,
+): { ok: boolean; actualDigest: string } {
+  const observed = historyMapper ? historyMapper(payload) : (payload.messages ?? payload.input);
+  const actualDigest = studyPrefixDigest(observed);
+  return { ok: actualDigest === plannedDigest, actualDigest };
 }

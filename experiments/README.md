@@ -1,6 +1,6 @@
 # Adaptive Pi Experimental Archive (Sanitized)
 
-This directory contains the curated, sanitized experimental manifests, summary reports, and structured CSV/JSON datasets for **Adaptive Pi v0.9 → v1.0 → v1.0.1 → v1.1 → v1.2 (offline draft)**.
+This directory contains the curated, sanitized experimental manifests, summary reports, and structured CSV/JSON datasets for **Adaptive Pi v0.9 → v1.0 → v1.0.1 → v1.1 → v1.2 → v1.3 (offline draft; 044 uses GPT-6.3 Astra after maintainer override)**.
 
 ## Sanitization & Privacy Policy
 
@@ -20,6 +20,7 @@ cd experiments && sha256sum -c SHA256SUMS
 
 - [`manifests/`](./manifests/)
   - `adaptive-pi-v1.0-pilot.yaml` — v1.0 pilot study manifest (Rounds `022–028`).
+  - [`adaptive-pi-v1.3-pilot.yaml`](./manifests/adaptive-pi-v1.3-pilot.yaml) — **v1.3 offline research draft (`execute: false`, `not_authorized_online: true`)**: batches `044–048`; strong model switched to `openai-codex/gpt-6.3-astra@low` per 2026-12-20 maintainer instruction, allowed resources Flash + Astra, all v1.2 switches remain default-off. Plan: [docs/v1.3-plan.md](../docs/v1.3-plan.md).
   - [`adaptive-pi-v1.2-pilot.yaml`](./manifests/adaptive-pi-v1.2-pilot.yaml) — **v1.2 offline draft (`execute: false`)**: `041-memory-inplace`, `042-predelivery-review`, `043-inference-frame`; all new production switches remain off and no online runs are authorized.
   - [`adaptive-pi-v1.1-pilot-r2.yaml`](./manifests/adaptive-pi-v1.1-pilot-r2.yaml) — current draft-3, K1, `032-A/B/C/W` → `033–035`, **execute: false**. The unsuffixed draft-2 is historical only. Current online studies are restricted to `USTC/deepseek-flash` and proxied `Proxy/Kimi-K3.1-Pro@low` (both provider quotas `unlimited`, no amount cap). Astra is outside the current resource whitelist; historical results remain attributed to the original models.
   - `pilot_readiness.json` — sanitized preflight & static tool-schema overhead readiness snapshot.
@@ -39,11 +40,12 @@ cd experiments && sha256sum -c SHA256SUMS
   - [032-B0 Kimi baseline](./reports/032-B0.md) and [3 cells](./data/v1.1/032-B0/summary.json): Kimi passes u01/u02 on time but fails u03 hidden check; gate stop, 032-B not run.
   - [037-K Kimi continuation](./reports/037-K.md) and [16 cells](./data/v1.1/037-K/summary.json): all 12 changed cells retain the old convention despite confirmed deltas; stable zero false delivery; passive delta frozen, 038–040 not started.
   - [032-W2 calibration](./reports/032-W2-calibration.md) and [two W0 rows](./data/v1.1/032-W2-calibration/summary.json): two new multi-module medium tasks qualify by wall time (147.5s / 170.1s).
-  - [032-W-pilot-02](./reports/032-W-pilot-02.md) and [8 cells](./data/v1.1/032-W-pilot-02/summary.json): W2 median joint-success time -28.6% vs W0 and W3 real peer message entered requests; gate GO to extend new 032-W, F2 not yet frozen, 033–035 frozen.
+  - [032-W-pilot-02](./reports/032-W-pilot-02.md) and [16 cells](./data/v1.1/032-W-pilot-02/summary.json): 4 tasks × 4 arms on-time/artifact 2/4 each; no joint-success wall-time improvement (W2 +26.4%, W3 +8.8%), mid-result STOP freezes team-collaboration line; original summary scope string erratum separately recorded; gates hold — 032-W 48-cell continuation, 033–035 frozen.
   - [041 memory in-place supersession](./reports/041.md) and [28 cells](./data/v1.2/041/summary.json): Kimi Step 1A IS1 4/4 changed, stable 4/4 zero false rewrite; Flash Step 1B IS1 4/4 changed — dual-model GO, remaining default-off.
   - [042 pre-delivery review gate](./reports/042.md) and [18+2 cells](./data/v1.2/042/summary.json): P0/P1/P2 on-time 4/6, 4/6, 3/6 (P2 transient drop recovered by retry_01); net gain 0, P1 review timeouts at 35s — STOP gate, review gate frozen default-off.
   - [043 pre-calibration](./reports/043-precalibration.md) and [canary + fixture admission](./data/v1.2/043-precalibration/summary.json): Flash low 4k/8k/12k-token structured 5/5 with P95 19.9–39.3s; slice caps/timeout tuned; 4 large-context tasks admitted with F0 non-cached input ≥40k tokens (80k–157k in the first attempt; ~139–142KB shrunk fixtures with complete F0 usage in the final admission).
   - [043 inference frame](./reports/043.md) and [12 cells](./data/v1.2/043/summary.json): F0/F1/F2 on-time 1/4, 2/4, 2/4; F2 root I+O savings 22.33% on complete l1–l3 pairs (<25%) and +27.6% total I+O including frames; F1 l2+l3 savings 1.83% (l1 lower bound negative); l4 F1/F2 hit provider 429 quota exhaustion; STOP gate, inference-frame economy line frozen default-off.
+  - [v1.3 errata and reconciliation](./reports/v1.3-errata.md) and [derived JSON](./data/v1.3/reconciliation/summary.json): rebuilt 041 21/17 projections, 043 22.33% and F1 per-row discrepancy (valid-only 10,790 / all-rows 15,491 vs disputed 8,491), 042 unknown review usage rows and 032-W-pilot-02 4-task/16-cell STOP index without altering original archives.
 - [`data/v0.9/`](./data/v0.9/)
   - Summary CSV tables from Rounds `003–017a` plus `022-reconciliation/` (`reconciliation.json`, `independent_verification.json`, `round021_handoff_table.csv`).
 - [`data/v1.0-pilot/`](./data/v1.0-pilot/)

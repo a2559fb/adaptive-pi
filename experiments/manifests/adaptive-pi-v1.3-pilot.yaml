@@ -1,0 +1,246 @@
+# 研究设计清单。需要私有运行器适配，不能直接启动在线任务。
+# 2026-12-20 维护者指令：强模型资源切换为 openai-codex/gpt-6.3-astra (low)。
+schema: adaptive-pi-v1.3-study-draft-1
+document: adaptive-pi-v1.3-plan.md
+baseline: 99a842a3c727a2113b015743d5882889a38d7be1
+execute: false
+development_only: true
+not_authorized_online: true
+defaults:
+  production_defaults_frozen: true
+  verification: K1
+  hidden_evaluator_visible: false
+  allowed_resources: [USTC/deepseek-flash, openai-codex/gpt-6.3-astra]
+  other_provider_calls_allowed: 0
+  provider_quota_assumption: verify_before_batch
+  auto_fallback: false
+  resources:
+    strong: {id: openai-codex/gpt-6.3-astra, effort: low}
+    flash: {id: USTC/deepseek-flash, effort: low}
+    frame: {id: USTC/deepseek-flash, effort: "off"}
+  root_concurrency: 1
+  between_cell_cooldown_s: 65
+  deadline_s: 300
+  primary_unit: task
+  primary_endpoint: normal_delivery_within_deadline_and_hidden_artifact_pass
+  arm_order: python312_random_shuffle_per_task_in_list_order
+  save_exact_order_before_dispatch: true
+  same_task_isolated_snapshots: true
+  clock: monotonic_acceptance_to_final_delivery_including_preprocessing
+  physical_cost: unique_requests_including_failures_preflight_and_retries
+  path_cost: recharge_full_shared_inputs_time_and_usage_once_per_dependent_path
+  savings: one_minus_ratio_of_summed_strong_non_cached_input_plus_output
+  missing_or_zero_baseline: hold_economy
+  unknown_usage_policy:
+    never_impute_zero: true
+    classes: [cancelled_with_metered_bounds, transient_provider_error, instrumentation_missing]
+    quota_exhausted: pause_no_retry
+    retry_01_max_per_cell: 1
+    retry_only: transient_transport_error_within_batch_cap
+    original_row_is_primary: true
+    additionally_report: [complete_pairs, retry_replacement]
+    blocks_go: [instrumentation_missing, incomplete_key_pairs, direction_disagreement]
+  immediate_stop: [hidden_leak, permission_breach, budget_reset, branch_contamination, stable_false_rewrite]
+  preserve_stops: ["032-B", "032-W", "033", "034", "035", "038", "039", "040", "042", "043"]
+  go_scope: research_review_only
+preflight:
+  offline_first: true
+  required: [regression_green, default_payload_unchanged, fixture_admission, budget_enforced, protected_evaluator, exact_order_frozen]
+  required_before_online:
+    runtime_commit: null
+    runner_commit: null
+    model_mapping_digest: null
+    fixture_hashes: null
+    adapter_and_tool_hashes: null
+    evaluation_digest: null
+    order_file_digest: null
+    live_resource_check: null
+    approved_batch_budget: null
+  null_fields_block_online: true
+  no_default_authorization: true
+  offline_reconciliation:
+    "041": {kimi_is1_changed_rewrites: 21, flash_is1_changed_rewrites: 17}
+    "043":
+      f0_root_io_l1_l3: 223888
+      f2_root_io_l1_l3: 173900
+      f2_frame_io_l1_l3: 111712
+      f1_frame_io_rows_l1_l3: [4701, 5431, 5359]
+      f1_frame_io_table_disputed: 8491
+      f1_frame_io_all_rows: 15491
+      f1_valid_only_io: 10790
+batches:
+  - id: "044"
+    priority: P0
+    kind: memory_projection_factorial
+    requires: [offline_memory_loopback, frozen_041_prefixes, common_preflight]
+    seed: 13044
+    arm_order: python312_shuffle_once_then_rotate_left_by_zero_based_task_index
+    tasks: [retry, export, pagination, order]
+    fixture: "041_changed_synthetic"
+    model: strong
+    arms: [M0, M1, M2, M3, M4]
+    treatment:
+      M0: {placement: none, persistence: none}
+      M1: {placement: append, persistence: first_request}
+      M2: {placement: append, persistence: every_request}
+      M3: {placement: inplace, persistence: first_request, isolated_diagnostic_only: true}
+      M4: {placement: inplace, persistence: every_request}
+    projection:
+      payload: IS1_replace_value
+      rebuild_from_original_each_request: true
+      append_copies_per_request_max: 1
+      retry_reuses_logical_turn: true
+      never_recreate_compacted_reads: true
+      authorization_cleanup_before_treatment: true
+    cells: 20
+    requests_per_cell: 24
+    physical_request_cap: 480
+    paired_contrasts: [M2-M1, M4-M3, M4-M2]
+    candidate:
+      eligible: [M2, M4]
+      comparator: M0
+      min_on_time_pass: 3
+      min_net_wins: 2
+      max_pass_to_fail: 0
+      order: [most_passes, least_strong_io, prefer_M2]
+      if_none: stop_045
+  - id: "045"
+    priority: P0
+    kind: real_session_transfer
+    requires: [locked_044_candidate, new_fixtures, common_preflight]
+    seed: 13045
+    tasks: [structured_1, structured_2, interface_1, interface_2, long_1, long_2, unrelated_write, different_scope]
+    changed_tasks: [structured_1, structured_2, interface_1, interface_2, long_1, long_2]
+    stable_tasks: [unrelated_write, different_scope]
+    model: strong
+    shared_prefix:
+      count: 8
+      mode: real_prior_session
+      max_requests_each: 12
+      max_seconds_each: 300
+      min_intervening_tool_interactions: 3
+      require_actual_read: true
+      missing_prefix: hold_no_substitution
+    arms: [M0, locked_044_candidate]
+    cells: 16
+    requests_per_cell: 24
+    physical_request_cap: 480
+    gate:
+      min_changed_pass: 5
+      min_changed_net_wins: 2
+      max_pass_to_fail: 0
+      stable_pass_each_arm: 2
+      stable_false_rewrite_max: 0
+      continuation_strong_io_increase_max_pct: 20
+      next: cross_model_replication_proposal_only
+  - id: "046"
+    priority: P1
+    kind: frame_source_association
+    requires: [coverage_audit, shared_frame_replay, clock_audit, common_preflight]
+    seed: 13046
+    tasks: [new_repo_1, new_repo_2, new_repo_3, new_repo_4]
+    min_source_files: 10
+    target_baseline_non_cached_input: 40000
+    exclude_after_baseline: false
+    root_model: strong
+    arms: [G0, G1, G2]
+    treatment:
+      G0: solo
+      G1: initial_pack
+      G2: initial_pack_plus_versioned_references_on_listing_or_search
+    reference_limits: {count: 4, total_characters: 512}
+    shared_frames:
+      dependent_arms: [G1, G2]
+      groups: 4
+      frames_each: 6
+      requests_per_frame: 1
+      concurrent: 2
+      model: frame
+      timeout_s: 75
+      max_tokens: 6000
+      same_pack_for_both_arms: true
+      subtract_elapsed_from_both_deadlines: true
+      reserve_requests_for_each_dependent_path: 6
+    deadline_s: 480
+    root_requests_per_cell: 64
+    path_requests_max: {G0: 64, G1: 70, G2: 70}
+    cells: 12
+    physical_request_cap: 792
+    primary: G2_vs_G1
+    guard_comparison: G2_vs_G0
+    gate:
+      complete_pairs: 4
+      min_G0_on_time: 2
+      strong_io_savings_min_pct: {vs_G1: 10, vs_G0: 25}
+      min_tasks_lower_io_than_G1: 3
+      max_on_time_or_artifact_regressions_each_comparator: 0
+      median_per_task_elapsed_ratio_vs_G0_max: 1.10
+      min_read_observability_pct_for_mechanism_claim: 90
+      next: independent_confirmation_proposal_only
+  - id: "047"
+    priority: P1
+    kind: same_checkpoint_handoff
+    requires: [restore_loopback, no_budget_reset, common_preflight]
+    seed: 13047
+    tasks: [u01-cronexpr-v1, u02-bpluswal-v1, u03-datalog-strat-v1]
+    hard_tasks: [u02-bpluswal-v1, u03-datalog-strat-v1]
+    strong_solo_all_pass_required: false
+    arms: [H0, H1, H2]
+    treatment:
+      H0: strong_from_start
+      H1: continue_flash
+      H2: forced_once_flash_to_strong
+    shared_prefix:
+      count: 3
+      model: flash
+      dependent_arms: [H1, H2]
+      first_safe_tool_boundary_s: [60, 90]
+      on_unavailable: record_unpaired_no_reselection
+      subtract_elapsed_and_used_budget: true
+      included_in_path_cap: true
+    cells: 9
+    requests_per_path_including_prefix: 48
+    physical_request_cap: 432
+    gate:
+      complete_triplets: 3
+      min_hard_H1_fail_H2_pass: 1
+      max_H1_pass_H2_fail: 0
+      report_H2_vs_H0_separately: true
+      next: autonomous_trigger_diagnostic_design_only
+  - id: "048"
+    priority: P2
+    kind: fixed_patch_review
+    requires: [recoverable_public_patch_inputs, blinded_counterexample_validator, common_preflight]
+    seed: 13048
+    tasks: [defect_a, repaired_a, defect_b, repaired_b]
+    conceal_case_ids_and_labels: true
+    arms: [flash_low, flash_off]
+    efforts: [low, "off"]
+    deadline_s: 35
+    max_findings: 3
+    cells: 8
+    requests_per_cell: 1
+    physical_request_cap: 8
+    gate_each_arm:
+      completed: 4
+      true_defect_hits: 2
+      clean_false_positives_max: 0
+      tie_break: lower_median_duration
+      next: repair_loop_design_only
+totals:
+  conditional_scored_cells: 65
+  additional_real_prefixes: 11
+  shared_frame_calls: 24
+  conservative_physical_request_cap_including_retries: 2192
+  first_batch_only_cells: 20
+  first_batch_only_request_cap: 480
+  online_calls_authorized_by_this_document: 0
+release:
+  pilot_can_change_defaults: false
+  require_independent_unseen_project_pairs: true
+  preregister: [sample_size, one_sided_confidence, project_blocks, workload_weights, multiplicity]
+  strong_io_savings_lower_bound_min_pct: 30
+  artifact_pass_difference_lower_bound_min_pp: -5
+  on_time_difference_lower_bound_min_pp: -5
+  permission_or_control_incidents_max: 0
+  extrapolate_kimi_to_gpt: false

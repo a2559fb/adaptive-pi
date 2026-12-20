@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import type { ChangeMode, MemoryViews, Presentation, StudyMessage, Viewer } from "../memory/views.ts";
+import { formatInplaceProjection, type ChangeMode, type InplaceProjection, type InplaceSupersession, type MemoryViews,
+  type Presentation, type StudyMessage, type Viewer } from "../memory/views.ts";
 
 interface Payload { messages?: StudyMessage[]; input?: StudyMessage[] }
 
@@ -136,6 +137,285 @@ export function memoryStudyProbe(views: MemoryViews, viewer: (ctx: ExtensionCont
           (msg.stopReason === "stop" || msg.stopReason === "toolUse") && msg.content.length > 0, viewer(ctx));
       });
       pi.on("agent_end", () => { finish(false); reads.length = 0; });
+    },
+  };
+}
+
+/** v1.3 044 research adapter: presentation placement and persistence of the *outbound* projection only.
+ * M0 original; M1 append first logical request; M2 append every request; M3 in-place first request
+ * (diagnostic); M4 in-place every request. Rebuilds from the original payload each request, never
+ * mutates the input or persisted history, and applies authorization cleanup before any treatment. */
+export type MemoryProjectionArm = "M0" | "M1" | "M2" | "M3" | "M4";
+export type MemoryProjectionPlacement = "none" | "append" | "inplace";
+export type MemoryProjectionPersistence = "none" | "first_request" | "every_request";
+
+export interface MemoryProjectionPlan {
+  arm: MemoryProjectionArm;
+  turnIndex: number;
+  placement: MemoryProjectionPlacement;
+  persistence: MemoryProjectionPersistence;
+  eligible: boolean;
+  update: InplaceProjection | null;
+  targetedToolCallIds: string[];
+  cleanupToolCallIds: string[];
+  unlocatableRecordIds: string[];
+  appendAdded: boolean;
+  authorizationCleanup: boolean;
+}
+
+export interface MemoryProjectionResult {
+  payload: Payload;
+  changed: boolean;
+  originalDigest: string;
+  outboundDigest: string;
+  plan: MemoryProjectionPlan;
+}
+
+const ARM_CONFIG: Record<MemoryProjectionArm, { placement: MemoryProjectionPlacement; persistence: MemoryProjectionPersistence }> = {
+  M0: { placement: "none", persistence: "none" },
+  M1: { placement: "append", persistence: "first_request" },
+  M2: { placement: "append", persistence: "every_request" },
+  M3: { placement: "inplace", persistence: "first_request" },
+  M4: { placement: "inplace", persistence: "every_request" },
+};
+
+function displayPayload(messages: StudyMessage[]): string {
+  return createHash("sha256").update(JSON.stringify(messages)).digest("hex");
+}
+
+function payloadDigest(payload: Payload): string {
+  const messages = history(payload);
+  return displayPayload(messages ?? []);
+}
+
+function armEligible(arm: MemoryProjectionArm, turnIndex: number): boolean {
+  const { persistence } = ARM_CONFIG[arm];
+  if (persistence === "none") return false;
+  return persistence === "every_request" || turnIndex === 0;
+}
+
+/** Pure payload projection. Callers pass a logical turn index; retries reuse the same turn. */
+export function projectMemoryPayload(
+  input: Payload,
+  options: { views: MemoryViews; viewer: Viewer; arm: MemoryProjectionArm; turnIndex: number; updateMode?: "mark_only" | "replace_value" },
+): MemoryProjectionResult {
+  const { views, viewer, arm, turnIndex } = options;
+  const updateMode = options.updateMode ?? "replace_value";
+  const config = ARM_CONFIG[arm];
+  const eligible = armEligible(arm, turnIndex);
+  const originalDigest = payloadDigest(input);
+  const plan: MemoryProjectionPlan = {
+    arm, turnIndex, placement: config.placement, persistence: config.persistence, eligible,
+    update: null, targetedToolCallIds: [], cleanupToolCallIds: [], unlocatableRecordIds: [],
+    appendAdded: false, authorizationCleanup: false,
+  };
+  const key: "messages" | "input" | undefined = Array.isArray(input.messages) ? "messages"
+    : Array.isArray(input.input) ? "input" : undefined;
+  if (!key) {
+    return { payload: input, changed: false, originalDigest, outboundDigest: originalDigest, plan };
+  }
+  const rawList = (key === "messages" ? input.messages! : input.input!) as unknown[];
+  let list = rawList.slice();
+
+  // Map function call ids to tool names for trusted memory_read outputs only.
+  const callNames = new Map<string, string>();
+  if (key === "input") {
+    for (const raw of list) {
+      const item = raw as { type?: string; call_id?: unknown; name?: unknown };
+      if (item?.type === "function_call" && typeof item.call_id === "string" && typeof item.name === "string") {
+        callNames.set(item.call_id, item.name);
+      }
+    }
+  } else {
+    for (const raw of list) {
+      const msg = raw as { role?: string; tool_calls?: unknown };
+      if (msg?.role !== "assistant" || !Array.isArray(msg.tool_calls)) continue;
+      for (const call of msg.tool_calls) {
+        const c = call as { id?: unknown; function?: { name?: unknown } };
+        if (typeof c?.id === "string" && typeof c.function?.name === "string") callNames.set(c.id, c.function.name);
+      }
+    }
+  }
+
+  const readText = (raw: unknown): { callId: string; text: string } | undefined => {
+    if (key === "input") {
+      const item = raw as { type?: string; call_id?: unknown; output?: unknown };
+      if (item?.type === "function_call_output" && typeof item.call_id === "string" && typeof item.output === "string") {
+        return { callId: item.call_id, text: item.output };
+      }
+      return;
+    }
+    const msg = raw as { role?: string; tool_call_id?: unknown; content?: unknown };
+    if (msg?.role === "tool" && typeof msg.tool_call_id === "string" && typeof msg.content === "string") {
+      return { callId: msg.tool_call_id, text: msg.content };
+    }
+  };
+
+  const cleanup = new Set<string>();
+  const changedByCall = new Map<string, InplaceSupersession>();
+  const hits: Array<{ callId: string; recordId: string; change?: InplaceSupersession }> = [];
+  for (const raw of list) {
+    const read = readText(raw);
+    if (!read || callNames.get(read.callId) !== "memory_read") continue;
+    const parsed = parseMemoryReadOutput(read.text);
+    if (!parsed) continue; // Already-projected or non-memory payloads are left idempotent.
+    if (!views.canReplayRead(viewer, read.text)) {
+      cleanup.add(read.callId);
+      continue;
+    }
+    const outcome = views.computeInplaceSupersessionForRead(viewer, parsed.recordId, "content");
+    if (outcome.status === "deleted") {
+      cleanup.add(read.callId);
+    } else if (outcome.status === "superseded") {
+      changedByCall.set(read.callId, outcome.change);
+      hits.push({ callId: read.callId, recordId: parsed.recordId, change: outcome.change });
+    } else {
+      hits.push({ callId: read.callId, recordId: parsed.recordId });
+    }
+  }
+
+  // Records whose presented old revision is no longer anywhere in the context window are
+  // reported as unlocatable; in-place arms never recreate an old memory_read message.
+  const registeredChanges = views.computeInplaceSupersessions(viewer);
+  for (const change of registeredChanges) {
+    const located = hits.some(hit => hit.change?.recordId === change.recordId &&
+      hit.change.currentRevisionId === change.currentRevisionId);
+    if (!located && !plan.unlocatableRecordIds.includes(change.recordId)) plan.unlocatableRecordIds.push(change.recordId);
+  }
+  const primaryChange = changedByCall.values().next().value as InplaceSupersession | undefined ?? registeredChanges[0];
+  const updateProjection = primaryChange ? formatInplaceProjection(primaryChange, updateMode) : null;
+  const updateText = updateProjection ? JSON.stringify(updateProjection) : undefined;
+  plan.update = eligible && config.placement !== "none" &&
+    (config.placement !== "inplace" || changedByCall.size > 0) ? updateProjection : null;
+  plan.unlocatableRecordIds.sort();
+  plan.cleanupToolCallIds = [...cleanup].sort();
+  plan.authorizationCleanup = cleanup.size > 0;
+
+  // 1. Authorization cleanup happens before treatment, independent of first-turn persistence.
+  if (cleanup.size > 0) {
+    if (key === "input") {
+      list = list.filter(raw => {
+        const item = raw as { type?: string; call_id?: unknown };
+        if ((item?.type === "function_call_output" || item?.type === "function_call") &&
+            typeof item.call_id === "string" && cleanup.has(item.call_id)) return false;
+        return true;
+      });
+    } else {
+      const cleaned: unknown[] = [];
+      for (const raw of list) {
+        const msg = raw as { role?: string; tool_call_id?: unknown; content?: unknown; tool_calls?: unknown };
+        if (msg?.role === "tool" && typeof msg.tool_call_id === "string" && cleanup.has(msg.tool_call_id)) continue;
+        if (msg?.role === "assistant" && Array.isArray(msg.tool_calls)) {
+          const kept = msg.tool_calls.filter(call => {
+            const id = (call as { id?: unknown }).id;
+            return typeof id !== "string" || !cleanup.has(id);
+          });
+          if (kept.length !== msg.tool_calls.length) {
+            if (kept.length > 0) cleaned.push({ ...msg, tool_calls: kept });
+            else if (typeof msg.content === "string" && msg.content.length > 0) cleaned.push({ ...msg, tool_calls: [] });
+            continue;
+          }
+        }
+        cleaned.push(raw);
+      }
+      list = cleaned;
+    }
+  }
+
+  // 2. In-place replacement of existing tool results (M3 first request, M4 every request).
+  if (eligible && config.placement === "inplace" && updateText !== undefined) {
+    const targets = new Set(changedByCall.keys());
+    const changedText = new Map<string, string>();
+    for (const [callId, change] of changedByCall) changedText.set(callId, JSON.stringify(formatInplaceProjection(change, updateMode)));
+    list = list.map(raw => {
+      const read = readText(raw);
+      if (!read || !targets.has(read.callId) || cleanup.has(read.callId)) return raw;
+      const replacement = changedText.get(read.callId)!;
+      plan.targetedToolCallIds.push(read.callId);
+      if (read.text === replacement) return raw;
+      if (key === "input") return { ...(raw as object), output: replacement };
+      return { ...(raw as object), content: replacement };
+    });
+    plan.targetedToolCallIds.sort();
+  }
+
+  // 3. Append the same update JSON on the 037-aligned channel (system for messages/developer for input).
+  if (eligible && config.placement === "append" && updateText !== undefined) {
+    const role = key === "messages" ? "system" : "developer";
+    const matching = list.flatMap((raw, index) => {
+      const item = raw as { role?: unknown; content?: unknown };
+      return item?.role === role && item?.content === updateText ? [index] : [];
+    });
+    const alreadySingleAtEnd = matching.length === 1 && matching[0] === list.length - 1;
+    if (!alreadySingleAtEnd) {
+      list = list.filter(raw => {
+        const item = raw as { role?: unknown; content?: unknown };
+        return !(item?.role === role && item?.content === updateText);
+      });
+      list.push({ role, content: updateText });
+      plan.appendAdded = true;
+    }
+  }
+
+  const changed = list.length !== rawList.length || list.some((item, index) => item !== rawList[index]);
+  const outbound = changed ? { ...input, [key]: list } : input;
+  return {
+    payload: outbound,
+    changed,
+    originalDigest,
+    outboundDigest: changed ? payloadDigest(outbound) : originalDigest,
+    plan,
+  };
+}
+
+/** Pi host adapter for offline loopback and online 044 cells. Installed only by study runners. */
+export function memoryProjectionStudy(
+  views: MemoryViews,
+  viewer: (ctx: ExtensionContext) => Viewer,
+  arm: MemoryProjectionArm,
+  options: { requireLocal?: boolean } = {},
+) {
+  let turnIndex = 0;
+  let flight: { originalDigest: string; outboundDigest: string; matched?: boolean } | undefined;
+  const events: Array<{ plan: MemoryProjectionPlan; originalDigest: string; outboundDigest: string; wireMatched?: boolean }> = [];
+  return {
+    events,
+    observeWire(payload: Payload) {
+      if (!flight) return;
+      const digest = payloadDigest(payload);
+      flight.matched = digest === flight.outboundDigest;
+      const last = events.at(-1);
+      if (last) last.wireMatched = flight.matched;
+    },
+    extension(pi: ExtensionAPI) {
+      pi.on("before_agent_start", event => {
+        if (event.messageType === "user") turnIndex = 0;
+      });
+      pi.on("before_provider_request", (event, ctx) => {
+        const owner = viewer(ctx);
+        let outbound: Payload;
+        try {
+          outbound = event.payload as Payload;
+        } catch {
+          return;
+        }
+        if (!history(outbound)) return;
+        if (options.requireLocal && (!ctx.model || new URL(ctx.model.baseUrl).hostname !== "127.0.0.1")) {
+          ctx.abort();
+          return;
+        }
+        const result = projectMemoryPayload(outbound, { views, viewer: owner, arm, turnIndex });
+        events.push({ plan: result.plan, originalDigest: result.originalDigest, outboundDigest: result.outboundDigest });
+        flight = { originalDigest: result.originalDigest, outboundDigest: result.outboundDigest };
+        return result.changed ? result.payload : undefined;
+      });
+      pi.on("message_end", event => {
+        const msg = event.message;
+        if (msg.role === "assistant" && (msg.stopReason === "stop" || msg.stopReason === "toolUse") && msg.content.length > 0) {
+          turnIndex += 1;
+        }
+      });
+      pi.on("agent_end", () => { flight = undefined; });
     },
   };
 }

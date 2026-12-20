@@ -1,0 +1,148 @@
+{
+  "schema": "adaptive-pi-v1.3-reconciliation-1",
+  "source_archives_modified": false,
+  "041": {
+    "data_file": "experiments/data/v1.2/041/summary.json",
+    "kimi": {
+      "rows": 4,
+      "rewrite_observed_cells": 4,
+      "rewrite_count": 21,
+      "rewrite_events": 21,
+      "root_requests": 21,
+      "rewrites_equal_root_requests": true,
+      "all_changed_cells_rewritten": true
+    },
+    "flash": {
+      "rows": 4,
+      "rewrite_observed_cells": 4,
+      "rewrite_count": 17,
+      "rewrite_events": 17,
+      "root_requests": 17,
+      "rewrites_equal_root_requests": true,
+      "all_changed_cells_rewritten": true
+    },
+    "matches_manifest": true
+  },
+  "042": {
+    "data_file": "experiments/data/v1.2/042/summary.json",
+    "rows": 18,
+    "review_completed": 1,
+    "review_failed_rows": [
+      5,
+      9,
+      14,
+      16,
+      18
+    ],
+    "review_usage_unknown_rows": [
+      5,
+      9,
+      14,
+      16,
+      18
+    ],
+    "review_usage_unknown_count": 5,
+    "guard_intercepted_request_rows": 0,
+    "permission_breach_rows": 0,
+    "incomplete_root_metering_rows": [
+      12,
+      13
+    ],
+    "zero_review_io_with_incomplete_metering_is_unknown": true,
+    "note": "Fields with review_io=0 and io_complete_effective=false stay unknown; never imputed as zero. Guard interception and actual permission breach are counted separately (both 0 in the sanitized rows)."
+  },
+  "043": {
+    "data_file": "experiments/data/v1.2/043/summary.json",
+    "f0_root_io_l1_l3": 223888,
+    "f2_root_io_l1_l3": 173900,
+    "f2_frame_io_l1_l3": 111712,
+    "f2_root_savings_pct": 22.33,
+    "f2_total_io_increase_pct": 27.57,
+    "f1_frame_io_rows_l1_l3": [
+      4701,
+      5431,
+      5359
+    ],
+    "f1_frame_io_table_disputed": 8491,
+    "f1_frame_io_all_rows": 15491,
+    "f1_valid_only_io": 10790,
+    "f1_valid_only_vs_table_delta": 2299,
+    "f1_all_rows_vs_table_delta": 7000,
+    "f0_l2_l3_root_io": 166144,
+    "f1_l2_l3_root_io": 163104,
+    "f1_l2_l3_root_savings_pct": 1.83,
+    "per_row_f1_frame_io": [
+      {
+        "task": "l1-accessctl-xl",
+        "frame_io": 4701,
+        "frame_contract_valid": 0
+      },
+      {
+        "task": "l2-workqueue-xl",
+        "frame_io": 5431,
+        "frame_contract_valid": 1
+      },
+      {
+        "task": "l3-ratecore-xl",
+        "frame_io": 5359,
+        "frame_contract_valid": 1
+      }
+    ],
+    "matches_manifest": true,
+    "note": "F2 22.33% uses complete l1-l3 root-only pairs and is unaffected by the F1 table discrepancy. F1 table 8,491 is disputed; per-row valid-only sum is 10,790 and all-rows sum is 15,491."
+  },
+  "032-W-pilot-02": {
+    "data_file": "experiments/data/v1.1/032-W-pilot-02/summary.json",
+    "original_summary_scope_field": "2 medium multi-module tasks x 4 arms W0/W1/W2/W3",
+    "derived_tasks": [
+      "m1-accessctl-v4",
+      "m2-workqueue-v2",
+      "m3-ledgercore-v1",
+      "m4-docmerge-v1"
+    ],
+    "derived_task_count": 4,
+    "derived_arms": [
+      "W0",
+      "W1",
+      "W2",
+      "W3"
+    ],
+    "derived_cell_count": 16,
+    "by_arm": {
+      "W0": {
+        "cells": 4,
+        "on_time_pass": 2,
+        "artifact_pass": 2,
+        "normal_delivery": 4
+      },
+      "W1": {
+        "cells": 4,
+        "on_time_pass": 2,
+        "artifact_pass": 2,
+        "normal_delivery": 2
+      },
+      "W2": {
+        "cells": 4,
+        "on_time_pass": 2,
+        "artifact_pass": 2,
+        "normal_delivery": 4
+      },
+      "W3": {
+        "cells": 4,
+        "on_time_pass": 2,
+        "artifact_pass": 2,
+        "normal_delivery": 3
+      }
+    },
+    "derived_decision": "STOP",
+    "errata_note": "The original summary scope string still says 2 tasks; its 16 cells already cover 4 tasks x 4 arms. Original archive is preserved; this derived index records 4 tasks, 16 cells and STOP.",
+    "matches": true
+  },
+  "all_checks_pass": true,
+  "checks": {
+    "041": true,
+    "043": true,
+    "032-W-pilot-02": true,
+    "042_unknown_usage_preserved": true
+  }
+}
