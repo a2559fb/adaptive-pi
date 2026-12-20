@@ -28,6 +28,12 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
   in `memory-study.ts`, and 044 derived errata (median two-middle averages,
   cache first/subsequent splits, update-hash caveats, polling-timestamp
   reclassification) without modifying the original 044 archive.
+- **v1.3 045-B2 five-arm factorial**: added M5–M7 (full/revision-only ×
+  every-request/pause-on-current-body) with both-adapter loopback tests;
+  40-cell frozen factorial over eight 045 mothers: M2/M5/M6/M7 all 8/8 vs
+  M0 5/8, zero stable false projection; M5 saves 13.95% vs M2 but remains
+  1.365x M0 (>1.20), M6/M7 ~2.05x; decision `RETAIN_MANUAL_M2_ONLY`, 172
+  requests / 32,709 I+O / $0.73643 within 960 cap, B3 recovery pending.
 - **v1.3 045-B1 reverse replication**: independently frozen 12-cell
   reverse-order run over six changed 045 mothers (no new prefixes):
   M2 6/6 vs M0 3/6, net +3, zero M0-only; all three original M2-only tasks

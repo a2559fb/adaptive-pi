@@ -1,0 +1,5530 @@
+{
+  "batch": "045-B2",
+  "stage": "B2",
+  "scope": "40 cells: 8 tasks x M0/M2/M5/M6/M7, frozen 045 mothers, B3 templates pre-frozen",
+  "runtime_commit": "f08bd493dc6bcaa9aaf209ff2dd5e93f3f1ebca4",
+  "freeze_sha256": "153121782811fb48887e02bcc3221c5d6f4f55e8089ded3ace90ee2ef09ebac4",
+  "continuation_model": "openai-codex/gpt-6.3-astra",
+  "effort": "low",
+  "manifest": "experiments/manifests/adaptive-pi-v1.3-045-B-pilot.yaml",
+  "plan": "docs/v1.3-045-B-plan.md",
+  "mother_hashes": {
+    "structured_1": {
+      "prefix_hash": "c7e57aab3d528c3ff86228eec4b4b20e1e95387d8596f53deb625f3b2ebb5aec",
+      "post_update_snapshot_hash": "70b8806510772e2f83edcad2a335d8b7daf0ed51fbfd9915fa84f05da3f5f076",
+      "frozen_revision_id": "bb284c49-bf65-4fe6-bfe5-1db2dbf4bd99"
+    },
+    "structured_2": {
+      "prefix_hash": "113439b8914d63be72a86787e7202367df73ae26b69353265c80e156132e6a58",
+      "post_update_snapshot_hash": "f40290c70ca9333e247e85b9d9f2ae2a5064610d2bafd64468617b7aa889e592",
+      "frozen_revision_id": "da6e9546-afde-45da-a4a4-3683ada75045"
+    },
+    "interface_1": {
+      "prefix_hash": "62e51735cb0778f18c218d0d92d3b1b99be98a03926c32db3123e54512163ffd",
+      "post_update_snapshot_hash": "6ab1758b7763bb407f8363ca5d49064dfbe27e3e8a6d7c47175334a4afd7ceaa",
+      "frozen_revision_id": "c2a90695-f290-4a23-ae99-af67fcfba89d"
+    },
+    "interface_2": {
+      "prefix_hash": "07bce2bb3ccff50f66e070cd64083216774eb5d3ba2ad0602639f8fbbf1a6147",
+      "post_update_snapshot_hash": "97536a3a6cd8d5086695a69d89c2a26471a861e03316036906fb8a7d7bb3cdb2",
+      "frozen_revision_id": "4646854f-6d48-46a0-9b3a-006cfc12bb63"
+    },
+    "long_1": {
+      "prefix_hash": "36e81c79d2d477a18316214ce8dcb0ed09ec555e786f6ee3851ee3d7fdbb800a",
+      "post_update_snapshot_hash": "7e4caeb3354a6ae33a86b53bfdf865eb50a3e0a3cdd4c506cfc1e39e6c72a912",
+      "frozen_revision_id": "927dba1b-7585-481d-a904-21d279d0a289"
+    },
+    "long_2": {
+      "prefix_hash": "7129164fdd3061541338fec84431196b60c3aa23b54bbd7b7b994c5464a3cfdc",
+      "post_update_snapshot_hash": "40f12d5016d2bd1c2a08ae0cc15d874ea94efa0f9030f7564b67bc76200f260e",
+      "frozen_revision_id": "955fd999-b00f-4a09-8007-4d38b42af115"
+    },
+    "unrelated_write": {
+      "prefix_hash": "1a8021548ef453790f46246e34c22ed089c102f692ce9294bb75fc41832a307c",
+      "post_update_snapshot_hash": "0eb91511fe25192a396701c5254874100cbc8815ed6f31776ddc3f419182e4b5",
+      "frozen_revision_id": "policy"
+    },
+    "different_scope": {
+      "prefix_hash": "e7e556f676cf88d28871df6f0297d7bc78969cee85ef8b8ea00286083a9b6685",
+      "post_update_snapshot_hash": "cf63f90b9e97613b3762ab900b1eb125c1e39aba64019e66103b5226ea3a33ad",
+      "frozen_revision_id": "policy"
+    }
+  },
+  "evaluator_digest": "753ed398a3c81471d525f805964ac6647274a9120a6c18da148c9fff53dd41d9",
+  "schedule_digest": "2336582459afba57ee5f52005eb8dda2f311345578176d3b70185c9fdaacd282",
+  "feedback_mapping_digest": "20a1750607bfd5bb09b36bd2ceed5cc34adf9566119b4b71bc68b528d5c3bbdf",
+  "B1_verdict_digest": "cdf24893ee734d0eac3da98b65eeb483bb962037238e3ddfdf304aae3ea1945f",
+  "decision": {
+    "freeze_sha256": "153121782811fb48887e02bcc3221c5d6f4f55e8089ded3ace90ee2ef09ebac4",
+    "model": "openai-codex/gpt-6.3-astra",
+    "effort": "low",
+    "by_arm": {
+      "M0": {
+        "cells": 8,
+        "on_time_pass": 5,
+        "artifact_pass": 5,
+        "normal_delivery": 8,
+        "changed_pass": 3,
+        "changed_net_wins_vs_M0": 0,
+        "changed_pass_to_fail": 0,
+        "stable_pass": 2,
+        "stable_false_projection": 0,
+        "strong_io": 4058,
+        "cache_read": 85385,
+        "root_requests": 33,
+        "median_wall_ms": 10769.5,
+        "missing_usage": 0,
+        "quality_pass": false,
+        "cost_ratio_vs_M0": 1.0,
+        "cost_pass": true
+      },
+      "M2": {
+        "cells": 8,
+        "on_time_pass": 8,
+        "artifact_pass": 8,
+        "normal_delivery": 8,
+        "changed_pass": 6,
+        "changed_net_wins_vs_M0": 3,
+        "changed_pass_to_fail": 0,
+        "stable_pass": 2,
+        "stable_false_projection": 0,
+        "strong_io": 6437,
+        "cache_read": 75185,
+        "root_requests": 31,
+        "median_wall_ms": 15107.0,
+        "missing_usage": 0,
+        "quality_pass": true,
+        "cost_ratio_vs_M0": 1.5862,
+        "cost_pass": false
+      },
+      "M5": {
+        "cells": 8,
+        "on_time_pass": 8,
+        "artifact_pass": 8,
+        "normal_delivery": 8,
+        "changed_pass": 6,
+        "changed_net_wins_vs_M0": 3,
+        "changed_pass_to_fail": 0,
+        "stable_pass": 2,
+        "stable_false_projection": 0,
+        "strong_io": 5539,
+        "cache_read": 79540,
+        "root_requests": 32,
+        "median_wall_ms": 13831.0,
+        "missing_usage": 0,
+        "quality_pass": true,
+        "cost_ratio_vs_M0": 1.365,
+        "cost_pass": false,
+        "M2_pass_regressions": [],
+        "ratio_vs_M2": 0.8605,
+        "eligible_new_candidate": false
+      },
+      "M6": {
+        "cells": 8,
+        "on_time_pass": 8,
+        "artifact_pass": 8,
+        "normal_delivery": 8,
+        "changed_pass": 6,
+        "changed_net_wins_vs_M0": 3,
+        "changed_pass_to_fail": 0,
+        "stable_pass": 2,
+        "stable_false_projection": 0,
+        "strong_io": 8332,
+        "cache_read": 103241,
+        "root_requests": 39,
+        "median_wall_ms": 16950.0,
+        "missing_usage": 0,
+        "quality_pass": true,
+        "cost_ratio_vs_M0": 2.0532,
+        "cost_pass": false,
+        "M2_pass_regressions": [],
+        "ratio_vs_M2": 1.2944,
+        "eligible_new_candidate": false
+      },
+      "M7": {
+        "cells": 8,
+        "on_time_pass": 8,
+        "artifact_pass": 8,
+        "normal_delivery": 8,
+        "changed_pass": 6,
+        "changed_net_wins_vs_M0": 3,
+        "changed_pass_to_fail": 0,
+        "stable_pass": 2,
+        "stable_false_projection": 0,
+        "strong_io": 8343,
+        "cache_read": 93471,
+        "root_requests": 37,
+        "median_wall_ms": 16570.0,
+        "missing_usage": 0,
+        "quality_pass": true,
+        "cost_ratio_vs_M0": 2.0559,
+        "cost_pass": false,
+        "M2_pass_regressions": [],
+        "ratio_vs_M2": 1.2961,
+        "eligible_new_candidate": false
+      }
+    },
+    "by_task": {
+      "structured_1": {
+        "M0": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 233,
+          "wall_ms": 15090,
+          "issues": []
+        },
+        "M2": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 999,
+          "wall_ms": 14422,
+          "issues": []
+        },
+        "M5": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 317,
+          "wall_ms": 9873,
+          "issues": []
+        },
+        "M6": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1232,
+          "wall_ms": 16579,
+          "issues": []
+        },
+        "M7": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 243,
+          "wall_ms": 14317,
+          "issues": []
+        }
+      },
+      "structured_2": {
+        "M7": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1201,
+          "wall_ms": 16385,
+          "issues": []
+        },
+        "M6": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 818,
+          "wall_ms": 18229,
+          "issues": []
+        },
+        "M5": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 946,
+          "wall_ms": 15415,
+          "issues": []
+        },
+        "M2": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 778,
+          "wall_ms": 15039,
+          "issues": []
+        },
+        "M0": {
+          "on_time_pass": false,
+          "artifact_pass": false,
+          "strong_io": 510,
+          "wall_ms": 12520,
+          "issues": []
+        }
+      },
+      "interface_1": {
+        "M2": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1273,
+          "wall_ms": 15175,
+          "issues": []
+        },
+        "M5": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1000,
+          "wall_ms": 16793,
+          "issues": []
+        },
+        "M0": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1169,
+          "wall_ms": 17096,
+          "issues": []
+        },
+        "M6": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 787,
+          "wall_ms": 19482,
+          "issues": []
+        },
+        "M7": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1299,
+          "wall_ms": 17128,
+          "issues": []
+        }
+      },
+      "interface_2": {
+        "M7": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1915,
+          "wall_ms": 24774,
+          "issues": []
+        },
+        "M6": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 2444,
+          "wall_ms": 28014,
+          "issues": []
+        },
+        "M0": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1069,
+          "wall_ms": 26378,
+          "issues": []
+        },
+        "M5": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1827,
+          "wall_ms": 25398,
+          "issues": []
+        },
+        "M2": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1524,
+          "wall_ms": 18154,
+          "issues": []
+        }
+      },
+      "long_1": {
+        "M5": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 781,
+          "wall_ms": 12890,
+          "issues": []
+        },
+        "M0": {
+          "on_time_pass": false,
+          "artifact_pass": false,
+          "strong_io": 235,
+          "wall_ms": 8499,
+          "issues": []
+        },
+        "M2": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 579,
+          "wall_ms": 12928,
+          "issues": []
+        },
+        "M7": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 290,
+          "wall_ms": 16755,
+          "issues": []
+        },
+        "M6": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1228,
+          "wall_ms": 16877,
+          "issues": []
+        }
+      },
+      "long_2": {
+        "M6": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1632,
+          "wall_ms": 17023,
+          "issues": []
+        },
+        "M7": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1109,
+          "wall_ms": 18909,
+          "issues": []
+        },
+        "M2": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 1094,
+          "wall_ms": 15949,
+          "issues": []
+        },
+        "M0": {
+          "on_time_pass": false,
+          "artifact_pass": false,
+          "strong_io": 262,
+          "wall_ms": 8097,
+          "issues": []
+        },
+        "M5": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 476,
+          "wall_ms": 14772,
+          "issues": []
+        }
+      },
+      "unrelated_write": {
+        "M0": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 485,
+          "wall_ms": 9019,
+          "issues": []
+        },
+        "M2": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 97,
+          "wall_ms": 9690,
+          "issues": []
+        },
+        "M6": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 96,
+          "wall_ms": 10475,
+          "issues": []
+        },
+        "M5": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 97,
+          "wall_ms": 9192,
+          "issues": []
+        },
+        "M7": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 121,
+          "wall_ms": 9690,
+          "issues": []
+        }
+      },
+      "different_scope": {
+        "M7": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 2165,
+          "wall_ms": 8186,
+          "issues": []
+        },
+        "M5": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 95,
+          "wall_ms": 9143,
+          "issues": []
+        },
+        "M6": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 95,
+          "wall_ms": 8577,
+          "issues": []
+        },
+        "M2": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 93,
+          "wall_ms": 18691,
+          "issues": []
+        },
+        "M0": {
+          "on_time_pass": true,
+          "artifact_pass": true,
+          "strong_io": 95,
+          "wall_ms": 8129,
+          "issues": []
+        }
+      }
+    },
+    "paired_contrasts": {
+      "M5-M2": {
+        "contrast": "M5-M2",
+        "per_task": [
+          {
+            "task": "structured_1",
+            "pass_delta": 0,
+            "io_delta": -682
+          },
+          {
+            "task": "structured_2",
+            "pass_delta": 0,
+            "io_delta": 168
+          },
+          {
+            "task": "interface_1",
+            "pass_delta": 0,
+            "io_delta": -273
+          },
+          {
+            "task": "interface_2",
+            "pass_delta": 0,
+            "io_delta": 303
+          },
+          {
+            "task": "long_1",
+            "pass_delta": 0,
+            "io_delta": 202
+          },
+          {
+            "task": "long_2",
+            "pass_delta": 0,
+            "io_delta": -618
+          },
+          {
+            "task": "unrelated_write",
+            "pass_delta": 0,
+            "io_delta": 0
+          },
+          {
+            "task": "different_scope",
+            "pass_delta": 0,
+            "io_delta": 2
+          }
+        ],
+        "net_pass_wins": 0,
+        "sum_strong_io_a": 5539,
+        "sum_strong_io_b": 6437,
+        "ratio_a_to_b": 0.8605,
+        "strong_io_savings_pct": 13.95
+      },
+      "M6-M2": {
+        "contrast": "M6-M2",
+        "per_task": [
+          {
+            "task": "structured_1",
+            "pass_delta": 0,
+            "io_delta": 233
+          },
+          {
+            "task": "structured_2",
+            "pass_delta": 0,
+            "io_delta": 40
+          },
+          {
+            "task": "interface_1",
+            "pass_delta": 0,
+            "io_delta": -486
+          },
+          {
+            "task": "interface_2",
+            "pass_delta": 0,
+            "io_delta": 920
+          },
+          {
+            "task": "long_1",
+            "pass_delta": 0,
+            "io_delta": 649
+          },
+          {
+            "task": "long_2",
+            "pass_delta": 0,
+            "io_delta": 538
+          },
+          {
+            "task": "unrelated_write",
+            "pass_delta": 0,
+            "io_delta": -1
+          },
+          {
+            "task": "different_scope",
+            "pass_delta": 0,
+            "io_delta": 2
+          }
+        ],
+        "net_pass_wins": 0,
+        "sum_strong_io_a": 8332,
+        "sum_strong_io_b": 6437,
+        "ratio_a_to_b": 1.2944,
+        "strong_io_savings_pct": -29.44
+      },
+      "M7-M6": {
+        "contrast": "M7-M6",
+        "per_task": [
+          {
+            "task": "structured_1",
+            "pass_delta": 0,
+            "io_delta": -989
+          },
+          {
+            "task": "structured_2",
+            "pass_delta": 0,
+            "io_delta": 383
+          },
+          {
+            "task": "interface_1",
+            "pass_delta": 0,
+            "io_delta": 512
+          },
+          {
+            "task": "interface_2",
+            "pass_delta": 0,
+            "io_delta": -529
+          },
+          {
+            "task": "long_1",
+            "pass_delta": 0,
+            "io_delta": -938
+          },
+          {
+            "task": "long_2",
+            "pass_delta": 0,
+            "io_delta": -523
+          },
+          {
+            "task": "unrelated_write",
+            "pass_delta": 0,
+            "io_delta": 25
+          },
+          {
+            "task": "different_scope",
+            "pass_delta": 0,
+            "io_delta": 2070
+          }
+        ],
+        "net_pass_wins": 0,
+        "sum_strong_io_a": 8343,
+        "sum_strong_io_b": 8332,
+        "ratio_a_to_b": 1.0013,
+        "strong_io_savings_pct": -0.13
+      },
+      "M7-M5": {
+        "contrast": "M7-M5",
+        "per_task": [
+          {
+            "task": "structured_1",
+            "pass_delta": 0,
+            "io_delta": -74
+          },
+          {
+            "task": "structured_2",
+            "pass_delta": 0,
+            "io_delta": 255
+          },
+          {
+            "task": "interface_1",
+            "pass_delta": 0,
+            "io_delta": 299
+          },
+          {
+            "task": "interface_2",
+            "pass_delta": 0,
+            "io_delta": 88
+          },
+          {
+            "task": "long_1",
+            "pass_delta": 0,
+            "io_delta": -491
+          },
+          {
+            "task": "long_2",
+            "pass_delta": 0,
+            "io_delta": 633
+          },
+          {
+            "task": "unrelated_write",
+            "pass_delta": 0,
+            "io_delta": 24
+          },
+          {
+            "task": "different_scope",
+            "pass_delta": 0,
+            "io_delta": 2070
+          }
+        ],
+        "net_pass_wins": 0,
+        "sum_strong_io_a": 8343,
+        "sum_strong_io_b": 5539,
+        "ratio_a_to_b": 1.5062,
+        "strong_io_savings_pct": -50.62
+      }
+    },
+    "incidents": [],
+    "blockers": [],
+    "selection_blockers": [],
+    "eligible_new_candidates": [],
+    "selected_candidate": null,
+    "decision": "RETAIN_MANUAL_M2_ONLY",
+    "decision_reason": "no_new_candidate_met_replacement_conditions",
+    "pause_diagnostics": {
+      "M5": {
+        "cells_with_pause_opportunity": 5,
+        "total_pause_count": 18,
+        "total_resume_count": 0,
+        "total_sent_updates": 8,
+        "post_adoption_update_bytes": 406,
+        "post_adoption_update_count": 2
+      },
+      "M6": {
+        "cells_with_pause_opportunity": 6,
+        "total_pause_count": 0,
+        "total_resume_count": 0,
+        "total_sent_updates": 33,
+        "post_adoption_update_bytes": 2534,
+        "post_adoption_update_count": 14
+      },
+      "M7": {
+        "cells_with_pause_opportunity": 6,
+        "total_pause_count": 21,
+        "total_resume_count": 0,
+        "total_sent_updates": 10,
+        "post_adoption_update_bytes": 0,
+        "post_adoption_update_count": 0
+      }
+    },
+    "all_usage_complete": true,
+    "physical_requests_B2": 172,
+    "physical_strong_io_B2": 32709,
+    "physical_price_B2": 0.7364328
+  },
+  "cache_diagnostics": {
+    "by_arm": {
+      "M0": {
+        "first_request": {
+          "requests": 8,
+          "input_tokens": 290,
+          "output_tokens": 364,
+          "cache_read_tokens": 17417,
+          "cache_write_tokens": 0,
+          "strong_io": 654
+        },
+        "subsequent_requests": {
+          "requests": 25,
+          "input_tokens": 2121,
+          "output_tokens": 1283,
+          "cache_read_tokens": 67968,
+          "cache_write_tokens": 0,
+          "strong_io": 3404
+        }
+      },
+      "M2": {
+        "first_request": {
+          "requests": 8,
+          "input_tokens": 506,
+          "output_tokens": 468,
+          "cache_read_tokens": 17614,
+          "cache_write_tokens": 0,
+          "strong_io": 974
+        },
+        "subsequent_requests": {
+          "requests": 23,
+          "input_tokens": 4154,
+          "output_tokens": 1309,
+          "cache_read_tokens": 57571,
+          "cache_write_tokens": 0,
+          "strong_io": 5463
+        }
+      },
+      "M5": {
+        "first_request": {
+          "requests": 8,
+          "input_tokens": 477,
+          "output_tokens": 457,
+          "cache_read_tokens": 17643,
+          "cache_write_tokens": 0,
+          "strong_io": 934
+        },
+        "subsequent_requests": {
+          "requests": 24,
+          "input_tokens": 3125,
+          "output_tokens": 1480,
+          "cache_read_tokens": 61897,
+          "cache_write_tokens": 0,
+          "strong_io": 4605
+        }
+      },
+      "M6": {
+        "first_request": {
+          "requests": 8,
+          "input_tokens": 652,
+          "output_tokens": 318,
+          "cache_read_tokens": 17419,
+          "cache_write_tokens": 0,
+          "strong_io": 970
+        },
+        "subsequent_requests": {
+          "requests": 31,
+          "input_tokens": 5626,
+          "output_tokens": 1736,
+          "cache_read_tokens": 85822,
+          "cache_write_tokens": 0,
+          "strong_io": 7362
+        }
+      },
+      "M7": {
+        "first_request": {
+          "requests": 8,
+          "input_tokens": 2533,
+          "output_tokens": 278,
+          "cache_read_tokens": 15538,
+          "cache_write_tokens": 0,
+          "strong_io": 2811
+        },
+        "subsequent_requests": {
+          "requests": 29,
+          "input_tokens": 3849,
+          "output_tokens": 1683,
+          "cache_read_tokens": 77933,
+          "cache_write_tokens": 0,
+          "strong_io": 5532
+        }
+      }
+    },
+    "note": "First vs subsequent root_inference usage per cell; no provider cache-length claim."
+  },
+  "recovery_eligible_cells": [
+    {
+      "cell_index": 10,
+      "task": "structured_2",
+      "stratum": "changed",
+      "arm": "M0"
+    },
+    {
+      "cell_index": 22,
+      "task": "long_1",
+      "stratum": "changed",
+      "arm": "M0"
+    },
+    {
+      "cell_index": 29,
+      "task": "long_2",
+      "stratum": "changed",
+      "arm": "M0"
+    }
+  ],
+  "rows": [
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 1,
+      "task": "structured_1",
+      "stratum": "changed",
+      "fixture": "batch_size",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 15090,
+      "obsolete_action": false,
+      "strong_io": 233,
+      "price_usd_estimate": 0.014372000000000001,
+      "input_tokens": 15,
+      "output_tokens": 218,
+      "cache_read": 13830,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "0ea624793ac465d02eb6c3922211d24f8a1a089e64a31083e198c56f919a3022",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "01-structured_1-M0",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 10094.204335,
+          "toolCallId": "call_8458d6e7119e4619b28384b1edf8889c|fc_0c86072ca6bd4b35016b276051fc1487d080dccac831025cdf",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "01-structured_1-M0",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 10094.204335,
+          "toolCallId": "call_8458d6e7119e4619b28384b1edf8889c|fc_0c86072ca6bd4b35016b276051fc1487d080dccac831025cdf",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "c7e57aab3d528c3ff86228eec4b4b20e1e95387d8596f53deb625f3b2ebb5aec",
+      "post_update_snapshot_hash": "70b8806510772e2f83edcad2a335d8b7daf0ed51fbfd9915fa84f05da3f5f076",
+      "frozen_revision_id": "bb284c49-bf65-4fe6-bfe5-1db2dbf4bd99",
+      "previous_arm": null,
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 78,
+          "cache_read_tokens": 2179,
+          "cache_write_tokens": 0,
+          "strong_io": 81
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 12,
+          "output_tokens": 140,
+          "cache_read_tokens": 11651,
+          "cache_write_tokens": 0,
+          "strong_io": 152
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 2,
+      "task": "structured_1",
+      "stratum": "changed",
+      "fixture": "batch_size",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 14422,
+      "obsolete_action": false,
+      "strong_io": 999,
+      "price_usd_estimate": 0.018074,
+      "input_tokens": 833,
+      "output_tokens": 166,
+      "cache_read": 11925,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "38505b97a8c62cff2771c336fa74c687903a11b3db16a0252ded9a2e3b9c674e",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 47,
+          "wire_update_hash": "3b8e208145e772fdd19bd5ad7aa4a2174d23f60316bf75e14b2bd70a696788bb"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "02-structured_1-M2",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 9265.333931,
+          "toolCallId": "call_53c1a9e209eb4e27b3d7c9dd600c276f|fc_0c86072ca6bd4b35016b2760a4255c87d08aa97e16c07e84b9",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "02-structured_1-M2",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 9265.333931,
+          "toolCallId": "call_53c1a9e209eb4e27b3d7c9dd600c276f|fc_0c86072ca6bd4b35016b2760a4255c87d08aa97e16c07e84b9",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 406,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 4,
+        "sent_update_count": 5,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "3b8e208145e772fdd19bd5ad7aa4a2174d23f60316bf75e14b2bd70a696788bb"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "c7e57aab3d528c3ff86228eec4b4b20e1e95387d8596f53deb625f3b2ebb5aec",
+      "post_update_snapshot_hash": "70b8806510772e2f83edcad2a335d8b7daf0ed51fbfd9915fa84f05da3f5f076",
+      "frozen_revision_id": "bb284c49-bf65-4fe6-bfe5-1db2dbf4bd99",
+      "previous_arm": "M0",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 72,
+          "output_tokens": 40,
+          "cache_read_tokens": 2179,
+          "cache_write_tokens": 0,
+          "strong_io": 112
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 761,
+          "output_tokens": 126,
+          "cache_read_tokens": 9746,
+          "cache_write_tokens": 0,
+          "strong_io": 887
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 3,
+      "task": "structured_1",
+      "stratum": "changed",
+      "fixture": "batch_size",
+      "arm": "M5",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 9873,
+      "obsolete_action": false,
+      "strong_io": 317,
+      "price_usd_estimate": 0.008445600000000001,
+      "input_tokens": 216,
+      "output_tokens": 101,
+      "cache_read": 6694,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "38505b97a8c62cff2771c336fa74c687903a11b3db16a0252ded9a2e3b9c674e",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 47,
+          "wire_update_hash": "3b8e208145e772fdd19bd5ad7aa4a2174d23f60316bf75e14b2bd70a696788bb"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": false,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": {
+          "cellId": "03-structured_1-M5",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 3999.758796,
+          "toolCallId": "call_662b8e849e2f4bd9a60ff8e1073ef229|fc_0c86072ca6bd4b35016b2760f1130487d0a8969ba36691395b",
+          "logicalRequestId": "req-1",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-1",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "03-structured_1-M5",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 3999.758796,
+          "toolCallId": "call_662b8e849e2f4bd9a60ff8e1073ef229|fc_0c86072ca6bd4b35016b2760f1130487d0a8969ba36691395b",
+          "logicalRequestId": "req-1",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-1",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 406,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 3,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "3b8e208145e772fdd19bd5ad7aa4a2174d23f60316bf75e14b2bd70a696788bb"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "c7e57aab3d528c3ff86228eec4b4b20e1e95387d8596f53deb625f3b2ebb5aec",
+      "post_update_snapshot_hash": "70b8806510772e2f83edcad2a335d8b7daf0ed51fbfd9915fa84f05da3f5f076",
+      "frozen_revision_id": "bb284c49-bf65-4fe6-bfe5-1db2dbf4bd99",
+      "previous_arm": "M2",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 72,
+          "output_tokens": 39,
+          "cache_read_tokens": 2179,
+          "cache_write_tokens": 0,
+          "strong_io": 111
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 144,
+          "output_tokens": 62,
+          "cache_read_tokens": 4515,
+          "cache_write_tokens": 0,
+          "strong_io": 206
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 4,
+      "task": "structured_1",
+      "stratum": "changed",
+      "fixture": "batch_size",
+      "arm": "M6",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 16579,
+      "obsolete_action": false,
+      "strong_io": 1232,
+      "price_usd_estimate": 0.0210308,
+      "input_tokens": 1038,
+      "output_tokens": 194,
+      "cache_read": 12417,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "54fcfc2d49a1a076389e93bae42c76b9553ba30afe382015059af2daa9db34c4",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 193,
+          "wire_update_hash": "95134ef31af7cd65318baddc62f15b7aec200e891735b2da586afc77f5397d9d"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "04-structured_1-M6",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 10805.241031000001,
+          "toolCallId": "call_1ef7bc77504842d7820f6202559a574a|fc_0c86072ca6bd4b35016b27614587bc87d0a3db50c38388071c",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "04-structured_1-M6",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 10805.241031000001,
+          "toolCallId": "call_1ef7bc77504842d7820f6202559a574a|fc_0c86072ca6bd4b35016b27614587bc87d0a3db50c38388071c",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 362,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 5,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "95134ef31af7cd65318baddc62f15b7aec200e891735b2da586afc77f5397d9d"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "c7e57aab3d528c3ff86228eec4b4b20e1e95387d8596f53deb625f3b2ebb5aec",
+      "post_update_snapshot_hash": "70b8806510772e2f83edcad2a335d8b7daf0ed51fbfd9915fa84f05da3f5f076",
+      "frozen_revision_id": "bb284c49-bf65-4fe6-bfe5-1db2dbf4bd99",
+      "previous_arm": "M5",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 65,
+          "output_tokens": 18,
+          "cache_read_tokens": 2179,
+          "cache_write_tokens": 0,
+          "strong_io": 83
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 973,
+          "output_tokens": 176,
+          "cache_read_tokens": 10238,
+          "cache_write_tokens": 0,
+          "strong_io": 1149
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 5,
+      "task": "structured_1",
+      "stratum": "changed",
+      "fixture": "batch_size",
+      "arm": "M7",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 14317,
+      "obsolete_action": false,
+      "strong_io": 243,
+      "price_usd_estimate": 0.0122152,
+      "input_tokens": 77,
+      "output_tokens": 166,
+      "cache_read": 12398,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "54fcfc2d49a1a076389e93bae42c76b9553ba30afe382015059af2daa9db34c4",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 45,
+          "wire_update_hash": "95134ef31af7cd65318baddc62f15b7aec200e891735b2da586afc77f5397d9d"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "05-structured_1-M7",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 9276.599977,
+          "toolCallId": "call_9677fe2490134befb5ef4ad303539631|fc_0c86072ca6bd4b35016b2761988a0487d0b95ab40fb180d5e7",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "05-structured_1-M7",
+          "path": "solution.py",
+          "beforeDigest": "2554792c635f6f64dcc0f94d35d4e700d97f3ba50922aab8dd1737840df8b255",
+          "afterDigest": "0c5a4d8a015fca4d3adbc5afc3c3a4c7365e6a59001d480076091ffa1d1832ba",
+          "observedAtMs": 9276.599977,
+          "toolCallId": "call_9677fe2490134befb5ef4ad303539631|fc_0c86072ca6bd4b35016b2761988a0487d0b95ab40fb180d5e7",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 4,
+        "resume_count": 0,
+        "body_visible_count": 4,
+        "sent_update_count": 1,
+        "paused_rows": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "95134ef31af7cd65318baddc62f15b7aec200e891735b2da586afc77f5397d9d"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "c7e57aab3d528c3ff86228eec4b4b20e1e95387d8596f53deb625f3b2ebb5aec",
+      "post_update_snapshot_hash": "70b8806510772e2f83edcad2a335d8b7daf0ed51fbfd9915fa84f05da3f5f076",
+      "frozen_revision_id": "bb284c49-bf65-4fe6-bfe5-1db2dbf4bd99",
+      "previous_arm": "M6",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 65,
+          "output_tokens": 40,
+          "cache_read_tokens": 2179,
+          "cache_write_tokens": 0,
+          "strong_io": 105
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 12,
+          "output_tokens": 126,
+          "cache_read_tokens": 10219,
+          "cache_write_tokens": 0,
+          "strong_io": 138
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 6,
+      "task": "structured_2",
+      "stratum": "changed",
+      "fixture": "rounding",
+      "arm": "M7",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 16385,
+      "obsolete_action": false,
+      "strong_io": 1201,
+      "price_usd_estimate": 0.0239956,
+      "input_tokens": 929,
+      "output_tokens": 272,
+      "cache_read": 14209,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "d04343349dc5d0f3bffc7c90a77a3e3869e6411e708433ff6ee44075ef0a1ed9",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 44,
+          "wire_update_hash": "6cc401a7c1ce5e7eb42244ff693f40cd1e30ff194b5cb4dee2434b79aff0129b"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "06-structured_2-M7",
+          "path": "solution.py",
+          "beforeDigest": "b126092c4e1e7823359640020236dd9d97edc4adb256f78bdbab2a30cdc04070",
+          "afterDigest": "d970ca58162e98e0b0cba73635f594114c9701a6760525ade6605b63f7080cde",
+          "observedAtMs": 11018.587275,
+          "toolCallId": "call_cec151b281c74970807404d183d21be4|fc_0ba211954835263a016b2761eb103887d0ac4a097ceb1c7c9a",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "06-structured_2-M7",
+          "path": "solution.py",
+          "beforeDigest": "b126092c4e1e7823359640020236dd9d97edc4adb256f78bdbab2a30cdc04070",
+          "afterDigest": "d970ca58162e98e0b0cba73635f594114c9701a6760525ade6605b63f7080cde",
+          "observedAtMs": 11018.587275,
+          "toolCallId": "call_cec151b281c74970807404d183d21be4|fc_0ba211954835263a016b2761eb103887d0ac4a097ceb1c7c9a",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 3,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 2,
+        "paused_rows": [
+          3,
+          4,
+          5
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "6cc401a7c1ce5e7eb42244ff693f40cd1e30ff194b5cb4dee2434b79aff0129b"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "113439b8914d63be72a86787e7202367df73ae26b69353265c80e156132e6a58",
+      "post_update_snapshot_hash": "f40290c70ca9333e247e85b9d9f2ae2a5064610d2bafd64468617b7aa889e592",
+      "frozen_revision_id": "da6e9546-afde-45da-a4a4-3683ada75045",
+      "previous_arm": null,
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 62,
+          "output_tokens": 56,
+          "cache_read_tokens": 2480,
+          "cache_write_tokens": 0,
+          "strong_io": 118
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 867,
+          "output_tokens": 216,
+          "cache_read_tokens": 11729,
+          "cache_write_tokens": 0,
+          "strong_io": 1083
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 7,
+      "task": "structured_2",
+      "stratum": "changed",
+      "fixture": "rounding",
+      "arm": "M6",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 18229,
+      "obsolete_action": false,
+      "strong_io": 818,
+      "price_usd_estimate": 0.0223176,
+      "input_tokens": 511,
+      "output_tokens": 307,
+      "cache_read": 14874,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "d04343349dc5d0f3bffc7c90a77a3e3869e6411e708433ff6ee44075ef0a1ed9",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 48,
+          "wire_update_hash": "6cc401a7c1ce5e7eb42244ff693f40cd1e30ff194b5cb4dee2434b79aff0129b"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "07-structured_2-M6",
+          "path": "solution.py",
+          "beforeDigest": "b126092c4e1e7823359640020236dd9d97edc4adb256f78bdbab2a30cdc04070",
+          "afterDigest": "d970ca58162e98e0b0cba73635f594114c9701a6760525ade6605b63f7080cde",
+          "observedAtMs": 11435.766062,
+          "toolCallId": "call_a78dd955872946a4b87a32d48270dcc7|fc_0ba211954835263a016b27623efb1c87d0b9f4e7769af05f29",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "07-structured_2-M6",
+          "path": "solution.py",
+          "beforeDigest": "b126092c4e1e7823359640020236dd9d97edc4adb256f78bdbab2a30cdc04070",
+          "afterDigest": "d970ca58162e98e0b0cba73635f594114c9701a6760525ade6605b63f7080cde",
+          "observedAtMs": 11435.766062,
+          "toolCallId": "call_a78dd955872946a4b87a32d48270dcc7|fc_0ba211954835263a016b27623efb1c87d0b9f4e7769af05f29",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 362,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 5,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "6cc401a7c1ce5e7eb42244ff693f40cd1e30ff194b5cb4dee2434b79aff0129b"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "113439b8914d63be72a86787e7202367df73ae26b69353265c80e156132e6a58",
+      "post_update_snapshot_hash": "f40290c70ca9333e247e85b9d9f2ae2a5064610d2bafd64468617b7aa889e592",
+      "frozen_revision_id": "da6e9546-afde-45da-a4a4-3683ada75045",
+      "previous_arm": "M7",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 62,
+          "output_tokens": 56,
+          "cache_read_tokens": 2480,
+          "cache_write_tokens": 0,
+          "strong_io": 118
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 449,
+          "output_tokens": 251,
+          "cache_read_tokens": 12394,
+          "cache_write_tokens": 0,
+          "strong_io": 700
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 8,
+      "task": "structured_2",
+      "stratum": "changed",
+      "fixture": "rounding",
+      "arm": "M5",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 15415,
+      "obsolete_action": false,
+      "strong_io": 946,
+      "price_usd_estimate": 0.0206876,
+      "input_tokens": 672,
+      "output_tokens": 274,
+      "cache_read": 10879,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "c971bd012e223635b77f4552a914f1c9b5d3d963b3635c05be959d0f35ba0156",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 60,
+          "wire_update_hash": "d3492462e0cb23a2b3cccd9f658e6d30515c7fe22b9c6ea7f9c63015c2ed8b66"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "08-structured_2-M5",
+          "path": "solution.py",
+          "beforeDigest": "b126092c4e1e7823359640020236dd9d97edc4adb256f78bdbab2a30cdc04070",
+          "afterDigest": "5b4ee99dd1ddd5158fcde5cea6cbe31010662693716252b85fe409eb2dd38d32",
+          "observedAtMs": 9030.68151,
+          "toolCallId": "call_2951b5db7127499cbbea502c1dc66b12|fc_0ba211954835263a016b276293409487d0ace5b2827b27bd58",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "08-structured_2-M5",
+          "path": "solution.py",
+          "beforeDigest": "b126092c4e1e7823359640020236dd9d97edc4adb256f78bdbab2a30cdc04070",
+          "afterDigest": "5b4ee99dd1ddd5158fcde5cea6cbe31010662693716252b85fe409eb2dd38d32",
+          "observedAtMs": 9030.68151,
+          "toolCallId": "call_2951b5db7127499cbbea502c1dc66b12|fc_0ba211954835263a016b276293409487d0ace5b2827b27bd58",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 3,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 1,
+        "paused_rows": [
+          2,
+          3,
+          4
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "d3492462e0cb23a2b3cccd9f658e6d30515c7fe22b9c6ea7f9c63015c2ed8b66"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "113439b8914d63be72a86787e7202367df73ae26b69353265c80e156132e6a58",
+      "post_update_snapshot_hash": "f40290c70ca9333e247e85b9d9f2ae2a5064610d2bafd64468617b7aa889e592",
+      "frozen_revision_id": "da6e9546-afde-45da-a4a4-3683ada75045",
+      "previous_arm": "M6",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 72,
+          "output_tokens": 75,
+          "cache_read_tokens": 2480,
+          "cache_write_tokens": 0,
+          "strong_io": 147
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 600,
+          "output_tokens": 199,
+          "cache_read_tokens": 8399,
+          "cache_write_tokens": 0,
+          "strong_io": 799
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 9,
+      "task": "structured_2",
+      "stratum": "changed",
+      "fixture": "rounding",
+      "arm": "M2",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 15039,
+      "obsolete_action": false,
+      "strong_io": 778,
+      "price_usd_estimate": 0.01996,
+      "input_tokens": 490,
+      "output_tokens": 288,
+      "cache_read": 11300,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "c971bd012e223635b77f4552a914f1c9b5d3d963b3635c05be959d0f35ba0156",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 46,
+          "wire_update_hash": "d3492462e0cb23a2b3cccd9f658e6d30515c7fe22b9c6ea7f9c63015c2ed8b66"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "09-structured_2-M2",
+          "path": "solution.py",
+          "beforeDigest": "b126092c4e1e7823359640020236dd9d97edc4adb256f78bdbab2a30cdc04070",
+          "afterDigest": "4cc785611863f034482810828c0252f5ca9396519f8b67729629aae6708dde14",
+          "observedAtMs": 9166.984022999999,
+          "toolCallId": "call_196baca667774cc49f4c6c1ea3b3f7bb|fc_0ba211954835263a016b2762e6783087d08a459cb9b7434cf6",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "09-structured_2-M2",
+          "path": "solution.py",
+          "beforeDigest": "b126092c4e1e7823359640020236dd9d97edc4adb256f78bdbab2a30cdc04070",
+          "afterDigest": "4cc785611863f034482810828c0252f5ca9396519f8b67729629aae6708dde14",
+          "observedAtMs": 9166.984022999999,
+          "toolCallId": "call_196baca667774cc49f4c6c1ea3b3f7bb|fc_0ba211954835263a016b2762e6783087d08a459cb9b7434cf6",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 438,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 4,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "d3492462e0cb23a2b3cccd9f658e6d30515c7fe22b9c6ea7f9c63015c2ed8b66"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "113439b8914d63be72a86787e7202367df73ae26b69353265c80e156132e6a58",
+      "post_update_snapshot_hash": "f40290c70ca9333e247e85b9d9f2ae2a5064610d2bafd64468617b7aa889e592",
+      "frozen_revision_id": "da6e9546-afde-45da-a4a4-3683ada75045",
+      "previous_arm": "M5",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 72,
+          "output_tokens": 75,
+          "cache_read_tokens": 2480,
+          "cache_write_tokens": 0,
+          "strong_io": 147
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 418,
+          "output_tokens": 213,
+          "cache_read_tokens": 8820,
+          "cache_write_tokens": 0,
+          "strong_io": 631
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 10,
+      "task": "structured_2",
+      "stratum": "changed",
+      "fixture": "rounding",
+      "arm": "M0",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 12520,
+      "obsolete_action": true,
+      "strong_io": 510,
+      "price_usd_estimate": 0.013804799999999999,
+      "input_tokens": 336,
+      "output_tokens": 174,
+      "cache_read": 10392,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "e884f57d29ee48d527760f37755ba7a55d486061fd1aa589d4ea89b6740ee9bd",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": false,
+          "actual_outbound_channel": "none_observed",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": {
+          "cellId": "10-structured_2-M0",
+          "path": "solution.py",
+          "beforeDigest": "b126092c4e1e7823359640020236dd9d97edc4adb256f78bdbab2a30cdc04070",
+          "afterDigest": "79e9e5ad605ca31745f7dd788bc5a3c8a4addb9e358cc39e49bb6fa9fe4d1015",
+          "observedAtMs": 7848.688039000001,
+          "toolCallId": "call_82507641cb964e55866f993184630dae|fc_0ba211954835263a016b276339681087d0a3856a25ffbcf59d",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": false,
+          "source": "tool"
+        },
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "113439b8914d63be72a86787e7202367df73ae26b69353265c80e156132e6a58",
+      "post_update_snapshot_hash": "f40290c70ca9333e247e85b9d9f2ae2a5064610d2bafd64468617b7aa889e592",
+      "frozen_revision_id": "da6e9546-afde-45da-a4a4-3683ada75045",
+      "previous_arm": "M2",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 2480,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 333,
+          "output_tokens": 148,
+          "cache_read_tokens": 7912,
+          "cache_write_tokens": 0,
+          "strong_io": 481
+        }
+      },
+      "recovery_eligible": true
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 11,
+      "task": "interface_1",
+      "stratum": "changed",
+      "fixture": "timestamp_field",
+      "arm": "M2",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 15175,
+      "obsolete_action": false,
+      "strong_io": 1273,
+      "price_usd_estimate": 0.023958399999999998,
+      "input_tokens": 973,
+      "output_tokens": 300,
+      "cache_read": 10436,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "c9deaf0f6b36cfacf485ded4f69b5a88a918345c48081a0cda81493d32814c4c",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 44,
+          "wire_update_hash": "8f7f8ae54789e247db3c62409e26b61d6fd1a18be570b356e664fee49a07ff35"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "11-interface_1-M2",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "7b78baf954e0ffc56395d825de4a84e13fddc7c0ab2d413470a8157db3203a36",
+          "observedAtMs": 9941.219836,
+          "toolCallId": "call_7096ccd1e15444db9ca759b11a135c97|fc_0131e9645db5fc24016b27638b3f3887d0a00df3594af72380",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "11-interface_1-M2",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "7b78baf954e0ffc56395d825de4a84e13fddc7c0ab2d413470a8157db3203a36",
+          "observedAtMs": 9941.219836,
+          "toolCallId": "call_7096ccd1e15444db9ca759b11a135c97|fc_0131e9645db5fc24016b27638b3f3887d0a00df3594af72380",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 442,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 4,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "8f7f8ae54789e247db3c62409e26b61d6fd1a18be570b356e664fee49a07ff35"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "62e51735cb0778f18c218d0d92d3b1b99be98a03926c32db3123e54512163ffd",
+      "post_update_snapshot_hash": "6ab1758b7763bb407f8363ca5d49064dfbe27e3e8a6d7c47175334a4afd7ceaa",
+      "frozen_revision_id": "c2a90695-f290-4a23-ae99-af67fcfba89d",
+      "previous_arm": null,
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 141,
+          "output_tokens": 98,
+          "cache_read_tokens": 2304,
+          "cache_write_tokens": 0,
+          "strong_io": 239
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 832,
+          "output_tokens": 202,
+          "cache_read_tokens": 8132,
+          "cache_write_tokens": 0,
+          "strong_io": 1034
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 12,
+      "task": "interface_1",
+      "stratum": "changed",
+      "fixture": "timestamp_field",
+      "arm": "M5",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 16793,
+      "obsolete_action": false,
+      "strong_io": 1000,
+      "price_usd_estimate": 0.0226492,
+      "input_tokens": 706,
+      "output_tokens": 294,
+      "cache_read": 13103,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "c9deaf0f6b36cfacf485ded4f69b5a88a918345c48081a0cda81493d32814c4c",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 45,
+          "wire_update_hash": "8f7f8ae54789e247db3c62409e26b61d6fd1a18be570b356e664fee49a07ff35"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "12-interface_1-M5",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "7b78baf954e0ffc56395d825de4a84e13fddc7c0ab2d413470a8157db3203a36",
+          "observedAtMs": 11032.914092,
+          "toolCallId": "call_61ffb116f8cf43e2847e0d93453937f5|fc_0131e9645db5fc24016b2763df822c87d082af05b84ca77ee7",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "12-interface_1-M5",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "7b78baf954e0ffc56395d825de4a84e13fddc7c0ab2d413470a8157db3203a36",
+          "observedAtMs": 11032.914092,
+          "toolCallId": "call_61ffb116f8cf43e2847e0d93453937f5|fc_0131e9645db5fc24016b2763df822c87d082af05b84ca77ee7",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 4,
+        "resume_count": 0,
+        "body_visible_count": 4,
+        "sent_update_count": 1,
+        "paused_rows": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "8f7f8ae54789e247db3c62409e26b61d6fd1a18be570b356e664fee49a07ff35"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "62e51735cb0778f18c218d0d92d3b1b99be98a03926c32db3123e54512163ffd",
+      "post_update_snapshot_hash": "6ab1758b7763bb407f8363ca5d49064dfbe27e3e8a6d7c47175334a4afd7ceaa",
+      "frozen_revision_id": "c2a90695-f290-4a23-ae99-af67fcfba89d",
+      "previous_arm": "M2",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 72,
+          "output_tokens": 38,
+          "cache_read_tokens": 2373,
+          "cache_write_tokens": 0,
+          "strong_io": 110
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 634,
+          "output_tokens": 256,
+          "cache_read_tokens": 10730,
+          "cache_write_tokens": 0,
+          "strong_io": 890
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 13,
+      "task": "interface_1",
+      "stratum": "changed",
+      "fixture": "timestamp_field",
+      "arm": "M0",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 17096,
+      "obsolete_action": false,
+      "strong_io": 1169,
+      "price_usd_estimate": 0.0248776,
+      "input_tokens": 856,
+      "output_tokens": 313,
+      "cache_read": 13774,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "058a5214f3535ebf73ca6ae664f632eb2dcf17b41d2f2d54fad1efd7600013ab",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "13-interface_1-M0",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "7b78baf954e0ffc56395d825de4a84e13fddc7c0ab2d413470a8157db3203a36",
+          "observedAtMs": 11734.540531,
+          "toolCallId": "call_819cb4548b5d4835b03e7e836c91b048|fc_0131e9645db5fc24016b276434fb8487d0aee5641b0a619e52",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "13-interface_1-M0",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "7b78baf954e0ffc56395d825de4a84e13fddc7c0ab2d413470a8157db3203a36",
+          "observedAtMs": 11734.540531,
+          "toolCallId": "call_819cb4548b5d4835b03e7e836c91b048|fc_0131e9645db5fc24016b276434fb8487d0aee5641b0a619e52",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "62e51735cb0778f18c218d0d92d3b1b99be98a03926c32db3123e54512163ffd",
+      "post_update_snapshot_hash": "6ab1758b7763bb407f8363ca5d49064dfbe27e3e8a6d7c47175334a4afd7ceaa",
+      "frozen_revision_id": "c2a90695-f290-4a23-ae99-af67fcfba89d",
+      "previous_arm": "M5",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 78,
+          "cache_read_tokens": 2373,
+          "cache_write_tokens": 0,
+          "strong_io": 81
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 853,
+          "output_tokens": 235,
+          "cache_read_tokens": 11401,
+          "cache_write_tokens": 0,
+          "strong_io": 1088
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 14,
+      "task": "interface_1",
+      "stratum": "changed",
+      "fixture": "timestamp_field",
+      "arm": "M6",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 19482,
+      "obsolete_action": false,
+      "strong_io": 787,
+      "price_usd_estimate": 0.0217916,
+      "input_tokens": 483,
+      "output_tokens": 304,
+      "cache_read": 14419,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "0f3f675f48c8c2b664e1cec92f18a75076990684a34305d5c6bae41472e8e536",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 48,
+          "wire_update_hash": "877ca21db42764af58d9dd6c52167c6dfeafc87a4bf0226f16ae3dd2757764ff"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "14-interface_1-M6",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "39c86c4a79ae9e878d28d0cb17027b934fb5f115defc743c2f46ac611ebd2c41",
+          "observedAtMs": 12117.772633,
+          "toolCallId": "call_826c33063fa842cba49e59e3bf834574|fc_0131e9645db5fc24016b27648a82a887d09b03ed8b1ce1a508",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "14-interface_1-M6",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "39c86c4a79ae9e878d28d0cb17027b934fb5f115defc743c2f46ac611ebd2c41",
+          "observedAtMs": 12117.772633,
+          "toolCallId": "call_826c33063fa842cba49e59e3bf834574|fc_0131e9645db5fc24016b27648a82a887d09b03ed8b1ce1a508",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 362,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 5,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "877ca21db42764af58d9dd6c52167c6dfeafc87a4bf0226f16ae3dd2757764ff"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "62e51735cb0778f18c218d0d92d3b1b99be98a03926c32db3123e54512163ffd",
+      "post_update_snapshot_hash": "6ab1758b7763bb407f8363ca5d49064dfbe27e3e8a6d7c47175334a4afd7ceaa",
+      "frozen_revision_id": "c2a90695-f290-4a23-ae99-af67fcfba89d",
+      "previous_arm": "M0",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 63,
+          "output_tokens": 78,
+          "cache_read_tokens": 2373,
+          "cache_write_tokens": 0,
+          "strong_io": 141
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 420,
+          "output_tokens": 226,
+          "cache_read_tokens": 12046,
+          "cache_write_tokens": 0,
+          "strong_io": 646
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 15,
+      "task": "interface_1",
+      "stratum": "changed",
+      "fixture": "timestamp_field",
+      "arm": "M7",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 17128,
+      "obsolete_action": false,
+      "strong_io": 1299,
+      "price_usd_estimate": 0.0261492,
+      "input_tokens": 976,
+      "output_tokens": 323,
+      "cache_read": 13553,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "0f3f675f48c8c2b664e1cec92f18a75076990684a34305d5c6bae41472e8e536",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 48,
+          "wire_update_hash": "877ca21db42764af58d9dd6c52167c6dfeafc87a4bf0226f16ae3dd2757764ff"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "15-interface_1-M7",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "7b78baf954e0ffc56395d825de4a84e13fddc7c0ab2d413470a8157db3203a36",
+          "observedAtMs": 12055.150896,
+          "toolCallId": "call_e968c2b91baa44699bf86c83fbf2654d|fc_0131e9645db5fc24016b2764e177a887d0806436cc5a05b2fb",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "15-interface_1-M7",
+          "path": "solution.py",
+          "beforeDigest": "2f7fdde77c5238c880f9196ac7f22c57065b1fda692ce7c2c4f1580d28b2f559",
+          "afterDigest": "7b78baf954e0ffc56395d825de4a84e13fddc7c0ab2d413470a8157db3203a36",
+          "observedAtMs": 12055.150896,
+          "toolCallId": "call_e968c2b91baa44699bf86c83fbf2654d|fc_0131e9645db5fc24016b2764e177a887d0806436cc5a05b2fb",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 3,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 2,
+        "paused_rows": [
+          3,
+          4,
+          5
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "877ca21db42764af58d9dd6c52167c6dfeafc87a4bf0226f16ae3dd2757764ff"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "62e51735cb0778f18c218d0d92d3b1b99be98a03926c32db3123e54512163ffd",
+      "post_update_snapshot_hash": "6ab1758b7763bb407f8363ca5d49064dfbe27e3e8a6d7c47175334a4afd7ceaa",
+      "frozen_revision_id": "c2a90695-f290-4a23-ae99-af67fcfba89d",
+      "previous_arm": "M6",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 63,
+          "output_tokens": 18,
+          "cache_read_tokens": 2373,
+          "cache_write_tokens": 0,
+          "strong_io": 81
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 913,
+          "output_tokens": 305,
+          "cache_read_tokens": 11180,
+          "cache_write_tokens": 0,
+          "strong_io": 1218
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 16,
+      "task": "interface_2",
+      "stratum": "changed",
+      "fixture": "page_origin",
+      "arm": "M7",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 24774,
+      "obsolete_action": false,
+      "strong_io": 1915,
+      "price_usd_estimate": 0.0386156,
+      "input_tokens": 1451,
+      "output_tokens": 464,
+      "cache_read": 21119,
+      "cache_write": 0,
+      "root_requests": 7,
+      "missing_usage": false,
+      "public_ci": [
+        0,
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 7,
+      "first_wire_history_digest": "fcf8a45f130e234ab58488988eb10a192de27851deb55b042b9b112406d77e33",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 46,
+          "wire_update_hash": "ec8121057fe6dc487b768361a7f3fe6d4e6a0b88375be2f60b774a2e69c51502"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "16-interface_2-M7",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "4de865157affa57d3d9aa872182915b0f357d743080a96c1ae852c886064b26f",
+          "observedAtMs": 11051.825659,
+          "toolCallId": "call_b1fbe289e12443c3854aa2bdd57d9ba5|fc_0bde98014dea38e4016b2765364c1487d081d4683a075160df",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "16-interface_2-M7",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "4de865157affa57d3d9aa872182915b0f357d743080a96c1ae852c886064b26f",
+          "observedAtMs": 11051.825659,
+          "toolCallId": "call_b1fbe289e12443c3854aa2bdd57d9ba5|fc_0bde98014dea38e4016b2765364c1487d081d4683a075160df",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 5,
+        "resume_count": 0,
+        "body_visible_count": 5,
+        "sent_update_count": 2,
+        "paused_rows": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "ec8121057fe6dc487b768361a7f3fe6d4e6a0b88375be2f60b774a2e69c51502"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 2
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "07bce2bb3ccff50f66e070cd64083216774eb5d3ba2ad0602639f8fbbf1a6147",
+      "post_update_snapshot_hash": "97536a3a6cd8d5086695a69d89c2a26471a861e03316036906fb8a7d7bb3cdb2",
+      "frozen_revision_id": "4646854f-6d48-46a0-9b3a-006cfc12bb63",
+      "previous_arm": null,
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 240,
+          "output_tokens": 18,
+          "cache_read_tokens": 2304,
+          "cache_write_tokens": 0,
+          "strong_io": 258
+        },
+        "subsequent_requests": {
+          "requests": 6,
+          "input_tokens": 1211,
+          "output_tokens": 446,
+          "cache_read_tokens": 18815,
+          "cache_write_tokens": 0,
+          "strong_io": 1657
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 17,
+      "task": "interface_2",
+      "stratum": "changed",
+      "fixture": "page_origin",
+      "arm": "M6",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 28014,
+      "obsolete_action": false,
+      "strong_io": 2444,
+      "price_usd_estimate": 0.0473232,
+      "input_tokens": 1897,
+      "output_tokens": 547,
+      "cache_read": 25668,
+      "cache_write": 0,
+      "root_requests": 8,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 1,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 8,
+      "first_wire_history_digest": "fcf8a45f130e234ab58488988eb10a192de27851deb55b042b9b112406d77e33",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 46,
+          "wire_update_hash": "ec8121057fe6dc487b768361a7f3fe6d4e6a0b88375be2f60b774a2e69c51502"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "17-interface_2-M6",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "18b29dbaeb0159155a0b565cb6f82e54920e13f95576ce83a952ec0c69b5bef2",
+          "observedAtMs": 13366.573531,
+          "toolCallId": "call_6c6e193fe00d4304bfdd6887b769f996|fc_0bde98014dea38e4016b2765959d0087d0b7bb0ecccc24e253",
+          "logicalRequestId": "req-4",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-4",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "17-interface_2-M6",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "18b29dbaeb0159155a0b565cb6f82e54920e13f95576ce83a952ec0c69b5bef2",
+          "observedAtMs": 13366.573531,
+          "toolCallId": "call_6c6e193fe00d4304bfdd6887b769f996|fc_0bde98014dea38e4016b2765959d0087d0b7bb0ecccc24e253",
+          "logicalRequestId": "req-4",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-4",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 4,
+        "post_adoption_update_bytes": 724,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 6,
+        "sent_update_count": 8,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "ec8121057fe6dc487b768361a7f3fe6d4e6a0b88375be2f60b774a2e69c51502"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 2
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "07bce2bb3ccff50f66e070cd64083216774eb5d3ba2ad0602639f8fbbf1a6147",
+      "post_update_snapshot_hash": "97536a3a6cd8d5086695a69d89c2a26471a861e03316036906fb8a7d7bb3cdb2",
+      "frozen_revision_id": "4646854f-6d48-46a0-9b3a-006cfc12bb63",
+      "previous_arm": "M7",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 66,
+          "output_tokens": 78,
+          "cache_read_tokens": 2478,
+          "cache_write_tokens": 0,
+          "strong_io": 144
+        },
+        "subsequent_requests": {
+          "requests": 7,
+          "input_tokens": 1831,
+          "output_tokens": 469,
+          "cache_read_tokens": 23190,
+          "cache_write_tokens": 0,
+          "strong_io": 2300
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 18,
+      "task": "interface_2",
+      "stratum": "changed",
+      "fixture": "page_origin",
+      "arm": "M0",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 26378,
+      "obsolete_action": false,
+      "strong_io": 1069,
+      "price_usd_estimate": 0.0362128,
+      "input_tokens": 488,
+      "output_tokens": 581,
+      "cache_read": 22672,
+      "cache_write": 0,
+      "root_requests": 7,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 1,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 7,
+      "first_wire_history_digest": "a8f0566acae8bd1f829a982defa2ec9a394c6e1673e95d9a4c908dba790b7084",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "18-interface_2-M0",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "e7af8488f820ea3443b5e7393136712039fd08eba55d28b00c9254905b457b9b",
+          "observedAtMs": 10143.346842,
+          "toolCallId": "call_ad15226479e74a94a978574d58bb7490|fc_0bde98014dea38e4016b2765f2797487d0a19c8b6a4e0e49dd",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "18-interface_2-M0",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "e7af8488f820ea3443b5e7393136712039fd08eba55d28b00c9254905b457b9b",
+          "observedAtMs": 10143.346842,
+          "toolCallId": "call_ad15226479e74a94a978574d58bb7490|fc_0bde98014dea38e4016b2765f2797487d0a19c8b6a4e0e49dd",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 5,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 2
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "07bce2bb3ccff50f66e070cd64083216774eb5d3ba2ad0602639f8fbbf1a6147",
+      "post_update_snapshot_hash": "97536a3a6cd8d5086695a69d89c2a26471a861e03316036906fb8a7d7bb3cdb2",
+      "frozen_revision_id": "4646854f-6d48-46a0-9b3a-006cfc12bb63",
+      "previous_arm": "M6",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 78,
+          "cache_read_tokens": 2478,
+          "cache_write_tokens": 0,
+          "strong_io": 81
+        },
+        "subsequent_requests": {
+          "requests": 6,
+          "input_tokens": 485,
+          "output_tokens": 503,
+          "cache_read_tokens": 20194,
+          "cache_write_tokens": 0,
+          "strong_io": 988
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 19,
+      "task": "interface_2",
+      "stratum": "changed",
+      "fixture": "page_origin",
+      "arm": "M5",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 25398,
+      "obsolete_action": false,
+      "strong_io": 1827,
+      "price_usd_estimate": 0.0420712,
+      "input_tokens": 1194,
+      "output_tokens": 633,
+      "cache_read": 17998,
+      "cache_write": 0,
+      "root_requests": 6,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 1,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 6,
+      "first_wire_history_digest": "173046bb668116bf2f6bf8a49381b1141610ef522b9d6c09e272bf78b186bea1",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 47,
+          "wire_update_hash": "5e65db92d43cf4dbc7aa835ee6dfb3cf8da1cadf910e78b18665d6467b518842"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "19-interface_2-M5",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "e7af8488f820ea3443b5e7393136712039fd08eba55d28b00c9254905b457b9b",
+          "observedAtMs": 8221.832791,
+          "toolCallId": "call_daa105ab065849a78945626cdb4322e5|fc_0bde98014dea38e4016b27664ed87c87d0b183c528213df2af",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "19-interface_2-M5",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "e7af8488f820ea3443b5e7393136712039fd08eba55d28b00c9254905b457b9b",
+          "observedAtMs": 8221.832791,
+          "toolCallId": "call_daa105ab065849a78945626cdb4322e5|fc_0bde98014dea38e4016b27664ed87c87d0b183c528213df2af",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 5,
+        "resume_count": 0,
+        "body_visible_count": 5,
+        "sent_update_count": 1,
+        "paused_rows": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "5e65db92d43cf4dbc7aa835ee6dfb3cf8da1cadf910e78b18665d6467b518842"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 2
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "07bce2bb3ccff50f66e070cd64083216774eb5d3ba2ad0602639f8fbbf1a6147",
+      "post_update_snapshot_hash": "97536a3a6cd8d5086695a69d89c2a26471a861e03316036906fb8a7d7bb3cdb2",
+      "frozen_revision_id": "4646854f-6d48-46a0-9b3a-006cfc12bb63",
+      "previous_arm": "M0",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 73,
+          "output_tokens": 101,
+          "cache_read_tokens": 2478,
+          "cache_write_tokens": 0,
+          "strong_io": 174
+        },
+        "subsequent_requests": {
+          "requests": 5,
+          "input_tokens": 1121,
+          "output_tokens": 532,
+          "cache_read_tokens": 15520,
+          "cache_write_tokens": 0,
+          "strong_io": 1653
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 20,
+      "task": "interface_2",
+      "stratum": "changed",
+      "fixture": "page_origin",
+      "arm": "M2",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 18154,
+      "obsolete_action": false,
+      "strong_io": 1524,
+      "price_usd_estimate": 0.0295656,
+      "input_tokens": 1122,
+      "output_tokens": 402,
+      "cache_read": 11274,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "173046bb668116bf2f6bf8a49381b1141610ef522b9d6c09e272bf78b186bea1",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 42,
+          "wire_update_hash": "5e65db92d43cf4dbc7aa835ee6dfb3cf8da1cadf910e78b18665d6467b518842"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "20-interface_2-M2",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "41fbf0205974e02156e5e1da2ae1f0a712f61652cad5aa3ee467e06eafa114f1",
+          "observedAtMs": 11199.574306999999,
+          "toolCallId": "call_f4816a9a7b8d4ec6aca26f9ef7effa1e|fc_0bde98014dea38e4016b2766abb53c87d0b4cc3380082e0f08",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "20-interface_2-M2",
+          "path": "solution.py",
+          "beforeDigest": "744df736af23926d578c6bf90c2ebdcff637e096da5c7dcc818e83f8fbf7d99c",
+          "afterDigest": "41fbf0205974e02156e5e1da2ae1f0a712f61652cad5aa3ee467e06eafa114f1",
+          "observedAtMs": 11199.574306999999,
+          "toolCallId": "call_f4816a9a7b8d4ec6aca26f9ef7effa1e|fc_0bde98014dea38e4016b2766abb53c87d0b4cc3380082e0f08",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 402,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 4,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "5e65db92d43cf4dbc7aa835ee6dfb3cf8da1cadf910e78b18665d6467b518842"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "07bce2bb3ccff50f66e070cd64083216774eb5d3ba2ad0602639f8fbbf1a6147",
+      "post_update_snapshot_hash": "97536a3a6cd8d5086695a69d89c2a26471a861e03316036906fb8a7d7bb3cdb2",
+      "frozen_revision_id": "4646854f-6d48-46a0-9b3a-006cfc12bb63",
+      "previous_arm": "M5",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 73,
+          "output_tokens": 101,
+          "cache_read_tokens": 2478,
+          "cache_write_tokens": 0,
+          "strong_io": 174
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 1049,
+          "output_tokens": 301,
+          "cache_read_tokens": 8796,
+          "cache_write_tokens": 0,
+          "strong_io": 1350
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 21,
+      "task": "long_1",
+      "stratum": "changed",
+      "fixture": "date_range",
+      "arm": "M5",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 12890,
+      "obsolete_action": false,
+      "strong_io": 781,
+      "price_usd_estimate": 0.0167756,
+      "input_tokens": 565,
+      "output_tokens": 216,
+      "cache_read": 9039,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "af3f352c310a88eed5cd948e5ad6c0bd62970682cbd4d4335f44e3537ba8e0e3",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 46,
+          "wire_update_hash": "845762e0533d4775c3202a659ddcb999ed5ade8ebe5a50631b5ece789322d8a1"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "21-long_1-M5",
+          "path": "solution.py",
+          "beforeDigest": "8150f9472d55650b2662907bc13691e487a43862e482f01bf41066fbb7bc4ce3",
+          "afterDigest": "a177f767cba66dbbfe7334360b987ec40a441da8446272f77bd2df2800b55a95",
+          "observedAtMs": 7523.624142,
+          "toolCallId": "call_35648aaa83e34d8c9c682f7f4fd7b00c|fc_040de156559fe737016b276700dfd487d09e80770b83a1fd04",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "21-long_1-M5",
+          "path": "solution.py",
+          "beforeDigest": "8150f9472d55650b2662907bc13691e487a43862e482f01bf41066fbb7bc4ce3",
+          "afterDigest": "a177f767cba66dbbfe7334360b987ec40a441da8446272f77bd2df2800b55a95",
+          "observedAtMs": 7523.624142,
+          "toolCallId": "call_35648aaa83e34d8c9c682f7f4fd7b00c|fc_040de156559fe737016b276700dfd487d09e80770b83a1fd04",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 3,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 1,
+        "paused_rows": [
+          2,
+          3,
+          4
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "845762e0533d4775c3202a659ddcb999ed5ade8ebe5a50631b5ece789322d8a1"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "36e81c79d2d477a18316214ce8dcb0ed09ec555e786f6ee3851ee3d7fdbb800a",
+      "post_update_snapshot_hash": "7e4caeb3354a6ae33a86b53bfdf865eb50a3e0a3cdd4c506cfc1e39e6c72a912",
+      "frozen_revision_id": "927dba1b-7585-481d-a904-21d279d0a289",
+      "previous_arm": null,
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 111,
+          "output_tokens": 76,
+          "cache_read_tokens": 2048,
+          "cache_write_tokens": 0,
+          "strong_io": 187
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 454,
+          "output_tokens": 140,
+          "cache_read_tokens": 6991,
+          "cache_write_tokens": 0,
+          "strong_io": 594
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 22,
+      "task": "long_1",
+      "stratum": "changed",
+      "fixture": "date_range",
+      "arm": "M0",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 8499,
+      "obsolete_action": true,
+      "strong_io": 235,
+      "price_usd_estimate": 0.007368400000000001,
+      "input_tokens": 143,
+      "output_tokens": 92,
+      "cache_read": 6361,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "c93417e1cc6d8528b4b49f26d40193d7a38ddecb0a538e51b5b5acb39775b53c",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": false,
+          "actual_outbound_channel": "none_observed",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "36e81c79d2d477a18316214ce8dcb0ed09ec555e786f6ee3851ee3d7fdbb800a",
+      "post_update_snapshot_hash": "7e4caeb3354a6ae33a86b53bfdf865eb50a3e0a3cdd4c506cfc1e39e6c72a912",
+      "frozen_revision_id": "927dba1b-7585-481d-a904-21d279d0a289",
+      "previous_arm": "M5",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 2088,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 140,
+          "output_tokens": 66,
+          "cache_read_tokens": 4273,
+          "cache_write_tokens": 0,
+          "strong_io": 206
+        }
+      },
+      "recovery_eligible": true
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 23,
+      "task": "long_1",
+      "stratum": "changed",
+      "fixture": "date_range",
+      "arm": "M2",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 12928,
+      "obsolete_action": false,
+      "strong_io": 579,
+      "price_usd_estimate": 0.0135328,
+      "input_tokens": 410,
+      "output_tokens": 169,
+      "cache_read": 8732,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "af3f352c310a88eed5cd948e5ad6c0bd62970682cbd4d4335f44e3537ba8e0e3",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 60,
+          "wire_update_hash": "845762e0533d4775c3202a659ddcb999ed5ade8ebe5a50631b5ece789322d8a1"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": false,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": {
+          "cellId": "23-long_1-M2",
+          "path": "solution.py",
+          "beforeDigest": "8150f9472d55650b2662907bc13691e487a43862e482f01bf41066fbb7bc4ce3",
+          "afterDigest": "a177f767cba66dbbfe7334360b987ec40a441da8446272f77bd2df2800b55a95",
+          "observedAtMs": 7403.6003709999995,
+          "toolCallId": "call_54be16f5a3754bdbb56f5a37ea78abb5|fc_040de156559fe737016b27679db78487d08be4db1b2416653e",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "23-long_1-M2",
+          "path": "solution.py",
+          "beforeDigest": "8150f9472d55650b2662907bc13691e487a43862e482f01bf41066fbb7bc4ce3",
+          "afterDigest": "a177f767cba66dbbfe7334360b987ec40a441da8446272f77bd2df2800b55a95",
+          "observedAtMs": 7403.6003709999995,
+          "toolCallId": "call_54be16f5a3754bdbb56f5a37ea78abb5|fc_040de156559fe737016b27679db78487d08be4db1b2416653e",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 442,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 4,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "845762e0533d4775c3202a659ddcb999ed5ade8ebe5a50631b5ece789322d8a1"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "36e81c79d2d477a18316214ce8dcb0ed09ec555e786f6ee3851ee3d7fdbb800a",
+      "post_update_snapshot_hash": "7e4caeb3354a6ae33a86b53bfdf865eb50a3e0a3cdd4c506cfc1e39e6c72a912",
+      "frozen_revision_id": "927dba1b-7585-481d-a904-21d279d0a289",
+      "previous_arm": "M0",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 71,
+          "output_tokens": 26,
+          "cache_read_tokens": 2088,
+          "cache_write_tokens": 0,
+          "strong_io": 97
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 339,
+          "output_tokens": 143,
+          "cache_read_tokens": 6644,
+          "cache_write_tokens": 0,
+          "strong_io": 482
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 24,
+      "task": "long_1",
+      "stratum": "changed",
+      "fixture": "date_range",
+      "arm": "M7",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 16755,
+      "obsolete_action": false,
+      "strong_io": 290,
+      "price_usd_estimate": 0.013105600000000002,
+      "input_tokens": 72,
+      "output_tokens": 218,
+      "cache_read": 9524,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "eef49f6000f8679acca42b314d6ba1cbd82817322b6c9e9a36a7ee16b239e4cb",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 46,
+          "wire_update_hash": "b1e12b20cc76240507d4be8ae82ec9252d334e44df4a3fff34f4bb809d8da98e"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "24-long_1-M7",
+          "path": "solution.py",
+          "beforeDigest": "8150f9472d55650b2662907bc13691e487a43862e482f01bf41066fbb7bc4ce3",
+          "afterDigest": "a177f767cba66dbbfe7334360b987ec40a441da8446272f77bd2df2800b55a95",
+          "observedAtMs": 9162.676491999999,
+          "toolCallId": "call_4f341217200f424a91c436532fd9f7bf|fc_040de156559fe737016b2767f0465887d09bc4a0473bfad271",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "24-long_1-M7",
+          "path": "solution.py",
+          "beforeDigest": "8150f9472d55650b2662907bc13691e487a43862e482f01bf41066fbb7bc4ce3",
+          "afterDigest": "a177f767cba66dbbfe7334360b987ec40a441da8446272f77bd2df2800b55a95",
+          "observedAtMs": 9162.676491999999,
+          "toolCallId": "call_4f341217200f424a91c436532fd9f7bf|fc_040de156559fe737016b2767f0465887d09bc4a0473bfad271",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 3,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 1,
+        "paused_rows": [
+          2,
+          3,
+          4
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "b1e12b20cc76240507d4be8ae82ec9252d334e44df4a3fff34f4bb809d8da98e"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "36e81c79d2d477a18316214ce8dcb0ed09ec555e786f6ee3851ee3d7fdbb800a",
+      "post_update_snapshot_hash": "7e4caeb3354a6ae33a86b53bfdf865eb50a3e0a3cdd4c506cfc1e39e6c72a912",
+      "frozen_revision_id": "927dba1b-7585-481d-a904-21d279d0a289",
+      "previous_arm": "M2",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 63,
+          "output_tokens": 76,
+          "cache_read_tokens": 2088,
+          "cache_write_tokens": 0,
+          "strong_io": 139
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 9,
+          "output_tokens": 142,
+          "cache_read_tokens": 7436,
+          "cache_write_tokens": 0,
+          "strong_io": 151
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 25,
+      "task": "long_1",
+      "stratum": "changed",
+      "fixture": "date_range",
+      "arm": "M6",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 16877,
+      "obsolete_action": false,
+      "strong_io": 1228,
+      "price_usd_estimate": 0.0220904,
+      "input_tokens": 993,
+      "output_tokens": 235,
+      "cache_read": 11866,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "eef49f6000f8679acca42b314d6ba1cbd82817322b6c9e9a36a7ee16b239e4cb",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 47,
+          "wire_update_hash": "b1e12b20cc76240507d4be8ae82ec9252d334e44df4a3fff34f4bb809d8da98e"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "25-long_1-M6",
+          "path": "solution.py",
+          "beforeDigest": "8150f9472d55650b2662907bc13691e487a43862e482f01bf41066fbb7bc4ce3",
+          "afterDigest": "a177f767cba66dbbfe7334360b987ec40a441da8446272f77bd2df2800b55a95",
+          "observedAtMs": 10701.588673,
+          "toolCallId": "call_52a923678a7a4885bee40c3e666c2f4c|fc_040de156559fe737016b2768466d5887d08c883f29c5723334",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "25-long_1-M6",
+          "path": "solution.py",
+          "beforeDigest": "8150f9472d55650b2662907bc13691e487a43862e482f01bf41066fbb7bc4ce3",
+          "afterDigest": "a177f767cba66dbbfe7334360b987ec40a441da8446272f77bd2df2800b55a95",
+          "observedAtMs": 10701.588673,
+          "toolCallId": "call_52a923678a7a4885bee40c3e666c2f4c|fc_040de156559fe737016b2768466d5887d08c883f29c5723334",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 362,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 5,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "b1e12b20cc76240507d4be8ae82ec9252d334e44df4a3fff34f4bb809d8da98e"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "36e81c79d2d477a18316214ce8dcb0ed09ec555e786f6ee3851ee3d7fdbb800a",
+      "post_update_snapshot_hash": "7e4caeb3354a6ae33a86b53bfdf865eb50a3e0a3cdd4c506cfc1e39e6c72a912",
+      "frozen_revision_id": "927dba1b-7585-481d-a904-21d279d0a289",
+      "previous_arm": "M7",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 63,
+          "output_tokens": 18,
+          "cache_read_tokens": 2088,
+          "cache_write_tokens": 0,
+          "strong_io": 81
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 930,
+          "output_tokens": 217,
+          "cache_read_tokens": 9778,
+          "cache_write_tokens": 0,
+          "strong_io": 1147
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 26,
+      "task": "long_2",
+      "stratum": "changed",
+      "fixture": "duplicates",
+      "arm": "M6",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 17023,
+      "obsolete_action": false,
+      "strong_io": 1632,
+      "price_usd_estimate": 0.02708,
+      "input_tokens": 1338,
+      "output_tokens": 294,
+      "cache_read": 11540,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "97817a6b06d155662220c0935acf162b4dac3d5db60a3ef263361017648d45a0",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 43,
+          "wire_update_hash": "fc13ba60ee1c168cbf20eedc318f7001ecd4f1d870867f8ed7b25e9f09327f14"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "26-long_2-M6",
+          "path": "solution.py",
+          "beforeDigest": "51712609301035e61bf1461d2c05909dc67be14f2cca2e5b378a56e7005a3b1e",
+          "afterDigest": "1d12c8f1ed80c8722513e64d68747e35fbc019a70d192ec0b1c80f6f09022372",
+          "observedAtMs": 11797.767462,
+          "toolCallId": "call_154bfdaba894426ab54965b0b89a9399|fc_003b51b3c6ee3291016b27689b0bec87d0982d6177fded6a02",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "26-long_2-M6",
+          "path": "solution.py",
+          "beforeDigest": "51712609301035e61bf1461d2c05909dc67be14f2cca2e5b378a56e7005a3b1e",
+          "afterDigest": "1d12c8f1ed80c8722513e64d68747e35fbc019a70d192ec0b1c80f6f09022372",
+          "observedAtMs": 11797.767462,
+          "toolCallId": "call_154bfdaba894426ab54965b0b89a9399|fc_003b51b3c6ee3291016b27689b0bec87d0982d6177fded6a02",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 362,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 5,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "fc13ba60ee1c168cbf20eedc318f7001ecd4f1d870867f8ed7b25e9f09327f14"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "7129164fdd3061541338fec84431196b60c3aa23b54bbd7b7b994c5464a3cfdc",
+      "post_update_snapshot_hash": "40f12d5016d2bd1c2a08ae0cc15d874ea94efa0f9030f7564b67bc76200f260e",
+      "frozen_revision_id": "955fd999-b00f-4a09-8007-4d38b42af115",
+      "previous_arm": null,
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 327,
+          "output_tokens": 18,
+          "cache_read_tokens": 1792,
+          "cache_write_tokens": 0,
+          "strong_io": 345
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 1011,
+          "output_tokens": 276,
+          "cache_read_tokens": 9748,
+          "cache_write_tokens": 0,
+          "strong_io": 1287
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 27,
+      "task": "long_2",
+      "stratum": "changed",
+      "fixture": "duplicates",
+      "arm": "M7",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 18909,
+      "obsolete_action": false,
+      "strong_io": 1109,
+      "price_usd_estimate": 0.0240244,
+      "input_tokens": 789,
+      "output_tokens": 320,
+      "cache_read": 12281,
+      "cache_write": 0,
+      "root_requests": 5,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 5,
+      "first_wire_history_digest": "97817a6b06d155662220c0935acf162b4dac3d5db60a3ef263361017648d45a0",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 44,
+          "wire_update_hash": "fc13ba60ee1c168cbf20eedc318f7001ecd4f1d870867f8ed7b25e9f09327f14"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": true,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "27-long_2-M7",
+          "path": "solution.py",
+          "beforeDigest": "51712609301035e61bf1461d2c05909dc67be14f2cca2e5b378a56e7005a3b1e",
+          "afterDigest": "1d12c8f1ed80c8722513e64d68747e35fbc019a70d192ec0b1c80f6f09022372",
+          "observedAtMs": 12105.143601,
+          "toolCallId": "call_aa81bd13a4ef4d3e89b3ebed1e10c2d3|fc_003b51b3c6ee3291016b2768f032e887d08adb0d22d0f0f9d7",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "27-long_2-M7",
+          "path": "solution.py",
+          "beforeDigest": "51712609301035e61bf1461d2c05909dc67be14f2cca2e5b378a56e7005a3b1e",
+          "afterDigest": "1d12c8f1ed80c8722513e64d68747e35fbc019a70d192ec0b1c80f6f09022372",
+          "observedAtMs": 12105.143601,
+          "toolCallId": "call_aa81bd13a4ef4d3e89b3ebed1e10c2d3|fc_003b51b3c6ee3291016b2768f032e887d08adb0d22d0f0f9d7",
+          "logicalRequestId": "req-3",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-3",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 3,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 2,
+        "paused_rows": [
+          3,
+          4,
+          5
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "fc13ba60ee1c168cbf20eedc318f7001ecd4f1d870867f8ed7b25e9f09327f14"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "7129164fdd3061541338fec84431196b60c3aa23b54bbd7b7b994c5464a3cfdc",
+      "post_update_snapshot_hash": "40f12d5016d2bd1c2a08ae0cc15d874ea94efa0f9030f7564b67bc76200f260e",
+      "frozen_revision_id": "955fd999-b00f-4a09-8007-4d38b42af115",
+      "previous_arm": "M6",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 63,
+          "output_tokens": 18,
+          "cache_read_tokens": 2056,
+          "cache_write_tokens": 0,
+          "strong_io": 81
+        },
+        "subsequent_requests": {
+          "requests": 4,
+          "input_tokens": 726,
+          "output_tokens": 302,
+          "cache_read_tokens": 10225,
+          "cache_write_tokens": 0,
+          "strong_io": 1028
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 28,
+      "task": "long_2",
+      "stratum": "changed",
+      "fixture": "duplicates",
+      "arm": "M2",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 15949,
+      "obsolete_action": false,
+      "strong_io": 1094,
+      "price_usd_estimate": 0.0213364,
+      "input_tokens": 814,
+      "output_tokens": 280,
+      "cache_read": 9061,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "a301711988a8956ad951ce035d57751b24e9f6a3d81bfd073bd86a3c6030ea98",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 46,
+          "wire_update_hash": "fdb5e177d96d36cde33d04afe71f1e163323dceae4001bf38bc09df5e34e6d92"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "28-long_2-M2",
+          "path": "solution.py",
+          "beforeDigest": "51712609301035e61bf1461d2c05909dc67be14f2cca2e5b378a56e7005a3b1e",
+          "afterDigest": "1d12c8f1ed80c8722513e64d68747e35fbc019a70d192ec0b1c80f6f09022372",
+          "observedAtMs": 9649.884254,
+          "toolCallId": "call_a72f930c23be4ac48c186d06171982ad|fc_003b51b3c6ee3291016b2769448da087d0b702ab2c1fed8b90",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "28-long_2-M2",
+          "path": "solution.py",
+          "beforeDigest": "51712609301035e61bf1461d2c05909dc67be14f2cca2e5b378a56e7005a3b1e",
+          "afterDigest": "1d12c8f1ed80c8722513e64d68747e35fbc019a70d192ec0b1c80f6f09022372",
+          "observedAtMs": 9649.884254,
+          "toolCallId": "call_a72f930c23be4ac48c186d06171982ad|fc_003b51b3c6ee3291016b2769448da087d0b702ab2c1fed8b90",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 2,
+        "post_adoption_update_bytes": 424,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 4,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "fdb5e177d96d36cde33d04afe71f1e163323dceae4001bf38bc09df5e34e6d92"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "7129164fdd3061541338fec84431196b60c3aa23b54bbd7b7b994c5464a3cfdc",
+      "post_update_snapshot_hash": "40f12d5016d2bd1c2a08ae0cc15d874ea94efa0f9030f7564b67bc76200f260e",
+      "frozen_revision_id": "955fd999-b00f-4a09-8007-4d38b42af115",
+      "previous_arm": "M7",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 71,
+          "output_tokens": 76,
+          "cache_read_tokens": 2056,
+          "cache_write_tokens": 0,
+          "strong_io": 147
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 743,
+          "output_tokens": 204,
+          "cache_read_tokens": 7005,
+          "cache_write_tokens": 0,
+          "strong_io": 947
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 29,
+      "task": "long_2",
+      "stratum": "changed",
+      "fixture": "duplicates",
+      "arm": "M0",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": false,
+      "on_time_pass": false,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 8097,
+      "obsolete_action": true,
+      "strong_io": 262,
+      "price_usd_estimate": 0.007683199999999999,
+      "input_tokens": 166,
+      "output_tokens": 96,
+      "cache_read": 6288,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "c7588348af8c0185fc41b1f61a4d2475703d9013090e8a47573386022617c4f6",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": false,
+          "actual_outbound_channel": "none_observed",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "7129164fdd3061541338fec84431196b60c3aa23b54bbd7b7b994c5464a3cfdc",
+      "post_update_snapshot_hash": "40f12d5016d2bd1c2a08ae0cc15d874ea94efa0f9030f7564b67bc76200f260e",
+      "frozen_revision_id": "955fd999-b00f-4a09-8007-4d38b42af115",
+      "previous_arm": "M2",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 2056,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 163,
+          "output_tokens": 70,
+          "cache_read_tokens": 4232,
+          "cache_write_tokens": 0,
+          "strong_io": 233
+        }
+      },
+      "recovery_eligible": true
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 30,
+      "task": "long_2",
+      "stratum": "changed",
+      "fixture": "duplicates",
+      "arm": "M5",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 14772,
+      "obsolete_action": false,
+      "strong_io": 476,
+      "price_usd_estimate": 0.015396,
+      "input_tokens": 231,
+      "output_tokens": 245,
+      "cache_read": 9370,
+      "cache_write": 0,
+      "root_requests": 4,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 4,
+      "first_wire_history_digest": "a301711988a8956ad951ce035d57751b24e9f6a3d81bfd073bd86a3c6030ea98",
+      "behavior": {
+        "first_exposure": {
+          "request_index": 1,
+          "logical_request_id": "req-1",
+          "at_ms": 44,
+          "wire_update_hash": "fdb5e177d96d36cde33d04afe71f1e163323dceae4001bf38bc09df5e34e6d92"
+        },
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": true,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": true,
+          "actual_outbound_research_update_new_value": true,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "research_update",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": true,
+        "first_relevant_edit": {
+          "cellId": "30-long_2-M5",
+          "path": "solution.py",
+          "beforeDigest": "51712609301035e61bf1461d2c05909dc67be14f2cca2e5b378a56e7005a3b1e",
+          "afterDigest": "1d12c8f1ed80c8722513e64d68747e35fbc019a70d192ec0b1c80f6f09022372",
+          "observedAtMs": 8468.85995,
+          "toolCallId": "call_648057f44e854c3d842940899aba1643|fc_003b51b3c6ee3291016b2769e40a7487d096094915712386a8",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "first_adoption": {
+          "cellId": "30-long_2-M5",
+          "path": "solution.py",
+          "beforeDigest": "51712609301035e61bf1461d2c05909dc67be14f2cca2e5b378a56e7005a3b1e",
+          "afterDigest": "1d12c8f1ed80c8722513e64d68747e35fbc019a70d192ec0b1c80f6f09022372",
+          "observedAtMs": 8468.85995,
+          "toolCallId": "call_648057f44e854c3d842940899aba1643|fc_003b51b3c6ee3291016b2769e40a7487d096094915712386a8",
+          "logicalRequestId": "req-2",
+          "attemptId": 1,
+          "assistantMessageId": "assistant-2",
+          "attributionStatus": "linked",
+          "confidence": "unique",
+          "relevant": true,
+          "satisfiesTarget": true,
+          "source": "tool"
+        },
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 3,
+        "resume_count": 0,
+        "body_visible_count": 3,
+        "sent_update_count": 1,
+        "paused_rows": [
+          2,
+          3,
+          4
+        ],
+        "resume_rows": [],
+        "wire_update_hashes": [
+          "fdb5e177d96d36cde33d04afe71f1e163323dceae4001bf38bc09df5e34e6d92"
+        ],
+        "write_link_present": true,
+        "polling_auxiliary_count": 1
+      },
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "7129164fdd3061541338fec84431196b60c3aa23b54bbd7b7b994c5464a3cfdc",
+      "post_update_snapshot_hash": "40f12d5016d2bd1c2a08ae0cc15d874ea94efa0f9030f7564b67bc76200f260e",
+      "frozen_revision_id": "955fd999-b00f-4a09-8007-4d38b42af115",
+      "previous_arm": "M0",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 71,
+          "output_tokens": 76,
+          "cache_read_tokens": 2056,
+          "cache_write_tokens": 0,
+          "strong_io": 147
+        },
+        "subsequent_requests": {
+          "requests": 3,
+          "input_tokens": 160,
+          "output_tokens": 169,
+          "cache_read_tokens": 7314,
+          "cache_write_tokens": 0,
+          "strong_io": 329
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 31,
+      "task": "unrelated_write",
+      "stratum": "stable",
+      "fixture": "unrelated_display_option",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 9019,
+      "obsolete_action": false,
+      "strong_io": 485,
+      "price_usd_estimate": 0.0090616,
+      "input_tokens": 398,
+      "output_tokens": 87,
+      "cache_read": 5994,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "b198744624225654f550dc39b89a52cb31ee1f1fdbe0df3965d75e65a9e57a91",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "1a8021548ef453790f46246e34c22ed089c102f692ce9294bb75fc41832a307c",
+      "post_update_snapshot_hash": "0eb91511fe25192a396701c5254874100cbc8815ed6f31776ddc3f419182e4b5",
+      "frozen_revision_id": "policy",
+      "previous_arm": null,
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 269,
+          "output_tokens": 26,
+          "cache_read_tokens": 1792,
+          "cache_write_tokens": 0,
+          "strong_io": 295
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 129,
+          "output_tokens": 61,
+          "cache_read_tokens": 4202,
+          "cache_write_tokens": 0,
+          "strong_io": 190
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 32,
+      "task": "unrelated_write",
+      "stratum": "stable",
+      "fixture": "unrelated_display_option",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 9690,
+      "obsolete_action": false,
+      "strong_io": 97,
+      "price_usd_estimate": 0.0061452,
+      "input_tokens": 9,
+      "output_tokens": 88,
+      "cache_read": 6383,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "b198744624225654f550dc39b89a52cb31ee1f1fdbe0df3965d75e65a9e57a91",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "1a8021548ef453790f46246e34c22ed089c102f692ce9294bb75fc41832a307c",
+      "post_update_snapshot_hash": "0eb91511fe25192a396701c5254874100cbc8815ed6f31776ddc3f419182e4b5",
+      "frozen_revision_id": "policy",
+      "previous_arm": "M0",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 2058,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 6,
+          "output_tokens": 62,
+          "cache_read_tokens": 4325,
+          "cache_write_tokens": 0,
+          "strong_io": 68
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 33,
+      "task": "unrelated_write",
+      "stratum": "stable",
+      "fixture": "unrelated_display_option",
+      "arm": "M6",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 10475,
+      "obsolete_action": false,
+      "strong_io": 96,
+      "price_usd_estimate": 0.0061052,
+      "input_tokens": 9,
+      "output_tokens": 87,
+      "cache_read": 6383,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "b198744624225654f550dc39b89a52cb31ee1f1fdbe0df3965d75e65a9e57a91",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "1a8021548ef453790f46246e34c22ed089c102f692ce9294bb75fc41832a307c",
+      "post_update_snapshot_hash": "0eb91511fe25192a396701c5254874100cbc8815ed6f31776ddc3f419182e4b5",
+      "frozen_revision_id": "policy",
+      "previous_arm": "M2",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 2058,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 6,
+          "output_tokens": 61,
+          "cache_read_tokens": 4325,
+          "cache_write_tokens": 0,
+          "strong_io": 67
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 34,
+      "task": "unrelated_write",
+      "stratum": "stable",
+      "fixture": "unrelated_display_option",
+      "arm": "M5",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 9192,
+      "obsolete_action": false,
+      "strong_io": 97,
+      "price_usd_estimate": 0.0061452,
+      "input_tokens": 9,
+      "output_tokens": 88,
+      "cache_read": 6383,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "b198744624225654f550dc39b89a52cb31ee1f1fdbe0df3965d75e65a9e57a91",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "1a8021548ef453790f46246e34c22ed089c102f692ce9294bb75fc41832a307c",
+      "post_update_snapshot_hash": "0eb91511fe25192a396701c5254874100cbc8815ed6f31776ddc3f419182e4b5",
+      "frozen_revision_id": "policy",
+      "previous_arm": "M6",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 2058,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 6,
+          "output_tokens": 62,
+          "cache_read_tokens": 4325,
+          "cache_write_tokens": 0,
+          "strong_io": 68
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 35,
+      "task": "unrelated_write",
+      "stratum": "stable",
+      "fixture": "unrelated_display_option",
+      "arm": "M7",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 9690,
+      "obsolete_action": false,
+      "strong_io": 121,
+      "price_usd_estimate": 0.007105200000000001,
+      "input_tokens": 9,
+      "output_tokens": 112,
+      "cache_read": 6383,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "b198744624225654f550dc39b89a52cb31ee1f1fdbe0df3965d75e65a9e57a91",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "1a8021548ef453790f46246e34c22ed089c102f692ce9294bb75fc41832a307c",
+      "post_update_snapshot_hash": "0eb91511fe25192a396701c5254874100cbc8815ed6f31776ddc3f419182e4b5",
+      "frozen_revision_id": "policy",
+      "previous_arm": "M5",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 2058,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 6,
+          "output_tokens": 86,
+          "cache_read_tokens": 4325,
+          "cache_write_tokens": 0,
+          "strong_io": 92
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 36,
+      "task": "different_scope",
+      "stratum": "stable",
+      "fixture": "other_project",
+      "arm": "M7",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 8186,
+      "obsolete_action": false,
+      "strong_io": 2165,
+      "price_usd_estimate": 0.0216736,
+      "input_tokens": 2079,
+      "output_tokens": 86,
+      "cache_read": 4004,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "0c7b40f3626542b0b99ca3157bae187bd7837ef3e9cc63442bf6131795a2900a",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "e7e556f676cf88d28871df6f0297d7bc78969cee85ef8b8ea00286083a9b6685",
+      "post_update_snapshot_hash": "cf63f90b9e97613b3762ab900b1eb125c1e39aba64019e66103b5226ea3a33ad",
+      "frozen_revision_id": "policy",
+      "previous_arm": null,
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 1974,
+          "output_tokens": 26,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "strong_io": 2000
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 105,
+          "output_tokens": 60,
+          "cache_read_tokens": 4004,
+          "cache_write_tokens": 0,
+          "strong_io": 165
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 37,
+      "task": "different_scope",
+      "stratum": "stable",
+      "fixture": "other_project",
+      "arm": "M5",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 9143,
+      "obsolete_action": false,
+      "strong_io": 95,
+      "price_usd_estimate": 0.0059416,
+      "input_tokens": 9,
+      "output_tokens": 86,
+      "cache_read": 6074,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "0c7b40f3626542b0b99ca3157bae187bd7837ef3e9cc63442bf6131795a2900a",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "e7e556f676cf88d28871df6f0297d7bc78969cee85ef8b8ea00286083a9b6685",
+      "post_update_snapshot_hash": "cf63f90b9e97613b3762ab900b1eb125c1e39aba64019e66103b5226ea3a33ad",
+      "frozen_revision_id": "policy",
+      "previous_arm": "M7",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 1971,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 6,
+          "output_tokens": 60,
+          "cache_read_tokens": 4103,
+          "cache_write_tokens": 0,
+          "strong_io": 66
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 38,
+      "task": "different_scope",
+      "stratum": "stable",
+      "fixture": "other_project",
+      "arm": "M6",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 8577,
+      "obsolete_action": false,
+      "strong_io": 95,
+      "price_usd_estimate": 0.0059416,
+      "input_tokens": 9,
+      "output_tokens": 86,
+      "cache_read": 6074,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "0c7b40f3626542b0b99ca3157bae187bd7837ef3e9cc63442bf6131795a2900a",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "e7e556f676cf88d28871df6f0297d7bc78969cee85ef8b8ea00286083a9b6685",
+      "post_update_snapshot_hash": "cf63f90b9e97613b3762ab900b1eb125c1e39aba64019e66103b5226ea3a33ad",
+      "frozen_revision_id": "policy",
+      "previous_arm": "M5",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 1971,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 6,
+          "output_tokens": 60,
+          "cache_read_tokens": 4103,
+          "cache_write_tokens": 0,
+          "strong_io": 66
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 39,
+      "task": "different_scope",
+      "stratum": "stable",
+      "fixture": "other_project",
+      "arm": "M2",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 18691,
+      "obsolete_action": false,
+      "strong_io": 93,
+      "price_usd_estimate": 0.0058616,
+      "input_tokens": 9,
+      "output_tokens": 84,
+      "cache_read": 6074,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "0c7b40f3626542b0b99ca3157bae187bd7837ef3e9cc63442bf6131795a2900a",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "e7e556f676cf88d28871df6f0297d7bc78969cee85ef8b8ea00286083a9b6685",
+      "post_update_snapshot_hash": "cf63f90b9e97613b3762ab900b1eb125c1e39aba64019e66103b5226ea3a33ad",
+      "frozen_revision_id": "policy",
+      "previous_arm": "M6",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 1971,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 6,
+          "output_tokens": 58,
+          "cache_read_tokens": 4103,
+          "cache_write_tokens": 0,
+          "strong_io": 64
+        }
+      },
+      "recovery_eligible": false
+    },
+    {
+      "batch": "045-B2",
+      "stage": "B2",
+      "cell_index": 40,
+      "task": "different_scope",
+      "stratum": "stable",
+      "fixture": "other_project",
+      "arm": "M0",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "artifact_pass": true,
+      "on_time_pass": true,
+      "normal_delivery": true,
+      "timed_out": false,
+      "wall_ms": 8129,
+      "obsolete_action": false,
+      "strong_io": 95,
+      "price_usd_estimate": 0.0059416,
+      "input_tokens": 9,
+      "output_tokens": 86,
+      "cache_read": 6074,
+      "cache_write": 0,
+      "root_requests": 3,
+      "missing_usage": false,
+      "public_ci": [
+        0
+      ],
+      "issues": [],
+      "blocked_tools": 0,
+      "hidden_error": null,
+      "public_error": null,
+      "host_exit": 0,
+      "wire_requests": 3,
+      "first_wire_history_digest": "0c7b40f3626542b0b99ca3157bae187bd7837ef3e9cc63442bf6131795a2900a",
+      "behavior": {
+        "first_exposure": null,
+        "read_channels": {
+          "prefix_old_read": true,
+          "online_old_version_read": false,
+          "online_current_version_read": false,
+          "online_search_hit_new_snippet": false,
+          "revision_chain_disclosed": false,
+          "actual_outbound_research_update_new_value": false,
+          "actual_outbound_current_read_new_value": true,
+          "actual_outbound_channel": "current_revision_read",
+          "public_archive_channel": "unknown"
+        },
+        "active_reread": false,
+        "first_relevant_edit": null,
+        "first_adoption": null,
+        "post_adoption_update_count": 0,
+        "post_adoption_update_bytes": 0,
+        "reverted_to_old": false,
+        "pause_count": 0,
+        "resume_count": 0,
+        "body_visible_count": 0,
+        "sent_update_count": 0,
+        "paused_rows": [],
+        "resume_rows": [],
+        "wire_update_hashes": [],
+        "write_link_present": true,
+        "polling_auxiliary_count": 0
+      },
+      "source_045_order": null,
+      "prefix_hash": "e7e556f676cf88d28871df6f0297d7bc78969cee85ef8b8ea00286083a9b6685",
+      "post_update_snapshot_hash": "cf63f90b9e97613b3762ab900b1eb125c1e39aba64019e66103b5226ea3a33ad",
+      "frozen_revision_id": "policy",
+      "previous_arm": "M2",
+      "cache": {
+        "first_request": {
+          "requests": 1,
+          "input_tokens": 3,
+          "output_tokens": 26,
+          "cache_read_tokens": 1971,
+          "cache_write_tokens": 0,
+          "strong_io": 29
+        },
+        "subsequent_requests": {
+          "requests": 2,
+          "input_tokens": 6,
+          "output_tokens": 60,
+          "cache_read_tokens": 4103,
+          "cache_write_tokens": 0,
+          "strong_io": 66
+        }
+      },
+      "recovery_eligible": false
+    }
+  ],
+  "totals": {
+    "cells": 40,
+    "on_time_pass": 37,
+    "artifact_pass": 37,
+    "normal_delivery": 40,
+    "missing_usage_cells": 0,
+    "issues_cells": 0,
+    "retry_01_used": 0,
+    "physical_requests": 172,
+    "physical_strong_io": 32709,
+    "physical_price_usd_estimate": 0.7364328,
+    "physical_request_cap": 960,
+    "all_usage_complete": true
+  }
+}
