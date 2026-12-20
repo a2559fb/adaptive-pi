@@ -1,4 +1,4 @@
-# 研究结论索引 · 截至 045-B3
+# 研究结论索引 · 截至 v1.4 诊断
 
 这里按问题查证据，不重写按时间封存的报告。运行默认与发布条件以 [DESIGN](../DESIGN.md) 为准，批次状态见 [v1.3 进度](./v1.3-progress.md)，清单与逐格记录见[脱敏档案](../experiments/README.md)。下列判断不是模型指令，也不是在线执行授权。
 
@@ -41,6 +41,11 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 | **已知任务能独立完成，不代表遇到难题会求助。** [028](../experiments/data/v1.0-pilot/028-entry/results.csv) Flash 单跑与可升级均 5/5；[031](../experiments/data/v1.0-pilot/031-unseen-escalation/results.csv) 未见任务各 1/3，困难题升级 0/2，Astra 从头 3/3。 | [032-A](../experiments/reports/032-A.md) 不能还原逐轮载荷；[032-B0](../experiments/reports/032-B0.md) 止于替代基线。没有同一时点接手的反事实，不设自动升级阈值。047 暂缓；重开须冻结前缀、权限、剩余时间与分支隔离。 |
 | **失败回切能处理指定服务故障。** [023](../experiments/data/v1.0-pilot/023-live/results.csv) 注入 503 后 4/4 恢复并按时通过；[030](../experiments/reports/v1.0.1-review-followup.md) 修正控制身份后有效接管 4/4。 | 正常停止但产物错误未必触发回切。保留事务交接，不把服务恢复当质量兜底。需要正常交付失败与回切后剩余预算的独立对照。 |
 | **固定扩员、串行复核、分帧尚无通用净收益。** [同伴](../experiments/reports/032-W-pilot-02.md) 四组各 2/4；[042](../experiments/reports/042.md) 复核 6 次触发中 5 次超时；[043](../experiments/reports/043.md) 三个完整配对中 Kimi 根省 22.33%，含 Flash 合计多约 27.6%。 | [复算与缺失项](../experiments/reports/v1.3-errata.md) 优先；不把 Kimi 外推到 GPT。保持 STOP。046/048 暂缓；先验证版本关联能否减少重读、离线审查能否找到可复现缺陷，再谈交付链路。 |
+
+## v1.4 阶段诊断
+
+- [D0 离线核账与自然采集](./v1.4-progress.md)：旧档案 `028/031/045-B2/B3` 全部核对通过；合成样例四口径与缺失区间通过。当前自然会话元数据中没有纯 Astra low 主队列任务（26 个会话中 0 个主队列），按预登记规则返回 **`HOLD_DATA`**，不据此选线。
+- [047-D 在线诊断](../experiments/reports/v1.4-047-D.md)：用户在 2026-12-21 明确授权在线额度后执行 6 任务诊断，2 个任务（u03、u02）形成 60–90 秒持久改动切点，两路径均按时通过且切点产物已通过；无挽救、无反向损害，触发配对 2 < 4，裁决 **`HOLD_COVERAGE`**。全路径强模型比例差仅作诊断（22.47%），Flash 非缓存 21,262 单列，不构成发布门槛或默认变更。自然主队列补足仍需按固定周期重开，046/047/048 的规模化确认暂缓。
 
 ## C · 模型能否依据反馈修正选择？
 

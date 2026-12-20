@@ -1,0 +1,7 @@
+{
+  "decision": "HOLD_DATA",
+  "reason": "primary_tasks_below_20",
+  "task_count": 0,
+  "anchor": null,
+  "reopen": "complete_frozen_cohort_to_20_or_7_days"
+}

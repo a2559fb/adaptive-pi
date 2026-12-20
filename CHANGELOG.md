@@ -5,6 +5,18 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ## [Unreleased]
 
+### Added
+
+- v1.4 offline profiling (`tools/v14_profile.py`, `tools/v14_collect.py`):
+  historical 028/031/045-B2/B3 reconciliation, bounded opportunity metrics,
+  stratification, leave-one-project-out stability, unique route selection and
+  passive metadata-only session collection. Default tools/prompts unchanged.
+- Added v1.4 plan/manifest and sealed D0/D1 diagnostic artifacts. The local
+  natural sample contained zero pure-Astra-low primary tasks, so D0 returned
+  `HOLD_DATA`; an explicitly authorized 047-D diagnostic (Astra prefix -> Astra
+  restore vs forced Flash handoff) found 2 triggered pairs, no rescue/reverse
+  harm, and returned `HOLD_COVERAGE` without changing production defaults.
+
 ## [1.3.0] - 2026-12-20
 
 Includes the default-off v1.2 primitives (`041`/`042`/`043`) merged into this

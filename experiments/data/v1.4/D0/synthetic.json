@@ -1,0 +1,143 @@
+{
+  "metrics": {
+    "task_count": 3,
+    "denominator_interval": [
+      200.0,
+      200.0
+    ],
+    "denominator_known": true,
+    "anchors": {
+      "T_plus": {
+        "observed": {
+          "lower": 0.2,
+          "upper": 0.2,
+          "value": 0.2,
+          "exact": true,
+          "known": true
+        },
+        "eligible": {
+          "lower": 0.2,
+          "upper": 0.2,
+          "value": 0.2,
+          "exact": true,
+          "known": true
+        },
+        "observed_io": [
+          40.0,
+          40.0
+        ],
+        "eligible_io": [
+          40.0,
+          40.0
+        ]
+      },
+      "E": {
+        "observed": {
+          "lower": 0.375,
+          "upper": 0.375,
+          "value": 0.375,
+          "exact": true,
+          "known": true
+        },
+        "eligible": {
+          "lower": 0.375,
+          "upper": 0.375,
+          "value": 0.375,
+          "exact": true,
+          "known": true
+        },
+        "observed_io": [
+          75.0,
+          75.0
+        ],
+        "eligible_io": [
+          75.0,
+          75.0
+        ]
+      },
+      "C": {
+        "observed": {
+          "lower": 0.15,
+          "upper": 0.15,
+          "value": 0.15,
+          "exact": true,
+          "known": true
+        },
+        "eligible": {
+          "lower": 0.15,
+          "upper": 0.15,
+          "value": 0.15,
+          "exact": true,
+          "known": true
+        },
+        "observed_io": [
+          30.0,
+          30.0
+        ],
+        "eligible_io": [
+          30.0,
+          30.0
+        ]
+      },
+      "G": {
+        "observed": {
+          "lower": 0.05,
+          "upper": 0.05,
+          "value": 0.05,
+          "exact": true,
+          "known": true
+        },
+        "eligible": {
+          "lower": 0.05,
+          "upper": 0.05,
+          "value": 0.05,
+          "exact": true,
+          "known": true
+        },
+        "observed_io": [
+          10.0,
+          10.0
+        ],
+        "eligible_io": [
+          10.0,
+          10.0
+        ]
+      }
+    },
+    "union_U": {
+      "lower": 0.375,
+      "upper": 0.375,
+      "value": 0.375,
+      "exact": true,
+      "known": true
+    },
+    "union_eligible_io": [
+      75.0,
+      75.0
+    ]
+  },
+  "observed_U": {
+    "T_plus": 0.2,
+    "E": 0.375,
+    "C": 0.15,
+    "G": 0.05,
+    "union": 0.375
+  },
+  "expected_U": {
+    "T_plus": 0.2,
+    "E": 0.375,
+    "C": 0.15,
+    "G": 0.05,
+    "union": 0.375
+  },
+  "matches_expected": true,
+  "missing_bounds": {
+    "union_lower": 0.3,
+    "union_upper": 0.6,
+    "expected": [
+      0.3,
+      0.6
+    ],
+    "matches": true
+  }
+}
