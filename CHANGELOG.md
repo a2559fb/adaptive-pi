@@ -28,6 +28,11 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
   in `memory-study.ts`, and 044 derived errata (median two-middle averages,
   cache first/subsequent splits, update-hash caveats, polling-timestamp
   reclassification) without modifying the original 044 archive.
+- **v1.3 045-B1 reverse replication**: independently frozen 12-cell
+  reverse-order run over six changed 045 mothers (no new prefixes):
+  M2 6/6 vs M0 3/6, net +3, zero M0-only; all three original M2-only tasks
+  repeated when M2 ran first; 48 requests / 12,854 non-cached I+O / $0.23936
+  within 288 cap; `GO` scoped to `B2_review_only`, B2/M5–M7 not started.
 - **v1.3 045-B B0/B1 preview**: added independent 045-B supplement/plan,
   `tools/v13_045b_study.py` with unified median aggregation, strict/normalized
   common-prefix metrics, read/output channel classification, 8-mother
