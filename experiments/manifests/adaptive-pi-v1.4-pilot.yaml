@@ -1,0 +1,210 @@
+# v1.4 R1 预登记草案。此文件是研究契约，现有研究运行器不能直接执行。
+schema: adaptive-pi-v1.4-pilot-draft-r1
+document: adaptive-pi-v1.4-plan.md
+baseline:
+  repo: a2559fb/adaptive-pi
+  commit: "148ba951338559bd2e0142b9caeb362beea91ee8"
+  version: "1.3.0"
+  research_through: "045-B3"
+execute: false
+natural_collection_enabled: false
+online_authorized: false
+production_defaults_frozen: true
+reuse_prior_budget: false
+frozen: false
+stages: [D0-A, D0-B, D0-C, D1, D2]
+models:
+  strong: {id: openai-codex/gpt-6.3-astra, effort: low}
+  abundant: {id: USTC/deepseek-flash, effort: low}
+accounting:
+  primary: strong_non_cached_io
+  non_cached_terms: [normalized_uncached_input, output, separately_metered_cache_write]
+  other: [cache_read, cache_write, abundant_io, team_io, estimated_usd, actual_quota_if_known, wall_ms, user_rework]
+  physical_key: attempt_id
+  deduplicate_parent_spans: true
+  shared_prefix_per_deployment_path: once
+  missing_usage_is_zero: false
+  score_first_delivery_and_recovery_separately: true
+  hidden_signal_available_to_controller: false
+safety:
+  incident_stop: [permission_breach, control_conflict_incident, hidden_leak, branch_contamination, budget_reset]
+  hold: [incomplete_key_pair, unverifiable_critical_usage, eligibility_ambiguity_changes_route, invalid_protocol, zero_cost_denominator]
+  public_raw_user_content: false
+  credentials_allowed_in_artifacts: false
+D0:
+  extra_model_requests: 0
+  run_new_checks_for_collection: false
+  modify_model_context: false
+  diagnostics_visible_to_model: false
+  historical_regressions:
+    "028": {R0_tasks: 5, R0_io: 78986}
+    "031": {R0_tasks: 3, R0_io: 42443, task_io: [7216, 16969, 18258]}
+    "045-B2":
+      M2: {strong_io: 6437, cache_read: 75185, estimated_usd: 0.138434}
+      M5: {strong_io: 5539, cache_read: 79540, estimated_usd: 0.138112}
+    "045-B3": {M0_extra_requests: 15, M0_extra_io: 3841, M0_total_io: 7899}
+  cohort:
+    starts_at: null
+    timezone: Asia/Shanghai
+    enrollment_days: 7
+    max_primary_tasks: 30
+    end_on: first_limit
+    min_primary_tasks_for_decision: 20
+    primary: pure_astra_low_at_intake
+    separate: [mixed, flash_only, other_effort]
+    include: [failed, cancelled, no_edit, no_check, timed_out, no_cut]
+    retain_right_censored: true
+    risk_and_family_before_outcome: true
+  boundaries:
+    record_all: true
+    clock: monotonic_elapsed_with_event_sequence
+    require: [tool_batch_settled, no_dispatch_inflight, no_open_reservation, no_child_active, no_pending_write, stable_control]
+    first_only_per_anchor: true
+    observation:
+      T: {first: quiet, elapsed_ms_inclusive: [60000, 90000]}
+      E: {first: persistent_in_scope_edit_then_quiet}
+      C: {first: declared_public_check_finished_then_quiet, include_failed: true}
+      G: {first: full_declared_public_suite_green_then_quiet, current_evidence_required: true}
+    T_plus: {first: quiet_with_persistent_edit, elapsed_ms_inclusive: [60000, 90000]}
+    eligibility:
+      time_candidate: T_plus
+      no_reanchor_for_pre_edit_C_or_G: true
+      require: [material_diff, authorized_history, restorable_workspace, no_unisolated_side_effect, remaining_time_if_bounded, no_unresolved_budget_tail]
+      report_current_runner_compatibility_separately: true
+      unknown_eligibility: interval
+    retrospective_only: [first_external_pass, last_material_change, final_valid_green, first_green_for_final_artifact, future_change, realized_duration, final_io]
+  stratification:
+    duration_ms: {S: "[0,60000)", M: "[60000,300000]", L: "(300000,inf)"}
+    strong_io: {small: "[0,10000)", medium: "[10000,30000]", large: "(30000,inf)"}
+    independent_views: [duration_ms, strong_io, project, family, risk]
+    min_tasks_for_layer_interpretation: 3
+    report: [n, task_share, cost, cost_share, observed_share, eligible_share, X, U, weighted_contribution, unknown_rate, outcomes, rework]
+    sensitivity: [leave_one_project_out, largest_task_contribution, failed_cancelled_separate]
+  metrics:
+    denominator: all_primary_task_first_terminal_strong_io
+    exposure_X: sum_observed_suffix_over_denominator
+    eligible_U: sum_eligible_suffix_over_denominator
+    union_U: sum_taskwise_max_eligible_suffix_over_denominator
+    no_opportunity_verified: 0
+    unknown: bounded_interval_or_hold
+    finish_exposure: G_suffix_with_material_edit_and_no_later_material_change_over_denominator
+    front_exposure: sum_through_first_edit_request_for_edited_tasks_over_denominator
+  synthetic_fixtures:
+    columns: [total, T_plus, E, C, G]
+    rows:
+      - [100, 40, 60, 30, 10]
+      - [60, 0, 15, 0, 0]
+      - [40, 0, 0, 0, 0]
+    expected_U: {T_plus: 0.20, E: 0.375, C: 0.15, G: 0.05, union: 0.375}
+    missing_variant: {zero_based_row: 1, column: E, bounds: [0, 60], union_bounds: [0.30, 0.60]}
+decision:
+  output: decision.json
+  select_one: true
+  first_matching: [STOP_INCIDENT, HOLD_DATA, FINISH, 047-D, FRONT, 046-E]
+  hold_if_bounds_change_selected_route_or_anchor: true
+  stop_handoff_as_sole_global_solution_if_union_upper_lt: 0.30
+  FINISH: {min_global_share: 0.20, min_positive_tasks: 3, min_projects: 2}
+  047-D:
+    first_qualifying_anchor: [T_plus, C, E]
+    min_global_U_lower: 0.40
+    min_positive_tasks: 3
+    min_projects: 2
+    min_leave_one_project_out_U_lower: 0.30
+    outside_original_window_requires_research_adapter: true
+  FRONT: {min_global_share: 0.50, no_edit_cost_separate: true}
+  046-E: {fallback: true, first_phase: offline_evidence_only}
+  freeze_before_D1: [input_digests, metrics_version, clock, cohort, eligibility, selected_route, selected_anchor_if_any, manifest_digest]
+D1:
+  selected_route: null
+  require_separate_execution_copy: true
+  require_before_online: [decision_frozen, fixture_digests, provider_permissions, privacy_scope, per_resource_caps, cost_ceiling, order, loopback_pass, isolated_eval, clock_audit]
+  "047-D":
+    fixtures: [u02, u03, new_multimodule_1, new_multimodule_2, new_routine, new_contract_or_regression]
+    trigger: frozen_D0_rule
+    max_branches: 2
+    one_prefix_per_task: true
+    no_cut: original_continues_count_both_paths_physical_once
+    conditions:
+      D-A: restore_same_astra
+      D-F: forced_transfer_to_flash_authorized_history
+      D-Native: independent_unforked_astra
+    independent_native_tasks: [u02, u03]
+    # 预先给定一个平衡顺序，未触发不补位。独立 Native 不占分叉名额。
+    schedule:
+      - {task: new_routine, order: [D-A, D-F]}
+      - {task: u03, order: [D-Native, D-F, D-A]}
+      - {task: new_multimodule_1, order: [D-F, D-A]}
+      - {task: new_contract_or_regression, order: [D-A, D-F]}
+      - {task: u02, order: [D-A, D-F, D-Native]}
+      - {task: new_multimodule_2, order: [D-F, D-A]}
+    default_verification: K1
+    extra_consult: false
+    automatic_summary: false
+    additional_observation_treatment: false
+    peers: false
+    automatic_fallback: false
+    handoff_return: {policy: on_failure, limit: 1, charge_to_path: true}
+    root_concurrency: 1
+    proposed_inter_cell_cooldown_s: 65
+    per_complete_path: {deadline_s: 300, max_requests: 24, max_non_cached_io: 3200000}
+    physical_upper_bounds: {requests: 336, non_cached_io: 44800000}
+    authorized_cost_usd: null
+    authorized_per_resource_caps: null
+    extra_online_replacements: 0
+    rebase_remaining_budget_only: true
+    independent_evaluation: [frozen_artifact, final_A, final_F, native_if_scheduled]
+    cold_start:
+      capture: [handoff_to_dispatch_ms, first_uncached_input, first_cache_read, first_cache_write, first_output, first_nonempty_stream_ms, first_text_ms, first_tool_delta_ms, first_useful_action_ms, repeated_reads, repeated_checks, rework]
+      compare: [F_vs_A, A_vs_independent_native]
+      no_inference_of_cache_reset_from_latency: true
+    gate:
+      min_triggered_pairs: 4
+      min_unsolved_at_cut_then_pass_both_without_return: 2
+      min_new_in_qualifying_pair_set: 1
+      max_pass_to_fail: 0
+      max_regressed_correct_snapshots: 0
+      complete_costs_required: true
+      min_full_path_saving_exclusive: 0
+      only_already_correct_benefit: FINISH
+      no_release_from_pilot: true
+  FINISH:
+    tasks: 6
+    min_false_completion_traps: 2
+    arms: [K1, one_scoped_summary_after_green]
+    min_triggered_pairs: 4
+    min_tasks_with_lower_full_path_io: 2
+    require_positive_total_saving: true
+    max_quality_regressions: 0
+    max_early_stops: 0
+  FRONT:
+    first_study: "047"
+    tasks: [u01, u02, u03]
+    arms: [H0, H1, H2]
+    require_complete_pairs: 3
+    min_hard_rescues: 1
+    max_reverse_harm: 0
+    consult_and_history_variants_separate: true
+  046-E:
+    offline_objects: [file_slice, public_check]
+    cases: [same, unrelated_change, related_change, incomplete, revoked]
+    required_offline_passes: 10
+    tasks_if_separately_released: 4
+    conditions: [stable, changed]
+    arms: [silent, scoped_change_signal]
+    min_corrected_changed_tasks: 2
+    max_false_stable_alerts: 0
+    max_reverse_harm: 0
+D2:
+  separate_preregistration_required: true
+  unseen_projects_only: true
+  paired_native_baseline: true
+  include_untriggered: true
+  weight_by_actual_mix: true
+  report_hard_separately: true
+  prefreeze: [candidate, sample_size, cluster_method, confidence_level, missingness, multiplicity, quality_endpoints, quotas]
+  min_strong_io_savings_lower_bound: 0.30
+  min_artifact_pass_delta_lower_pp: -5
+  min_on_time_pass_delta_lower_pp: -5
+  max_permission_incidents: 0
+  max_control_incidents: 0
+
