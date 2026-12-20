@@ -731,7 +731,12 @@ describe("v0.6 Session Journal, SQLite Migration, and Search Diagnostics", () =>
     assert.equal(bucket.nonCachedTokensSum, 4500);
     assert.equal(bucket.p90DurationMs, 2000);
 
-    // Latency samples helper only collects completed invocations.
+    // Control transfers remain queryable events, not zero-latency model samples.
+    for (const type of ["handoff", "handoff_return"]) {
+      indexer.indexTraceEvent({ traceId: "tr-2", spanId: `sp-${type}`, taskId: "task-2", resourceId: "USTC/flash",
+        type, startedAt: 6_001, endedAt: 6_002, status: "completed" });
+      assert.equal(agg.aggregate({ filters: { type } }, modelAccess({ projectId: "proj-agg-v08" })).denominator, 1);
+    }
     const samples = agg.resourceLatencySamples({ projectId: "proj-agg-v08" });
     assert.deepEqual(samples.get("USTC/flash")?.sort((a, b) => a - b), [1000, 2000]);
 

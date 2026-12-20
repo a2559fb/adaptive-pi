@@ -21,6 +21,7 @@ import {
   type ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import adaptivePiExtension from "../src/extension.ts";
+import { JsonlTraceRecorder, summarizeTrace } from "../src/telemetry/trace.ts";
 
 const tempDirs: string[] = [];
 
@@ -281,6 +282,7 @@ describe("Round 023 Pi host integration — handoff return protocol", () => {
   it("recovers control back to source model and completes inference after terminal target 503 (on_failure)", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-host-r023-"));
     tempDirs.push(cwd);
+    process.env.ADAPTIVE_PI_ENVELOPE_MAX_REQUESTS = "5";
 
     let astraCalls = 0;
     let flashCalls = 0;
@@ -359,10 +361,110 @@ describe("Round 023 Pi host integration — handoff return protocol", () => {
           e.metadata?.postReturnRecovery === true,
       );
       assert.ok(postReturnRootRequest, "expected distinct milestone #2 root_request trace event");
+      const events = new JsonlTraceRecorder(tracePath).read();
+      const roots = events.filter(e => e.type === "root_inference");
+      assert.deepEqual(roots.map(e => e.resourceId), calls.map(c => c.resourceId));
+      assert.deepEqual(roots.map(e => e.metadata?.controlVersion), [1, 2, 2, 2, 3]);
+      assert.equal(postReturnRootRequest.metadata?.inferenceSpanId, roots.at(-1)?.spanId);
+      assert.equal(new Set(roots.map(e => e.spanId)).size, 5);
+      const stats = summarizeTrace([...events, ...events]);
+      assert.equal(stats.get("scarce-prov/astra")?.requests, 2);
+      assert.equal(stats.get("abundant-prov/flash")?.requests, 3);
+      assert.equal(stats.get("abundant-prov/flash")?.missingUsageEvents, 3);
+      assert.equal(stats.get("scarce-prov/astra")?.usage.totalTokens, 240);
+      assert.equal(stats.get("abundant-prov/flash")?.usage.totalTokens, undefined);
       assert.equal(calls.filter((c) => c.resourceId === "scarce-prov/astra").length, 2);
     } finally {
       session.dispose();
     }
+  });
+
+  function failingTarget(maxRetries: number, returnPolicy: "on_failure" | "explicit" = "on_failure") {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-host-retry-limit-"));
+    tempDirs.push(cwd);
+    return createScriptedPiHost({ cwd, maxRetries, handler: call => {
+      if (!call.index) return { kind: "toolCall", toolCallId: "limit", name: "handoff", arguments: {
+        targetResourceId: "abundant-prov/flash", objective: "Inspect once", returnPolicy,
+      } };
+      if (call.model === "flash") return { kind: "error", errorMessage: "API error (503): temporarily unavailable" };
+      return { kind: "text", text: "recovered" };
+    } });
+  }
+
+  for (const maxRetries of [0, 2]) it(`returns once after target-specific request exhaustion (retries=${maxRetries})`, async () => {
+    process.env.ADAPTIVE_PI_RESOURCE_LIMITS = JSON.stringify({ "abundant-prov/flash": { maxRequests: 1 } });
+    const host = await failingTarget(maxRetries);
+    try {
+      await host.session.prompt("Test retry admission.");
+      assert.deepEqual(host.calls.map(call => call.model), ["astra", "flash", "astra"]);
+      assert.equal(host.session.getLastAssistantText(), "recovered");
+      const traces = new JsonlTraceRecorder(host.tracePath).read();
+      assert.equal(traces.filter(e => e.type === "handoff_return").length, 1);
+      assert.equal(traces.filter(e => e.type === "root_request" && e.metadata?.postReturnRecovery).length, 1);
+      assert.ok(traces.some(e => e.type === "handoff_return" && e.status === "completed" &&
+        e.metadata?.failureCategory === "budget_exceeded"));
+      assert.equal(traces.filter(e => e.type === "root_inference").length, host.calls.length);
+    } finally { host.session.dispose(); }
+  });
+
+  it("does not reset the source's spent request slot when the target reaches its own cap", async () => {
+    process.env.ADAPTIVE_PI_RESOURCE_LIMITS = JSON.stringify({
+      "scarce-prov/astra": { maxRequests: 1 }, "abundant-prov/flash": { maxRequests: 1 },
+    });
+    const host = await failingTarget(2);
+    try {
+      await host.session.prompt("Each controller has one request.");
+      assert.deepEqual(host.calls.map(c => c.model), ["astra", "flash"]);
+      const traces = new JsonlTraceRecorder(host.tracePath).read();
+      assert.equal(traces.filter(e => e.type === "root_inference").length, 2);
+      assert.ok(traces.some(e => e.type === "handoff_return" && e.metadata?.reason === "budget_exceeded"));
+      assert.ok(!traces.some(e => e.metadata?.postReturnRecovery));
+    } finally { host.session.dispose(); }
+  });
+
+  it("enforces a retry cap without silently upgrading an explicit return policy", async () => {
+    process.env.ADAPTIVE_PI_RESOURCE_LIMITS = JSON.stringify({ "abundant-prov/flash": { maxRequests: 1 } });
+    const host = await failingTarget(2, "explicit");
+    try {
+      await host.session.prompt("One attempt with no automatic return.");
+      assert.deepEqual(host.calls.map(c => c.model), ["astra", "flash"]);
+      const traces = new JsonlTraceRecorder(host.tracePath).read();
+      assert.equal(traces.filter(e => e.type === "root_inference").length, 2);
+      assert.ok(!traces.some(e => e.type === "handoff_return" && e.status === "completed"));
+    } finally { host.session.dispose(); }
+  });
+
+  it("does not treat a target's empty failure counters as a free call under a hard task token limit", async () => {
+    process.env.ADAPTIVE_PI_MAX_TOTAL_TOKENS = "2000";
+    const host = await failingTarget(0);
+    try {
+      await host.session.prompt("Test missing receipt.");
+      assert.deepEqual(host.calls.map(c => c.model), ["astra", "flash"]);
+      const traces = new JsonlTraceRecorder(host.tracePath).read();
+      const failed = traces.find(e => e.type === "root_inference" && e.status === "failed");
+      assert.equal(failed?.usage?.totalTokens, undefined);
+      assert.equal(failed?.metadata?.usageIncomplete, true);
+      assert.ok(traces.some(e => e.type === "handoff_return" && e.metadata?.reason === "budget_exceeded"));
+    } finally { host.session.dispose(); }
+  });
+
+  it("reports failed recovery once even when the source consumes the last global slot", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-host-last-slot-"));
+    tempDirs.push(cwd);
+    process.env.ADAPTIVE_PI_ENVELOPE_MAX_REQUESTS = "3";
+    const host = await createScriptedPiHost({ cwd, maxRetries: 2, handler: call => {
+      if (!call.index) return { kind: "toolCall", toolCallId: "limit", name: "handoff", arguments: {
+        targetResourceId: "abundant-prov/flash", objective: "Inspect once", returnPolicy: "on_failure",
+      } };
+      return { kind: "error", errorMessage: call.model === "flash" ? "Invalid request (400)" : "API error (503)" };
+    } });
+    try {
+      await host.session.prompt("Try to recover in the last slot.");
+      assert.deepEqual(host.calls.map(c => c.model), ["astra", "flash", "astra"]);
+      const traces = new JsonlTraceRecorder(host.tracePath).read();
+      assert.equal(traces.filter(e => e.type === "handoff_return" && e.metadata?.reason === "recovery_inference_failed").length, 1);
+      assert.equal(summarizeTrace(traces).get("scarce-prov/astra")?.requests, 2);
+    } finally { host.session.dispose(); }
   });
 
   it("does NOT auto-return on terminal 503 when returnPolicy is explicit", async () => {

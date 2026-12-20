@@ -6,7 +6,7 @@ import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
 import type { ComputeExecutor } from "../src/runtime/executor.ts";
 import { PeerMailboxCoordinator } from "../src/runtime/peer-mailbox.ts";
 import { TaskEnvelopeTracker, type TaskEnvelopeLimits } from "../src/runtime/task-envelope.ts";
-import type { TraceEvent } from "../src/telemetry/trace.ts";
+import { summarizeTrace, type TraceEvent } from "../src/telemetry/trace.ts";
 
 const resource: ComputeResource = {
   id: "demo/flash", provider: "demo", model: "flash", harness: "pi",
@@ -79,6 +79,10 @@ it("serial turns reuse the agent slot; duplicate reports and the final aggregate
   assert.equal(f.envelope.snapshot().agentsSpawned, 1);
   assert.equal(f.envelope.snapshot().costUsd, 0.02);
   assert.equal(f.events.at(-1)?.metadata?.requestClaims, 2);
+  const replay = summarizeTrace([...f.events, ...f.events]).get(resource.id);
+  assert.equal(replay?.requests, 2);
+  assert.equal(replay?.completed, 1); // one session, two claims
+  assert.equal(replay?.usage.totalTokens, 120);
 });
 
 it("pre-dispatch failure consumes the started lifecycle but no provider request or unknown usage", async () => {
@@ -86,6 +90,7 @@ it("pre-dispatch failure consumes the started lifecycle but no provider request 
   assert.equal((await f.run()).status, "failed");
   assert.equal(f.envelope.snapshot().requests, 0);
   assert.equal(f.envelope.snapshot().agentsSpawned, 1);
+  assert.equal(summarizeTrace(f.events).size, 0);
   assert.equal(f.envelope.snapshot().unknownTokenEvents, 0);
   assert.throws(() => f.runtime.spawn(task), /maxAgents/);
   await f.runtime.consult({ resourceId: resource.id, prompt: "one slot left" });

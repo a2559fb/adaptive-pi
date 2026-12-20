@@ -100,6 +100,10 @@ it("032-A: first root upgrade, adapted requests 1–3, and compacted context (lo
   const audit = events.filter(e => e.type === "root_request").map(e => e.metadata);
   assert.deepEqual(audit.map(a => a.controlVersion), [1, 1, 2, 2, 2]);
   assert.deepEqual(audit.map(a => a.budget.requests), [0, 1, 2, 3, 4]);
+  const roots = events.filter(e => e.type === "root_inference");
+  assert.equal(roots.length, requests.length);
+  assert.deepEqual(audit.map(a => a.inferenceSpanId), roots.map(e => e.spanId));
+  assert.deepEqual(audit.map(a => a.budget.reservedRequests), [1, 1, 1, 1, 1]);
   assert.equal(events.filter(e => e.type === "handoff" && e.status === "completed").length, 1);
   assert.equal(events.some(e => e.type === "handoff_return" && e.status === "completed"), false);
   for (const [i, r] of requests.entries()) {

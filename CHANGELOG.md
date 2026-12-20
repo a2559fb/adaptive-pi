@@ -7,6 +7,11 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Fixed
 
+- Enforce task and per-resource limits before Pi retries a failed root turn.
+  Eligible `on_failure` returns resume once; explicit returns stay manual. Root
+  dispatches now retain their controller generation and settle missing receipts
+  as unknown. Control transfers and request audits no longer inflate invocation
+  counts or resource latency samples.
 - Separate child startup, speculative holds and dispatched turns. A one-request
   child now fits a one-request, one-concurrency task. Runtime and task budgets
   settle each turn once, retain known usage on cancellation and release unused

@@ -54,13 +54,19 @@ export interface ResourceStats {
   missingUsageEvents: number;
 }
 
+/** Control changes and outbound audits are events, never invocation samples.
+ * Keep legacy spawn/consult names and standalone pre-receipt study events. */
+export const INVOCATION_TYPES = ["inference", "root_inference", "consult", "agent", "spawn",
+  "inference_frame", "pre_delivery_review"] as const;
+const invocationTypes = new Set<string>(INVOCATION_TYPES);
+
 /** Derived frame/review observations retain usage for legacy readers, but are
  * not new dispatches. Replays can repeat a terminal line; retries have new ids. */
 export function* accountingEvents(events: readonly TraceEvent[]): IterableIterator<TraceEvent> {
   const settled = new Set<string>();
   for (const event of events) {
     if (event.metadata?.usageAccounting === "summary") continue;
-    if (event.type === "inference" && event.status !== "running") {
+    if ((event.type === "inference" || event.type === "root_inference" || event.type === "agent") && event.status !== "running") {
       if (settled.has(event.spanId)) continue;
       settled.add(event.spanId);
     }
@@ -72,7 +78,11 @@ export function summarizeTrace(events: readonly TraceEvent[]): Map<string, Resou
   const collected = new Map<string, ResourceStats>();
   const usageSeen = new Set<string>();
   for (const event of accountingEvents(events)) {
-    if (!event.resourceId || event.status === "running") continue;
+    // Control transitions, request audits and recovery milestones are not
+    // additional model calls. Keep them in accountingEvents for timeline replay.
+    if (!event.resourceId || event.status === "running" || !invocationTypes.has(event.type)) continue;
+    const claims = event.type === "agent" ? event.metadata?.requestClaims : undefined;
+    if (claims === 0) continue;
     const stats = collected.get(event.resourceId) ?? {
       requests: 0,
       completed: 0,
@@ -82,13 +92,13 @@ export function summarizeTrace(events: readonly TraceEvent[]): Map<string, Resou
       usage: {},
       missingUsageEvents: 0,
     };
-    stats.requests += 1;
+    stats.requests += typeof claims === "number" && Number.isSafeInteger(claims) && claims > 0 ? claims : 1;
     if (event.status === "completed") stats.completed += 1;
     else if (event.status === "timeout") stats.timeout += 1;
     else if (event.status === "cancelled") stats.cancelled += 1;
     else stats.failed += 1;
-    if (event.type === "inference" && event.usage &&
-        (event.usage.inputTokens === undefined || event.usage.outputTokens === undefined)) stats.missingUsageEvents += 1;
+    if (event.usage && (event.metadata?.usageIncomplete ||
+        event.usage.inputTokens === undefined || event.usage.outputTokens === undefined)) stats.missingUsageEvents += 1;
     if (event.usage) {
       stats.usage = usageSeen.has(event.resourceId)
         ? mergeUsage(stats.usage, event.usage)

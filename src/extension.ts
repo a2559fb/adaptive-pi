@@ -52,9 +52,9 @@ import type {
 } from "./runtime/handoff.ts";
 import { PeerSnapshot } from "./runtime/peer-snapshot.ts";
 import { formatPeerMessagesForModel, PeerMailboxCoordinator } from "./runtime/peer-mailbox.ts";
+import { RootMeter } from "./runtime/root-meter.ts";
 import {
   TaskEnvelopeTracker,
-  type EnvelopeReservation,
   type ResourceLimit,
   type TaskEnvelopeSnapshot,
 } from "./runtime/task-envelope.ts";
@@ -242,6 +242,7 @@ interface PendingRecoveryTracking {
   returnToResourceId: string;
   checkpointId: string;
   requestSent: boolean;
+  continueAfterErrorTurn?: boolean;
   settled: boolean;
 }
 
@@ -289,7 +290,7 @@ interface SessionState {
   pendingPreVerifyIdentity: Map<string, WorkspaceIdentity>;
   lastRequestedEffort?: string;
   lastProviderPayloadEffort?: string;
-  rootReservation?: EnvelopeReservation;
+  rootMeter: RootMeter;
   deliveredTransitionVersion?: number;
   fixedPeers?: Set<string>;
   lastToolCount?: number;
@@ -374,8 +375,14 @@ export default function (pi: ExtensionAPI): void {
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
   let state: SessionState | undefined;
 
+  const closeOpenRoot = (current: SessionState, reason: "retry" | "settled" | "shutdown") => {
+    const event = current.rootMeter.interrupt(current.sessionId, reason);
+    if (event && features.telemetry.enabled) current.runtime.recordExternalEvent(event);
+  };
+
   const disposeState = async (current: SessionState | undefined): Promise<void> => {
     if (!current) return;
+    closeOpenRoot(current, "shutdown");
     await current.runtime.dispose();
     current.memoryStore.close();
   };
@@ -666,6 +673,7 @@ export default function (pi: ExtensionAPI): void {
       projectId,
       latestCtx: ctx,
       runtime,
+      rootMeter: new RootMeter(envelope),
       executor,
       artifacts,
       memoryStore,
@@ -810,41 +818,34 @@ export default function (pi: ExtensionAPI): void {
   pi.on("before_provider_headers", (_event, ctx) => {
     const current = getState(ctx);
     const activeRes = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
-    if (current.runtime.envelope) {
-      try {
-        if (auditRequests || current.runtime.peerMailbox) {
-          // The header hook can also fire for a retry without a prior message_end.
-          if (current.rootReservation) {
-            current.runtime.envelope.settleReservation(current.rootReservation, {});
-            delete current.rootReservation;
-          }
+    const control = current.runtime.getControlState(current.sessionId);
+    try {
+      closeOpenRoot(current, "retry");
+      current.rootMeter.begin(activeRes ?? "unknown", control, auditRequests || current.runtime.peerMailbox
+        ? envelope => {
           const resource = current.runtime.listResources().find(r => r.id === activeRes);
           if (!resource) throw new RuntimeError("permission_denied", "Unauthorized study root");
-          current.rootReservation = current.runtime.envelope.reserveModelRequest(resource, "root");
-        } else {
-          current.runtime.envelope.assertWithinLimits(activeRes, "root");
-        }
-      } catch (error) {
-        const scope = TaskEnvelopeTracker.classifyLimitError(error, activeRes);
-        if (scope === "global_deadline" || scope === "global_budget" || auditRequests || current.runtime.peerMailbox) {
-          current.globalBudgetAborted = scope !== "resource_budget";
-          try {
-            ctx.abort?.();
-          } catch {
-            // Ignore when ctx.abort is unavailable in isolated unit tests.
-          }
-        }
-        throw error;
-      }
+          return envelope.reserveModelRequest(resource, "root");
+        } : undefined);
+    } catch (error) {
+      // Pi reports header-handler exceptions without necessarily stopping the
+      // request. Abort explicitly for resource limits as well as global limits.
+      const scope = TaskEnvelopeTracker.classifyLimitError(error, activeRes);
+      current.globalBudgetAborted = scope !== "resource_budget";
+      ctx.abort?.();
+      throw error;
     }
     if (
-      features.telemetry.enabled &&
       activeRes &&
       current.pendingRecovery &&
+      !current.pendingRecovery.settled &&
       !current.pendingRecovery.requestSent &&
+      current.pendingRecovery.controlVersion === control.controlVersion &&
       activeRes === current.pendingRecovery.returnToResourceId
     ) {
       current.pendingRecovery.requestSent = true;
+      delete current.pendingRecovery.continueAfterErrorTurn;
+      if (!features.telemetry.enabled) return;
       const now = Date.now();
       current.runtime.recordExternalEvent({
         taskId: current.sessionId,
@@ -854,6 +855,7 @@ export default function (pi: ExtensionAPI): void {
         endedAt: now,
         status: "started",
         metadata: {
+          inferenceSpanId: current.rootMeter.spanId,
           handoffId: current.pendingRecovery.returnHandoffId,
           parentHandoffId: current.pendingRecovery.parentHandoffId,
           controlVersion: current.pendingRecovery.controlVersion,
@@ -870,6 +872,12 @@ export default function (pi: ExtensionAPI): void {
       return { taskId: current.sessionId, mailbox: current.runtime.peerMailbox! };
     });
   }
+
+  pi.on("provider_stream_event", (event, ctx) => {
+    if (state && state.sessionId === ctx.sessionManager.getSessionId()) {
+      state.rootMeter.observeStream(resourceId(event.provider, event.model), event.api, event.data);
+    }
+  });
 
   // Defaults inspect effort only. Study arms audit the adapted payload (before transport).
   if (features.telemetry.enabled || auditRequests) {
@@ -891,12 +899,16 @@ export default function (pi: ExtensionAPI): void {
       const blocked = (clockEnabled && !audit.replacement) || budget?.remainingMs === 0 ||
         (fixedSize > 1 && current.fixedPeers === undefined) ||
         (upgradeTarget && (active !== control.activeControllerId || (active === upgradeTarget && !targetAuthorized)));
-      if (blocked) ctx.abort();
+      if (blocked) {
+        current.rootMeter.rejectPayload();
+        ctx.abort();
+      }
       current.runtime.recordExternalEvent({
         taskId: current.sessionId, type: "root_request", resourceId: active ?? "unknown",
         startedAt: now, endedAt: now, status: blocked ? "rejected" : "started",
         metadata: {
           ...audit.metadata, sample: "before_provider_request", controlVersion: control.controlVersion,
+          inferenceSpanId: current.rootMeter.spanId,
           targetAuthorized, targetResolvable, budget, providerPayloadEffort: current.lastProviderPayloadEffort,
         },
       });
@@ -1451,26 +1463,20 @@ export default function (pi: ExtensionAPI): void {
     const startedAt = msg.durationMs !== undefined ? Math.max(0, endedAt - msg.durationMs) : endedAt;
     const status = msg.stopReason === "error" ? "failed" : msg.stopReason === "aborted" ? "cancelled" : "completed";
     const resId = resourceId(msg.provider, msg.model);
-    const usage = normalizeUsage(msg.usage, msg.durationMs);
+    const controlState = current.runtime.getControlState(current.sessionId);
+    const receipt = current.rootMeter.finish(resId, controlState, normalizeUsage(msg.usage, msg.durationMs));
+    if (!receipt) return;
     let failureCategory: string | undefined;
     if (status === "completed") {
-      current.runtime.recordResourceLatency(resId, usage.durationMs ?? msg.durationMs);
+      current.runtime.recordResourceLatency(resId, msg.durationMs);
     } else if (status === "failed" && typeof msg.errorMessage === "string" && msg.errorMessage.trim().length > 0) {
       const classified = classifyFailure(new Error(msg.errorMessage));
       failureCategory = classified.category;
       current.runtime.recordResourceFailure(resId, classified);
     }
-    if (current.rootReservation) {
-      current.runtime.envelope?.settleReservation(current.rootReservation, usage);
-      delete current.rootReservation;
-    } else {
-      current.runtime.envelope?.recordRequest(resId, "root");
-      current.runtime.envelope?.recordUsage(resId, usage);
-    }
     if (auditRequests && status === "completed" && current.activeControllerTransition?.toResourceId === resId) {
       current.deliveredTransitionVersion = current.activeControllerTransition.controlVersion;
     }
-    const controlState = current.runtime.getControlState(current.sessionId);
     const textSummary = Array.isArray(msg.content)
       ? msg.content
           .filter((b): b is { type: "text"; text: string } => b?.type === "text" && typeof b.text === "string")
@@ -1493,6 +1499,7 @@ export default function (pi: ExtensionAPI): void {
     const isRecoveryInference =
       current.pendingRecovery !== undefined &&
       !current.pendingRecovery.settled &&
+      current.pendingRecovery.controlVersion === controlState.controlVersion &&
       resId === current.pendingRecovery.returnToResourceId;
     if (isRecoveryInference && status === "completed") {
       current.pendingRecovery!.settled = true;
@@ -1520,17 +1527,17 @@ export default function (pi: ExtensionAPI): void {
       taskId: current.sessionId,
       resourceId: resId,
       type: "root_inference",
+      spanId: receipt.spanId,
       startedAt,
       endedAt,
-      usage,
+      usage: receipt.usage,
       status,
       metadata: {
         provider: msg.provider,
         model: msg.model,
         stopReason: msg.stopReason,
         sessionId: current.sessionId,
-        controlVersion: controlState.controlVersion,
-        ...(controlState.activeHandoffId === undefined ? {} : { handoffId: controlState.activeHandoffId }),
+        ...receipt.metadata,
         ...(isRecoveryInference
           ? {
               postReturnRecovery: true,
@@ -1636,27 +1643,58 @@ export default function (pi: ExtensionAPI): void {
     return { entries, continue: true };
   };
 
+  // A hard stop at turn_end can skip agent_before_settle. Both boundaries
+  // must distinguish a failed source request from a failed control transfer.
+  const recordFailedRecovery = (current: SessionState, control: TaskControlState) => {
+    const recovery = current.pendingRecovery;
+    if (!recovery?.requestSent || recovery.settled || control.pendingReturn ||
+        recovery.controlVersion !== control.controlVersion || recovery.returnToResourceId !== control.activeControllerId) return;
+    recovery.settled = true;
+    const now = Date.now();
+    current.runtime.recordExternalEvent({
+      taskId: current.sessionId, resourceId: recovery.returnToResourceId, type: "handoff_return",
+      startedAt: now, endedAt: now, status: "failed",
+      metadata: {
+        reason: "recovery_inference_failed",
+        handoffId: recovery.returnHandoffId,
+        parentHandoffId: recovery.parentHandoffId,
+        controlVersion: recovery.controlVersion,
+        checkpointId: recovery.checkpointId,
+        ...(current.lastAssistant?.errorMessage === undefined ? {} : { failureReason: current.lastAssistant.errorMessage }),
+        ...(current.lastAssistant?.failureCategory === undefined ? {} : { failureCategory: current.lastAssistant.failureCategory }),
+        sessionId: current.sessionId,
+      },
+    });
+  };
+
   // Detect target-specific resource limit exhaustion at turn_end BEFORE the target issues an
   // unauthorized next turn, returning control cleanly to the source controller if on_failure allows (§4.1, §4.3).
   pi.on("turn_end", async (event, ctx) => {
     const current = getState(ctx);
-    if (event.outcome !== "completed" || current.globalBudgetAborted) return;
+    if (event.outcome === "aborted" || current.globalBudgetAborted) return;
     const envelope = current.runtime.envelope;
     if (!envelope) return;
     const controlState = current.runtime.getControlState(current.sessionId);
     const pending = controlState.pendingReturn;
-    if (!pending || pending.returnPolicy !== "on_failure") return;
-    if (controlState.activeControllerId !== pending.toResourceId) return;
-
     const msg = event.message as { role?: string; stopReason?: string; content?: Array<{ type?: string }> };
     const expectsNextTurn =
       msg.role === "assistant" &&
-      (msg.stopReason === "toolUse" ||
+      (event.outcome === "error" || msg.stopReason === "toolUse" ||
         (Array.isArray(msg.content) && msg.content.some((b) => b?.type === "toolCall")));
     if (!expectsNextTurn) return;
 
-    const check = envelope.canResourceProceed(pending.toResourceId, "root");
+    const active = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : controlState.activeControllerId;
+    const check = envelope.canResourceProceed(active, "root");
     if (check.ok) return;
+    // Stop before Pi's automatic retry loop. By the time headers are built,
+    // some custom transports have already entered their stream function.
+    if (!pending || pending.returnPolicy !== "on_failure" || active !== pending.toResourceId ||
+        controlState.activeControllerId !== pending.toResourceId) {
+      current.globalBudgetAborted = check.scope === "global";
+      ctx.abort();
+      if (event.outcome === "error") recordFailedRecovery(current, controlState);
+      return;
+    }
     if (check.scope === "global") {
       // Global envelope exhausted: record blocked return and abort cleanly without restarting.
       current.globalBudgetAborted = true;
@@ -1675,13 +1713,20 @@ export default function (pi: ExtensionAPI): void {
       return;
     }
 
-    // Target-specific resource limit exhausted while global budget & source resource may still allow continuation!
-    return runAutomaticReturnAtBoundary(current, ctx, {
+    // No further target retry is authorized. Pi may automatically retry on the
+    // restored source; if not, an error turn ignores turn_end's continue flag.
+    const result = await runAutomaticReturnAtBoundary(current, ctx, {
       trigger: "on_failure",
       terminalEventKey: `turn_end:${event.messageEntryId}:resource_limit`,
+      ...(event.outcome === "error" && !msg.content?.some(b => b.type === "toolCall") ? { omitEntryId: event.messageEntryId } : {}),
       failureReason: check.detail,
       failureCategory: "budget_exceeded",
     });
+    if (!result) ctx.abort();
+    else if (event.outcome === "error" && current.pendingRecovery) {
+      current.pendingRecovery.continueAfterErrorTurn = true;
+    }
+    return result;
   });
 
   // Fulfill handoff return policies (`on_failure` and `on_completion`) at Pi's canonical
@@ -1689,36 +1734,22 @@ export default function (pi: ExtensionAPI): void {
   // the run was not explicitly cancelled (v1.0 §4.1–4.3).
   pi.on("agent_before_settle", async (event, ctx) => {
     const current = getState(ctx);
+    closeOpenRoot(current, "settled");
     const controlState = current.runtime.getControlState(current.sessionId);
     current.returnTurnSeq += 1;
 
     // Case 1: Post-return recovery inference itself failed terminally -> record explicitly & stop (never loop).
     if (!controlState.pendingReturn) {
-      if (current.pendingRecovery && !current.pendingRecovery.settled && event.outcome === "error") {
-        current.pendingRecovery.settled = true;
-        const now = Date.now();
-        current.runtime.recordExternalEvent({
-          taskId: current.sessionId,
-          resourceId: current.pendingRecovery.returnToResourceId,
-          type: "handoff_return",
-          startedAt: now,
-          endedAt: now,
-          status: "failed",
-          metadata: {
-            reason: "recovery_inference_failed",
-            handoffId: current.pendingRecovery.returnHandoffId,
-            parentHandoffId: current.pendingRecovery.parentHandoffId,
-            controlVersion: current.pendingRecovery.controlVersion,
-            checkpointId: current.pendingRecovery.checkpointId,
-            ...(current.lastAssistant?.errorMessage === undefined
-              ? {}
-              : { failureReason: current.lastAssistant.errorMessage }),
-            ...(current.lastAssistant?.failureCategory === undefined
-              ? {}
-              : { failureCategory: current.lastAssistant.failureCategory }),
-            sessionId: current.sessionId,
-          },
-        });
+      if (current.pendingRecovery && !current.pendingRecovery.settled && event.outcome === "error" &&
+          current.pendingRecovery.controlVersion === controlState.controlVersion) {
+        if (current.pendingRecovery.continueAfterErrorTurn && !current.pendingRecovery.requestSent &&
+            !current.globalBudgetAborted && controlState.activeControllerId === current.pendingRecovery.returnToResourceId) {
+          // The return brief is already committed. Continue at most once, without
+          // re-running the switch or mistaking the target's error for recovery failure.
+          delete current.pendingRecovery.continueAfterErrorTurn;
+          return { continue: true };
+        }
+        recordFailedRecovery(current, controlState);
       }
       return;
     }
@@ -1876,15 +1907,13 @@ export default function (pi: ExtensionAPI): void {
   // Record explicit cancellation when session.abort() skips agent_before_settle (§4.2, §4.3).
   pi.on("agent_settled", async (event, ctx) => {
     const current = getState(ctx);
-    if (current.rootReservation) {
-      current.runtime.envelope?.settleReservation(current.rootReservation, {});
-      delete current.rootReservation;
-    }
+    closeOpenRoot(current, "settled");
     if (current.runtime.peerMailbox) {
       current.runtime.peerMailbox.revokeMember(current.sessionId, "root", event.aborted ? "session_aborted" : "root_settled");
       await current.runtime.cancelActiveChildrenForTask(current.sessionId);
     }
     if (!event.aborted) return;
+    if (current.pendingRecovery) current.pendingRecovery.settled = true;
     const controlState = current.runtime.getControlState(current.sessionId);
     if (!controlState.pendingReturn) return;
     await current.runtime.returnHandoff(

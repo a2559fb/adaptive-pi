@@ -104,6 +104,7 @@ src/
 │   ├── executor.ts           执行器协议与 Agent/Consult/Spawn 接口
 │   ├── agent-manager.ts      ComputeRuntime：调度、生命周期、交接、封存、升级锁、Peer 接入
 │   ├── agent-meter.ts        子会话计量：分离启动、预留、请求和逐轮用量
+│   ├── root-meter.ts         根请求计量：绑定资源与控制代际、核对终态、关闭无回执请求
 │   ├── handoff.ts            单控制者锁、controlVersion、检查点、回滚、自动回切状态机
 │   ├── task-envelope.ts      共享不可重置 TaskEnvelope、原子预留/结算、诊断快照恢复
 │   ├── peer-mailbox.ts       任务隔离同伴邮箱、拓扑 ACL、去重/投递/撤销、时间线重放
@@ -180,7 +181,7 @@ const test = assessEvidence({ kind: "check", scope, ledger, checkId, current, al
 | 已提供旁路观察（仅显式调用） | 双协议离线测试与本地回环覆盖请求未改动、重试不叠加、删除不再现、主体隔离、未知回执不推进基线；不采集生产请求 |
 | 单次推理回执已接入 | Consult、Frame、Review 在执行器调用边界对齐来源、错误和用量。覆盖重试、并发取消、迟到用量和预算拒绝；不把执行器内部不可见的重试当作已测量 |
 | 子会话逐轮对账已接入 | 普通与受限子会话分开核算启动、预留、请求和用量。取消、交接封存不扣未派发的预留；不将单次推理回执直接套用到整个会话 |
-| 后续：控制转移 | 保留现有控制代际与回切实现。迁移前还须核对跨控制器的实际根请求、失败及返回结算 |
+| 根请求与控制转移已对账 | 保留现有交接状态机。在 Pi 可观测边界逐次核对根请求、失败重试和回切；控制转移本身不计推理 |
 
 ---
 
@@ -234,7 +235,7 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 - **检查点字段**：原始目标、约束、仓库版本/工作区及摘要、已完成动作、已验证事实、未解决问题、剩余预算快照、产物/上下文引用、来源与目标资源/档位。
 - **返回契约**：
   - `explicit`：仅显式调用返回；
-  - `on_failure`：目标终止失败/超时/全局预算或截止耗尽时，在 Pi `agent_before_settle`/`turn_end` 边界自动回切（受 `recoveryLimit` 限制，默认 1）；
+  - `on_failure`：目标终止失败或目标资源额度耗尽时，在 Pi `agent_before_settle`/`turn_end` 边界尝试回切（受 `recoveryLimit` 限制，默认 1）。全局预算或截止耗尽、源资源额度耗尽或撤权时不回切；
   - `on_completion`：目标正常停止后自动回切（交互 TUI 下拒绝，避免目标输出绕过返回控制者直接展示）。
   - 自动回切生成新的 `controlVersion`、清空 `pendingReturn`、按 `(taskId, handoffId, controlVersion, terminalEventKey)` 去重，不递归创建新的自动返回租约。
 - **宿主控制权状态消息**：在 `context` 钩子仅当交接导致控制版本切换时注入 `adaptive-pi-controller-transition` 状态（前任/现任控制者、controlVersion、returnPolicy、剩余期限、pendingObjective、约束），明确“已转交给当前执行者”。审计模式下该状态附在匹配的工具结果中，避免被适配成新的用户发言或由模型伪造。
@@ -284,6 +285,16 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 `inference_frame` 和 `pre_delivery_review` 是父事件，`metadata.inferenceSpanId` 指回子派发，共用 `traceId`。父事件为兼容已有读取器保留 `usage`，但标记 `metadata.usageAccounting = "summary"`。不能直接对所有事件的 `usage` 求和。`summarizeTrace` 和团队时间线跳过父摘要并按派发 ID 去重；SQLite 保留两类记录，默认聚合和延迟采样排除摘要，显式按类型可查。旧档案未带此标记，不猜测历史关联；复算单次咨询时应直接选 `type=inference` 的终态，而非混合不同事件类型。
 
 可执行例子：[单次、重试与硬限额](./tests/runtime.test.ts) · [并发取消与三方对账](./tests/inference-frame.test.ts) · [审查回环](./tests/review-gate-host.test.ts)。
+
+#### 根请求与交接怎么对账
+
+[RootMeter](./src/runtime/root-meter.ts) 在 `before_provider_headers` 为串行根请求分配 `spanId`，绑定资源、`controlVersion`、交接 ID 与任务预留。普通路径预留一个请求槽，研究路径保留 `reserveModelRequest` 的保守上界。交接不重置 `TaskEnvelope`，也不将根请求再扣入子计算的 `RuntimeBudget`。
+
+- 匹配的 `message_end` 只结算一次；若下一次派发、运行结束或关闭时仍无终态，单独记录上次请求。全零占位不算测量。有效终止流回执可以恢复 Token 用量，但不能推断价格。无请求头钩子的旧宿主保留被动消息计量，不能据此推断底层重试。
+- `handoff_return` 成功、`root_request` 进入请求钩子、`root_inference` 完成是三件事。请求审计和回切后的首次请求通过 `metadata.inferenceSpanId` 关联推理；进入钩子不证明供应商已收到，审计明确拒绝的载荷释放预留。`summarizeTrace` 和 SQLite 模型延迟采样排除控制事件与审计事件，通用事件查询仍可查看。子会话的 `requests` 按领取次数计算，完成/失败状态按会话计。
+- Pi 在 `agent_before_settle` 前可能已自动重试。若 `turn_end` 时目标已无额度，必须先阻止下一次目标请求。只有 `on_failure` 且原有授权和预算检查通过才回切。错误轮次若未自动在源模型继续，在结算边界只补一次继续指令，不重复提交交接或生成返回简报。
+
+可执行例子：[重试、额度与失败回切](./tests/handoff-host.test.ts) · [请求槽、终止回执和重复结算](./tests/root-meter.test.ts) · [五次本地 HTTP 请求逐条核对](./tests/team-upgrade-host.test.ts)。
 
 #### 子会话怎么对账
 

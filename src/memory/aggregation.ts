@@ -1,4 +1,5 @@
 import { PermissionError, RuntimeError } from "../errors.ts";
+import { INVOCATION_TYPES } from "../telemetry/trace.ts";
 import type { MemoryAccessContext } from "./provenance.ts";
 import type { MemoryStore } from "./store.ts";
 
@@ -136,12 +137,10 @@ export class MemoryAggregation {
       "resource_id IS NOT NULL",
       "duration_ms IS NOT NULL",
       "duration_ms >= 0",
-      "type NOT LIKE 'memory_%'",
-      "type != 'evaluation'",
-      "type != 'workspace_guard_blocked'",
+      `type IN (${INVOCATION_TYPES.map(() => "?").join(",")})`,
       EXCLUDE_INFERENCE_SUMMARIES,
     ];
-    const params: Array<string | number> = [];
+    const params: Array<string | number> = [...INVOCATION_TYPES];
     if (scope?.projectId !== undefined) {
       conditions.push("project_id = ?");
       params.push(scope.projectId);
