@@ -13,7 +13,7 @@ import {
   studyStateFileFromEnv,
 } from "./adapters/study-hooks.ts";
 import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
-import { parseMemoryReadOutput } from "./adapters/memory-study.ts";
+import { parseMemoryReadOutput } from "./observation/memory-wire.ts";
 import { ArtifactStore } from "./context/context-pack.ts";
 import { RuntimeError } from "./errors.ts";
 import { MemoryAggregation } from "./memory/aggregation.ts";

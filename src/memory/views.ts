@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isWithinApplicabilityWindow, type MemoryRecord } from "./provenance.ts";
 import { authorizedChain, authorizedRecord, isStaleEpoch, revisionState, viewerIdentity, type Viewer } from "./revisions.ts";
+import type { MemoryReadResponse } from "./retrieval.ts";
 import type { MemoryStore } from "./store.ts";
 
 export { viewerIdentity, type Viewer };
@@ -209,17 +210,51 @@ export class MemoryViews {
     if (typeof id !== "string" || !Array.isArray(result.links) || !Array.isArray(result.revisions)) return false;
     return this.#atomic(() => {
       const now = this.#now();
-      if (!this.#viewer(v)) return false;
-      const chain = this.#chain(v, id, now);
-      const r = chain?.find(item => item.id === id);
-      if (!r || !this.#state(v, chain!.at(-1)!, now) || result.record.content !== r.content ||
-          result.record.createdAt !== r.createdAt || JSON.stringify(result.record.source) !== JSON.stringify(r.source)) return false;
-      for (const link of result.links) {
-        if (typeof link?.fromId !== "string" || typeof link?.toId !== "string" ||
-            !this.#authorized(v, link.fromId, now) || !this.#authorized(v, link.toId, now)) return false;
-      }
-      return result.revisions.every((entry: {targetId?: string}) => entry?.targetId === id);
+      return Boolean(this.#viewer(v)) && this.#matchesRead(v, result, now);
     });
+  }
+
+  #matchesRead(v: Viewer, result: MemoryReadResponse, now: number): boolean {
+    const id = result.record.id;
+    const chain = this.#chain(v, id, now);
+    const r = chain?.find(item => item.id === id);
+    if (!r || !this.#state(v, chain!.at(-1)!, now) || result.record.content !== r.content ||
+        result.record.createdAt !== r.createdAt || JSON.stringify(result.record.source) !== JSON.stringify(r.source)) return false;
+    for (const link of result.links) {
+      if (typeof link?.fromId !== "string" || typeof link?.toId !== "string" ||
+          !this.#authorized(v, link.fromId, now) || !this.#authorized(v, link.toId, now)) return false;
+    }
+    return result.revisions.every(entry => entry?.targetId === id);
+  }
+
+  /** Shadow inspection only. Unlike #viewer, never enroll, purge, or commit a
+   * receipt. Only an exact epoch and an active, confirmed baseline qualify.
+   * The returned change is transient: never put it in telemetry. */
+  inspectConfirmedContent(v: Viewer, lineage: string, pairedReads: readonly MemoryReadResponse[]) {
+    const viewer = viewerIdentity(v);
+    const db = this.#store.db;
+    db.exec("SAVEPOINT inspect_content");
+    try {
+      const row = db.prepare(`SELECT p.record FROM memory_presentations p JOIN memory_viewers v USING(viewer)
+        WHERE p.viewer=? AND p.lineage=? AND p.field='content' AND p.state='active'
+        AND v.context_epoch=? AND v.acl_epoch=? AND v.control_version=?`)
+        .get(viewer, lineage, v.contextEpoch, v.aclEpoch, v.controlVersion);
+      if (!row) return;
+      const now = this.#now();
+      const baseline = String(row.record);
+      const resolved = this.#resolveRead(v, lineage, baseline, now);
+      if (resolved.status === "deleted") return;
+      const change = resolved.status === "superseded" ? resolved.change : undefined;
+      const current = change?.currentRevisionId ?? baseline;
+      const visible = (id: string) => pairedReads.some(read => read.record.id === id && this.#matchesRead(v, read, now));
+      return {
+        change,
+        baselineBodyVisible: visible(baseline),
+        currentBodyVisible: (!change || change.changeKind === "revised") && visible(current),
+      };
+    } finally {
+      db.exec("RELEASE inspect_content");
+    }
   }
 
   #rawChain(id: string, now: number): MemoryRecord[] | undefined {

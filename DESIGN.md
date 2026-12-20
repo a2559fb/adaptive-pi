@@ -7,7 +7,7 @@
 - 运行形态：Pi 扩展 `src/extension.ts`，可作为本地 Pi 包加载
 - 研究：[结论与勘误](./docs/research-index.md) · [当前进度](./docs/v1.3-progress.md) · [实验档案](./experiments/README.md)
 
-> 包版本、运行时契约与研究批次独立演进。兼容基线为 `ce1d0a1`（包 1.1.0，研究截至 045-B3）。本轮只提取只读版本判定，不改变默认提示、工具、存储、预算或研究裁决。
+> 包版本、运行时契约与研究批次独立演进。兼容基线为 `ce1d0a1`（包 1.1.0，研究截至 045-B3）。只读版本判定与观察核对不改变默认提示、工具、存储、预算或研究裁决。
 
 ---
 
@@ -91,6 +91,8 @@ src/
 │   └── memory-study.ts       036 探针、044–045-B 的 M0–M7 出站投影（显式研究入口）
 ├── state/
 │   └── evidence.ts           StateRef、Evidence、assessEvidence 宿主只读适配器
+├── observation/
+│   └── memory-wire.ts        读取结果形状解析、主体绑定、Completions/Responses 请求配对
 ├── context/
 │   └── context-pack.ts       ContextPack、ArtifactRef、EvidenceRef 存储
 ├── resources/
@@ -154,13 +156,26 @@ const test = assessEvidence({ kind: "check", scope, ledger, checkId, current, al
 
 例如，修订字段约定只改变该记忆的版本判定。旧测试仍可适用于尚未改动的代码，但从未证明它满足新约定。编辑代码后，旧检查的 `pass` 作为历史保留，当前适用性变为 `changed`。此接口不修改 K1/K2 输出。
 
-### 2.3 迁移边界
+### 2.3 观察旁路：确认过什么，本次又看得见什么
+
+[观察解析](./src/observation/memory-wire.ts) 不注册 Pi 钩子。生产入口只从这里导入 `parseMemoryReadOutput`，不再为解析工具结果依赖研究投影模块。原研究导入路径保留兼容导出。
+
+[研究适配器](./src/adapters/memory-study.ts) 提供 `auditMemoryObservation`，供已有 `MemoryViews` 的显式研究环境按**单条谱系、单次物理请求**调用。它只比较 M2/M5/M6/M7 的追加候选，不发送消息、不提交回执，也不替代授权清理。
+
+1. 在可信 `tool_result` 处用 `captureMemoryRead(viewer, event)` 为成功读取生成临时关联凭据；仅在该会话内保存，不写日志。调用方负责把每次实际接收的请求和当前主体绑定，不能用派发前的计划代替接收端载荷。
+2. `auditMemoryObservation({ views, viewer, lineage, reads, arm, wire })` 只读取已确认的有效正文基线。在同一只读快照内复核授权与修订。没有可用基线、已撤权、主体代际不匹配或不支持的载荷返回 `undefined`，不是“没有差异”。
+3. `baselineBodyVisible` / `currentBodyVisible` 要求调用名、参数、唯一且有序的调用与结果、原始工具输出摘要和当前授权记录匹配。M5/M7 只因本次合格的新正文暂停。压缩后仍可比较追加候选，但不重造旧工具消息。
+4. 只记录返回的布尔值、计数与 `difference`。`sent`、`revisionOnly`、`withCurrentValue` 分开计数；撤回没有新值。核对指定角色的消息字节与尾部位置，区分缺失、额外、重复、错位和内容不符。不同于[归档复算](./docs/research-index.md)，未匹配的内容不计为已验证的新值。这些信号均不能证明模型采纳。
+
+示例：[双协议矩阵](./tests/memory-observation.test.ts) · [Pi 本地 HTTP 回环](./tests/memory-views-host.test.ts)。
+
+### 2.4 迁移边界
 
 | 状态 | 可核验的退出条件 |
 |---|---|
 | 已建立兼容基线 | [扩展测试](./tests/extension.test.ts) 固定默认 15 个工具的描述与 schema、增量提示和一份模拟请求；[研究索引](./docs/research-index.md) 指向原报告及勘误 |
 | 已提供双源只读核对 | [状态测试](./tests/state-evidence.test.ts) 覆盖无关写入、依赖变化、未知、撤权与删除；未把适配器接入默认派发 |
-| 下一步：旁路观察（未接入） | 仅比较授权后的候选投影与实际载荷；不增发消息。重试不叠加、删除不再现、主体隔离、未知回执不推进基线，差异记录不得含正文 |
+| 已提供旁路观察（仅显式调用） | 双协议离线测试与本地回环覆盖请求未改动、重试不叠加、删除不再现、主体隔离、未知回执不推进基线；不采集生产请求 |
 | 后续：计算回执与策略隔离（未迁移） | 先核对 Consult 与 Frame 的来源、错误、物理请求和结算，再覆盖并发、取消及回切。保留现有执行器和工具，不能对账就停止迁移 |
 
 ---

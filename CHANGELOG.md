@@ -7,6 +7,10 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Added
 
+- Read-only `auditMemoryObservation` for explicit append-arm studies. Compares
+  receipt-backed candidates with actual Completions/Responses payloads, keeps
+  revision hints, values and exact successful reads separate, and returns only
+  diagnostics. The extension now imports its parser outside the study adapter.
 - Host-only `assessEvidence` for authorized memory revisions and workspace
   checks. Shares revision resolution with `MemoryViews`, keeps ledger and
   SQLite authoritative, and does not register a new tool or change defaults.

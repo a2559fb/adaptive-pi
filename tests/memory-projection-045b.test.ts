@@ -87,7 +87,11 @@ for (const api of ["openai-completions", "openai-responses"] as const) {
     assert.deepEqual(Object.keys(revisionOnly), ["recordId", "status", "previouslyRead", "current"]);
     assert.deepEqual(Object.keys(revisionOnly.previouslyRead), ["revisionId"]);
     assert.deepEqual(Object.keys(revisionOnly.current), ["revisionId", "change"]);
-    assert.doesNotMatch(JSON.stringify(revisionOnly), /"value"|half|modifiedAt|96/);
+    // Match the exact revision-only shape, not arbitrary digits in a random revision UUID.
+    assert.deepEqual(revisionOnly, {
+      recordId: "r1", status: "superseded_in_projection", previouslyRead: { revisionId: "r1" },
+      current: { revisionId: r2.id, change: "revised" },
+    });
     const payload = payloadWithReads(api, [{ callId: "c-old", text: oldText }]);
     const results = {} as Record<string, any>;
     for (const arm of ["M2", "M5", "M6", "7"] as const) {

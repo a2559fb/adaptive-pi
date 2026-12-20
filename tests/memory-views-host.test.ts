@@ -9,7 +9,8 @@ import { createAgentSession, DefaultResourceLoader, ModelRuntime, SessionManager
 import adaptivePiExtension from "../src/extension.ts";
 import { MemoryStore } from "../src/memory/store.ts";
 import { MemoryViews, type Viewer, type StudyMessage } from "../src/memory/views.ts";
-import { memoryStudyProbe } from "../src/adapters/memory-study.ts";
+import { auditMemoryObservation, memoryStudyProbe } from "../src/adapters/memory-study.ts";
+import { captureMemoryRead, type ReadToken } from "../src/observation/memory-wire.ts";
 
 for (const api of ["openai-completions", "openai-responses"] as const) {
 it(`036 Pi host ${api}: real memory_read, dropped projection, exact wire receipt, resume once, no changes when silent`, async t => {
@@ -30,6 +31,9 @@ it(`036 Pi host ${api}: real memory_read, dropped projection, exact wire receipt
     discloseRetraction: () => true });
   const views = new MemoryViews(store);
   const probe = memoryStudyProbe(views, viewer, "semantic_delta");
+  const reads: ReadToken[] = [];
+  let owner: Viewer | undefined;
+  const shadow: Array<ReturnType<typeof auditMemoryObservation>> = [];
   const requests: Array<{ messages: StudyMessage[]; tools: unknown[] }> = [];
   const server = createServer(async (req, res) => {
     let raw = "";
@@ -37,6 +41,7 @@ it(`036 Pi host ${api}: real memory_read, dropped projection, exact wire receipt
     const payload = JSON.parse(raw);
     requests.push({ ...payload, messages: payload.messages ?? payload.input });
     probe.observeWire(payload);
+    shadow.push(owner && auditMemoryObservation({ views, viewer: owner, lineage: "r1", reads, arm: "M5", wire: payload }));
     const n = requests.length;
     const tool = n === 2;
     if (api === "openai-responses") {
@@ -80,6 +85,12 @@ it(`036 Pi host ${api}: real memory_read, dropped projection, exact wire receipt
     const resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager, noExtensions: true,
       noContextFiles: true, noSkills: true, noPromptTemplates: true, noThemes: true,
       extensionFactories: enabled ? [adaptivePiExtension, probe.extension, pi => {
+        pi.on("tool_result", (event, ctx) => {
+          if (event.toolName !== "memory_read") return;
+          owner = viewer(ctx);
+          const token = captureMemoryRead(owner, { ...event, input: { id: event.input.id } });
+          if (token) reads.push(token);
+        });
         // A downstream adapter drops the first delta despite a valid model response.
         pi.on("before_provider_request", event => {
           if (requests.length !== 3) return;
@@ -104,6 +115,10 @@ it(`036 Pi host ${api}: real memory_read, dropped projection, exact wire receipt
       const r2 = store.revise({ action: "supersede", targetId: "r1", content: '{"key":"api.retry.limit","value":5}' }, user).replacement!;
       await session.prompt("Continue.");
       assert.deepEqual(probe.outcomes.at(-1), { matched: false, confirmed: 0 });
+      assert.equal(shadow[2], undefined); // read in flight: no confirmed baseline yet
+      assert.equal(shadow[3]?.baselineBodyVisible, true);
+      assert.equal(shadow[3]?.currentBodyVisible, false);
+      assert.equal(shadow[3]?.difference, "missing"); // no candidate sent by the observer
       await session.prompt("Continue again.");
       assert.deepEqual(probe.outcomes.at(-1), { matched: true, confirmed: 1 });
       await session.prompt("Finish.");
@@ -115,6 +130,7 @@ it(`036 Pi host ${api}: real memory_read, dropped projection, exact wire receipt
       store.deleteRecord(r2.id, user); store.deleteRecord("r1", user);
       await session.prompt("Resume after deletion.");
       assert.equal(requests.length, 7);
+      assert.equal(shadow[6], undefined);
       assert.doesNotMatch(JSON.stringify(requests[6]!.messages), /api\.retry\.limit|read_one|memory_delta/);
       assert.deepEqual(errors, []);
     } finally { session.dispose(); }

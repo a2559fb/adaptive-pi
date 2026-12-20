@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { inspectMemoryWire, parseMemoryReadOutput, type ReadToken } from "../observation/memory-wire.ts";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { formatInplaceProjection, type ChangeMode, type InplaceProjection, type InplaceSupersession, type MemoryViews,
   type Presentation, type StudyMessage, type Viewer } from "../memory/views.ts";
@@ -21,27 +22,8 @@ function fingerprint(messages: StudyMessage[]): string {
   return createHash("sha256").update(JSON.stringify(messages)).digest("hex");
 }
 
-export interface ParsedMemoryReadOutput {
-  recordId: string;
-  content: string;
-  raw: unknown;
-}
-
-/** Parse a trusted memory_read tool result payload (never arbitrary conversation text). */
-export function parseMemoryReadOutput(text: string): ParsedMemoryReadOutput | undefined {
-  try {
-    const parsed = JSON.parse(text) as { record?: { id?: unknown; content?: unknown } } | undefined;
-    const id = parsed?.record?.id;
-    const content = parsed?.record?.content;
-    if (typeof id !== "string" || typeof content !== "string" || !Array.isArray((parsed as { links?: unknown }).links) ||
-        !Array.isArray((parsed as { revisions?: unknown }).revisions)) {
-      return undefined;
-    }
-    return { recordId: id, content, raw: parsed };
-  } catch {
-    return undefined;
-  }
-}
+// Compatibility for existing study runners. Production imports the parser directly.
+export { parseMemoryReadOutput, type ParsedMemoryReadOutput } from "../observation/memory-wire.ts";
 
 /** 036 offline Pi fixture only. The loopback receiver independently checks the wire
  * history. Neither a local hook alone nor HTTP headers constitute acceptance.
@@ -251,6 +233,50 @@ const ARM_CONFIG: Record<MemoryProjectionArm, {
   M6: { placement: "append", persistence: "every_request", content: "revision_only", pauseWhileCurrentBodyVisible: false },
   M7: { placement: "append", persistence: "every_request", content: "revision_only", pauseWhileCurrentBodyVisible: true },
 };
+
+/** Read-only, per physical request, for the append-only 045-B arms. Pass the
+ * final receiver payload, not a pre-transport plan. Never register as a hook or
+ * return a replacement payload. Only the aggregate result is safe to record. */
+export function auditMemoryObservation(options: {
+  views: MemoryViews; viewer: Viewer; lineage: string; reads: readonly ReadToken[];
+  arm: "M2" | "M5" | "M6" | "M7"; wire: unknown;
+}) {
+  const { views, viewer, lineage, arm } = options;
+  const wire = inspectMemoryWire(options.wire, viewer, options.reads);
+  if (!wire) return;
+  const snapshot = views.inspectConfirmedContent(viewer, lineage, wire.pairedReads);
+  if (!snapshot) return;
+  const { change, baselineBodyVisible, currentBodyVisible } = snapshot;
+  const config = ARM_CONFIG[arm];
+  const paused = Boolean(change && currentBodyVisible && config.pauseWhileCurrentBodyVisible);
+  const full = change && JSON.stringify(formatInplaceProjection(change));
+  const hint = change && JSON.stringify(formatRevisionOnlyProjection(change));
+  const expected = !change || paused ? undefined : config.content === "revision_only" ? hint : full;
+  let sent = 0, withCurrentValue = 0, revisionOnly = 0, unmatched = 0;
+  let exact = false, appended = false;
+  for (const { text, atEnd } of wire.updates) {
+    let update;
+    try { update = JSON.parse(text); } catch { continue; }
+    if (update?.status !== "superseded_in_projection" || update.recordId !== lineage) continue;
+    sent++;
+    exact = text === expected;
+    appended = atEnd;
+    if (text === hint) revisionOnly++;
+    else if (text === full) {
+      // A withdrawal or invalidation has no new value, even in a full arm.
+      if (Object.hasOwn(update.current, "value")) withCurrentValue++;
+    } else unmatched++;
+  }
+  function compare() {
+    if (sent > 1) return "duplicate";
+    if (sent === 0) return expected ? "missing" : "match";
+    if (!expected) return "unexpected";
+    if (!exact) return "content_mismatch";
+    return appended ? "match" : "misplaced";
+  }
+  return { baselineBodyVisible, currentBodyVisible, paused, expectedUpdate: Boolean(expected),
+    sent, withCurrentValue, revisionOnly, unmatched, difference: compare() } as const;
+}
 
 function displayPayload(messages: StudyMessage[]): string {
   return createHash("sha256").update(JSON.stringify(messages)).digest("hex");
