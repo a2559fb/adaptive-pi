@@ -83,10 +83,12 @@ Environment / Compute / Memory 是模型可调用的能力。维护代码时，�
 src/
 ├── extension.ts              Pi 扩展入口、环境配置、事件钩子、控制权切换、邮箱接入
 ├── config.ts                 FeatureConfiguration：telemetry/compute/memory/journal/prompt 解耦开关
+├── config-env.ts             整数、正数、JSON/@file 解析及实时授权列表
 ├── errors.ts                 结构化错误类型
 ├── adapters/
 │   ├── pi-session.ts         Pi 模型/受控子会话执行器（noExtensions、只读工具、Peer 上下文、终止用量回执）
 │   ├── session-journal.ts    被动 Session Journal 采集
+│   ├── study-profile.ts      032 研究配置校验、请求审计、单人升级与固定团队投递
 │   ├── study-session.ts      研究状态发布、恢复与强制交接钩子（仅研究环境变量）
 │   ├── study-hooks.ts        旧运行器兼容入口、单调时钟、请求摘要与 045 因果归因（生产入口不导入）
 │   └── memory-study.ts       036 探针、044–045-B 的 M0–M7 出站投影（显式研究入口）
@@ -183,6 +185,7 @@ const test = assessEvidence({ kind: "check", scope, ledger, checkId, current, al
 | 单次推理回执已接入 | Consult、Frame、Review 在执行器调用边界对齐来源、错误和用量。覆盖重试、并发取消、迟到用量和预算拒绝；不把执行器内部不可见的重试当作已测量 |
 | 子会话逐轮对账已接入 | 普通与受限子会话分开核算启动、预留、请求和用量。取消、交接封存不扣未派发的预留；不将单次推理回执直接套用到整个会话 |
 | 根请求与控制转移已对账 | 保留现有交接状态机。在 Pi 可观测边界逐次核对根请求、失败重试和回切；控制转移本身不计推理 |
+| 研究入口已隔离 | 普通配置不注册 032 研究钩子，不加载 045 归因、记忆投影或固定工作流。保留旧运行器导出、环境变量和快照格式，研究快照写盘不参与控制切换事务 |
 
 ---
 
@@ -439,6 +442,12 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 ---
 
 ## 7. 可选策略与系统提示词
+
+生产入口只负责组合 Pi 钩子与运行时。新增研究流程应先明确启用条件、可修改的请求内容和关闭后的兼容基线：
+
+- [study-profile.ts](./src/adapters/study-profile.ts) 解析既有 032 清单。默认不注册任何研究处理器；仅审计时不改请求，时钟单独启用。升级要求显式授权，执行时重新核对实时名单。固定团队只在满足快照、拓扑与历史隔离要求时启动。
+- [study-session.ts](./src/adapters/study-session.ts) 管理研究快照和强制交接命令；关闭遥测不会关闭已启用的研究权限检查。旧运行器仍可从 [study-hooks.ts](./src/adapters/study-hooks.ts) 导入这些接口、单调时钟和写入归因工具。
+- 维护验证：[入口依赖与研究配置矩阵](./tests/study-profile.test.ts)、[默认工具与请求基线](./tests/extension.test.ts)、[本地宿主升级](./tests/team-upgrade-host.test.ts)、[快照写入失败与回切](./tests/handoff-host.test.ts)。
 
 `src/policies/` 提供与 Runtime 解耦的参考策略：`CascadePolicy`（廉价模型→验证门→必要时升级）、`ContextDistillationPolicy`（廉价模型探索与证据收集）、`BestOfNPolicy`（隔离候选+确定性过滤+按需比较）。策略共用同一套原语、预算、权限和遥测，不硬编码进 Agent Loop；自动测试通过与用户需求满足不等价。
 

@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext, SessionBoundaryDraft } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { registerPeerActivities, runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
+import { runtimeExecutorFromContext, type PiExecutor } from "./adapters/pi-session.ts";
+import {
+  fixedTeamReports, launchFixedTeam, loadStudyProfile, registerStudyProfileHooks, validateStudyUpgrade,
+} from "./adapters/study-profile.ts";
 import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
 import {
   publishStudyState,
@@ -13,6 +15,7 @@ import {
   studyStateFileFromEnv,
 } from "./adapters/study-session.ts";
 import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
+import { envAllowedResources, envInteger, envPositiveNumber, parseJsonObjectEnv } from "./config-env.ts";
 import { parseMemoryReadOutput } from "./observation/memory-wire.ts";
 import { ArtifactStore } from "./context/context-pack.ts";
 import { RuntimeError } from "./errors.ts";
@@ -60,7 +63,6 @@ import {
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
 import { JsonlTraceRecorder } from "./telemetry/trace.ts";
-import { auditProviderPayload } from "./telemetry/provider-audit.ts";
 import { normalizeUsage } from "./telemetry/usage.ts";
 import {
   classifyVerificationFailure,
@@ -100,59 +102,6 @@ export function summarizeShellCriterionRef(command: string): string {
     .trim();
   const compact = stripped.length > 80 ? `${stripped.slice(0, 77)}...` : stripped;
   return `shell:${compact || "command"}`;
-}
-
-function envInteger(name: string, fallback: number, minimum: number): number {
-  const raw = process.env[name];
-  if (raw === undefined || raw === "") return fallback;
-  if (!/^\d+$/.test(raw)) throw new RuntimeError("invalid_config", `${name} must be an integer`);
-  const value = Number(raw);
-  if (!Number.isSafeInteger(value) || value < minimum) {
-    throw new RuntimeError("invalid_config", `${name} must be an integer >= ${minimum}`);
-  }
-  return value;
-}
-
-function envPositiveNumber(name: string): number | undefined {
-  const raw = process.env[name];
-  if (raw === undefined || raw === "") return undefined;
-  const value = Number(raw);
-  if (!Number.isFinite(value) || value <= 0) {
-    throw new RuntimeError("invalid_config", `${name} must be a positive number`);
-  }
-  return value;
-}
-
-function envAllowedResources(): string[] | undefined {
-  const raw = process.env.ADAPTIVE_PI_ALLOWED_RESOURCES;
-  if (raw === undefined || raw.trim() === "") return undefined;
-  const ids = raw
-    .split(",")
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-  return ids.length > 0 ? ids : undefined;
-}
-
-function parseJsonObjectEnv<T>(name: string): Record<string, T> | undefined {
-  const raw = process.env[name]?.trim();
-  if (!raw) return undefined;
-  let text = raw;
-  if (raw.startsWith("@")) {
-    try {
-      text = readFileSync(raw.slice(1), "utf8");
-    } catch (error) {
-      throw new RuntimeError("invalid_config", `${name} file could not be read: ${String(error)}`);
-    }
-  }
-  try {
-    const parsed = JSON.parse(text) as unknown;
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      throw new Error("expected JSON object");
-    }
-    return parsed as Record<string, T>;
-  } catch (error) {
-    throw new RuntimeError("invalid_config", `${name} must be a valid JSON object: ${String(error)}`);
-  }
 }
 
 function envelopeFromEnv(taskId: string): TaskEnvelopeTracker | undefined {
@@ -348,29 +297,8 @@ function formatHandoffReturnBrief(options: {
 export default function (pi: ExtensionAPI): void {
   const features: FeatureConfiguration = loadFeatureConfiguration();
   const memoryMode = features.memory.mode;
-  const clockEnabled = process.env.ADAPTIVE_PI_REQUEST_CLOCK === "1";
-  const upgradeTarget = process.env.ADAPTIVE_PI_UPGRADE_TARGET?.trim();
-  const upgradeEffort: Effort = "low";
-  if (upgradeTarget && (process.env.ADAPTIVE_PI_UPGRADE_EFFORT?.trim() ?? upgradeEffort) !== upgradeEffort) {
-    throw new RuntimeError("invalid_config", "The v1.1 study requires a low-effort upgrade");
-  }
-  const auditRequests = clockEnabled || !!upgradeTarget || process.env.ADAPTIVE_PI_REQUEST_AUDIT === "1";
-  if ((clockEnabled || upgradeTarget) && !envPositiveNumber("ADAPTIVE_PI_DEADLINE_MS")) {
-    throw new RuntimeError("invalid_config", "Study clock/upgrade requires a task deadline");
-  }
-  if (upgradeTarget && (!envAllowedResources()?.includes(upgradeTarget) || features.compute.peerCommunication !== "off")) {
-    throw new RuntimeError("invalid_config", "Solo upgrade requires an explicitly authorized target and no peers");
-  }
-  const fixedSize = envInteger("ADAPTIVE_PI_FIXED_TEAM_SIZE", 1, 1);
-  const peerFiles = features.compute.disableSideChannels && features.compute.peerCommunication !== "off"
-    ? parseJsonObjectEnv<string>("ADAPTIVE_PI_PEER_FILES") : undefined;
-  if (fixedSize > 1 && (!peerFiles || !Object.keys(peerFiles).length || !envPositiveNumber("ADAPTIVE_PI_DEADLINE_MS") ||
-      features.memory.enabled || features.memory.journal !== "off" || features.telemetry.indexObservations ||
-      features.telemetry.verificationEvidence !== "off" || !(
-        (fixedSize === 2 && ["terminal_only", "bidirectional"].includes(features.compute.peerCommunication)) ||
-        (fixedSize === 4 && ["root_star", "all_directed"].includes(features.compute.peerCommunication))))) {
-    throw new RuntimeError("invalid_config", "Fixed teams require scoped snapshot, K1, frozen history, deadline and matching topology");
-  }
+  const study = loadStudyProfile(features);
+  const { auditRequests, upgrade, fixedSize, peerFiles } = study;
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
   let state: SessionState | undefined;
 
@@ -505,10 +433,10 @@ export default function (pi: ExtensionAPI): void {
       artifacts,
       recoveryLimit,
       ...(peerMailbox === undefined ? {} : { peerMailbox }),
-      cancelAndSealChildrenBeforeTransfer: !!upgradeTarget || features.compute.handoffSealChildren,
+      cancelAndSealChildrenBeforeTransfer: !!upgrade || features.compute.handoffSealChildren,
       disableSideChannels: features.compute.disableSideChannels,
-      prohibitPostUpgradeSpawn: !!upgradeTarget || features.compute.postUpgradeLock,
-      prohibitFurtherVoluntaryTransfers: !!upgradeTarget || features.compute.postUpgradeLock,
+      prohibitPostUpgradeSpawn: !!upgrade || features.compute.postUpgradeLock,
+      prohibitFurtherVoluntaryTransfers: !!upgrade || features.compute.postUpgradeLock,
       onSetEffort: (effort: Effort) => {
         let prev: Effort | undefined;
         try {
@@ -521,12 +449,7 @@ export default function (pi: ExtensionAPI): void {
         return prev;
       },
       validateHandoffPolicy: (policy: HandoffReturnPolicy, request) => {
-        if (upgradeTarget && (request.targetResourceId !== upgradeTarget || policy !== "on_failure" ||
-          request.returnToResourceId !== undefined || request.targetEffort !== upgradeEffort ||
-          !resources.find(r => r.id === upgradeTarget)?.supportedEfforts?.includes(upgradeEffort) ||
-          !envAllowedResources()?.includes(upgradeTarget))) {
-          throw new RuntimeError("permission_denied", "Only the authorized one-shot on_failure upgrade is available");
-        }
+        if (upgrade) validateStudyUpgrade(upgrade, resources, policy, request);
         const activeMode = state?.latestCtx.mode ?? ctx.mode;
         // In interactive TUI mode, Pi streams target assistant messages directly to the user before
         // agent_before_settle runs, so on_completion cannot guarantee that only the return controller
@@ -701,9 +624,9 @@ export default function (pi: ExtensionAPI): void {
 
   const getRuntime = (ctx: ExtensionContext): ComputeRuntime => getState(ctx).runtime;
 
-  registerForcedStudyHandoff(pi, {
-    upgradeTarget,
-    upgradeEffort,
+  if (upgrade) registerForcedStudyHandoff(pi, {
+    upgradeTarget: upgrade.target,
+    upgradeEffort: upgrade.effort,
     getState: (ctx) => getState(ctx),
     getFromEffort: (ctx) => {
       let fromEffort: string | undefined = ctx.thinkingLevel;
@@ -746,7 +669,7 @@ export default function (pi: ExtensionAPI): void {
       features.compute.exposure,
       features.compute.resourceDescriptions,
       features.compute.peerCommunication,
-      upgradeTarget ? { target: upgradeTarget, effort: upgradeEffort } : undefined,
+      upgrade,
       fixedSize > 1,
       features.compute.inferenceFrames,
     );
@@ -863,12 +786,7 @@ export default function (pi: ExtensionAPI): void {
     }
   });
 
-  if (fixedSize > 1) {
-    registerPeerActivities(pi, "root", ctx => {
-      const current = getState(ctx);
-      return { taskId: current.sessionId, mailbox: current.runtime.peerMailbox! };
-    });
-  }
+  registerStudyProfileHooks(pi, study, getState);
 
   pi.on("provider_stream_event", (event, ctx) => {
     if (state && state.sessionId === ctx.sessionManager.getSessionId()) {
@@ -876,40 +794,10 @@ export default function (pi: ExtensionAPI): void {
     }
   });
 
-  // Defaults inspect effort only. Study arms audit the adapted payload (before transport).
-  if (features.telemetry.enabled || auditRequests) {
+  // Study audits already capture effort. The production hook never replaces a payload.
+  if (features.telemetry.enabled && !auditRequests) {
     pi.on("before_provider_request", (event, ctx) => {
-      const current = getState(ctx);
-      current.lastProviderPayloadEffort = extractProviderPayloadEffort(event.payload);
-      if (!auditRequests) return;
-      const now = Date.now();
-      const budget = current.runtime.envelope?.snapshot(now);
-      const control = current.runtime.getControlState(current.sessionId);
-      const clock = clockEnabled && budget?.deadlineAt !== undefined ? {
-        remainingMs: budget.remainingMs!, deadlineMs: budget.deadlineAt - budget.startedAt,
-      } : undefined;
-      const audit = auditProviderPayload(event.payload, clock);
-      const active = ctx.model && resourceId(ctx.model.provider, ctx.model.id);
-      const targetAuthorized = upgradeTarget ? !!envAllowedResources()?.includes(upgradeTarget) : null;
-      const targetResolvable = upgradeTarget ? ctx.modelRegistry.getAvailable().some(
-        (model) => resourceId(model.provider, model.id) === upgradeTarget) : null;
-      const blocked = (clockEnabled && !audit.replacement) || budget?.remainingMs === 0 ||
-        (fixedSize > 1 && current.fixedPeers === undefined) ||
-        (upgradeTarget && (active !== control.activeControllerId || (active === upgradeTarget && !targetAuthorized)));
-      if (blocked) {
-        current.rootMeter.rejectPayload();
-        ctx.abort();
-      }
-      current.runtime.recordExternalEvent({
-        taskId: current.sessionId, type: "root_request", resourceId: active ?? "unknown",
-        startedAt: now, endedAt: now, status: blocked ? "rejected" : "started",
-        metadata: {
-          ...audit.metadata, sample: "before_provider_request", controlVersion: control.controlVersion,
-          inferenceSpanId: current.rootMeter.spanId,
-          targetAuthorized, targetResolvable, budget, providerPayloadEffort: current.lastProviderPayloadEffort,
-        },
-      });
-      return audit.replacement;
+      getState(ctx).lastProviderPayloadEffort = extractProviderPayloadEffort(event.payload);
     });
   }
 
@@ -923,17 +811,7 @@ export default function (pi: ExtensionAPI): void {
     }
     const sections: string[] = [];
     if (fixedSize > 1 && !current.fixedPeers && event.messageType === "user") {
-      const launched = new Set<string>();
-      const root = current.runtime.getControlState(current.sessionId).activeControllerId;
-      if (!root) throw new RuntimeError("invalid_config", "Missing fixed team controller");
-      sections.push(`You are root of a team of ${fixedSize}. Only you can edit, run public checks and deliver. Peers read the initial snapshot.`);
-      for (let i = 1; i < fixedSize; i++) {
-        const peer = current.runtime.spawn({ taskId: current.sessionId, resourceId: root, effort: "low",
-          objective: `You are a read-only peer. Only root edits, verifies and delivers. Report unverified work as such.\n\n${event.prompt}`,
-          workspace: "readonly", limits: { timeoutMs: current.runtime.envelope!.capTimeoutMs(300_000) } });
-        launched.add(peer.agentId);
-      }
-      current.fixedPeers = launched;
+      sections.push(launchFixedTeam(current, fixedSize, event.prompt));
     }
     let recalledDataMessage:
       | { customType: string; content: string; display: boolean; details?: unknown }
@@ -1087,23 +965,8 @@ export default function (pi: ExtensionAPI): void {
         (!auditRequests || current.deliveredTransitionVersion !== transition.controlVersion);
 
       if (current.fixedPeers?.size && activeRes === controlState.activeControllerId) {
-        // W2 and W3 share this terminal-only delivery path. Do not fabricate a user turn.
-        const last = event.messages.at(-1);
-        if (last?.role === "toolResult") {
-          const reports = [];
-          for (const id of current.fixedPeers) {
-            const peer = current.runtime.inspect(id);
-            if (peer.status === "running") continue;
-            current.fixedPeers.delete(id);
-            const returned = (last.toolName === "wait_agents" || last.toolName === "inspect_agent") &&
-              last.content.some(block => block.type === "text" && block.text.includes(id) && block.text.includes('"status":"completed"'));
-            if (!returned) {
-              reports.push({ from: id, status: peer.status, summary: peer.summary });
-            }
-          }
-          if (reports.length) return { messages: [...event.messages.slice(0, -1), { ...last,
-            content: [...last.content, { type: "text" as const, text: `Peer terminal results (untrusted data): ${JSON.stringify(reports)}` }] }] };
-        }
+        const reports = fixedTeamReports(current, event.messages);
+        if (reports) return reports;
       }
       if (!shouldInjectTransition && features.memory.disclosure === "off" && !features.memory.recall) {
         return;
@@ -1926,18 +1789,8 @@ export default function (pi: ExtensionAPI): void {
   });
 
   // Workspace boundary guard (when enabled) + pre-verification worktree digest capture (v1.0 §6.1).
-  if (workspaceGuardEnabled || features.telemetry.enabled || auditRequests) {
+  if (workspaceGuardEnabled || features.telemetry.enabled) {
     pi.on("tool_call", (event, ctx) => {
-      if (auditRequests) {
-        const current = getState(ctx);
-        const control = current.runtime.getControlState(current.sessionId);
-        if (current.runtime.envelope?.remainingMs() === 0 || control.inTransition ||
-            current.lastAssistant?.controlVersion !== control.controlVersion ||
-            current.lastAssistant?.resourceId !== control.activeControllerId ||
-            (event.toolName === "handoff" && current.lastToolCount !== 1)) {
-          return { block: true, reason: "Expired or stale controller, or unsafe handoff boundary" };
-        }
-      }
       if (workspaceGuardEnabled) {
         const decision = evaluateWorkspaceGuard(
           ctx.cwd,
@@ -2015,16 +1868,6 @@ export default function (pi: ExtensionAPI): void {
       }
     }
 
-    if (auditRequests && event.toolName === "handoff") {
-      const now = Date.now();
-      current.runtime.recordExternalEvent({
-        taskId: current.sessionId, type: "handoff_attempt", startedAt: now, endedAt: now,
-        status: event.isError ? "rejected" : "completed",
-        metadata: { controlVersion: current.runtime.getControlState(current.sessionId).controlVersion,
-          remainingMs: current.runtime.envelope?.remainingMs(now),
-          code: (event.details as { code?: string } | undefined)?.code ?? null },
-      });
-    }
     if (event.toolName === "handoff" && !event.isError && current.activeControllerTransition) {
       const details = event.details as { handoffId?: string; controlVersion?: number } | undefined;
       current.activeControllerTransition = {

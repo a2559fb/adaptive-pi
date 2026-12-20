@@ -5,6 +5,13 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ## [Unreleased] - runtime architecture and v1.3 offline primitives
 
+### Changed
+
+- Isolate 032 request audits, fixed-team setup and one-shot upgrade checks in
+  `src/adapters/study-profile.ts`. Ordinary startup installs none of these
+  handlers. Legacy manifests, live authorization checks and tool schemas remain
+  unchanged.
+
 ### Fixed
 
 - Publish study snapshots outside model switch transactions. A failed snapshot
