@@ -7,6 +7,11 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Fixed
 
+- Separate child startup, speculative holds and dispatched turns. A one-request
+  child now fits a one-request, one-concurrency task. Runtime and task budgets
+  settle each turn once, retain known usage on cancellation and release unused
+  holds on exit or handoff. Ordinary Pi children also validate terminal stream
+  receipts instead of treating missing usage as zero.
 - Reconcile Consult, Frame and Review by executor dispatch ID. Trace and SQLite
   summaries no longer bill the tagged parent a second time. A dispatched failure
   counts once, a preflight rejection counts zero, and late metering cannot turn

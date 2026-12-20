@@ -103,6 +103,7 @@ src/
 ├── runtime/
 │   ├── executor.ts           执行器协议与 Agent/Consult/Spawn 接口
 │   ├── agent-manager.ts      ComputeRuntime：调度、生命周期、交接、封存、升级锁、Peer 接入
+│   ├── agent-meter.ts        子会话计量：分离启动、预留、请求和逐轮用量
 │   ├── handoff.ts            单控制者锁、controlVersion、检查点、回滚、自动回切状态机
 │   ├── task-envelope.ts      共享不可重置 TaskEnvelope、原子预留/结算、诊断快照恢复
 │   ├── peer-mailbox.ts       任务隔离同伴邮箱、拓扑 ACL、去重/投递/撤销、时间线重放
@@ -178,7 +179,8 @@ const test = assessEvidence({ kind: "check", scope, ledger, checkId, current, al
 | 已提供双源只读核对 | [状态测试](./tests/state-evidence.test.ts) 覆盖无关写入、依赖变化、未知、撤权与删除；未把适配器接入默认派发 |
 | 已提供旁路观察（仅显式调用） | 双协议离线测试与本地回环覆盖请求未改动、重试不叠加、删除不再现、主体隔离、未知回执不推进基线；不采集生产请求 |
 | 单次推理回执已接入 | Consult、Frame、Review 在执行器调用边界对齐来源、错误和用量。覆盖重试、并发取消、迟到用量和预算拒绝；不把执行器内部不可见的重试当作已测量 |
-| 后续：持续会话与控制转移 | 子会话存在多次派发和部分用量，交接还涉及控制代际。先做对账再考虑迁移；不将单次推理回执直接套用到整个会话 |
+| 子会话逐轮对账已接入 | 普通与受限子会话分开核算启动、预留、请求和用量。取消、交接封存不扣未派发的预留；不将单次推理回执直接套用到整个会话 |
+| 后续：控制转移 | 保留现有控制代际与回切实现。迁移前还须核对跨控制器的实际根请求、失败及返回结算 |
 
 ---
 
@@ -282,6 +284,16 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 `inference_frame` 和 `pre_delivery_review` 是父事件，`metadata.inferenceSpanId` 指回子派发，共用 `traceId`。父事件为兼容已有读取器保留 `usage`，但标记 `metadata.usageAccounting = "summary"`。不能直接对所有事件的 `usage` 求和。`summarizeTrace` 和团队时间线跳过父摘要并按派发 ID 去重；SQLite 保留两类记录，默认聚合和延迟采样排除摘要，显式按类型可查。旧档案未带此标记，不猜测历史关联；复算单次咨询时应直接选 `type=inference` 的终态，而非混合不同事件类型。
 
 可执行例子：[单次、重试与硬限额](./tests/runtime.test.ts) · [并发取消与三方对账](./tests/inference-frame.test.ts) · [审查回环](./tests/review-gate-host.test.ts)。
+
+#### 子会话怎么对账
+
+[AgentMeter](./src/runtime/agent-meter.ts) 按子会话串行匹配 `claimRequest` 与 `onUsage`。启动占用一个 Agent 名额，**不另算一次推理**。普通会话在执行工具前可用 `reserveNextRequest` 预留下一轮；受限同伴在工具期间释放任务请求槽。Pi 在 `before_provider_headers` 重新检查截止时间与预算，成功领取才扣次。尚未领取的预留在退出时释放，不产生未知用量。会话中途核对上限时要同时看已用和预留，不能把两者都当成已发送。
+
+- 两本预算逐轮消耗本会话的预留，其他会话不能挪用。一个已领取请求在重试或退出前没有用量回执，就记一次未知；已有轮次保留为下界。普通和受限路径都能从经过校验的终止流事件恢复取消用量，不从全零占位符推断免费。
+- `agent` 终态的 `metadata.requestClaims` 是执行器领取次数，不是 Trace 行数，也不保证所有底层 HTTP 重试均可见。`unknownUsageRequests` 标记缺失完整 Token 计数的请求；费用缺失在两本预算中独立计数。普通会话失败时继续保守标记 `usageIncomplete`。
+- 多轮执行器须逐轮报告，最终汇总不重复入账。兼容只提供一次结果用量的旧执行器；无领取、无计数的本地结果不计请求。交接封存只释放未领取的预留，已经发生的成本仍属于原任务。
+
+可执行例子：[双预算与并发](./tests/agent-meter.test.ts) · [本地 HTTP 工具循环和取消](./tests/cancellation-usage.test.ts) · [交接封存](./tests/peer-mailbox.test.ts)。
 
 ### 4.3 VerificationLedger（工作树验证账本）
 

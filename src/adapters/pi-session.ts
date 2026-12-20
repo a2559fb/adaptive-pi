@@ -244,15 +244,17 @@ export class PiExecutor implements ComputeExecutor {
     let usage: UsageRecord | undefined;
     const restricted = !!peerCtx?.disableSideChannels;
     let awaitingUsage = false;
+    let unknownTokens = false;
     let receipt: UsageRecord | undefined;
     // A retry, cancellation and normal message_end all close the same dispatch, once.
     const finishDispatch = (turn?: UsageRecord) => {
       if (!awaitingUsage) return;
-      const valid = turn && (!restricted || hasMeteredTokens(turn));
+      const valid = turn && hasMeteredTokens(turn);
       const settled = valid ? turn : receipt;
       awaitingUsage = false;
       receipt = undefined;
       if (settled) usage = mergeUsage(usage, settled);
+      else unknownTokens = true;
       input.onUsage?.(settled ?? {}, valid ? "message_end" : settled ? "terminal_receipt" : "unknown");
     };
     let budgetError: Error | undefined;
@@ -271,17 +273,17 @@ export class PiExecutor implements ComputeExecutor {
       if (maxRequests !== undefined && requests >= maxRequests) {
         failBudget(new BudgetExceededError("agent.maxRequests"));
       }
-      if (maxTokens !== undefined && usage !== undefined) {
+      if (maxTokens !== undefined && (usage !== undefined || unknownTokens)) {
         // Child limits.maxTokens counts non-cached I+O tokens (input + output + cacheWrite,
         // excluding cacheRead) so repeated prefix cache hits do not prematurely kill multi-turn
         // exploration (Round 009b finding). Unknown input/output still blocks conservatively.
         const consumed = settledAgentTokens();
-        if (consumed === undefined || consumed >= maxTokens) {
+        if (unknownTokens || consumed === undefined || consumed >= maxTokens) {
           failBudget(new BudgetExceededError("agent.maxTokens"));
         }
       }
       try {
-        input.claimRequest();
+        if (!restricted) input.reserveNextRequest?.();
       } catch (error) {
         failBudget(error instanceof Error ? error : new BudgetExceededError("runtime"));
       }
@@ -290,13 +292,15 @@ export class PiExecutor implements ComputeExecutor {
     };
 
     const consumeReservation = () => {
-      if (pendingReservations > 0) {
-        pendingReservations -= 1;
-        return;
-      }
       // Covers retries or unexpected extra dispatches not reserved at message_end.
-      reserveNext();
+      if (!pendingReservations) reserveNext();
+      try {
+        input.claimRequest();
+      } catch (error) {
+        failBudget(error instanceof Error ? error : new BudgetExceededError("runtime"));
+      }
       pendingReservations -= 1;
+      awaitingUsage = true;
     };
 
     try {
@@ -313,12 +317,6 @@ export class PiExecutor implements ComputeExecutor {
           (pi: ExtensionAPI) => {
             if (peerCtx?.disableSideChannels) {
               registerPeerActivities(pi, peerCtx.peerId, () => peerCtx);
-              pi.on("provider_stream_event", event => {
-                if (awaitingUsage && event.provider === input.resource.provider) {
-                  if (event.api === "openai-responses") receipt = terminalResponsesUsage(event.data) ?? receipt;
-                  else if (event.api === "openai-completions") receipt = terminalCompletionsUsage(event.data) ?? receipt;
-                }
-              });
               pi.on("before_provider_request", (event, ctx) => {
                 const effort = extractProviderPayloadEffort(event.payload);
                 const accepted = !input.signal.aborted && (input.effort === undefined || effort === input.effort) &&
@@ -335,15 +333,18 @@ export class PiExecutor implements ComputeExecutor {
                 }
               });
             }
+            pi.on("provider_stream_event", event => {
+              if (awaitingUsage && event.provider === input.resource.provider) {
+                if (event.api === "openai-responses") receipt = terminalResponsesUsage(event.data) ?? receipt;
+                else if (event.api === "openai-completions") receipt = terminalCompletionsUsage(event.data) ?? receipt;
+              }
+            });
             // This hook runs after request headers are assembled but before the provider call.
             // Tool-loop requests are pre-reserved at message_end; this also catches retries.
             pi.on("before_provider_headers", async (_, ctx) => {
-              if (restricted) {
-                finishDispatch();
-                if (input.signal.aborted) { ctx.abort(); return; }
-              }
+              finishDispatch();
+              if (input.signal.aborted) { ctx.abort(); return; }
               consumeReservation();
-              if (restricted) awaitingUsage = true;
             });
             // Graceful wrap-up notice (Rounds 009/009b findings): when the child approaches
             // maxRequests (final turn) OR maxTokens (>=75% settled), instruct it to return a
@@ -486,14 +487,8 @@ export class PiExecutor implements ComputeExecutor {
 
       const unsubscribe = created.session.subscribe((event) => {
         if (event.type === "message_end" && event.message.role === "assistant") {
-          if (restricted) {
-            const interrupted = event.message.stopReason === "aborted" || event.message.stopReason === "error";
-            finishDispatch(interrupted ? undefined : normalizeUsage(event.message.usage, event.message.durationMs));
-          } else {
-            const turnUsage = normalizeUsage(event.message.usage, event.message.durationMs);
-            usage = mergeUsage(usage, turnUsage);
-            input.onUsage?.(turnUsage);
-          }
+          const interrupted = event.message.stopReason === "aborted" || event.message.stopReason === "error";
+          finishDispatch(interrupted ? undefined : normalizeUsage(event.message.usage, event.message.durationMs));
           const turnText = event.message.content
             .filter((block): block is { type: "text"; text: string } => block.type === "text")
             .map((block) => block.text)
@@ -584,7 +579,7 @@ export class PiExecutor implements ComputeExecutor {
         throw error;
       } finally {
         unsubscribe();
-        if (restricted) finishDispatch();
+        finishDispatch();
         input.signal.removeEventListener("abort", onAbort);
         created.session.dispose();
       }

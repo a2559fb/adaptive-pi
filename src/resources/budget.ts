@@ -242,24 +242,49 @@ export class RuntimeBudget {
     return reservation;
   }
 
-  chargeRequest(): void {
-    this.assertRequestAvailable();
+  /** Consume only the caller's reserved headroom. Other concurrent operations
+   * continue to see the full remaining reservation plus the settled counters. */
+  recordTurnUsageOnReservation(reservation: BudgetReservation, usage: UsageRecord): void {
+    const active = this.#reservations.get(reservation.id);
+    if (!active || active.settled) return;
+    const tokens = this.#tokenBasis === "non_cached" ? nonCachedTokens(usage) : usage.totalTokens;
+    this.#reservations.set(reservation.id, {
+      ...active,
+      tokens: Math.max(0, active.tokens - (tokens ?? 0)),
+      costUsd: Math.max(0, active.costUsd - (usage.costUsd ?? 0)),
+    });
+    this.settle(usage);
+  }
+
+  /** Hold the next tool-loop turn without charging it until dispatch. */
+  reserveNextRequest(reservation: BudgetReservation): void {
+    const active = this.#reservations.get(reservation.id);
+    if (!active || active.requests !== 0) throw new Error("Expected a live agent without a pending request");
+    this.assertRequestAvailable(reservation);
+    this.#reservations.set(active.id, { ...active, requests: 1 });
+  }
+
+  chargeRequest(reservation?: BudgetReservation): void {
+    this.assertRequestAvailable(reservation);
+    const active = reservation && this.#reservations.get(reservation.id);
+    if (active?.requests) this.#reservations.set(active.id, { ...active, requests: active.requests - 1 });
     this.#requestsUsed += 1;
   }
 
-  assertRequestAvailable(): void {
-    if (this.#requestsUsed + this.reservedRequests >= this.constraints.maxRequests) {
+  assertRequestAvailable(reservation?: BudgetReservation): void {
+    const own = reservation && this.#reservations.get(reservation.id);
+    if (this.#requestsUsed + this.reservedRequests - (own?.requests ?? 0) >= this.constraints.maxRequests) {
       throw new BudgetExceededError("maxRequests");
     }
     if (
       this.constraints.maxTokens !== undefined &&
-      (this.#effectiveUnknownTokens() > 0 || this.#effectiveTokensSettled() + this.reservedTokens >= this.constraints.maxTokens)
+      (this.#effectiveUnknownTokens() > 0 || this.#effectiveTokensSettled() + this.reservedTokens - (own?.tokens ?? 0) >= this.constraints.maxTokens)
     ) {
       throw new BudgetExceededError("maxTokens");
     }
     if (
       this.constraints.maxCostUsd !== undefined &&
-      (this.#unknownCostSettlements > 0 || this.#costSettled + this.reservedCostUsd >= this.constraints.maxCostUsd)
+      (this.#unknownCostSettlements > 0 || this.#costSettled + this.reservedCostUsd - (own?.costUsd ?? 0) >= this.constraints.maxCostUsd)
     ) {
       throw new BudgetExceededError("maxCostUsd");
     }

@@ -47,6 +47,8 @@ export interface SpawnPeerContext {
   disableSideChannels?: boolean;
 }
 
+export type TurnUsageSource = "message_end" | "terminal_receipt" | "unknown";
+
 export interface SpawnInput {
   agentId: string;
   resource: ComputeResource;
@@ -64,11 +66,13 @@ export interface SpawnInput {
     timeoutMs?: number;
   };
   signal: AbortSignal;
+  /** Optional early admission for ordinary tool loops. Unclaimed holds expire on exit. */
+  reserveNextRequest?: () => void;
   /** Claims one provider request against runtime hard budget before dispatch. */
   claimRequest: () => void;
   onSession?: (sessionId: string) => void;
-  /** Reports incremental settled usage as each provider turn finishes so usage is kept on failure/cancel/timeout. */
-  onUsage?: (usage: UsageRecord, source?: "message_end" | "terminal_receipt" | "unknown") => void;
+  /** Report once per serial claim, before claiming the next turn; never replay the final aggregate here. */
+  onUsage?: (usage: UsageRecord, source?: TurnUsageSource) => void;
   /** Reports latest non-empty assistant text so partial findings survive timeout/budget aborts (Round 009 finding). */
   onPartialSummary?: (summary: string) => void;
   /** Reports partial artifacts/evidence (e.g. isolated worktree patch) captured before abort cleanup (Round 009b finding). */

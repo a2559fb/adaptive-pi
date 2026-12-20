@@ -279,13 +279,14 @@ describe("Batch 032-A — Adaptive Pi v1.1 peer mailbox & concurrency offline re
       modelRuntime,
     });
 
+    let claims = 0;
     const spawnOut = await executor.spawn({
       agentId: "peer-1",
       resource: makeResource("USTC/deepseek-flash"),
       objective: "Inspect applyBatch and coordinate with root.",
       workspace: "readonly",
       signal: new AbortController().signal,
-      claimRequest: () => {},
+      claimRequest: () => { claims++; },
       peerContext: {
         taskId,
         peerId: "peer-1",
@@ -296,6 +297,8 @@ describe("Batch 032-A — Adaptive Pi v1.1 peer mailbox & concurrency offline re
     });
 
     assert.equal(childTurn, 6);
+    assert.equal(claims, childTurn);
+    assert.equal(spawnOut.usage.totalTokens, childTurn * 120);
     assert.match(JSON.stringify(observedPayloads[5]), /INITIAL_VERSION/);
     assert.doesNotMatch(JSON.stringify(observedPayloads), /LATER_VERSION|PRIVATE_CONTENT/);
     assert.match(spawnOut.summary, /Verified empty batch branch/);
@@ -625,6 +628,7 @@ describe("Batch 032-A — Adaptive Pi v1.1 peer mailbox & concurrency offline re
     assert.equal(tokEnvelope.snapshot().nonCachedTokens, 200);
     assert.equal(tokEnvelope.snapshot().reservedNonCachedTokens, 100);
     tokEnvelope.settleReservation(r1);
+    tokEnvelope.recordTurnUsageOnReservation(r1, { inputTokens: 150, outputTokens: 50, totalTokens: 200 });
     assert.equal(tokEnvelope.snapshot().reservedNonCachedTokens, 0);
     assert.equal(tokEnvelope.snapshot().nonCachedTokens, 200);
   });
@@ -654,7 +658,9 @@ describe("Batch 032-A — Adaptive Pi v1.1 peer mailbox & concurrency offline re
         },
         async spawn(input) {
           childIds.push(input.agentId);
+          input.claimRequest();
           input.onUsage?.({ inputTokens: 120, outputTokens: 30, totalTokens: 150, costUsd: 0.002 });
+          input.reserveNextRequest?.();
           await new Promise<void>((_resolve, reject) => {
             input.signal.addEventListener("abort", () => reject(new Error("aborted_by_handoff")), { once: true });
           });
@@ -705,6 +711,13 @@ describe("Batch 032-A — Adaptive Pi v1.1 peer mailbox & concurrency offline re
     assert.equal(runtime.inspect(c2.agentId).status, "cancelled");
     assert.equal(runtime.inspect(c1.agentId).usage?.totalTokens, 150);
     assert.equal(envelope.snapshot().nonCachedTokens, 300);
+    assert.equal(envelope.snapshot().requests, 2);
+    assert.equal(envelope.snapshot().agentsSpawned, 2);
+    assert.equal(envelope.snapshot().reservedRequests, 0);
+    assert.equal(envelope.snapshot().unknownTokenEvents, 0);
+    assert.equal(runtime.stats().requestsUsed, 2);
+    assert.equal(runtime.stats().reservedRequests, 0);
+    assert.equal(runtime.stats().nonCachedTokensSettled, 300);
 
     // Undelivered v1 message was expired when controlVersion advanced to 2
     assert.equal(mailbox.drainUnreadForModel("t-upgrade", "root").messages.length, 0);

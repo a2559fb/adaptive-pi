@@ -15,7 +15,8 @@ import type { ComputeResource, ResourceRegistry } from "../resources/registry.ts
 import { createEvaluation, type CreateEvaluationInput, type Evaluation } from "../telemetry/evaluation.ts";
 import { receiptUsage, type InferenceBinding, type InferenceReceipt } from "../telemetry/inference.ts";
 import type { TraceEvent, TraceRecorder } from "../telemetry/trace.ts";
-import { mergeUsage, type UsageRecord } from "../telemetry/usage.ts";
+import type { UsageRecord } from "../telemetry/usage.ts";
+import { AgentMeter } from "./agent-meter.ts";
 import type {
   AgentMessageChannel,
   ComputeExecutor,
@@ -963,14 +964,19 @@ export class ComputeRuntime {
     }
 
     const controlVersion = this.control.getState(taskId).controlVersion;
-    this.peerMailbox?.registerMember({
-      taskId,
-      peerId: agentId,
-      role: "peer",
-      resourceId: resource.id,
-      provider: resource.provider,
-      controlVersion,
-    });
+    try {
+      this.peerMailbox?.registerMember({
+        taskId, peerId: agentId, role: "peer", resourceId: resource.id, provider: resource.provider, controlVersion,
+      });
+    } catch (error) {
+      // Registration may reject a stale control version after admission. No
+      // child has started yet, so roll back both lifecycle and request slots.
+      if (envelopeReservation) this.envelope?.releaseReservation(envelopeReservation);
+      this.budget.abortStart("spawn", reservation);
+      this.#emitTrace({ ...baseEvent, status: "rejected", endedAt: this.#now(),
+        metadata: { ...configMetadata, requestClaims: 0, failureCategory: classifyFailure(error).category } });
+      throw error;
+    }
 
     const controller = new AbortController();
     const managed: ManagedAgent = { taskId, view, controller, timedOut: false, done: Promise.resolve() };
@@ -988,8 +994,8 @@ export class ComputeRuntime {
     }, timeoutMs);
 
     managed.done = (async () => {
-      let usage: UsageRecord | undefined;
-      let partialUsage: UsageRecord | undefined;
+      const meter = new AgentMeter({ resource, budget: this.budget, reservation,
+        envelope: this.envelope, initial: envelopeReservation, perDispatch });
       let summary = "";
       let partialSummary = "";
       let sessionId = "";
@@ -997,10 +1003,6 @@ export class ComputeRuntime {
       let evidence: string[] = [];
       let unresolvedIssues: string[] = [];
       let failure: unknown;
-      let reportedTurnUsageToEnvelope = false;
-      let dispatch = perDispatch ? envelopeReservation : undefined;
-      let claimed = false;
-      let unknownUsageRequests = 0;
 
       try {
         const output = await this.#executor.spawn({
@@ -1026,49 +1028,21 @@ export class ComputeRuntime {
               }
             : {}),
           signal: controller.signal,
+          ...(!perDispatch ? { reserveNextRequest: () => {
+            if (controller.signal.aborted) throw new CancelledError();
+            meter.reserveNextRequest();
+          } } : {}),
           claimRequest: () => {
-            if (perDispatch && this.envelope) {
-              if (claimed && dispatch) this.envelope.settleReservation(dispatch, {});
-              if (claimed) dispatch = this.envelope.reserveModelRequest(resource, "child");
-              try {
-                this.budget.chargeRequest();
-              } catch (error) {
-                if (dispatch) this.envelope.releaseReservation(dispatch);
-                dispatch = undefined;
-                throw error;
-              }
-              claimed = true;
-              return;
-            }
-            const turnRes = this.envelope?.reserveRequest(resource.id, "child");
-            try {
-              this.budget.chargeRequest();
-            } catch (error) {
-              if (turnRes) this.envelope?.releaseReservation(turnRes);
-              throw error;
-            }
-            if (turnRes) this.envelope?.settleReservation(turnRes);
+            if (controller.signal.aborted) throw new CancelledError();
+            meter.claimRequest();
           },
           onSession: (id) => {
             sessionId = id;
             view.sessionId = id;
           },
           onUsage: (turnUsage, source) => {
-            // Unknown is an explicit absence of counters, never a zero-token turn.
-            // Do not merge `{}` into a partial total: that would erase later known turns.
-            if (source === "unknown") {
-              unknownUsageRequests += 1;
-            } else {
-              partialUsage = mergeUsage(partialUsage, turnUsage);
-              if (!this.#disableSideChannels) view.usage = structuredClone(partialUsage);
-            }
-            if (perDispatch && dispatch) {
-              this.envelope?.settleReservation(dispatch, source === "unknown" ? {} : turnUsage);
-              dispatch = undefined;
-            } else if (!perDispatch && envelopeReservation) {
-              this.envelope?.recordTurnUsageOnReservation(envelopeReservation, turnUsage);
-              reportedTurnUsageToEnvelope = true;
-            }
+            meter.report(turnUsage, source);
+            if (!this.#disableSideChannels && meter.usage) view.usage = structuredClone(meter.usage);
           },
           onPartialSummary: (text) => {
             if (this.#disableSideChannels) return;
@@ -1087,44 +1061,20 @@ export class ComputeRuntime {
             managed.channel = channel;
           },
         });
-        usage = output.usage;
-        if (perDispatch && controller.signal.aborted) throw new CancelledError();
+        meter.complete(output.usage);
+        if (controller.signal.aborted) throw new CancelledError();
         summary = output.summary;
         sessionId = output.sessionId || sessionId;
         artifacts = output.artifacts;
         evidence = output.evidence;
         unresolvedIssues = output.unresolvedIssues;
       } catch (error) {
-        failure = error;
+        failure = error || new RuntimeError("executor_error", "Child session failed without an error");
       } finally {
         clearTimeout(timer);
         request.signal?.removeEventListener("abort", onExternalAbort);
         managed.channel = undefined;
-        // Preserve partial settled usage even on timeout/cancel/failure (Rounds 004-006, DESIGN §13.1, §20.3).
-        const settledUsage = failure ? partialUsage : usage;
-        this.budget.settleReservation(reservation, settledUsage);
-        if (perDispatch) {
-          if (dispatch) {
-            if (!claimed && failure) this.envelope?.releaseReservation(dispatch);
-            else {
-              const tailUsage = partialUsage ? {} : settledUsage ?? {};
-              this.envelope?.settleReservation(dispatch, tailUsage);
-              // A remaining claimed/used dispatch with no usable counters has an unknown tail.
-              // A one-shot mock returning complete usage without onUsage still supplies it here.
-              const known = ["inputTokens", "outputTokens", "totalTokens", "costUsd"].some(
-                key => typeof tailUsage[key as keyof UsageRecord] === "number");
-              if (!known) unknownUsageRequests += 1;
-            }
-          }
-        } else if (envelopeReservation) {
-          this.envelope?.settleReservation(
-            envelopeReservation,
-            reportedTurnUsageToEnvelope ? undefined : settledUsage,
-          );
-        } else {
-          this.envelope?.recordUsage(resource.id, settledUsage);
-        }
-        this.budget.release();
+        meter.close();
       }
 
       const endedAt = this.#now();
@@ -1134,10 +1084,10 @@ export class ComputeRuntime {
       else if (externallyAborted || controller.signal.aborted) status = "cancelled";
       else status = "failed";
 
-      const effectiveUsage = failure ? partialUsage : usage;
-      // Restricted peers meter per dispatch; a cancelled response can still have a complete
-      // provider receipt. Legacy paths keep the conservative on-any-failure semantics.
-      const usageIncomplete = perDispatch ? unknownUsageRequests > 0 : Boolean(failure);
+      const effectiveUsage = meter.usage;
+      const unknownUsageRequests = meter.unknownUsageRequests;
+      // Restricted peers may have a complete terminal receipt even on cancellation.
+      const usageIncomplete = unknownUsageRequests > 0 || (!perDispatch && Boolean(failure));
       const classified = failure
         ? classifyFailure(
             managed.timedOut
@@ -1156,7 +1106,7 @@ export class ComputeRuntime {
       }
 
       if (effectiveUsage) {
-        this.#onChildUsage?.(resource, effectiveUsage, "spawn");
+        try { this.#onChildUsage?.(resource, effectiveUsage, "spawn"); } catch { /* Already settled. */ }
       }
 
       view.status = status;
@@ -1197,6 +1147,7 @@ export class ComputeRuntime {
           artifactRefs: artifacts,
           metadata: {
             ...configMetadata,
+            requestClaims: meter.claims,
             ...(sessionId === "" ? {} : { sessionId }),
             ...(usageIncomplete ? { usageIncomplete: true } : {}),
             ...(unknownUsageRequests > 0 ? { unknownUsageRequests } : {}),

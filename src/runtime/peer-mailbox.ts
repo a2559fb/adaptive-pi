@@ -254,15 +254,24 @@ export class PeerMailboxCoordinator {
     if (!task.nextSeq.has(member.peerId)) task.nextSeq.set(member.peerId, 1);
     if (!task.cursors.has(member.peerId)) task.cursors.set(member.peerId, 0);
     if (!task.waiters.has(member.peerId)) task.waiters.set(member.peerId, new Set());
-    this.#emit(
-      task.taskId,
-      member.peerId,
-      member.controlVersion,
-      "peer_lifecycle",
-      "running",
-      { event: "member_registered", role: member.role, provider: member.provider, snapshot: member.snapshot ?? null },
-      member.resourceId,
-    );
+    try {
+      this.#emit(
+        task.taskId,
+        member.peerId,
+        member.controlVersion,
+        "peer_lifecycle",
+        "running",
+        { event: "member_registered", role: member.role, provider: member.provider, snapshot: member.snapshot ?? null },
+        member.resourceId,
+      );
+    } catch (error) {
+      task.members.delete(member.peerId);
+      task.inboxes.delete(member.peerId);
+      task.nextSeq.delete(member.peerId);
+      task.cursors.delete(member.peerId);
+      task.waiters.delete(member.peerId);
+      throw error;
+    }
     return structuredClone(member);
   }
 

@@ -8,7 +8,7 @@ import { it } from "node:test";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { PiExecutor } from "../src/adapters/pi-session.ts";
-import { CancelledError } from "../src/errors.ts";
+import { BudgetExceededError, CancelledError } from "../src/errors.ts";
 import { ResourceRegistry, type ComputeResource } from "../src/resources/registry.ts";
 import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
 import type { ComputeExecutor } from "../src/runtime/executor.ts";
@@ -49,10 +49,68 @@ it("cancellation receipts validate counters rather than treating missing or zero
   assert.equal(hasMeteredTokens({ inputTokens: 2, outputTokens: 0, totalTokens: 9 }), false);
 });
 
-for (const scenario of ["responses", "completions", "unknown"] as const) {
-  it(`restricted Pi peer on abort (${scenario}): records the receipt when available, otherwise explicit unknown`, async t => {
+async function localExecutor(dir: string, port: number, api: Api, peerSnapshot?: PeerSnapshot) {
+  const agentDir = join(dir, "agent");
+  const modelRuntime = await ModelRuntime.create({ authPath: join(agentDir, "auth.json"), modelsPath: null,
+    refreshOnCreate: false, allowModelNetwork: false });
+  const model: Model<Api> = { id: "flash", name: "flash", api, provider: "USTC",
+    baseUrl: `http://127.0.0.1:${port}/v1`, reasoning: true, input: ["text"],
+    cost: { input: 1, output: 2, cacheRead: 0.1, cacheWrite: 0 }, contextWindow: 128_000, maxTokens: 8_192 };
+  modelRuntime.registerProvider("USTC", { baseUrl: model.baseUrl, apiKey: "local-test", api,
+    models: [{ ...model, thinkingLevelMap: { low: "low" } } as never] });
+  return new PiExecutor({ peerSnapshot, modelRegistry: modelRuntime as never,
+    models: [model], cwd: dir, agentDir, modelRuntime });
+}
+
+it("ordinary Pi tool loop: failed admission sends nothing; two admitted turns settle exactly twice", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "pi-tool-loop-"));
+  writeFileSync(join(dir, "public.txt"), "LOCAL_TEST_VALUE");
+  const payloads: string[] = [];
+  const server = createServer(async (req, res) => {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    payloads.push(body);
+    const tool = payloads.length === 1;
+    const delta = tool ? { role: "assistant", tool_calls: [{ index: 0, id: "read_one", type: "function",
+      function: { name: "read", arguments: '{"path":"public.txt"}' } }] } : { role: "assistant", content: "done" };
+    res.writeHead(200, { "Content-Type": "text/event-stream" });
+    for (const chunk of [{ choices: [{ index: 0, delta, finish_reason: null }] },
+      { choices: [{ index: 0, delta: {}, finish_reason: tool ? "tool_calls" : "stop" }],
+        usage: { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 } }]) {
+      res.write(`data: ${JSON.stringify({ id: `chat_${payloads.length}`, object: "chat.completion.chunk", model: "flash", created: 1, ...chunk })}\n\n`);
+    }
+    res.end("data: [DONE]\n\n");
+  });
+  t.after(() => { server.closeAllConnections(); server.close(); rmSync(dir, { recursive: true, force: true }); });
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address(); assert.ok(address && typeof address === "object");
+  const executor = await localExecutor(dir, address.port, "openai-completions");
+  await assert.rejects(executor.spawn({ agentId: "denied", resource, objective: "inspect", workspace: "readonly",
+    signal: new AbortController().signal, claimRequest() { throw new BudgetExceededError("denied"); } }), BudgetExceededError);
+  assert.equal(payloads.length, 0);
+  const envelope = new TaskEnvelopeTracker({ taskId: "loop", startedAt: Date.now(), limits: {
+    maxRequests: 2, maxAgents: 1, maxConcurrency: 1, maxNonCachedTokens: 24,
+  } });
+  const trace = new JsonlTraceRecorder(join(dir, "trace.jsonl"));
+  const runtime = new ComputeRuntime({ executor, envelope, trace, registry: new ResourceRegistry([resource]) });
+  const child = runtime.spawn({ taskId: "loop", resourceId: resource.id, objective: "Inspect public.txt.",
+    workspace: "readonly", limits: { maxRequests: 2, maxTokens: 24, timeoutMs: 5000 } });
+  const [view] = await runtime.wait([child.agentId]);
+  assert.equal(view?.status, "completed", JSON.stringify(view?.unresolvedIssues));
+  assert.equal(payloads.length, 2);
+  assert.match(payloads[1]!, /LOCAL_TEST_VALUE/);
+  assert.equal(view?.usage?.totalTokens, 24);
+  assert.equal(runtime.stats().requestsUsed, 2);
+  assert.equal(runtime.stats().tokensSettled, 24);
+  assert.equal(envelope.snapshot().requests, 2);
+  assert.equal(envelope.snapshot().nonCachedTokens, 24);
+  assert.equal(envelope.snapshot().reservedRequests, 0);
+  assert.equal(trace.read().at(-1)?.metadata?.requestClaims, 2);
+});
+
+for (const restricted of [false, true]) for (const scenario of ["responses", "completions", "unknown"] as const) {
+  it(`${restricted ? "restricted" : "ordinary"} Pi child on abort (${scenario}): records the receipt when available, otherwise explicit unknown`, async t => {
     const dir = mkdtempSync(join(tmpdir(), "pi-cancel-usage-"));
-    const agentDir = join(dir, "agent");
     const publicText = "PUBLIC\n";
     writeFileSync(join(dir, "public.txt"), publicText);
     const peerSnapshot = new PeerSnapshot(dir, { "public.txt": createHash("sha256").update(publicText).digest("hex") });
@@ -93,24 +151,18 @@ for (const scenario of ["responses", "completions", "unknown"] as const) {
       rmSync(dir, { recursive: true, force: true }); });
     await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
     const address = server.address(); assert.ok(address && typeof address === "object");
-    const modelRuntime = await ModelRuntime.create({ authPath: join(agentDir, "auth.json"), modelsPath: null,
-      refreshOnCreate: false, allowModelNetwork: false });
-    const model: Model<Api> = { id: "flash", name: "flash", api, provider: "USTC",
-      baseUrl: `http://127.0.0.1:${address.port}/v1`, reasoning: true, input: ["text"],
-      cost: { input: 1, output: 2, cacheRead: 0.1, cacheWrite: 0 }, contextWindow: 128_000, maxTokens: 8_192 };
-    modelRuntime.registerProvider("USTC", { baseUrl: model.baseUrl, apiKey: "local-test", api,
-      models: [{ ...model, thinkingLevelMap: { low: "low" } } as never] });
-    const executor = new PiExecutor({ peerSnapshot, modelRegistry: modelRuntime as never,
-      models: [model], cwd: dir, agentDir, modelRuntime });
+    const executor = await localExecutor(dir, address.port, api, peerSnapshot);
     const mailbox = new PeerMailboxCoordinator({ communicationMode: "terminal_only" });
     mailbox.registerMember({ taskId: "t", peerId: "root", role: "root", resourceId: resource.id, provider: "USTC" });
     mailbox.registerMember({ taskId: "t", peerId: "peer", role: "peer", resourceId: resource.id, provider: "USTC" });
     const reports: Array<{ usage: UsageRecord; source?: string }> = [];
     const controller = new AbortController();
+    const calls: string[] = [];
     const spawn = executor.spawn({ agentId: "peer", resource, objective: "Inspect public.txt.",
-      workspace: "readonly", signal: controller.signal, claimRequest: () => {},
+      workspace: "readonly", signal: controller.signal, claimRequest: () => calls.push("claim"),
+      reserveNextRequest: () => calls.push("reserve"),
       onUsage: (usage, source) => reports.push({ usage, source }),
-      peerContext: { taskId: "t", peerId: "peer", controlVersion: 1, mailbox, disableSideChannels: true } });
+      ...(restricted ? { peerContext: { taskId: "t", peerId: "peer", controlVersion: 1, mailbox, disableSideChannels: true } } : {}) });
     const result = spawn.then(() => "completed", error => error);
     await flushed;
     await new Promise(resolve => setTimeout(resolve, 60));
@@ -118,6 +170,7 @@ for (const scenario of ["responses", "completions", "unknown"] as const) {
     const settled = await result;
     assert.ok(settled instanceof CancelledError, String(settled));
     assert.equal(count, 1);
+    assert.deepEqual(calls, restricted ? ["claim"] : ["reserve", "claim"]);
     assert.equal(reports.length, 1);
     if (scenario === "unknown") {
       assert.equal(reports[0]!.source, "unknown");

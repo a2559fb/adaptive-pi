@@ -373,6 +373,16 @@ export class TaskEnvelopeTracker {
     };
   }
 
+  /** Commit the child lifecycle independently of its first request. Transfer
+   * the reserved slot and headroom unchanged; later turns cannot spawn again. */
+  activateAgent(reservation: EnvelopeReservation): EnvelopeReservation {
+    if (reservation.role !== "agent" || reservation.settled) throw new Error("Expected an active agent reservation");
+    this.#reservedAgents -= 1;
+    this.#agentsSpawned += 1;
+    reservation.settled = true;
+    return { ...reservation, role: "child", settled: false };
+  }
+
   /**
    * Records incremental turn usage against an active reservation without double-counting
    * against the reservation's reserved headroom.
@@ -400,8 +410,8 @@ export class TaskEnvelopeTracker {
           rRes.costUsd = Math.max(0, rRes.costUsd - decCost);
         }
       }
+      this.recordUsage(reservation.resourceId, usage);
     }
-    this.recordUsage(reservation.resourceId, usage);
   }
 
   settleReservation(reservation: EnvelopeReservation, usage?: UsageRecord): void {
