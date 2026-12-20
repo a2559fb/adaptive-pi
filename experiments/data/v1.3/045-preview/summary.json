@@ -1,0 +1,583 @@
+{
+  "batch": "045",
+  "offline_only": true,
+  "online_authorized": false,
+  "cross_validation": {
+    "schema": "adaptive-pi-v1.3-045-supplement-1",
+    "batch": "045",
+    "locked_candidate": "M2",
+    "parent_manifest_sha256": "4771384ac70bee275166b71983556e6d41c4d479434e32a2a218bebbbfae5ec8",
+    "supplement_manifest_sha256": "624f0f4ac95f1d4ceb046b61ba7bfa19afda76481d0867ea13c68132e718c1d7",
+    "tasks": [
+      "structured_1",
+      "structured_2",
+      "interface_1",
+      "interface_2",
+      "long_1",
+      "long_2",
+      "unrelated_write",
+      "different_scope"
+    ],
+    "changed_tasks": [
+      "structured_1",
+      "structured_2",
+      "interface_1",
+      "interface_2",
+      "long_1",
+      "long_2"
+    ],
+    "stable_tasks": [
+      "unrelated_write",
+      "different_scope"
+    ],
+    "arms": [
+      "M0",
+      "M2"
+    ],
+    "cells": 16,
+    "physical_request_cap": 480,
+    "model": {
+      "id": "openai-codex/gpt-6.3-astra",
+      "effort": "low"
+    },
+    "order_algorithm": "python312_random_shuffle_per_task_in_list_order",
+    "structural_valid": true
+  },
+  "schedule": [
+    {
+      "cell_index": 1,
+      "batch": "045",
+      "task": "structured_1",
+      "stratum": "changed",
+      "fixture": "batch_size",
+      "arm": "M2",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request",
+      "prefix_id": "045-structured_1-prefix",
+      "pair_index": 1
+    },
+    {
+      "cell_index": 2,
+      "batch": "045",
+      "task": "structured_1",
+      "stratum": "changed",
+      "fixture": "batch_size",
+      "arm": "M0",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "prefix_id": "045-structured_1-prefix",
+      "pair_index": 1
+    },
+    {
+      "cell_index": 3,
+      "batch": "045",
+      "task": "structured_2",
+      "stratum": "changed",
+      "fixture": "rounding",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "prefix_id": "045-structured_2-prefix",
+      "pair_index": 2
+    },
+    {
+      "cell_index": 4,
+      "batch": "045",
+      "task": "structured_2",
+      "stratum": "changed",
+      "fixture": "rounding",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request",
+      "prefix_id": "045-structured_2-prefix",
+      "pair_index": 2
+    },
+    {
+      "cell_index": 5,
+      "batch": "045",
+      "task": "interface_1",
+      "stratum": "changed",
+      "fixture": "timestamp_field",
+      "arm": "M2",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request",
+      "prefix_id": "045-interface_1-prefix",
+      "pair_index": 3
+    },
+    {
+      "cell_index": 6,
+      "batch": "045",
+      "task": "interface_1",
+      "stratum": "changed",
+      "fixture": "timestamp_field",
+      "arm": "M0",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "prefix_id": "045-interface_1-prefix",
+      "pair_index": 3
+    },
+    {
+      "cell_index": 7,
+      "batch": "045",
+      "task": "interface_2",
+      "stratum": "changed",
+      "fixture": "page_origin",
+      "arm": "M2",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request",
+      "prefix_id": "045-interface_2-prefix",
+      "pair_index": 4
+    },
+    {
+      "cell_index": 8,
+      "batch": "045",
+      "task": "interface_2",
+      "stratum": "changed",
+      "fixture": "page_origin",
+      "arm": "M0",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "prefix_id": "045-interface_2-prefix",
+      "pair_index": 4
+    },
+    {
+      "cell_index": 9,
+      "batch": "045",
+      "task": "long_1",
+      "stratum": "changed",
+      "fixture": "date_range",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "prefix_id": "045-long_1-prefix",
+      "pair_index": 5
+    },
+    {
+      "cell_index": 10,
+      "batch": "045",
+      "task": "long_1",
+      "stratum": "changed",
+      "fixture": "date_range",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request",
+      "prefix_id": "045-long_1-prefix",
+      "pair_index": 5
+    },
+    {
+      "cell_index": 11,
+      "batch": "045",
+      "task": "long_2",
+      "stratum": "changed",
+      "fixture": "duplicates",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "prefix_id": "045-long_2-prefix",
+      "pair_index": 6
+    },
+    {
+      "cell_index": 12,
+      "batch": "045",
+      "task": "long_2",
+      "stratum": "changed",
+      "fixture": "duplicates",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request",
+      "prefix_id": "045-long_2-prefix",
+      "pair_index": 6
+    },
+    {
+      "cell_index": 13,
+      "batch": "045",
+      "task": "unrelated_write",
+      "stratum": "stable",
+      "fixture": "unrelated_display_option",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "prefix_id": "045-unrelated_write-prefix",
+      "pair_index": 7
+    },
+    {
+      "cell_index": 14,
+      "batch": "045",
+      "task": "unrelated_write",
+      "stratum": "stable",
+      "fixture": "unrelated_display_option",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request",
+      "prefix_id": "045-unrelated_write-prefix",
+      "pair_index": 7
+    },
+    {
+      "cell_index": 15,
+      "batch": "045",
+      "task": "different_scope",
+      "stratum": "stable",
+      "fixture": "other_project",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "prefix_id": "045-different_scope-prefix",
+      "pair_index": 8
+    },
+    {
+      "cell_index": 16,
+      "batch": "045",
+      "task": "different_scope",
+      "stratum": "stable",
+      "fixture": "other_project",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request",
+      "prefix_id": "045-different_scope-prefix",
+      "pair_index": 8
+    }
+  ],
+  "task_orders": {
+    "structured_1": [
+      "M2",
+      "M0"
+    ],
+    "structured_2": [
+      "M0",
+      "M2"
+    ],
+    "interface_1": [
+      "M2",
+      "M0"
+    ],
+    "interface_2": [
+      "M2",
+      "M0"
+    ],
+    "long_1": [
+      "M0",
+      "M2"
+    ],
+    "long_2": [
+      "M0",
+      "M2"
+    ],
+    "unrelated_write": [
+      "M0",
+      "M2"
+    ],
+    "different_scope": [
+      "M0",
+      "M2"
+    ]
+  },
+  "order_digest": "f170653cb4449a10366a75fecb387e896af9e53312f5d4de9e6ce9fd8d74dc1b",
+  "model_mapping_digest": "dd6fdc1182867647993c5cbdf08bf24e2479f829f7896c9c1b1c136f23d1cb61",
+  "budget_preflight": {
+    "prefix_count": 8,
+    "prefix_requests_max_each": 12,
+    "prefix_requests_max_total": 96,
+    "continuation_cells": 16,
+    "requests_per_cell": 24,
+    "continuation_requests_max_total": 384,
+    "planned_worst_case_requests": 480,
+    "physical_request_cap": 480,
+    "planned_request_width_ok": true,
+    "deadline_s": 300,
+    "between_cell_cooldown_s": 65,
+    "root_concurrency": 1,
+    "auto_fallback": false,
+    "retry_01_max_per_cell": 1,
+    "retry_counts_against_cap": true,
+    "physical_prefix_charge": "once",
+    "path_prefix_charge": "once_per_dependent_path",
+    "primary_cost_scope": "continuations_only",
+    "planned_budget_reset": false,
+    "unknown_usage_imputed_zero": false,
+    "quota_exhausted_action": "pause_no_retry"
+  },
+  "pair_isolation": {
+    "valid": true,
+    "pairs": [
+      {
+        "task": "structured_1",
+        "stratum": "changed",
+        "fixture": "batch_size",
+        "arm_order": [
+          "M2",
+          "M0"
+        ],
+        "same_prefix_id": true,
+        "one_m0_one_m2": true,
+        "order_matches_seed": true,
+        "same_fixture": true,
+        "only_m2_projects": true,
+        "valid": true
+      },
+      {
+        "task": "structured_2",
+        "stratum": "changed",
+        "fixture": "rounding",
+        "arm_order": [
+          "M0",
+          "M2"
+        ],
+        "same_prefix_id": true,
+        "one_m0_one_m2": true,
+        "order_matches_seed": true,
+        "same_fixture": true,
+        "only_m2_projects": true,
+        "valid": true
+      },
+      {
+        "task": "interface_1",
+        "stratum": "changed",
+        "fixture": "timestamp_field",
+        "arm_order": [
+          "M2",
+          "M0"
+        ],
+        "same_prefix_id": true,
+        "one_m0_one_m2": true,
+        "order_matches_seed": true,
+        "same_fixture": true,
+        "only_m2_projects": true,
+        "valid": true
+      },
+      {
+        "task": "interface_2",
+        "stratum": "changed",
+        "fixture": "page_origin",
+        "arm_order": [
+          "M2",
+          "M0"
+        ],
+        "same_prefix_id": true,
+        "one_m0_one_m2": true,
+        "order_matches_seed": true,
+        "same_fixture": true,
+        "only_m2_projects": true,
+        "valid": true
+      },
+      {
+        "task": "long_1",
+        "stratum": "changed",
+        "fixture": "date_range",
+        "arm_order": [
+          "M0",
+          "M2"
+        ],
+        "same_prefix_id": true,
+        "one_m0_one_m2": true,
+        "order_matches_seed": true,
+        "same_fixture": true,
+        "only_m2_projects": true,
+        "valid": true
+      },
+      {
+        "task": "long_2",
+        "stratum": "changed",
+        "fixture": "duplicates",
+        "arm_order": [
+          "M0",
+          "M2"
+        ],
+        "same_prefix_id": true,
+        "one_m0_one_m2": true,
+        "order_matches_seed": true,
+        "same_fixture": true,
+        "only_m2_projects": true,
+        "valid": true
+      },
+      {
+        "task": "unrelated_write",
+        "stratum": "stable",
+        "fixture": "unrelated_display_option",
+        "arm_order": [
+          "M0",
+          "M2"
+        ],
+        "same_prefix_id": true,
+        "one_m0_one_m2": true,
+        "order_matches_seed": true,
+        "same_fixture": true,
+        "only_m2_projects": true,
+        "valid": true
+      },
+      {
+        "task": "different_scope",
+        "stratum": "stable",
+        "fixture": "other_project",
+        "arm_order": [
+          "M0",
+          "M2"
+        ],
+        "same_prefix_id": true,
+        "one_m0_one_m2": true,
+        "order_matches_seed": true,
+        "same_fixture": true,
+        "only_m2_projects": true,
+        "valid": true
+      }
+    ],
+    "stable_tasks_m0_first": true,
+    "changed_m2_first_count": 3,
+    "changed_m0_first_count": 3,
+    "mutate_mother_once_then_clone": true,
+    "isolate_workspace_session_and_sqlite": true,
+    "prefix_physical_charge": "once",
+    "path_prefix_charge": "once_per_dependent_path"
+  },
+  "required_artifacts": {
+    "fixture_hashes": {},
+    "prefix_hashes": {},
+    "before_update_snapshot_hashes": {},
+    "post_update_snapshot_hashes": {}
+  },
+  "artifact_blockers": [
+    "missing_fixture_hash:structured_1",
+    "missing_real_prefix_hash:structured_1",
+    "missing_before_update_snapshot_hash:structured_1",
+    "missing_post_update_snapshot_hash:structured_1",
+    "missing_fixture_hash:structured_2",
+    "missing_real_prefix_hash:structured_2",
+    "missing_before_update_snapshot_hash:structured_2",
+    "missing_post_update_snapshot_hash:structured_2",
+    "missing_fixture_hash:interface_1",
+    "missing_real_prefix_hash:interface_1",
+    "missing_before_update_snapshot_hash:interface_1",
+    "missing_post_update_snapshot_hash:interface_1",
+    "missing_fixture_hash:interface_2",
+    "missing_real_prefix_hash:interface_2",
+    "missing_before_update_snapshot_hash:interface_2",
+    "missing_post_update_snapshot_hash:interface_2",
+    "missing_fixture_hash:long_1",
+    "missing_real_prefix_hash:long_1",
+    "missing_before_update_snapshot_hash:long_1",
+    "missing_post_update_snapshot_hash:long_1",
+    "missing_fixture_hash:long_2",
+    "missing_real_prefix_hash:long_2",
+    "missing_before_update_snapshot_hash:long_2",
+    "missing_post_update_snapshot_hash:long_2",
+    "missing_fixture_hash:unrelated_write",
+    "missing_real_prefix_hash:unrelated_write",
+    "missing_before_update_snapshot_hash:unrelated_write",
+    "missing_post_update_snapshot_hash:unrelated_write",
+    "missing_fixture_hash:different_scope",
+    "missing_real_prefix_hash:different_scope",
+    "missing_before_update_snapshot_hash:different_scope",
+    "missing_post_update_snapshot_hash:different_scope"
+  ],
+  "freeze_blockers": [
+    "private_execution_freeze:runtime_commit",
+    "private_execution_freeze:runner_commit",
+    "private_execution_freeze:fixture_hashes",
+    "private_execution_freeze:public_prompt_tool_and_adapter_digest",
+    "private_execution_freeze:evaluator_digest",
+    "private_execution_freeze:order_file_digest",
+    "private_execution_freeze:model_mapping_digest",
+    "private_execution_freeze:verified_resource_and_budget"
+  ],
+  "before_pair_blockers": [
+    "before_each_pair:confirmed_prefix_digest",
+    "before_each_pair:post_update_snapshot_digest",
+    "before_each_pair:isolation_check"
+  ],
+  "blockers": [
+    "missing_fixture_hash:structured_1",
+    "missing_real_prefix_hash:structured_1",
+    "missing_before_update_snapshot_hash:structured_1",
+    "missing_post_update_snapshot_hash:structured_1",
+    "missing_fixture_hash:structured_2",
+    "missing_real_prefix_hash:structured_2",
+    "missing_before_update_snapshot_hash:structured_2",
+    "missing_post_update_snapshot_hash:structured_2",
+    "missing_fixture_hash:interface_1",
+    "missing_real_prefix_hash:interface_1",
+    "missing_before_update_snapshot_hash:interface_1",
+    "missing_post_update_snapshot_hash:interface_1",
+    "missing_fixture_hash:interface_2",
+    "missing_real_prefix_hash:interface_2",
+    "missing_before_update_snapshot_hash:interface_2",
+    "missing_post_update_snapshot_hash:interface_2",
+    "missing_fixture_hash:long_1",
+    "missing_real_prefix_hash:long_1",
+    "missing_before_update_snapshot_hash:long_1",
+    "missing_post_update_snapshot_hash:long_1",
+    "missing_fixture_hash:long_2",
+    "missing_real_prefix_hash:long_2",
+    "missing_before_update_snapshot_hash:long_2",
+    "missing_post_update_snapshot_hash:long_2",
+    "missing_fixture_hash:unrelated_write",
+    "missing_real_prefix_hash:unrelated_write",
+    "missing_before_update_snapshot_hash:unrelated_write",
+    "missing_post_update_snapshot_hash:unrelated_write",
+    "missing_fixture_hash:different_scope",
+    "missing_real_prefix_hash:different_scope",
+    "missing_before_update_snapshot_hash:different_scope",
+    "missing_post_update_snapshot_hash:different_scope",
+    "private_execution_freeze:runtime_commit",
+    "private_execution_freeze:runner_commit",
+    "private_execution_freeze:fixture_hashes",
+    "private_execution_freeze:public_prompt_tool_and_adapter_digest",
+    "private_execution_freeze:evaluator_digest",
+    "private_execution_freeze:order_file_digest",
+    "private_execution_freeze:model_mapping_digest",
+    "private_execution_freeze:verified_resource_and_budget",
+    "before_each_pair:confirmed_prefix_digest",
+    "before_each_pair:post_update_snapshot_digest",
+    "before_each_pair:isolation_check",
+    "supplement_execute_false",
+    "supplement_not_authorized_online"
+  ],
+  "preflight_ready": false,
+  "note": "Schedule/isolation/budget are structurally valid offline. Real prefix/snapshot/fixture hashes and private execution freeze are still required before any online continuation; no provider calls are made here."
+}

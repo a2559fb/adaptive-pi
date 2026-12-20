@@ -20,6 +20,14 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 - Offline v1.3 archive errata/reconciliation (`032-W-pilot-02` 4-task/16-cell
   STOP index, `041` 21/17 projections, `042` unknown review usage, `043` F1
   per-row discrepancy) without modifying original archives.
+- **v1.3 045 offline preparation**: added the 045 supplement manifest/plan
+  cross-validation, exact 16-cell M0/M2 schedule preview with 480-request budget
+  and pair-isolation checks, `StudyCausalWriteLinker` (request→tool→write-chain
+  correlation with retry/ambiguity/polling handling), `semanticUpdateHash` /
+  `frozenRevisionId` / `wireUpdateHash` and multi-lineage out-of-scope handling
+  in `memory-study.ts`, and 044 derived errata (median two-middle averages,
+  cache first/subsequent splits, update-hash caveats, polling-timestamp
+  reclassification) without modifying the original 044 archive.
 - Online `044` diagnostic (20 cells, 4 tasks × M0–M4, GPT-6.3 Astra low):
   M0/M1 1/4, M2 4/4, M3 3/4, M4 4/4; M2 locked over M4 by lower paired strong
   non-cached I+O (2,824 vs 8,663); GO only to research-review preparation for

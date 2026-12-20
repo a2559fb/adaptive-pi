@@ -149,6 +149,43 @@ export type MemoryProjectionArm = "M0" | "M1" | "M2" | "M3" | "M4";
 export type MemoryProjectionPlacement = "none" | "append" | "inplace";
 export type MemoryProjectionPersistence = "none" | "first_request" | "every_request";
 
+function stableStudyJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stableStudyJson);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      const item = (value as Record<string, unknown>)[key];
+      if (item !== undefined) out[key] = stableStudyJson(item);
+    }
+    return out;
+  }
+  return value;
+}
+
+/** 045 semantic hash: normalized lineage + old/new value + change kind + source + scope.
+ * Revision IDs are carried separately as frozenRevisionId so the semantic descriptor
+ * stays comparable across identical copied revisions. */
+export function semanticUpdateHash(
+  change: Pick<InplaceSupersession, "recordId" | "previousValue" | "currentValue" | "changeKind">,
+  metadata: { source?: unknown; scope?: unknown } = {},
+): string {
+  const descriptor = stableStudyJson({
+    lineage: change.recordId,
+    previousValue: change.previousValue ?? null,
+    currentValue: change.currentValue === undefined ? null : change.currentValue,
+    changeKind: change.changeKind,
+    source: metadata.source ?? null,
+    scope: metadata.scope ?? null,
+  });
+  return createHash("sha256").update(JSON.stringify(descriptor)).digest("hex");
+}
+
+/** 045 actual wire-update hash: exact UTF-8 bytes of the final update sent on wire. */
+export function wireUpdateHash(update: string | InplaceProjection): string {
+  const text = typeof update === "string" ? update : JSON.stringify(update);
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
 export interface MemoryProjectionPlan {
   arm: MemoryProjectionArm;
   turnIndex: number;
@@ -156,9 +193,16 @@ export interface MemoryProjectionPlan {
   persistence: MemoryProjectionPersistence;
   eligible: boolean;
   update: InplaceProjection | null;
+  semanticUpdateHash: string | null;
+  frozenRevisionId: string | null;
+  wireUpdateHash: string | null;
   targetedToolCallIds: string[];
   cleanupToolCallIds: string[];
   unlocatableRecordIds: string[];
+  oldReadPresent: boolean;
+  baselineSource: "none" | "confirmed_presentation" | "read_only";
+  multipleEligibleLineages: string[];
+  outOfScope: boolean;
   appendAdded: boolean;
   authorizationCleanup: boolean;
 }
@@ -197,7 +241,11 @@ function armEligible(arm: MemoryProjectionArm, turnIndex: number): boolean {
 /** Pure payload projection. Callers pass a logical turn index; retries reuse the same turn. */
 export function projectMemoryPayload(
   input: Payload,
-  options: { views: MemoryViews; viewer: Viewer; arm: MemoryProjectionArm; turnIndex: number; updateMode?: "mark_only" | "replace_value" },
+  options: {
+    views: MemoryViews; viewer: Viewer; arm: MemoryProjectionArm; turnIndex: number;
+    updateMode?: "mark_only" | "replace_value";
+    updateMetadata?: { source?: unknown; scope?: unknown };
+  },
 ): MemoryProjectionResult {
   const { views, viewer, arm, turnIndex } = options;
   const updateMode = options.updateMode ?? "replace_value";
@@ -206,7 +254,9 @@ export function projectMemoryPayload(
   const originalDigest = payloadDigest(input);
   const plan: MemoryProjectionPlan = {
     arm, turnIndex, placement: config.placement, persistence: config.persistence, eligible,
-    update: null, targetedToolCallIds: [], cleanupToolCallIds: [], unlocatableRecordIds: [],
+    update: null, semanticUpdateHash: null, frozenRevisionId: null, wireUpdateHash: null,
+    targetedToolCallIds: [], cleanupToolCallIds: [], unlocatableRecordIds: [],
+    oldReadPresent: false, baselineSource: "none", multipleEligibleLineages: [], outOfScope: false,
     appendAdded: false, authorizationCleanup: false,
   };
   const key: "messages" | "input" | undefined = Array.isArray(input.messages) ? "messages"
@@ -282,10 +332,25 @@ export function projectMemoryPayload(
       hit.change.currentRevisionId === change.currentRevisionId);
     if (!located && !plan.unlocatableRecordIds.includes(change.recordId)) plan.unlocatableRecordIds.push(change.recordId);
   }
-  const primaryChange = changedByCall.values().next().value as InplaceSupersession | undefined ?? registeredChanges[0];
+  const candidateChanges = new Map<string, InplaceSupersession>();
+  for (const change of changedByCall.values()) candidateChanges.set(change.recordId, change);
+  for (const change of registeredChanges) if (!candidateChanges.has(change.recordId)) candidateChanges.set(change.recordId, change);
+  const lineages = [...candidateChanges.keys()].sort();
+  const outOfScope = lineages.length > 1;
+  plan.multipleEligibleLineages = outOfScope ? lineages : [];
+  plan.outOfScope = outOfScope;
+  plan.oldReadPresent = hits.length > 0;
+  const primaryChange = outOfScope ? undefined
+    : (changedByCall.values().next().value as InplaceSupersession | undefined ?? registeredChanges[0]);
+  const primaryPresented = primaryChange !== undefined && registeredChanges.some(change =>
+    change.recordId === primaryChange.recordId && change.currentRevisionId === primaryChange.currentRevisionId);
+  plan.baselineSource = primaryPresented ? "confirmed_presentation"
+    : primaryChange !== undefined || hits.length > 0 ? "read_only" : "none";
   const updateProjection = primaryChange ? formatInplaceProjection(primaryChange, updateMode) : null;
   const updateText = updateProjection ? JSON.stringify(updateProjection) : undefined;
-  plan.update = eligible && config.placement !== "none" &&
+  plan.semanticUpdateHash = primaryChange ? semanticUpdateHash(primaryChange, options.updateMetadata) : null;
+  plan.frozenRevisionId = primaryChange?.currentRevisionId ?? null;
+  plan.update = eligible && config.placement !== "none" && !outOfScope &&
     (config.placement !== "inplace" || changedByCall.size > 0) ? updateProjection : null;
   plan.unlocatableRecordIds.sort();
   plan.cleanupToolCallIds = [...cleanup].sort();
@@ -357,6 +422,15 @@ export function projectMemoryPayload(
     }
   }
 
+  if (eligible && !outOfScope && updateText !== undefined && plan.update !== null) {
+    const bytesPresent = list.some((raw) => {
+      const read = readText(raw);
+      if (read) return read.text === updateText;
+      const item = raw as { role?: unknown; content?: unknown };
+      return item?.role === (key === "messages" ? "system" : "developer") && item?.content === updateText;
+    });
+    if (bytesPresent) plan.wireUpdateHash = wireUpdateHash(updateText);
+  }
   const changed = list.length !== rawList.length || list.some((item, index) => item !== rawList[index]);
   const outbound = changed ? { ...input, [key]: list } : input;
   return {
@@ -373,7 +447,7 @@ export function memoryProjectionStudy(
   views: MemoryViews,
   viewer: (ctx: ExtensionContext) => Viewer,
   arm: MemoryProjectionArm,
-  options: { requireLocal?: boolean } = {},
+  options: { requireLocal?: boolean; updateMetadata?: { source?: unknown; scope?: unknown } } = {},
 ) {
   let turnIndex = 0;
   let flight: { originalDigest: string; outboundDigest: string; matched?: boolean } | undefined;
@@ -404,7 +478,8 @@ export function memoryProjectionStudy(
           ctx.abort();
           return;
         }
-        const result = projectMemoryPayload(outbound, { views, viewer: owner, arm, turnIndex });
+        const result = projectMemoryPayload(outbound, { views, viewer: owner, arm, turnIndex,
+          ...(options.updateMetadata === undefined ? {} : { updateMetadata: options.updateMetadata }) });
         events.push({ plan: result.plan, originalDigest: result.originalDigest, outboundDigest: result.outboundDigest });
         flight = { originalDigest: result.originalDigest, outboundDigest: result.outboundDigest };
         return result.changed ? result.payload : undefined;

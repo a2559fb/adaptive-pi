@@ -247,3 +247,296 @@ export function verifyFinalRequestDigest(
   const actualDigest = studyPrefixDigest(observed);
   return { ok: actualDigest === plannedDigest, actualDigest };
 }
+
+// ---------------------------------------------------------------------------
+// v1.3 045 causal write-link ledger. Events are correlated by IDs on one
+// monotonic timeline; timestamps only verify ordering. Never infer a write's
+// producing request from the next request or from polling alone.
+// ---------------------------------------------------------------------------
+
+export type StudyAttributionStatus = "linked" | "unknown";
+export type StudyAttributionConfidence = "unique" | "ambiguous" | "none";
+
+export interface StudyRequestEvent {
+  cellId: string;
+  logicalRequestId: string;
+  attemptId: number;
+  monotonicMs: number;
+  originalDigest: string;
+  finalDigest: string;
+  updatePresent: boolean;
+  wireUpdateHash?: string;
+  usageKey?: string;
+}
+
+export interface StudyAssistantResponseEvent {
+  cellId: string;
+  logicalRequestId: string;
+  assistantMessageId: string;
+  toolCallIds: string[];
+  monotonicMs: number;
+  attemptId?: number;
+}
+
+export interface StudyToolStartEvent {
+  cellId: string;
+  toolCallId: string;
+  toolName: string;
+  monotonicMs?: number;
+  files?: Record<string, string>;
+}
+
+export interface StudyToolEndEvent {
+  cellId: string;
+  toolCallId: string;
+  monotonicMs?: number;
+  files?: Record<string, string>;
+  error?: boolean;
+}
+
+export interface StudyRelevantChange {
+  cellId: string;
+  path: string;
+  beforeDigest: string;
+  afterDigest: string;
+  observedAtMs: number;
+  toolCallId?: string;
+  logicalRequestId?: string;
+  attemptId?: number;
+  assistantMessageId?: string;
+  attributionStatus: StudyAttributionStatus;
+  confidence: StudyAttributionConfidence;
+  satisfiesTarget: boolean;
+  source: "tool" | "polling";
+}
+
+interface ToolRecordInternal extends StudyToolStartEvent {
+  monotonicMs: number;
+  beforeContents: Record<string, string | undefined>;
+  beforeDigests: Record<string, string>;
+  afterDigests?: Record<string, string>;
+  endMs?: number;
+  error?: boolean;
+  logicalRequestId?: string;
+  attemptId?: number;
+  assistantMessageId?: string;
+}
+
+function contentDigest(value: string | undefined): string {
+  return value === undefined ? "absent" : createHash("sha256").update(value).digest("hex");
+}
+
+/** Correlates outbound requests, assistant tool calls, tool start/end file
+ * snapshots and frozen target assertions into a first-relevant-change link.
+ * Callers pass the monotonic timeline (or clock); no wall-clock ordering is used
+ * to decide attribution. Overlapping/background writers become unknown. */
+export class StudyCausalWriteLinker {
+  readonly cellId: string;
+  readonly relevantPaths: string[];
+  readonly #readFile?: (path: string) => string | undefined;
+  readonly #satisfiesTarget: (path: string, before: string, after: string) => boolean;
+  readonly #possibleWriters: Set<string>;
+  readonly #now: () => number;
+  readonly #requests: StudyRequestEvent[] = [];
+  readonly #responses: StudyAssistantResponseEvent[] = [];
+  readonly #tools = new Map<string, ToolRecordInternal>();
+  readonly #responseByToolCall = new Map<string, { logicalRequestId: string; attemptId?: number; assistantMessageId: string }>();
+  readonly #toolChanges: StudyRelevantChange[] = [];
+  readonly #pollingChanges: StudyRelevantChange[] = [];
+  readonly #pollingBaselines = new Map<string, { content: string | undefined; digest: string }>();
+  readonly #events: Array<Record<string, unknown>> = [];
+
+  constructor(options: {
+    cellId: string;
+    relevantPaths: string[];
+    readFile?: (path: string) => string | undefined;
+    satisfiesTarget?: (path: string, before: string, after: string) => boolean;
+    possibleWriters?: string[];
+    now?: () => number;
+    clock?: { elapsedMs(): number };
+  }) {
+    this.cellId = options.cellId;
+    this.relevantPaths = [...options.relevantPaths];
+    this.#readFile = options.readFile;
+    this.#satisfiesTarget = options.satisfiesTarget ?? ((_path, before, after) => before !== after);
+    this.#possibleWriters = new Set(options.possibleWriters ?? ["edit", "write", "bash"]);
+    this.#now = options.now ?? (options.clock ? () => options.clock!.elapsedMs() : () => performance.now());
+  }
+
+  #snapshot(files?: Record<string, string>): { contents: Record<string, string | undefined>; digests: Record<string, string> } {
+    const contents: Record<string, string | undefined> = {};
+    const digests: Record<string, string> = {};
+    for (const path of this.relevantPaths) {
+      let value: string | undefined;
+      if (files && Object.hasOwn(files, path)) value = files[path];
+      else if (this.#readFile) {
+        try { value = this.#readFile(path); } catch { value = undefined; }
+      }
+      contents[path] = value;
+      digests[path] = contentDigest(value);
+    }
+    return { contents, digests };
+  }
+
+  recordRequest(event: Omit<StudyRequestEvent, "cellId" | "monotonicMs"> & { monotonicMs?: number }): StudyRequestEvent {
+    const record: StudyRequestEvent = {
+      ...event, cellId: this.cellId, monotonicMs: event.monotonicMs ?? this.#now(),
+    };
+    this.#requests.push(record);
+    this.#events.push({ type: "request", ...record });
+    return { ...record };
+  }
+
+  recordResponse(event: Omit<StudyAssistantResponseEvent, "cellId" | "monotonicMs" | "attemptId"> & {
+    monotonicMs?: number; attemptId?: number;
+  }): StudyAssistantResponseEvent {
+    const monotonicMs = event.monotonicMs ?? this.#now();
+    let attemptId = event.attemptId;
+    if (attemptId === undefined) {
+      const candidates = this.#requests.filter(r => r.logicalRequestId === event.logicalRequestId && r.monotonicMs <= monotonicMs);
+      attemptId = (candidates.at(-1) ?? this.#requests.filter(r => r.logicalRequestId === event.logicalRequestId).at(-1))?.attemptId;
+    }
+    const record: StudyAssistantResponseEvent = {
+      ...event, cellId: this.cellId, monotonicMs, ...(attemptId === undefined ? {} : { attemptId }),
+    };
+    this.#responses.push(record);
+    for (const toolCallId of record.toolCallIds) {
+      this.#responseByToolCall.set(toolCallId, {
+        logicalRequestId: record.logicalRequestId,
+        ...(attemptId === undefined ? {} : { attemptId }),
+        assistantMessageId: record.assistantMessageId,
+      });
+      const tool = this.#tools.get(toolCallId);
+      if (tool) {
+        tool.logicalRequestId = record.logicalRequestId;
+        if (attemptId !== undefined) tool.attemptId = attemptId;
+        tool.assistantMessageId = record.assistantMessageId;
+      }
+    }
+    this.#events.push({ type: "assistant_response", ...record });
+    return { ...record };
+  }
+
+  recordToolStart(event: Omit<StudyToolStartEvent, "cellId">): void {
+    const monotonicMs = event.monotonicMs ?? this.#now();
+    const snap = this.#snapshot(event.files);
+    const linked = this.#responseByToolCall.get(event.toolCallId);
+    const internal: ToolRecordInternal = {
+      ...event, cellId: this.cellId, monotonicMs, beforeContents: snap.contents, beforeDigests: snap.digests,
+      ...(linked ? { logicalRequestId: linked.logicalRequestId, ...(linked.attemptId === undefined ? {} : { attemptId: linked.attemptId }),
+        assistantMessageId: linked.assistantMessageId } : {}),
+    };
+    this.#tools.set(event.toolCallId, internal);
+    this.#events.push({ type: "tool_start", cellId: this.cellId, toolCallId: event.toolCallId, toolName: event.toolName,
+      monotonicMs, beforeDigests: snap.digests });
+  }
+
+  recordToolEnd(event: Omit<StudyToolEndEvent, "cellId">): void {
+    const tool = this.#tools.get(event.toolCallId);
+    if (!tool) return;
+    const endMs = event.monotonicMs ?? this.#now();
+    tool.endMs = endMs;
+    tool.error = event.error === true;
+    const snap = this.#snapshot(event.files);
+    tool.afterDigests = snap.digests;
+    this.#events.push({ type: "tool_end", cellId: this.cellId, toolCallId: event.toolCallId, toolName: tool.toolName,
+      monotonicMs: endMs, afterDigests: snap.digests, error: tool.error });
+    if (!this.#possibleWriters.has(tool.toolName)) return;
+    // Overlapping possible writers make this file change ambiguous. Sequential
+    // tools never overlap (previous.endMs <= next.monotonicMs).
+    const overlapping = [...this.#tools.values()].filter((other) => {
+      if (!this.#possibleWriters.has(other.toolName)) return false;
+      if (other.toolCallId === tool.toolCallId) return true;
+      if (other.monotonicMs > endMs) return false;
+      const otherEnd = other.endMs;
+      return otherEnd === undefined || otherEnd > tool.monotonicMs;
+    });
+    const ambiguous = overlapping.length > 1;
+    const linked = this.#responseByToolCall.get(tool.toolCallId) ?? (tool.logicalRequestId ? {
+      logicalRequestId: tool.logicalRequestId, ...(tool.attemptId === undefined ? {} : { attemptId: tool.attemptId }),
+      assistantMessageId: tool.assistantMessageId ?? "",
+    } : undefined);
+    const attributionStatus: StudyAttributionStatus = !ambiguous && linked?.logicalRequestId ? "linked" : "unknown";
+    const confidence: StudyAttributionConfidence = ambiguous ? "ambiguous" : attributionStatus === "linked" ? "unique" : "none";
+    for (const path of this.relevantPaths) {
+      const beforeDigest = tool.beforeDigests[path] ?? "absent";
+      const afterDigest = snap.digests[path] ?? "absent";
+      if (beforeDigest === afterDigest) continue;
+      const before = tool.beforeContents[path] ?? "";
+      const after = snap.contents[path] ?? "";
+      let satisfies = false;
+      try { satisfies = this.#satisfiesTarget(path, before, after); } catch { satisfies = false; }
+      const change: StudyRelevantChange = {
+        cellId: this.cellId, path, beforeDigest, afterDigest, observedAtMs: endMs,
+        ...(ambiguous || !linked ? {} : { toolCallId: tool.toolCallId, logicalRequestId: linked.logicalRequestId,
+          ...(linked.attemptId === undefined ? {} : { attemptId: linked.attemptId }),
+          assistantMessageId: linked.assistantMessageId }),
+        attributionStatus, confidence, satisfiesTarget: satisfies, source: "tool",
+      };
+      // Keep toolCallId even on unknown rows for audit; request ID stays absent.
+      if (attributionStatus === "unknown") change.toolCallId = tool.toolCallId;
+      this.#toolChanges.push(change);
+      this.#events.push({ type: "file_change", ...change, toolName: tool.toolName, error: tool.error });
+    }
+  }
+
+  /** Auxiliary polling observation. First call primes baseline; later changes are
+   * recorded as polling-only and can never be linked to a request/tool. */
+  observeFileSnapshot(path: string, content: string | undefined, monotonicMs?: number): void {
+    if (!this.relevantPaths.includes(path)) return;
+    const digest = contentDigest(content);
+    const baseline = this.#pollingBaselines.get(path);
+    if (!baseline) {
+      this.#pollingBaselines.set(path, { content, digest });
+      return;
+    }
+    if (baseline.digest === digest) return;
+    let satisfies = false;
+    try { satisfies = this.#satisfiesTarget(path, baseline.content ?? "", content ?? ""); } catch { satisfies = false; }
+    const observedAtMs = monotonicMs ?? this.#now();
+    const change: StudyRelevantChange = {
+      cellId: this.cellId, path, beforeDigest: baseline.digest, afterDigest: digest, observedAtMs,
+      attributionStatus: "unknown", confidence: "none", satisfiesTarget: satisfies, source: "polling",
+    };
+    this.#pollingChanges.push(change);
+    this.#events.push({ type: "file_change", ...change });
+    this.#pollingBaselines.set(path, { content, digest });
+  }
+
+  firstRelevantChange(): StudyRelevantChange | undefined {
+    const explicit = this.#toolChanges.filter(change => change.satisfiesTarget)
+      .sort((a, b) => a.observedAtMs - b.observedAtMs || a.path.localeCompare(b.path))[0];
+    if (explicit) return { ...explicit };
+    const polling = this.#pollingChanges.filter(change => change.satisfiesTarget)
+      .sort((a, b) => a.observedAtMs - b.observedAtMs || a.path.localeCompare(b.path))[0];
+    return polling ? { ...polling } : undefined;
+  }
+
+  allFileChanges(): StudyRelevantChange[] {
+    return [...this.#toolChanges, ...this.#pollingChanges]
+      .map(change => ({ ...change }))
+      .sort((a, b) => a.observedAtMs - b.observedAtMs || a.path.localeCompare(b.path));
+  }
+
+  snapshot() {
+    return {
+      cellId: this.cellId,
+      requests: this.#requests.map(r => ({ ...r })),
+      responses: this.#responses.map(r => ({ ...r, toolCallIds: [...r.toolCallIds] })),
+      tools: [...this.#tools.values()].map(t => ({
+        cellId: this.cellId, toolCallId: t.toolCallId, toolName: t.toolName,
+        ...(t.logicalRequestId === undefined ? {} : { logicalRequestId: t.logicalRequestId }),
+        ...(t.attemptId === undefined ? {} : { attemptId: t.attemptId }),
+        ...(t.assistantMessageId === undefined ? {} : { assistantMessageId: t.assistantMessageId }),
+        startMs: t.monotonicMs, ...(t.endMs === undefined ? {} : { endMs: t.endMs }),
+        beforeDigests: { ...t.beforeDigests },
+        ...(t.afterDigests === undefined ? {} : { afterDigests: { ...t.afterDigests } }),
+        ...(t.error === undefined ? {} : { error: t.error }),
+      })),
+      fileChanges: this.allFileChanges(),
+      firstRelevantChange: this.firstRelevantChange() ?? null,
+      pollingAuxiliaryCount: this.#pollingChanges.length,
+      events: this.#events.map(e => ({ ...e })),
+    };
+  }
+}

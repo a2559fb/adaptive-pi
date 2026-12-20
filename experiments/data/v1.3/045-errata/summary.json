@@ -1,0 +1,376 @@
+{
+  "schema": "adaptive-pi-v1.3-045-044-errata-1",
+  "source_summary": "experiments/data/v1.3/044/summary.json",
+  "source_summary_sha256": "30588e05d519cbbc4c08e66448c94029cf38035acb29557caf931f7b59441e60",
+  "original_archive_modified": false,
+  "candidate_locked": "M2",
+  "median_wall_ms": {
+    "formula": "average of two middle values for four cells per arm",
+    "by_arm": {
+      "M0": 16081.0,
+      "M1": 14481.5,
+      "M2": 12733.5,
+      "M3": 16526.5,
+      "M4": 12025.5
+    },
+    "old_report_third_of_four": {
+      "M0": 17079.0,
+      "M1": 16715.0,
+      "M2": 14058.0,
+      "M3": 17555.0,
+      "M4": 12682.0
+    },
+    "detail": {
+      "M0": {
+        "n": 4,
+        "sorted_wall_ms": [
+          10942,
+          15083,
+          17079,
+          19335
+        ],
+        "median_two_middle_average_ms": 16081.0,
+        "old_report_third_of_four_ms": 17079.0
+      },
+      "M1": {
+        "n": 4,
+        "sorted_wall_ms": [
+          12199,
+          12248,
+          16715,
+          18366
+        ],
+        "median_two_middle_average_ms": 14481.5,
+        "old_report_third_of_four_ms": 16715.0
+      },
+      "M2": {
+        "n": 4,
+        "sorted_wall_ms": [
+          10937,
+          11409,
+          14058,
+          16279
+        ],
+        "median_two_middle_average_ms": 12733.5,
+        "old_report_third_of_four_ms": 14058.0
+      },
+      "M3": {
+        "n": 4,
+        "sorted_wall_ms": [
+          14269,
+          15498,
+          17555,
+          17556
+        ],
+        "median_two_middle_average_ms": 16526.5,
+        "old_report_third_of_four_ms": 17555.0
+      },
+      "M4": {
+        "n": 4,
+        "sorted_wall_ms": [
+          10124,
+          11369,
+          12682,
+          20756
+        ],
+        "median_two_middle_average_ms": 12025.5,
+        "old_report_third_of_four_ms": 12682.0
+      }
+    }
+  },
+  "cache": {
+    "by_arm": {
+      "M0": {
+        "cells": 4,
+        "root_requests": 22,
+        "input_tokens": 4965,
+        "output_tokens": 1035,
+        "cache_read_tokens": 35817,
+        "cache_write_tokens": 0,
+        "strong_io": 6000,
+        "total_io_including_cache_read": 41817
+      },
+      "M1": {
+        "cells": 4,
+        "root_requests": 20,
+        "input_tokens": 3193,
+        "output_tokens": 939,
+        "cache_read_tokens": 33768,
+        "cache_write_tokens": 0,
+        "strong_io": 4132,
+        "total_io_including_cache_read": 37900
+      },
+      "M2": {
+        "cells": 4,
+        "root_requests": 17,
+        "input_tokens": 1999,
+        "output_tokens": 825,
+        "cache_read_tokens": 28700,
+        "cache_write_tokens": 0,
+        "strong_io": 2824,
+        "total_io_including_cache_read": 31524
+      },
+      "M3": {
+        "cells": 4,
+        "root_requests": 22,
+        "input_tokens": 10191,
+        "output_tokens": 1182,
+        "cache_read_tokens": 33629,
+        "cache_write_tokens": 0,
+        "strong_io": 11373,
+        "total_io_including_cache_read": 45002
+      },
+      "M4": {
+        "cells": 4,
+        "root_requests": 18,
+        "input_tokens": 7735,
+        "output_tokens": 928,
+        "cache_read_tokens": 24224,
+        "cache_write_tokens": 0,
+        "strong_io": 8663,
+        "total_io_including_cache_read": 32887
+      }
+    },
+    "M2_vs_M4": {
+      "M2": {
+        "strong_io": 2824,
+        "cache_read": 28700,
+        "total_including_cache_read": 31524
+      },
+      "M4": {
+        "strong_io": 8663,
+        "cache_read": 24224,
+        "total_including_cache_read": 32887
+      },
+      "difference": {
+        "strong_io_diff_M4_minus_M2": 5839,
+        "input_tokens_diff_M4_minus_M2": 5736,
+        "output_tokens_diff_M4_minus_M2": 103,
+        "cache_write_diff_M4_minus_M2": 0,
+        "cache_read_diff_M4_minus_M2": -4476,
+        "total_including_cache_diff_M4_minus_M2": 1363,
+        "noncached_input_share_of_strong_io_diff_pct": 98.24,
+        "noncached_input_share_of_strong_io_diff_pct_1dp": 98.2
+      },
+      "interpretation": "Non-cached input difference is 98.2% of the M4-M2 non-cached I+O difference, but cached read totals also differ and request mixes/order differ. Do not attribute the difference to one cache mechanism."
+    },
+    "access_order": {
+      "retry": {
+        "dispatch_order": [
+          "M2",
+          "M4",
+          "M0",
+          "M3",
+          "M1"
+        ],
+        "previous_arm_by_arm": {
+          "M2": null,
+          "M4": "M2",
+          "M0": "M4",
+          "M3": "M0",
+          "M1": "M3"
+        },
+        "block_positions": {
+          "M2": 0,
+          "M4": 1,
+          "M0": 2,
+          "M3": 3,
+          "M1": 4
+        }
+      },
+      "export": {
+        "dispatch_order": [
+          "M4",
+          "M0",
+          "M3",
+          "M1",
+          "M2"
+        ],
+        "previous_arm_by_arm": {
+          "M4": null,
+          "M0": "M4",
+          "M3": "M0",
+          "M1": "M3",
+          "M2": "M1"
+        },
+        "block_positions": {
+          "M4": 0,
+          "M0": 1,
+          "M3": 2,
+          "M1": 3,
+          "M2": 4
+        }
+      },
+      "pagination": {
+        "dispatch_order": [
+          "M0",
+          "M3",
+          "M1",
+          "M2",
+          "M4"
+        ],
+        "previous_arm_by_arm": {
+          "M0": null,
+          "M3": "M0",
+          "M1": "M3",
+          "M2": "M1",
+          "M4": "M2"
+        },
+        "block_positions": {
+          "M0": 0,
+          "M3": 1,
+          "M1": 2,
+          "M2": 3,
+          "M4": 4
+        }
+      },
+      "order": {
+        "dispatch_order": [
+          "M3",
+          "M1",
+          "M2",
+          "M4",
+          "M0"
+        ],
+        "previous_arm_by_arm": {
+          "M3": null,
+          "M1": "M3",
+          "M2": "M1",
+          "M4": "M2",
+          "M0": "M4"
+        },
+        "block_positions": {
+          "M3": 0,
+          "M1": 1,
+          "M2": 2,
+          "M4": 3,
+          "M0": 4
+        }
+      }
+    },
+    "request_scope_cache": {
+      "available": true,
+      "by_arm": {
+        "M2": {
+          "first_request": {
+            "requests": 4,
+            "inputTokens": 293,
+            "outputTokens": 104,
+            "cacheReadTokens": 6323,
+            "cacheWriteTokens": 0,
+            "strongIo": 397
+          },
+          "subsequent_requests": {
+            "requests": 13,
+            "inputTokens": 1706,
+            "outputTokens": 721,
+            "cacheReadTokens": 22377,
+            "cacheWriteTokens": 0,
+            "strongIo": 2427
+          }
+        },
+        "M4": {
+          "first_request": {
+            "requests": 4,
+            "inputTokens": 6218,
+            "outputTokens": 156,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0,
+            "strongIo": 6374
+          },
+          "subsequent_requests": {
+            "requests": 14,
+            "inputTokens": 1517,
+            "outputTokens": 772,
+            "cacheReadTokens": 24224,
+            "cacheWriteTokens": 0,
+            "strongIo": 2289
+          }
+        },
+        "M0": {
+          "first_request": {
+            "requests": 4,
+            "inputTokens": 3173,
+            "outputTokens": 104,
+            "cacheReadTokens": 3162,
+            "cacheWriteTokens": 0,
+            "strongIo": 3277
+          },
+          "subsequent_requests": {
+            "requests": 18,
+            "inputTokens": 1792,
+            "outputTokens": 931,
+            "cacheReadTokens": 32655,
+            "cacheWriteTokens": 0,
+            "strongIo": 2723
+          }
+        },
+        "M3": {
+          "first_request": {
+            "requests": 4,
+            "inputTokens": 6220,
+            "outputTokens": 229,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0,
+            "strongIo": 6449
+          },
+          "subsequent_requests": {
+            "requests": 18,
+            "inputTokens": 3971,
+            "outputTokens": 953,
+            "cacheReadTokens": 33629,
+            "cacheWriteTokens": 0,
+            "strongIo": 4924
+          }
+        },
+        "M1": {
+          "first_request": {
+            "requests": 4,
+            "inputTokens": 1869,
+            "outputTokens": 104,
+            "cacheReadTokens": 4741,
+            "cacheWriteTokens": 0,
+            "strongIo": 1973
+          },
+          "subsequent_requests": {
+            "requests": 16,
+            "inputTokens": 1324,
+            "outputTokens": 835,
+            "cacheReadTokens": 29027,
+            "cacheWriteTokens": 0,
+            "strongIo": 2159
+          }
+        }
+      },
+      "request_scope": "first root_inference vs subsequent per cell; ordering diagnostic only"
+    }
+  },
+  "update_consistency": {
+    "intervention_rows": 16,
+    "present_hashes": 16,
+    "distinct_hashes": 16,
+    "raw_update_bytes_in_public_archive": false,
+    "revision_ids_in_public_archive": false,
+    "hash_input_reconstructible_from_public_archive": false,
+    "cross_cell_byte_equality": "unknown",
+    "cross_cell_normalized_semantic_equality": "unknown",
+    "note": "The 16 public hashes are distinct, but the public archive does not retain the raw update bytes or the per-cell random revision IDs. Do not claim the bytes or semantic content were identical/different across cells from these hashes alone. 045 revises once on a shared mother snapshot, then clones both arms and records semanticUpdateHash, frozenRevisionId and wireUpdateHash separately."
+  },
+  "write_timing": {
+    "rows": 20,
+    "last_request_index_equals_final_request_count": 20,
+    "time_diff_ms_min": 0,
+    "time_diff_ms_max": 47,
+    "classification": "polling_observation_time_not_causal_producing_request",
+    "causal_write_link_available_in_archive": false,
+    "causal_link_fields_present": false,
+    "note": "All 20 rows show the polled write timestamp 0-47ms after the last request index. The archived guard events lack toolCallId->request correlation and the public archive omits raw tool events; the field is preserved as polling observation time, not treated as the request that produced the write. 045 uses StudyCausalWriteLinker."
+  },
+  "total_requests_formal_cells": 99,
+  "physical_requests_including_aborted_attempt": 104,
+  "notes": [
+    "Median wall times are recomputed as the average of the two middle values; old report used the third sorted value.",
+    "Cache M2 total I+O including cache read is 31,524 and M4 is 32,887; non-cached I+O difference is 5,839 with input difference 5,736 (98.2%).",
+    "Unreconstructible old-archive details are marked unknown rather than inferred."
+  ]
+}

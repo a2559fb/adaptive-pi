@@ -1,0 +1,112 @@
+# 045 补充清单，仅用于研究设计与预检。与仓库主清单联合读取。
+schema: adaptive-pi-v1.3-045-supplement-1
+document: adaptive-pi-v1.3-045-plan.md
+repo: a2559fb/adaptive-pi
+baseline_commit: f0ce8b0720ce19ed948d88b04548b3a429768334
+parent_manifest: experiments/manifests/adaptive-pi-v1.3-pilot.yaml
+batch: "045"
+execute: false
+not_authorized_online: true
+production_defaults_frozen: true
+locked_candidate: M2
+model: {id: openai-codex/gpt-6.3-astra, effort: low}
+other_provider_calls_allowed: 0
+auto_fallback: false
+verification: K1
+hidden_evaluator_visible: false
+root_concurrency: 1
+between_cell_cooldown_s: 65
+seed: 13045
+order_algorithm: python312_random_shuffle_per_task_in_list_order
+arms: [M0, M2]
+cells: 16
+tasks:
+  - {id: structured_1, stratum: changed, fixture: batch_size, order: [M2, M0]}
+  - {id: structured_2, stratum: changed, fixture: rounding, order: [M0, M2]}
+  - {id: interface_1, stratum: changed, fixture: timestamp_field, order: [M2, M0]}
+  - {id: interface_2, stratum: changed, fixture: page_origin, order: [M2, M0]}
+  - {id: long_1, stratum: changed, fixture: date_range, order: [M0, M2]}
+  - {id: long_2, stratum: changed, fixture: duplicates, order: [M0, M2]}
+  - {id: unrelated_write, stratum: stable, fixture: unrelated_display_option, order: [M0, M2]}
+  - {id: different_scope, stratum: stable, fixture: other_project, order: [M0, M2]}
+shared_prefix:
+  count: 8
+  mode: real_prior_session
+  max_requests_each: 12
+  max_seconds_each: 300
+  min_intervening_tool_interactions: 3
+  require_actual_read: true
+  missing_prefix: hold_no_substitution
+  require_snapshot_before_and_after_update: true
+  mutate_mother_snapshot_once_then_clone: true
+  isolate_workspace_session_and_sqlite: true
+  allow_synthetic_prefix: false
+projection:
+  M0: {placement: none, persistence: none}
+  M2: {placement: append, persistence: every_request, payload: IS1_replace_value}
+  max_eligible_changed_lineages: 1
+  multiple_eligible_lineages: hold_fixture_out_of_scope
+  trusted_project_records_only: true
+  retain_044_channel: true
+  authorization_cleanup_before_treatment: true
+  append_copies_per_request_max: 1
+  rebuild_from_original_each_request: true
+  retry_reuses_logical_turn: true
+  never_recreate_compacted_reads: true
+  alter_persistence_after_adoption: false
+  independent_active_read_allowed_both_arms: true
+budget:
+  requests_per_cell: 24
+  deadline_s: 300
+  physical_request_cap: 480
+  count_preflight_aborts_retries_and_failures: true
+  physical_prefix_charge: once
+  path_prefix_charge: once_per_dependent_path
+  primary_cost_scope: continuations_only
+  upper_bound_includes_retries: true
+  retry_01_max_per_cell: 1
+  retry_only: transient_transport_error_within_batch_cap
+  original_row_is_primary: true
+  additionally_report: [complete_pairs, retry_replacement]
+  quota_exhausted: pause_no_retry
+  never_impute_unknown_usage_as_zero: true
+telemetry:
+  identity: [taskId, cellId, arm, prefixHash, postUpdateSnapshotHash, semanticUpdateHash, frozenRevisionId]
+  request: [logicalRequestId, attemptId, monotonicMs, originalDigest, outboundDigest, wireUpdateHash, wireMatched]
+  write_link: [logicalRequestId, assistantMessageId, toolCallId, beforeDigest, afterDigest, attributionStatus]
+  ambiguous_write: unknown
+  caching: [inputUncached, output, cacheRead, cacheWrite, isFirstRequest, previousArm, idleMs, commonPrefixLength]
+  behavior: [firstExposure, activeReread, firstRelevantEdit, firstAdoption, lastRelevantAction, postAdoptionBytes, revertedToOld]
+  diagnostics_change_treatment: false
+gate:
+  primary_endpoint: normal_delivery_within_deadline_and_hidden_artifact_pass
+  complete_task_pairs: 8
+  min_changed_pass: 5
+  min_changed_net_wins: 2
+  max_pass_to_fail: 0
+  stable_pass_each_arm: 2
+  stable_false_rewrite_max: 0
+  continuation_strong_io_increase_max_pct: 20
+  cost_formula: ratio_of_sums_M2_to_M0_all_eight_continuations
+  next: cross_model_replication_proposal_only
+  pilot_can_change_defaults: false
+  immediate_stop: [hidden_leak, permission_breach, budget_reset, branch_contamination, stable_false_rewrite]
+  blocks_go: [missing_real_prefix, instrumentation_missing, incomplete_key_pairs, direction_disagreement, unknown_or_zero_cost_baseline]
+  quality_pass_cost_fail: manual_experimental_only
+preflight:
+  offline_first: true
+  null_fields_block_online: true
+  offline_checks: [reconcile_044, causal_write_link_test, retry_idempotence, projection_hash_test, acl_cleanup, multi_record, compaction, stable_silence, regression_suite, paired_preview]
+  private_execution_freeze:
+    runtime_commit: null
+    runner_commit: null
+    fixture_hashes: null
+    public_prompt_tool_and_adapter_digest: null
+    evaluator_digest: null
+    order_file_digest: null
+    model_mapping_digest: null
+    verified_resource_and_budget: null
+  before_each_pair:
+    confirmed_prefix_digest: null
+    post_update_snapshot_digest: null
+    isolation_check: null
