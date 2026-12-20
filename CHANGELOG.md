@@ -7,6 +7,10 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Fixed
 
+- Publish study snapshots outside model switch transactions. A failed snapshot
+  write can no longer roll back runtime control after Pi has switched models.
+  The extension no longer imports the runner's causal analysis and clock helpers;
+  `src/adapters/study-hooks.ts` remains compatible with existing runners.
 - Enforce task and per-resource limits before Pi retries a failed root turn.
   Eligible `on_failure` returns resume once; explicit returns stay manual. Root
   dispatches now retain their controller generation and settle missing receipts

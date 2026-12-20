@@ -87,7 +87,8 @@ src/
 ├── adapters/
 │   ├── pi-session.ts         Pi 模型/受控子会话执行器（noExtensions、只读工具、Peer 上下文、终止用量回执）
 │   ├── session-journal.ts    被动 Session Journal 采集
-│   ├── study-hooks.ts        v1.2：研究状态发布/恢复/强制交接钩子（仅研究环境变量）
+│   ├── study-session.ts      研究状态发布、恢复与强制交接钩子（仅研究环境变量）
+│   ├── study-hooks.ts        旧运行器兼容入口、单调时钟、请求摘要与 045 因果归因（生产入口不导入）
 │   └── memory-study.ts       036 探针、044–045-B 的 M0–M7 出站投影（显式研究入口）
 ├── state/
 │   └── evidence.ts           StateRef、Evidence、assessEvidence 宿主只读适配器
@@ -356,7 +357,7 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 - **交接封存**：升级/显式开启封存时，先取消并等待活动子会话结算，再提交控制权切换；旧版本未读消息随控制版本前进失效。
 - **宿主控制权状态**：见 §3.3；保证目标模型收到明确控制权转移而非误以为自己是原根。
 - **Study 运行器接口（默认关闭，仅研究）**：
-  - `ADAPTIVE_PI_STUDY_STATE_FILE`：在消息结束/交接等节点原子发布内部状态快照（control、envelope、verification records、originalObjective）；
+  - `ADAPTIVE_PI_STUDY_STATE_FILE`：在消息结束、自动回切提交后及运行结束时原子发布内部状态快照（control、envelope、verification records、originalObjective）。写盘不参与模型切换事务，失败由 Pi 报告，不会回滚已切换的控制者。含 pendingReturn 或进行中预留的诊断快照不能用来恢复分支；
   - `ADAPTIVE_PI_RESTORE_STATE_FILE` + `ADAPTIVE_PI_RESTORE_RESUME_EPOCH_MS`：从静默快照恢复控制状态、预算计数、验证账本与原始目标，按分支起始时间重基已耗/剩余预算；
   - `ADAPTIVE_PI_STUDY_FORCE_HANDOFF=1`（在配置升级目标时）：注册 runner 专用斜杠命令，由宿主运行器在静默工具边界触发一次真实 `handoff`，替代模型自主调用，并要求禁止二次转交。
   - 这些开关不改变普通生产路径；未设置环境变量时扩展行为与基线一致。

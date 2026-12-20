@@ -11,7 +11,7 @@ import {
   registerForcedStudyHandoff,
   registerStudyStatePublishing,
   studyStateFileFromEnv,
-} from "./adapters/study-hooks.ts";
+} from "./adapters/study-session.ts";
 import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
 import { parseMemoryReadOutput } from "./observation/memory-wire.ts";
 import { ArtifactStore } from "./context/context-pack.ts";
@@ -56,7 +56,6 @@ import { RootMeter } from "./runtime/root-meter.ts";
 import {
   TaskEnvelopeTracker,
   type ResourceLimit,
-  type TaskEnvelopeSnapshot,
 } from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
@@ -565,7 +564,6 @@ export default function (pi: ExtensionAPI): void {
             ...(request.constraints && request.constraints.length > 0 ? { constraints: [...request.constraints] } : {}),
             transitionedAt: Date.now(),
           };
-          publishStudyState(state);
         }
       },
       onHandoffReturn: async (targetResource, pending) => {
@@ -574,7 +572,6 @@ export default function (pi: ExtensionAPI): void {
           state.activeControllerTransition = undefined;
         }
         await atomicHostModelSwitch(targetResource.id, pending.returnToEffort);
-        if (state) publishStudyState(state);
       },
       isReturnResourceAuthorized: (resId: string) => {
         const liveAllowlist = envAllowedResources();

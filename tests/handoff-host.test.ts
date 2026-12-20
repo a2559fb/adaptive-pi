@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -27,6 +27,7 @@ const tempDirs: string[] = [];
 
 afterEach(() => {
   delete process.env.ADAPTIVE_PI_TRACE;
+  delete process.env.ADAPTIVE_PI_STUDY_STATE_FILE;
   delete process.env.ADAPTIVE_PI_MEMORY_DB;
   delete process.env.ADAPTIVE_PI_MEMORY_MODE;
   delete process.env.ADAPTIVE_PI_JOURNAL_MODE;
@@ -819,6 +820,50 @@ describe("Round 023 Pi host integration — handoff return protocol", () => {
     } finally {
       session.dispose();
     }
+  });
+
+  for (const failWrite of [false, true]) it(`publishes only committed controllers outside the switch transaction (write failure=${failWrite})`, async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-study-switch-"));
+    tempDirs.push(cwd);
+    const file = join(cwd, "state.json");
+    process.env.ADAPTIVE_PI_STUDY_STATE_FILE = file;
+    process.env.ADAPTIVE_PI_ENVELOPE_MAX_REQUESTS = "4";
+    const observed: unknown[] = [];
+    const host = await createScriptedPiHost({ cwd, maxRetries: 0, handler(call) {
+      if (failWrite && call.index === 1) rmSync(file, { recursive: true, force: true });
+      else {
+        const { control, envelope } = JSON.parse(readFileSync(file, "utf8"));
+        observed.push([control.activeControllerId, control.controlVersion, control.inTransition, envelope.requests]);
+      }
+      if (call.index === 0) return { kind: "toolCall", toolCallId: "study", name: "handoff", arguments: {
+        targetResourceId: "abundant-prov/flash", objective: "inspect", returnPolicy: "on_failure", targetEffort: "low",
+      } };
+      if (call.model === "flash") return { kind: "error", errorMessage: "API error (503)" };
+      return { kind: "text", text: "recovered" };
+    } });
+    const original = host.session.setThinkingLevel.bind(host.session);
+    host.session.setThinkingLevel = (...args) => {
+      const result = original(...args);
+      if (failWrite && args[0] === "low" && host.calls.length === 1 && host.session.model?.id === "flash") {
+        // Force the atomic rename to fail after the host has switched models.
+        rmSync(file, { force: true });
+        mkdirSync(file);
+      }
+      return result;
+    };
+    try {
+      await host.session.prompt("Test study observers.");
+      assert.deepEqual(host.calls.map(c => c.model), ["astra", "flash", "astra"]);
+      assert.equal(host.session.model?.id, "astra");
+      assert.equal(host.session.getLastAssistantText(), "recovered");
+      assert.deepEqual(readdirSync(cwd).filter(name => name.endsWith(".tmp")), []);
+      assert.deepEqual(observed, [["scarce-prov/astra", 1, false, 0],
+        ...(failWrite ? [] : [["abundant-prov/flash", 2, false, 1]]), ["scarce-prov/astra", 3, false, 2]]);
+      assert.equal(host.events.some(e => e.type === "extension_error"), failWrite);
+      const final = JSON.parse(readFileSync(file, "utf8"));
+      assert.equal(final.envelope.requests, 3);
+      assert.equal(final.control.recoveryCount, 1);
+    } finally { host.session.dispose(); }
   });
 
   it("rolls back host model & control version when setThinkingLevel throws after setModel succeeded", async () => {
