@@ -54,10 +54,24 @@ export interface ResourceStats {
   missingUsageEvents: number;
 }
 
+/** Derived frame/review observations retain usage for legacy readers, but are
+ * not new dispatches. Replays can repeat a terminal line; retries have new ids. */
+export function* accountingEvents(events: readonly TraceEvent[]): IterableIterator<TraceEvent> {
+  const settled = new Set<string>();
+  for (const event of events) {
+    if (event.metadata?.usageAccounting === "summary") continue;
+    if (event.type === "inference" && event.status !== "running") {
+      if (settled.has(event.spanId)) continue;
+      settled.add(event.spanId);
+    }
+    yield event;
+  }
+}
+
 export function summarizeTrace(events: readonly TraceEvent[]): Map<string, ResourceStats> {
   const collected = new Map<string, ResourceStats>();
   const usageSeen = new Set<string>();
-  for (const event of events) {
+  for (const event of accountingEvents(events)) {
     if (!event.resourceId || event.status === "running") continue;
     const stats = collected.get(event.resourceId) ?? {
       requests: 0,
@@ -73,6 +87,8 @@ export function summarizeTrace(events: readonly TraceEvent[]): Map<string, Resou
     else if (event.status === "timeout") stats.timeout += 1;
     else if (event.status === "cancelled") stats.cancelled += 1;
     else stats.failed += 1;
+    if (event.type === "inference" && event.usage &&
+        (event.usage.inputTokens === undefined || event.usage.outputTokens === undefined)) stats.missingUsageEvents += 1;
     if (event.usage) {
       stats.usage = usageSeen.has(event.resourceId)
         ? mergeUsage(stats.usage, event.usage)

@@ -12,7 +12,8 @@ import {
   type VerificationLedger,
   type WorkspaceIdentity,
 } from "../telemetry/verification.ts";
-import { nonCachedTokens, type UsageRecord } from "../telemetry/usage.ts";
+import { inferenceSummary, meteredIO as measureIO } from "../telemetry/inference.ts";
+import type { UsageRecord } from "../telemetry/usage.ts";
 
 export type PreDeliveryReviewMode = "off" | "tool_only" | "gate";
 export type ReviewVerdict = "clear" | "risks_found";
@@ -425,10 +426,12 @@ export class ReviewGate {
     const prompt = buildReviewPrompt(context);
     const resourceId = options.resourceId ?? this.#resourceId;
     const startedAt = this.#now();
-    const requestsUsed = 1; // single bounded request; hard maximum is 1–2 requests
+    const inference = inferenceSummary();
+    const requestsUsed = 1; // single bounded request
     let response: ConsultResult;
     try {
       response = await this.#runtime.consult({
+        ...inference.binding,
         resourceId,
         prompt,
         systemPrompt: REVIEW_SYSTEM_PROMPT,
@@ -439,28 +442,32 @@ export class ReviewGate {
         ...(options.signal === undefined ? {} : { signal: options.signal }),
       });
     } catch (error) {
+      const failure = inference.failure(error);
       this.#runtime.recordExternalEvent?.({
+        ...inference.span,
         taskId: options.taskId ?? "local",
         resourceId,
         type: "pre_delivery_review",
         startedAt,
         endedAt: this.#now(),
-        status: "failed",
+        status: failure.status,
         metadata: {
+          ...inference.metadata,
+          ...failure.metadata,
           worktreeDigest: digest,
-          requestsUsed,
-          failure: error instanceof Error ? error.message : String(error),
+          requestsUsed: failure.calls,
           ...(options.sessionId === undefined ? {} : { sessionId: options.sessionId }),
         },
       });
       throw error;
     }
     const usage = response.usage;
-    const meteredIO = { ...usage, ...(nonCachedTokens(usage) === undefined ? {} : { nonCachedTokens: nonCachedTokens(usage) }) };
+    const meteredIO = measureIO(usage);
     const endedAt = this.#now();
     try {
       const result = validateReviewResult(response.summary);
       this.#runtime.recordExternalEvent?.({
+        ...inference.span,
         taskId: options.taskId ?? "local",
         resourceId,
         type: "pre_delivery_review",
@@ -469,6 +476,7 @@ export class ReviewGate {
         status: "completed",
         usage,
         metadata: {
+          ...inference.metadata,
           worktreeDigest: digest,
           verdict: result.verdict,
           findingCount: result.findings.length,
@@ -491,6 +499,7 @@ export class ReviewGate {
     } catch (error) {
       const errors = [error instanceof Error ? error.message : String(error)];
       this.#runtime.recordExternalEvent?.({
+        ...inference.span,
         taskId: options.taskId ?? "local",
         resourceId,
         type: "pre_delivery_review",
@@ -499,6 +508,7 @@ export class ReviewGate {
         status: "invalid_contract",
         usage,
         metadata: {
+          ...inference.metadata,
           worktreeDigest: digest,
           contractValid: false,
           contractErrors: errors,

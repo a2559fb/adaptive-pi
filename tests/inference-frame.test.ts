@@ -6,6 +6,9 @@ import { it } from "node:test";
 import { Type } from "typebox";
 import { loadFeatureConfiguration } from "../src/config.ts";
 import { ArtifactStore } from "../src/context/context-pack.ts";
+import { MemoryAggregation } from "../src/memory/aggregation.ts";
+import { MemoryStore } from "../src/memory/store.ts";
+import { replayTeamTimeline } from "../src/runtime/peer-mailbox.ts";
 import { PermissionError } from "../src/errors.ts";
 import { ResourceRegistry, type ComputeResource } from "../src/resources/registry.ts";
 import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
@@ -23,7 +26,7 @@ import {
   type InferenceFrameRuntime,
 } from "../src/runtime/inference-frame.ts";
 import { TaskEnvelopeTracker } from "../src/runtime/task-envelope.ts";
-import { JsonlTraceRecorder } from "../src/telemetry/trace.ts";
+import { JsonlTraceRecorder, summarizeTrace } from "../src/telemetry/trace.ts";
 import { CancelledError } from "../src/errors.ts";
 
 function workspace() {
@@ -186,9 +189,23 @@ it("043: concurrent cancellation settles shared TaskEnvelope with explicit unkno
   assert.equal(snap.requests, 4);
   assert.equal(snap.childRequests, 4);
   assert.equal(snap.unknownTokenEvents, 4);
-  const frameEvents = trace.read().filter((e) => e.type === "inference_frame");
+  const events = trace.read();
+  const frameEvents = events.filter(e => e.type === "inference_frame");
   assert.equal(frameEvents.length, 4);
-  assert.ok(frameEvents.every((e) => e.status === "cancelled"));
+  assert.equal(new Set(frameEvents.map(e => e.metadata?.inferenceSpanId)).size, 4);
+  for (const e of frameEvents) {
+    assert.equal(e.status, "cancelled");
+    assert.equal(e.metadata?.failureCategory, "cancelled");
+    assert.equal(e.metadata?.usageUnknown, true);
+    assert.equal(e.metadata?.callsUsed, 1);
+    const dispatch = events.find(d => d.status === "cancelled" && d.spanId === e.metadata?.inferenceSpanId);
+    assert.equal(dispatch?.parentSpanId, e.spanId);
+    assert.equal(dispatch?.traceId, e.traceId);
+  }
+  assert.equal(runtime.stats().unknownTokenSettlements, 4);
+  assert.equal(runtime.stats().unknownCostSettlements, 4);
+  assert.equal(summarizeTrace(events).get(resource.id)?.missingUsageEvents, 4);
+  assert.equal(replayTeamTimeline(events).missingUsageEvents, 4);
 });
 
 it("043: successful frame charges shared envelope atomically and settles usage", async t => {
@@ -205,6 +222,9 @@ it("043: successful frame charges shared envelope atomically and settles usage",
     taskId: "t-ok", startedAt: Date.now(), deadlineAt: Date.now() + 300_000,
     limits: { maxRequests: 3, maxNonCachedTokens: 5_000 },
   });
+  const trace = new JsonlTraceRecorder(join(traceDir, "trace.jsonl"));
+  const store = new MemoryStore(":memory:");
+  t.after(() => store.close());
   const runtime = new ComputeRuntime({
     registry: new ResourceRegistry([resource]),
     executor: {
@@ -214,7 +234,8 @@ it("043: successful frame charges shared envelope atomically and settles usage",
       },
       async spawn() { throw new Error("unused"); },
     },
-    trace: new JsonlTraceRecorder(join(traceDir, "trace.jsonl")),
+    trace,
+    onTraceEvent: event => store.upsertEventIndex(event, { projectId: "p" }),
     envelope,
     constraints: { maxConcurrency: 2, maxRequests: 4, maxAgents: 2, maxRecursion: 0, defaultTimeoutMs: 5_000 },
   });
@@ -227,9 +248,39 @@ it("043: successful frame charges shared envelope atomically and settles usage",
   assert.equal(snap.requests, 1);
   assert.equal(snap.nonCachedTokens, 400);
   assert.equal(snap.totalTokens, 1300);
-  // Second request would exceed remaining maxRequests (3): atomic reservation blocks cleanly.
+  const events = trace.read();
+  const summary = events.find(e => e.type === "inference_frame")!;
+  const dispatch = events.find(e => e.type === "inference" && e.status === "completed")!;
+  assert.equal(summary.spanId, result.frameId);
+  assert.equal(summary.metadata?.inferenceSpanId, dispatch.spanId);
+  assert.equal(summary.metadata?.usageAccounting, "summary");
+  assert.deepEqual(summary.usage, dispatch.usage); // still available for 043-style diagnostics
+  const replayed = [...events, dispatch, summary];
+  const stats = summarizeTrace(replayed).get(resource.id)!;
+  assert.equal(stats.requests, snap.requests);
+  assert.equal(stats.usage.totalTokens, snap.totalTokens);
+  assert.equal(stats.usage.costUsd, snap.costUsd);
+  const timeline = replayTeamTimeline(replayed);
+  assert.equal(timeline.tokensByResource[resource.id], 400);
+  assert.equal(timeline.costByResourceUsd[resource.id], snap.costUsd);
+  const aggregate = new MemoryAggregation(store);
+  const access = { actorType: "model", projectId: "p" } as const;
+  const totals = aggregate.aggregate({}, access);
+  assert.equal(totals.denominator, 1);
+  assert.ok("totalTokensSum" in totals.buckets[0]! && totals.buckets[0].totalTokensSum === 1300);
+  assert.equal(aggregate.resourceLatencySamples({ projectId: "p" }).get(resource.id)?.length, 1);
+  assert.equal(aggregate.aggregate({ filters: { type: "inference_frame" } }, access).denominator, 1);
+  // Fourth request exceeds the cap: a preflight rejection is not a dispatch.
   await runner.run(request(), { taskId: "t-ok" });
   await runner.run(request(), { taskId: "t-ok" });
   await assert.rejects(() => runner.run(request(), { taskId: "t-ok" }), /maxRequests/);
   assert.equal(envelope.snapshot().requests, 3);
+  const last = trace.read().at(-1)!;
+  assert.equal(last.status, "rejected");
+  assert.equal(last.metadata?.failureCategory, "budget_exceeded");
+  assert.equal(last.metadata?.callsUsed, 0);
+  assert.equal(last.metadata?.usageUnknown, false);
+  assert.equal(last.metadata?.inferenceSpanId, undefined);
+  assert.equal(summarizeTrace(trace.read()).get(resource.id)?.requests, 3);
+  assert.equal(runtime.stats().unknownTokenSettlements, 0);
 });

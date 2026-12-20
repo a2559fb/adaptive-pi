@@ -13,6 +13,7 @@ import { RuntimeBudget, type BudgetReservation, type BudgetSnapshot, type Runtim
 import { classifyFailure, type FailureClassification } from "../resources/provider-status.ts";
 import type { ComputeResource, ResourceRegistry } from "../resources/registry.ts";
 import { createEvaluation, type CreateEvaluationInput, type Evaluation } from "../telemetry/evaluation.ts";
+import { receiptUsage, type InferenceBinding, type InferenceReceipt } from "../telemetry/inference.ts";
 import type { TraceEvent, TraceRecorder } from "../telemetry/trace.ts";
 import { mergeUsage, type UsageRecord } from "../telemetry/usage.ts";
 import type {
@@ -40,7 +41,7 @@ import type { EnvelopeReservation, TaskEnvelopeTracker } from "./task-envelope.t
 
 export type AgentStatus = "running" | "completed" | "failed" | "blocked" | "cancelled" | "timeout";
 
-export interface ConsultRequest {
+export interface ConsultRequest extends InferenceBinding {
   resourceId: string;
   prompt: string;
   systemPrompt?: string;
@@ -49,7 +50,6 @@ export interface ConsultRequest {
   timeoutMs?: number;
   taskId?: string;
   sessionId?: string;
-  parentSpanId?: string;
   agentId?: string;
   signal?: AbortSignal;
 }
@@ -795,51 +795,43 @@ export class ComputeRuntime {
       request.signal?.removeEventListener("abort", onExternalAbort);
     }
 
-    this.budget.settleReservation(reservation, result?.usage);
-    // Explicit cancellation/failure accounting: an in-flight reservation with no receipt is
-    // recorded as an unknown usage event (never silently zero) on the shared TaskEnvelope.
-    const envelopeUsage = result?.usage ?? (failure ? {} : undefined);
-    if (envelopeReservation) {
-      this.envelope?.settleReservation(envelopeReservation, envelopeUsage);
-    } else {
-      this.envelope?.recordUsage(resource.id, envelopeUsage);
-    }
+    // Once dispatched, even a rejected promise with no error object is an
+    // attempt. A late completion can supply usage, never undo an abort.
+    const error = timedOut ? new TimeoutError(timeoutMs) : externallyAborted ? new CancelledError() : failure;
+    const classified = timedOut || externallyAborted || !result ? classifyFailure(error) : undefined;
+    const status = classified?.category === "timeout" || classified?.category === "cancelled"
+      ? classified.category : classified ? "failed" : "completed";
+    const receipt: InferenceReceipt = {
+      traceId, spanId, taskId, resourceId: resource.id, status,
+      ...(request.parentSpanId !== undefined && { parentSpanId: request.parentSpanId }),
+      ...(result?.usage && { usage: receiptUsage(result.usage) }),
+      ...(classified && { failureCategory: classified.category, statusCode: classified.statusCode }),
+    };
+    // {} means dispatched but unmetered. undefined would release a reservation
+    // without recording the unknown and allow another call under a hard cap.
+    const settlement = receipt.usage ?? {};
+    this.budget.settleReservation(reservation, settlement);
+    if (envelopeReservation) this.envelope!.settleReservation(envelopeReservation, settlement);
     this.budget.release();
 
-    if (failure) {
-      const status = timedOut ? "timeout" : externallyAborted ? "cancelled" : "failed";
-      const classified = classifyFailure(
-        timedOut ? new TimeoutError(timeoutMs) : externallyAborted ? new CancelledError() : failure,
-      );
-      this.#registry.recordFailure(resource.id, classified);
-      this.#emitTrace({
-        ...baseEvent,
-        status,
-        endedAt: this.#now(),
-        metadata: {
-          ...configMetadata,
-          failureCategory: classified.category,
-          ...(classified.statusCode === undefined ? {} : { statusCode: classified.statusCode }),
-          ...(errorMetadata(failure) ?? {}),
-        },
-      });
-      if (timedOut) throw new TimeoutError(timeoutMs);
-      if (externallyAborted) throw new CancelledError();
-      throw failure;
-    }
-
-    const completed = result!;
     const endedAt = this.#now();
-    this.#registry.recordSuccess(resource.id, completed.usage.durationMs ?? Math.max(0, endedAt - startedAt));
-    this.#onChildUsage?.(resource, completed.usage, "consult");
+    if (classified) this.#registry.recordFailure(resource.id, classified);
+    else this.#registry.recordSuccess(resource.id, settlement.durationMs ?? Math.max(0, endedAt - startedAt));
+    try { request.onReceipt?.(structuredClone(receipt)); } catch { /* Passive observer. */ }
     this.#emitTrace({
-      ...baseEvent,
-      status: "completed",
-      endedAt,
-      usage: completed.usage,
-      metadata: configMetadata,
+      ...baseEvent, status, endedAt,
+      ...(result?.usage && { usage: result.usage }),
+      metadata: {
+        ...configMetadata,
+        ...(classified && { failureCategory: receipt.failureCategory, ...errorMetadata(error) }),
+        ...(receipt.statusCode !== undefined && { statusCode: receipt.statusCode }),
+      },
     });
-    return { traceId, spanId, resourceId: resource.id, summary: completed.summary, usage: completed.usage };
+    if (result?.usage) {
+      try { this.#onChildUsage?.(resource, result.usage, "consult"); } catch { /* Already settled. */ }
+    }
+    if (classified || !result) throw error;
+    return { traceId, spanId, resourceId: resource.id, summary: result.summary, usage: result.usage };
   }
 
   spawn(request: SpawnRequest): AgentView {

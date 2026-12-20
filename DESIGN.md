@@ -112,7 +112,8 @@ src/
 │   ├── workspace-guard.ts    可选工作区越界/运行时窥探拦截与验证命令识别
 │   └── worktree.ts           Git detached worktree 隔离、补丁提取与清理
 ├── telemetry/
-│   ├── trace.ts              JSONL TraceEvent 记录与汇总
+│   ├── trace.ts              JSONL TraceEvent 记录、结算去重与汇总
+│   ├── inference.ts          Consult 单次推理回执、Frame/Review 父事件关联
 │   ├── usage.ts              用量归一化/合并、非缓存口径、终止回执校验、未知显式保留
 │   ├── evaluation.ts         独立 Evaluation 质量信号协议
 │   ├── verification.ts       工作树/检查器摘要、截断/变异检测、VerificationLedger
@@ -176,7 +177,8 @@ const test = assessEvidence({ kind: "check", scope, ledger, checkId, current, al
 | 已建立兼容基线 | [扩展测试](./tests/extension.test.ts) 固定默认 15 个工具的描述与 schema、增量提示和一份模拟请求；[研究索引](./docs/research-index.md) 指向原报告及勘误 |
 | 已提供双源只读核对 | [状态测试](./tests/state-evidence.test.ts) 覆盖无关写入、依赖变化、未知、撤权与删除；未把适配器接入默认派发 |
 | 已提供旁路观察（仅显式调用） | 双协议离线测试与本地回环覆盖请求未改动、重试不叠加、删除不再现、主体隔离、未知回执不推进基线；不采集生产请求 |
-| 后续：计算回执与策略隔离（未迁移） | 先核对 Consult 与 Frame 的来源、错误、物理请求和结算，再覆盖并发、取消及回切。保留现有执行器和工具，不能对账就停止迁移 |
+| 单次推理回执已接入 | Consult、Frame、Review 在执行器调用边界对齐来源、错误和用量。覆盖重试、并发取消、迟到用量和预算拒绝；不把执行器内部不可见的重试当作已测量 |
+| 后续：持续会话与控制转移 | 子会话存在多次派发和部分用量，交接还涉及控制代际。先做对账再考虑迁移；不将单次推理回执直接套用到整个会话 |
 
 ---
 
@@ -262,10 +264,24 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 ### 4.2 Trace 与 Evaluation
 
 - `TraceEvent`：`traceId`、`spanId`、`parentSpanId?`、`taskId`、`agentId?`、`resourceId?`、`type`、`startedAt`、`endedAt?`、`usage?`、`status`、`artifactRefs?`、`metadata?`。
-- 事件覆盖：`root_request`/`peer_request`、`root_inference`/`agent`/`consult`、工具/记忆/验证、`evaluation`、`handoff`/`handoff_return`、`peer_lifecycle`/`peer_message`/`peer_activity`/`peer_wait`、`workspace_guard_blocked` 等。
+- 事件覆盖：`root_request`/`peer_request`、`root_inference`/`agent`/`inference`（Consult）、工具/记忆/验证、`evaluation`、`handoff`/`handoff_return`、`peer_lifecycle`/`peer_message`/`peer_activity`/`peer_wait`、`workspace_guard_blocked` 等。
 - `JsonlTraceRecorder` 追加 JSONL；`replayTeamTimeline` 仅凭 Trace 无状态复算控制版本、成员生命周期、并行活跃重叠 `activeOverlapMs`（排除等待）、消息入队/投递/拒绝/过期及资源费用。
 - `Evaluation`：`targetId`、`artifactRevision?`、`outcome=pass|partial|fail|unknown`、`source`、`criterionRef?`、`evidenceRefs`、`evaluatorId?`、`evaluatorVersion?`、`observedAt`。执行状态、门禁、产物正确性、用户接受与证据充分性分别记录，不合并成未经验证的成功标签。
 - `auditProviderPayload` 只记录适配后请求形状、工具 Schema 哈希、消息角色序列、时钟与交接状态位置，不记录提示/正文。
+
+#### 单次推理怎么对账
+
+[InferenceReceipt](./src/telemetry/inference.ts) 表示一次 `ComputeExecutor.consult` 调用的终态。以 `inference.spanId` 区分派发；相同 `parentSpanId` 下的显式重试有不同的 `spanId`。宿主可用 `onReceipt` 观察标准化字段，不向模型返回额外字段。执行器调用不等于已确认的供应商 HTTP 请求；执行器内部重试与未返回的尾部用量不作推断。
+
+| 情况 | 推理结算 | Frame / Review 摘要 |
+|---|---|---|
+| 权限或预算在执行前拒绝 | 不扣请求或用量，不生成派发回执 | `rejected`，调用数 0 |
+| 成功返回，但内容契约不合格 | 计 1 次，按实际用量结算 | 契约状态单列，不能把推理完成当作通过 |
+| 已派发，失败、取消或超时 | 计 1 次。缺失用量时两本预算均记录未知，显式硬上限下保守阻断。执行器迟到的用量可以结算，不能将取消改判为成功 | 调用数 1，关联同一错误类别与计量状态 |
+
+`inference_frame` 和 `pre_delivery_review` 是父事件，`metadata.inferenceSpanId` 指回子派发，共用 `traceId`。父事件为兼容已有读取器保留 `usage`，但标记 `metadata.usageAccounting = "summary"`。不能直接对所有事件的 `usage` 求和。`summarizeTrace` 和团队时间线跳过父摘要并按派发 ID 去重；SQLite 保留两类记录，默认聚合和延迟采样排除摘要，显式按类型可查。旧档案未带此标记，不猜测历史关联；复算单次咨询时应直接选 `type=inference` 的终态，而非混合不同事件类型。
+
+可执行例子：[单次、重试与硬限额](./tests/runtime.test.ts) · [并发取消与三方对账](./tests/inference-frame.test.ts) · [审查回环](./tests/review-gate-host.test.ts)。
 
 ### 4.3 VerificationLedger（工作树验证账本）
 

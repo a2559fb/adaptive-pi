@@ -102,6 +102,11 @@ it("042 Pi host gate: public check + no-tool finish triggers one review, feeds r
   assert.equal(reviews.length, 1);
   assert.equal(reviews[0]!.metadata.verdict, "risks_found");
   assert.equal(reviews[0]!.metadata.requestsUsed, 1);
+  assert.equal(reviews[0]!.metadata.usageAccounting, "summary");
+  const dispatch = trace.find(e => e.type === "inference" && e.status === "completed");
+  assert.equal(dispatch.parentSpanId, reviews[0]!.spanId);
+  assert.equal(dispatch.spanId, reviews[0]!.metadata.inferenceSpanId);
+  assert.equal(dispatch.traceId, reviews[0]!.traceId);
   // No review_diff tool is registered in gate mode.
   assert.doesNotMatch(JSON.stringify(requests[0]!.tools ?? []), /review_diff/);
 });

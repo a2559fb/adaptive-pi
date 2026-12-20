@@ -206,10 +206,8 @@ export class RuntimeBudget {
 
   /** Settles an outstanding reservation against actual usage and releases it. */
   settleReservation(reservation: BudgetReservation | undefined, usage: UsageRecord | undefined): void {
-    if (reservation && !reservation.settled) {
-      reservation.settled = true;
-      this.#reservations.delete(reservation.id);
-    }
+    if (reservation?.settled) return;
+    this.releaseReservation(reservation);
     this.settle(usage);
   }
 

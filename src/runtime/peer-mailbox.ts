@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { CancelledError, ControlConflictError, PermissionError, RuntimeError, TimeoutError } from "../errors.ts";
-import type { TraceEvent } from "../telemetry/trace.ts";
+import { accountingEvents, type TraceEvent } from "../telemetry/trace.ts";
 
 export type PeerCommunicationMode =
   | "none"
@@ -938,7 +938,7 @@ export function replayTeamTimeline(events: readonly TraceEvent[]): ReplayedTeamT
   const costByResourceUsd: Record<string, number> = {};
   const tokensByResource: Record<string, number> = {};
 
-  for (const ev of events) {
+  for (const ev of accountingEvents(events)) {
     const md = (ev.metadata ?? {}) as Record<string, unknown>;
     if (typeof md.controlVersion === "number") controlVersions.add(md.controlVersion);
     const peerId = typeof md.peerId === "string" ? md.peerId : ev.agentId ?? "root";
@@ -964,7 +964,7 @@ export function replayTeamTimeline(events: readonly TraceEvent[]): ReplayedTeamT
       if (end > md.activityStartedAt) activeIntervals.push({ start: md.activityStartedAt, end, peerId });
     } else if (ev.type === "peer_wait") {
       if (typeof md.waitMs === "number") totalWaitMs += md.waitMs;
-    } else if (ev.type === "root_inference" || ev.type === "agent" || ev.type === "consult") {
+    } else if (ev.type === "root_inference" || ev.type === "agent" || ev.type === "consult" || ev.type === "inference") {
       if (!measured.has(peerId) && !md.measuredActivityOnly && ev.endedAt !== undefined && ev.endedAt > ev.startedAt) {
         activeIntervals.push({ start: ev.startedAt, end: ev.endedAt, peerId });
       }

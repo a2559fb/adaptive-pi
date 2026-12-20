@@ -99,6 +99,11 @@ const EVAL_GROUP_COLUMNS: Record<EvaluationGroupBy, string> = {
   targetId: "target_id",
 };
 
+// The index keeps summary rows available for explicit type queries. Avoid
+// parsing unrelated telemetry JSON on the latency and general aggregation paths.
+const EXCLUDE_INFERENCE_SUMMARIES = `CASE WHEN type IN ('inference_frame', 'pre_delivery_review')
+  THEN json_extract(metadata_json, '$.usageAccounting') IS NOT 'summary' ELSE 1 END`;
+
 const SMALL_SAMPLE_THRESHOLD = 5;
 const MAX_BUCKETS = 30;
 
@@ -134,6 +139,7 @@ export class MemoryAggregation {
       "type NOT LIKE 'memory_%'",
       "type != 'evaluation'",
       "type != 'workspace_guard_blocked'",
+      EXCLUDE_INFERENCE_SUMMARIES,
     ];
     const params: Array<string | number> = [];
     if (scope?.projectId !== undefined) {
@@ -225,7 +231,9 @@ export class MemoryAggregation {
       conditions.push("type = ?");
       params.push(query.filters.type);
     } else {
-      conditions.push("type NOT LIKE 'memory_%'");
+      // Parent frame/review events are queryable by explicit type, but their
+      // usage belongs to the inference span already present in this index.
+      conditions.push("type NOT LIKE 'memory_%'", EXCLUDE_INFERENCE_SUMMARIES);
     }
     if (query.filters?.status !== undefined) {
       conditions.push("status = ?");

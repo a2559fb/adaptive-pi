@@ -8,7 +8,8 @@ import type { Effort } from "./executor.ts";
 import { resolveSafeWorkspaceFile } from "./peer-snapshot.ts";
 import type { ArtifactStore } from "../context/context-pack.ts";
 import { getGitRepoInfo } from "./worktree.ts";
-import { nonCachedTokens, type UsageRecord } from "../telemetry/usage.ts";
+import { inferenceSummary, meteredIO as measureIO, type InferenceBinding } from "../telemetry/inference.ts";
+import type { UsageRecord } from "../telemetry/usage.ts";
 
 export type FrameContract = "invariants" | "call_graph" | "interface_constraints" | "custom_schema";
 
@@ -102,7 +103,7 @@ export interface InferenceFrameResult {
   timeoutMs?: number;
 }
 
-export interface FrameConsultInput {
+export interface FrameConsultInput extends InferenceBinding {
   resourceId: string;
   prompt: string;
   systemPrompt?: string;
@@ -343,13 +344,15 @@ export class InferenceFrameRunner {
     if (signal?.aborted) throw new CancelledError();
     const loaded = loadFrameFiles(this.cwd, request.files);
     const prompt = buildFramePrompt(loaded.files, request, loaded.omittedAreas);
-    const frameId = randomUUID();
+    const inference = inferenceSummary();
+    const frameId = inference.spanId;
     const startedAt = this.#now();
     const taskId = context.taskId ?? request.taskId ?? "local";
     const sessionId = context.sessionId ?? request.sessionId;
     let response: FrameConsultOutput;
     try {
       response = await this.#runtime.consult({
+        ...inference.binding,
         resourceId: request.resourceId,
         prompt,
         systemPrompt: FRAME_SYSTEM_PROMPT,
@@ -362,34 +365,30 @@ export class InferenceFrameRunner {
       });
     } catch (error) {
       const endedAt = this.#now();
-      const status = signal?.aborted ? "cancelled" : (error as { code?: string })?.code === "timeout" ? "timeout" : "failed";
+      const failure = inference.failure(error);
       this.#runtime.recordExternalEvent?.({
+        ...inference.span,
         taskId,
         resourceId: request.resourceId,
         type: "inference_frame",
         startedAt,
         endedAt,
-        status,
+        status: failure.status,
         metadata: {
+          ...inference.metadata,
+          ...failure.metadata,
           frameId,
           contract: request.contract,
-          callsUsed: 0,
+          callsUsed: failure.calls,
           fileCount: loaded.files.length,
           truncated: loaded.truncated,
-          usageUnknown: true,
-          failure: error instanceof Error ? error.message : String(error),
           ...(sessionId === undefined ? {} : { sessionId }),
         },
       });
       throw error;
     }
     const endedAt = this.#now();
-    const usage = response.usage ?? {};
-    const nc = nonCachedTokens(usage);
-    const meteredIO: InferenceFrameMeteredIO = {
-      ...usage,
-      ...(nc === undefined ? { unknown: true } : { nonCachedTokens: nc }),
-    };
+    const meteredIO = measureIO(response.usage ?? {});
     const validation = validateFrameOutput(request.contract, response.summary, request.customSchema ?? request.schema);
     const output: InferenceFrameOutput = validation.output ?? { findings: [] };
     const repositoryRevision = getGitRepoInfo(this.cwd)?.revision ?? "unknown";
@@ -441,6 +440,7 @@ export class InferenceFrameRunner {
       timeoutMs: effectiveTimeoutMs,
     };
     this.#runtime.recordExternalEvent?.({
+      ...inference.span,
       taskId,
       resourceId: request.resourceId,
       type: "inference_frame",
@@ -449,6 +449,7 @@ export class InferenceFrameRunner {
       status: "completed",
       usage: response.usage,
       metadata: {
+        ...inference.metadata,
         frameId,
         contract: request.contract,
         contractStatus: result.contractStatus,

@@ -5,6 +5,14 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ## [Unreleased] - runtime architecture and v1.3 offline primitives
 
+### Fixed
+
+- Reconcile Consult, Frame and Review by executor dispatch ID. Trace and SQLite
+  summaries no longer bill the tagged parent a second time. A dispatched failure
+  counts once, a preflight rejection counts zero, and late metering cannot turn
+  cancellation into success. Runtime hard limits now treat unmetered failures
+  conservatively, matching the shared task envelope. No new model tools or defaults.
+
 ### Added
 
 - Read-only `auditMemoryObservation` for explicit append-arm studies. Compares

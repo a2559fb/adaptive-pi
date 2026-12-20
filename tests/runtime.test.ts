@@ -5,6 +5,7 @@ import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   BudgetExceededError,
+  CancelledError,
   ConcurrencyLimitError,
   ControlConflictError,
   PermissionError,
@@ -18,6 +19,7 @@ import { ResourceRegistry, type ComputeResource } from "../src/resources/registr
 import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
 import type { ComputeExecutor, ConsultInput, SpawnInput } from "../src/runtime/executor.ts";
 import { TaskEnvelopeTracker } from "../src/runtime/task-envelope.ts";
+import type { InferenceReceipt } from "../src/telemetry/inference.ts";
 import { JsonlTraceRecorder, summarizeTrace } from "../src/telemetry/trace.ts";
 import { nonCachedTokens, normalizeUsage, type UsageRecord } from "../src/telemetry/usage.ts";
 
@@ -151,6 +153,71 @@ describe("resource registry and consult", () => {
     const events = trace.read();
     assert.equal(events[1]?.status, "failed");
     assert.equal(events[1]?.metadata?.errorName, "Error");
+  });
+
+  it("issues one host receipt per attempt, even on retry, without exposing it to tools or executors", async () => {
+    const receipts: InferenceReceipt[] = [];
+    let calls = 0;
+    const { runtime, trace } = setup({
+      async consult(input) {
+        assert.equal("onReceipt" in input, false);
+        if (++calls === 1) throw new ProviderError("private-provider-error", { statusCode: 503 });
+        return { summary: "private-answer", usage: usage() };
+      },
+    });
+    const request = { resourceId: "demo/flash", prompt: "private-prompt", parentSpanId: "logical-1",
+      onReceipt: (receipt: InferenceReceipt) => { receipts.push(receipt); throw Error("observer"); } };
+    await assert.rejects(runtime.consult(request), /private-provider-error/);
+    const result = await runtime.consult(request);
+    assert.deepEqual(Object.keys(result).sort(), ["resourceId", "spanId", "summary", "traceId", "usage"]);
+    assert.deepEqual(receipts.map(r => r.status), ["failed", "completed"]);
+    assert.ok(receipts.every(r => r.parentSpanId === "logical-1"));
+    assert.notEqual(receipts[0]!.spanId, receipts[1]!.spanId);
+    assert.equal(receipts[0]!.statusCode, 503);
+    assert.equal(receipts[0]!.usage, undefined);
+    assert.equal(receipts[1]!.spanId, result.spanId);
+    assert.equal(receipts[1]!.usage?.totalTokens, result.usage.totalTokens);
+    assert.doesNotMatch(JSON.stringify(receipts), /private-|rawUsage|providerField/);
+    const events = trace.read();
+    const stats = summarizeTrace([...events, ...events]).get(request.resourceId)!;
+    assert.equal(stats.requests, 2);
+    assert.equal(stats.missingUsageEvents, 1);
+    assert.equal(stats.usage.totalTokens, 10);
+    assert.equal(runtime.stats().unknownTokenSettlements, 1);
+    assert.equal(runtime.stats().tokensSettled, 10);
+  });
+
+  it("fails closed on missing dispatch usage under a hard cap, without charging rejected attempts", async () => {
+    const { runtime } = setup({ async consult() { throw new Error("no usage"); } }, { maxTokens: 100 });
+    const request = { resourceId: "demo/flash", prompt: "test" };
+    await assert.rejects(runtime.consult(request), /no usage/);
+    await assert.rejects(runtime.consult(request), BudgetExceededError);
+    assert.equal(runtime.stats().unknownTokenSettlements, 1);
+    assert.equal(runtime.stats().unknownNonCachedTokenSettlements, 1);
+    assert.equal(runtime.stats().requestsUsed, 1);
+    assert.equal(runtime.stats().outstandingReservations, 0);
+  });
+
+  it("retains late usage on cancellation, and runtime reservation settlement is single use", async () => {
+    const { runtime, trace } = setup({
+      async consult(input) {
+        await new Promise(resolve => input.signal.addEventListener("abort", resolve, { once: true }));
+        return { summary: "late", usage: usage() };
+      },
+    });
+    const controller = new AbortController();
+    const promise = runtime.consult({ resourceId: "demo/flash", prompt: "test", signal: controller.signal });
+    controller.abort();
+    await assert.rejects(promise, CancelledError);
+    assert.equal(trace.read().at(-1)?.status, "cancelled");
+    assert.equal(trace.read().at(-1)?.usage?.totalTokens, 10);
+    assert.equal(runtime.stats().tokensSettled, 10);
+    assert.equal(runtime.stats().active, 0);
+    const reservation = runtime.budget.reserve({ tokens: 10 });
+    runtime.budget.settleReservation(reservation, usage());
+    runtime.budget.settleReservation(reservation, usage());
+    assert.equal(runtime.stats().tokensSettled, 20);
+    assert.equal(runtime.stats().costSettled, 0.02);
   });
 
   it("maps timeout to a timeout status and TimeoutError", async () => {
