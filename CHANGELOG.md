@@ -3,9 +3,17 @@
 All notable changes to Adaptive Pi are documented here. The format is concise and
 release-oriented; detailed experiment evidence lives under `experiments/`.
 
-## [Unreleased] - v1.3 offline primitives (default-off)
+## [Unreleased] - runtime architecture and v1.3 offline primitives
 
 ### Added
+
+- Host-only `assessEvidence` for authorized memory revisions and workspace
+  checks. Shares revision resolution with `MemoryViews`, keeps ledger and
+  SQLite authoritative, and does not register a new tool or change defaults.
+  Compatibility baseline: `ce1d0a1`.
+- [Research index](./docs/research-index.md) and `tools/audit_045b.py`:
+  distinguish version hints from value-bearing updates and active reads,
+  and reconcile B3 recovery costs without changing sealed B2 results.
 
 - **v1.3 memory projection study adapter** (`044`): `projectMemoryPayload` /
   `memoryProjectionStudy` in `src/adapters/memory-study.ts` project M0–M4

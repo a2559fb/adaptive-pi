@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,7 +9,7 @@ import type { Model } from "@earendil-works/pi-ai";
 import { discoverAndLoadExtensions, type ExtensionToolContext, type ModelRegistry } from "@earendil-works/pi-coding-agent";
 import { PiExecutor, modelsToResources } from "../src/adapters/pi-session.ts";
 import { PermissionError } from "../src/errors.ts";
-import adaptivePiExtension, { ARCHIVAL_HINT_PROMPT, summarizeShellCriterionRef } from "../src/extension.ts";
+import adaptivePiExtension, { ARCHIVAL_HINT_PROMPT, DEFAULT_ADDITIVE_PROMPT, summarizeShellCriterionRef } from "../src/extension.ts";
 import { MemoryStore } from "../src/memory/store.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "../src/runtime/workspace-guard.ts";
 
@@ -92,6 +93,33 @@ describe("Pi extension", () => {
       "spawn_agent",
       "wait_agents",
     ]);
+  });
+
+  it("preserves the ce1d0a1 default tool schemas, capability prompt and outbound sample", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "adaptive-pi-baseline-"));
+    tempDirs.push(cwd);
+    process.env.ADAPTIVE_PI_TRACE = join(cwd, "trace.jsonl");
+    process.env.ADAPTIVE_PI_MEMORY_DB = ":memory:";
+    const { extensions } = await discoverAndLoadExtensions([extensionPath], cwd);
+    const ext = extensions[0]!;
+    const tools = [...ext.tools.values()].map(({ definition }) => {
+      const { name, description, promptSnippet, promptGuidelines, parameters } = definition;
+      return { name, description, promptSnippet, promptGuidelines, parameters };
+    });
+    const snapshot = JSON.stringify({ prompt: DEFAULT_ADDITIVE_PROMPT, tools });
+    assert.equal(createHash("sha256").update(snapshot).digest("hex"),
+      "52382890c38c4c6d6ddae67c0c9835c26abd074e9ffd08501c0609e4d29af33e");
+    const ctx = { cwd, model: flashModel, scopedModels: [], modelRegistry: { getAvailable: () => [flashModel] },
+      sessionManager: { getSessionId: () => "baseline" } } as unknown as ExtensionToolContext;
+    const start = { type: "before_agent_start", messageType: "user", prompt: "Fix bug", systemPrompt: "BASE" } as const;
+    const systemPrompt = `BASE\n\n${DEFAULT_ADDITIVE_PROMPT}`;
+    assert.deepEqual(await ext.handlers.get("before_agent_start")![0]!(start, ctx), { systemPrompt });
+    const payload = { messages: [{ role: "system", content: systemPrompt }, { role: "user", content: start.prompt }], tools };
+    const before = structuredClone(payload);
+    for (const handler of ext.handlers.get("before_provider_request") ?? []) {
+      assert.equal(await handler({ type: "before_provider_request", payload }, ctx), undefined);
+    }
+    assert.deepEqual(payload, before);
   });
 
   it("gates memory tool registration cleanly across M0–M4 ablation modes", async () => {
@@ -935,6 +963,11 @@ describe("Pi extension", () => {
     assert.equal(emptyCfg.compute.enabled, true);
     assert.equal(emptyCfg.compute.exposure, "full");
     assert.equal(emptyCfg.telemetry.enabled, true);
+    assert.equal(emptyCfg.telemetry.verificationEvidence, "off");
+    assert.equal(emptyCfg.memory.inplaceSupersession, false);
+    assert.equal(emptyCfg.compute.peerCommunication, "off");
+    assert.equal(emptyCfg.compute.inferenceFrames, false);
+    assert.equal(emptyCfg.review.preDelivery, "off");
 
     const compactCfg = loadFeatureConfiguration({ ADAPTIVE_PI_COMPUTE_MODE: "compact" });
     assert.equal(compactCfg.compute.exposure, "compact");

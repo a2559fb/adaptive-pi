@@ -1,23 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
-import { canReadRecord, isWithinApplicabilityWindow, type MemoryRecord } from "./provenance.ts";
+import { randomUUID } from "node:crypto";
+import { isWithinApplicabilityWindow, type MemoryRecord } from "./provenance.ts";
+import { authorizedChain, authorizedRecord, isStaleEpoch, revisionState, viewerIdentity, type Viewer } from "./revisions.ts";
 import type { MemoryStore } from "./store.ts";
 
-/** Host-owned identity, never supplied by a model or reconstructed from a search hit. */
-export interface Viewer {
-  project: string;
-  session: string;
-  member: string;
-  branch: string;
-  provider: string;
-  model: string;
-  domain: string;
-  contextEpoch: number;
-  aclEpoch: number;
-  controlVersion: number;
-  allow: (record: MemoryRecord) => boolean;
-  allowEvidence: (ref: string) => boolean;
-  discloseRetraction: (record: MemoryRecord) => boolean;
-}
+export { viewerIdentity, type Viewer };
 
 type Field = "content" | "title";
 type State = "active" | "retracted" | "invalidated";
@@ -95,19 +81,6 @@ export function formatInplaceProjection(
       change: change.changeKind,
     },
   };
-}
-
-/** Public host-owned viewer identity (same digest used for memory_viewers.viewer). */
-export function viewerIdentity(v: Viewer): string {
-  return identity(v);
-}
-
-function identity(v: Viewer): string {
-  const parts = [v.project, v.session, v.member, v.branch, v.provider, v.model, v.domain];
-  if (parts.some(p => !p) || ![v.contextEpoch, v.aclEpoch, v.controlVersion].every(n => Number.isSafeInteger(n) && n >= 0)) {
-    throw new Error("Incomplete viewer identity");
-  }
-  return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }
 
 function epoch(v: Viewer): string {
@@ -189,16 +162,15 @@ export class MemoryViews {
   }
 
   evict(v: Viewer): void {
-    this.#store.db.prepare("DELETE FROM memory_viewers WHERE viewer=?").run(identity(v));
+    this.#store.db.prepare("DELETE FROM memory_viewers WHERE viewer=?").run(viewerIdentity(v));
   }
 
   #viewer(v: Viewer): string | undefined {
     const db = this.#store.db;
-    const id = identity(v);
+    const id = viewerIdentity(v);
     const row = db.prepare("SELECT * FROM memory_viewers WHERE viewer=?").get(id);
     if (row) {
-      if (Number(row.context_epoch) > v.contextEpoch || Number(row.acl_epoch) > v.aclEpoch ||
-          Number(row.control_version) > v.controlVersion) return;
+      if (isStaleEpoch(v, row)) return;
       if (row.context_epoch !== v.contextEpoch || row.acl_epoch !== v.aclEpoch) this.evict(v);
       else if (row.control_version !== v.controlVersion) {
         db.prepare("DELETE FROM memory_delivery_items WHERE viewer=?").run(id);
@@ -211,33 +183,11 @@ export class MemoryViews {
   }
 
   #authorized(v: Viewer, id: string, now: number): MemoryRecord | undefined {
-    const r = this.#store.getByIdUnsafe(id);
-    if (!r || r.scope.projectId !== v.project || !canReadRecord({ actorType: "model", projectId: v.project, provider: v.provider }, r)
-      || (r.validUntil !== undefined && r.validUntil <= now) || !v.allow(r) || !r.evidenceRefs.every(ref => v.allowEvidence(ref))) return;
-    return r;
+    return authorizedRecord(this.#store, v, id, now);
   }
 
-  /** Follow both directions and require a unique, explicit, fully authorized chain. */
   #chain(v: Viewer, id: string, now: number): MemoryRecord[] | undefined {
-    let r = this.#authorized(v, id, now);
-    const seen = new Set<string>();
-    while (r?.revisionOf) {
-      if (seen.has(r.id)) return;
-      seen.add(r.id);
-      r = this.#authorized(v, r.revisionOf, now);
-    }
-    const chain: MemoryRecord[] = [];
-    const children = this.#store.db.prepare("SELECT id FROM memory_records WHERE revision_of=? LIMIT 2");
-    while (r) {
-      chain.push(r);
-      const next = children.all(r.id);
-      if (!next.length) return r.status !== "superseded" && chain.some(x => x.id === id) ? chain : undefined;
-      if (r.status !== "superseded" || next.length !== 1) return;
-      const child = this.#authorized(v, String(next[0]!.id), now);
-      if (!child?.supersedes?.includes(r.id)) return;
-      r = child;
-    }
-    return;
+    return authorizedChain(this.#store, v, id, now);
   }
 
   #purge(viewer: string, lineage: string): void {
@@ -247,9 +197,7 @@ export class MemoryViews {
   }
 
   #state(v: Viewer, r: MemoryRecord, now: number): State | undefined {
-    if (r.status === "retracted") return v.discloseRetraction(r) ? "retracted" : undefined;
-    if (r.status === "obsolete" || !isWithinApplicabilityWindow(r.applicability, now)) return "invalidated";
-    return "active";
+    return revisionState(v, r, now);
   }
 
   /** A private study transcript may outlive a permission or record. Do not retain

@@ -1,0 +1,55 @@
+# 研究结论索引 · 截至 045-B3
+
+这里按问题查证据，不重写按时间封存的报告。运行默认与发布条件以 [DESIGN](../DESIGN.md) 为准，批次状态见 [v1.3 进度](./v1.3-progress.md)，清单与逐格记录见[脱敏档案](../experiments/README.md)。下列判断不是模型指令，也不是在线执行授权。
+
+## A · 环境变化后，行动者能看到什么？
+
+| 命题与证据 | 限制、决策与重开条件 |
+|---|---|
+| **留存与发现是不同问题。** [013](../experiments/data/v0.9/013-memory-acquisition.csv) 被动索引 J2 按时 5/6，自动召回 J3 产物 6/6 但按时 2/6。[017B](../experiments/reports/v0.9-summary-report.md) 的轻量提示在部分隐式任务有效。 | [027](../experiments/reports/v1.0-independent-review.md) 无项目历史时出现重复空检和遥测干扰。Journal、披露、自动召回仍需显式开启。新对照应同时纳入无历史任务和隐私成本。 |
+| **明确修订后，持续呈现比一次送达更可靠。** [036](../experiments/reports/036.md) 只验证宿主回执；[037](../experiments/reports/037.md)、[037-K](../experiments/reports/037-K.md) 一次送达不稳定。[041](../experiments/reports/041.md) 持续原位新旧值两模型各 4/4；[044](../experiments/reports/044.md) Astra 两种持续方案各 4/4。[045](../experiments/reports/045.md)、[反序 B1](../experiments/reports/045-B-b1.md)、[B2](../experiments/reports/045-B-b2.md) 反复挽回同三题。 | 真实读取前缀不等于自然发生的修订。位置、消息角色有混杂；重复母本不能扩大独立样本。041 可选，M2 仅手动研究。需新项目的自然发生率、稳定对照、撤权、冲突、压缩后恢复与返工成本。见下方渠道勘误。 |
+| **记录验证事实值得保留，主动展示未必有益。** [025](../experiments/data/v1.0-pilot/025-verify/results.csv) Astra 从 K1 2/4 到 K2 4/4；[030](../experiments/data/v1.0-pilot/030-flash-k2/results.csv) Flash 按时从 4/8 到 3/8。 | 模型与任务族不同。K1 静默记录，K2 不默认展示；重开需跨任务族核对检查范围、呈现机会、首次通过后的额外耗时。 |
+
+### 045-B2 渠道勘误与 B3 成本边界
+
+[B2 逐格记录](../experiments/data/v1.3/045-B2/summary.json) 中 `actual_outbound_research_update_new_value` 实际记录的是**发过研究更新**。它未检查 `current.value`，不能证明研究消息包含新值。按[投影契约](../src/adapters/memory-study.ts)，M6/M7 删除值，只发修订线索；两臂各 6 个变更格的旧标记均为真。以下勘误优先于原报告的渠道描述，不回写原始行。
+
+| 臂 | 研究更新（条） | 其中含 `current.value`（条） | 主动读到新版 / 出站含新版读取（变更格，各 /6） | 首次按时 | 首次 I+O | 含一次必要补救 I+O |
+|---|---:|---:|---:|---:|---:|---:|
+| M0 无研究更新 | 0 | 0 | 3 / 3 | 5/8 | 4,058 | 7,899 |
+| M2 持续完整更新 | 25 | 25 | 5 / 5 | 8/8 | 6,437 | 6,437 |
+| M5 完整更新、正文可见暂停 | 8 | 8 | 5 / 5 | 8/8 | 5,539 | 5,539 |
+| M6 持续版本线索 | 33 | 0 | 6 / 6 | 8/8 | 8,332 | 8,332 |
+| M7 版本线索、正文可见暂停 | 10 | 0 | 6 / 6 | 8/8 | 8,343 | 8,343 |
+
+- **可复核范围。** 表中消息字段数由本次对 40 格、172 条私有 `wire.jsonl` 记录的离线核对得到，计数与契约一致；只核对已匹配请求中修订 ID 与字段是否存在，不证明模型理解。主动读取和读取出站两列取自归档的 `online_current_version_read` 与 `actual_outbound_current_read_new_value`，排除两个稳定对照。研究更新与主动读取可同时发生。045 的 M0 仍有检索和重读能力，不是早期关闭记忆工具的 M0。
+- **不改判。** M5 比 M2 省 13.95%，但比 M0 首次多 36.50%，超过 20% 成本上限。差额 898 中有 682 来自没有暂停的 `structured_1`，不能把全部节省归因于暂停。[B3 补救](../experiments/reports/045-B-b3.md) 用独立预算救回 M0 三格（[3 条记录](../experiments/data/v1.3/045-B3/summary.json)，15 请求、3,841 I+O、51.706 秒），不抹去首次失败。计入补救 M5 相对 M0 省 29.88%，再各计入共同前缀 19,879 后只省 8.50%。这是同一 Astra 模型的路径比较，不是 Flash 替代 GPT 的节省率。
+
+在仓库根执行；两种方式都只输出汇总，不启动模型或写入归档：
+
+```bash
+# 仅脱敏数据：按契约推算 expected_updates_with_value，实测 wire_updates_with_value 为 null
+python3 -B tools/audit_045b.py
+# 可选：有权访问私有记录时，额外逐请求核对字段、修订和发送计数
+python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/045-B2/cells
+```
+
+## B · 此刻增加计算值得吗？
+
+| 命题与证据 | 限制、决策与重开条件 |
+|---|---|
+| **已知任务能独立完成，不代表遇到难题会求助。** [028](../experiments/data/v1.0-pilot/028-entry/results.csv) Flash 单跑与可升级均 5/5；[031](../experiments/data/v1.0-pilot/031-unseen-escalation/results.csv) 未见任务各 1/3，困难题升级 0/2，Astra 从头 3/3。 | [032-A](../experiments/reports/032-A.md) 不能还原逐轮载荷；[032-B0](../experiments/reports/032-B0.md) 止于替代基线。没有同一时点接手的反事实，不设自动升级阈值。047 暂缓；重开须冻结前缀、权限、剩余时间与分支隔离。 |
+| **失败回切能处理指定服务故障。** [023](../experiments/data/v1.0-pilot/023-live/results.csv) 注入 503 后 4/4 恢复并按时通过；[030](../experiments/reports/v1.0.1-review-followup.md) 修正控制身份后有效接管 4/4。 | 正常停止但产物错误未必触发回切。保留事务交接，不把服务恢复当质量兜底。需要正常交付失败与回切后剩余预算的独立对照。 |
+| **固定扩员、串行复核、分帧尚无通用净收益。** [同伴](../experiments/reports/032-W-pilot-02.md) 四组各 2/4；[042](../experiments/reports/042.md) 复核 6 次触发中 5 次超时；[043](../experiments/reports/043.md) 三个完整配对中 Kimi 根省 22.33%，含 Flash 合计多约 27.6%。 | [复算与缺失项](../experiments/reports/v1.3-errata.md) 优先；不把 Kimi 外推到 GPT。保持 STOP。046/048 暂缓；先验证版本关联能否减少重读、离线审查能否找到可复现缺陷，再谈交付链路。 |
+
+## C · 模型能否依据反馈修正选择？
+
+[019–021](../experiments/reports/v0.9-summary-report.md) 显示历史能改变选择，也会放大过时判断。019A 两组对照的测试数分别从 8/16 到 16/16、从 16/16 到 4/16；021B 累积历史组在服务恢复后重新使用 Flash 为 0/4。交接与故障计数以 [022 勘误](../experiments/reports/022-errata-and-reconciliation.md) 为准。这支持保留可追溯观测、可重算统计和可修订假设，不支持把旧策略固化成指令。
+
+重开需要区分「获准访问 → 进入载荷 → 实际读取 → 改变行动 → 改善交付」，同时覆盖故障和恢复。未尝试路线缺少反事实，不能从单条成功轨迹推断最优策略。
+
+## 更新规则
+
+- 新条目写清命题、证据与反例、适用范围、当前决策和什么结果能改变决策。保留旧报告，冲突数字另列勘误；[历版进度](./v1.1-progress.md) → [v1.2](./v1.2-progress.md) → [v1.3](./v1.3-progress.md) 按各自时间点解释。
+- 首次产物、首次按时、补救后通过分列。物理账按实际请求去重，独立路径各计所需前缀、重试和返工；缺失不补零。按同一任务组合汇总强模型 I+O，另列团队总量、缓存、价格、等待和困难子集。
+- [发布门槛](./v1.3-plan.md) 仍要求独立未见确认集上强模型节省下界 ≥30%、产物与按时通过率差下界均 ≥−5 个百分点、零权限及控制权事故。局部候选门槛不替代发布条件。

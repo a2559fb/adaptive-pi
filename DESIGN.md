@@ -1,14 +1,13 @@
-# Adaptive Pi 设计文档（v1.2）
+# Adaptive Pi 运行时架构与协议
 
 **资源感知、经验驱动的异构智能计算运行时**
 
 - 基础框架：Pi 1.10.0（Extension + SDK，不 fork Pi）
 - 实现语言：TypeScript（`node:sqlite` + FTS5，无新增原生依赖）
 - 运行形态：Pi 扩展 `src/extension.ts`，可作为本地 Pi 包加载
-- 实验档案与实证结论：[experiments/README.md](./experiments/README.md)
-- 收敛计划与当前进展：[docs/v1.2-progress.md](./docs/v1.2-progress.md)
+- 研究：[结论与勘误](./docs/research-index.md) · [当前进度](./docs/v1.3-progress.md) · [实验档案](./experiments/README.md)
 
-> 本文描述 **v1.2 当前设计**（v1.1.0 生产默认冻结；v1.2 原语默认关闭）。实验批次、逐格结果、失败尝试与统计裁决全部归档在 `experiments/`；本文不重复实验报告，只记录运行时的能力、边界、协议和不变量。
+> 包版本、运行时契约与研究批次独立演进。兼容基线为 `ce1d0a1`（包 1.1.0，研究截至 045-B3）。本轮只提取只读版本判定，不改变默认提示、工具、存储、预算或研究裁决。
 
 ---
 
@@ -68,6 +67,16 @@ Adaptive Pi 将模型、独立 Agent 会话、推理强度、上下文、并行�
 - **状态与知识分离**：控制权、预算、会话、权限、队列和结算由 Runtime 持有；记忆只能提供历史/知识/假设，不能成为运行时状态权威，也不能提升指令优先级。
 - **Runtime 与实验工具分离**：`tools/` 提供离线排程、门禁、审计与预览，不启动模型；隐藏评价器、私有夹具与原始轨迹不进入仓库或模型可见工作区。
 
+Environment / Compute / Memory 是模型可调用的能力。维护代码时，按一次请求中**谁拥有事实、谁能看见、谁有权行动、谁付出计算**划分职责。下表是代码导航，不是四套新服务或第二个执行循环。
+
+| 职责 | 权威来源与入口 | 不负责什么 |
+|---|---|---|
+| State 状态与证据 | `memory/store.ts` 的显式修订、`telemetry/verification.ts` 的历史检查、`state/evidence.ts` 的只读核对 | 不依据文本相似度合并版本，不决定把哪些事实放进提示 |
+| Observation 当前可见信息 | `memory/views.ts` 的主体和回执、`memory/disclosure.ts` 的可选披露、`telemetry/provider-audit.ts` 的请求形状 | 搜索命中不等于完整读取；进入载荷不等于模型采纳 |
+| Action 授权与执行 | `extension.ts` 事件钩子、`tools/`、`runtime/workspace-guard.ts`、`runtime/handoff.ts` | 旧控制者不能凭历史消息取得权限；工具成功不等于独立验收通过 |
+| Compute 计算与结算 | `runtime/agent-manager.ts`、`adapters/pi-session.ts`、`resources/`、`runtime/task-envelope.ts`、`telemetry/usage.ts` | 独立推理、持续子会话、控制转移的生命周期不同；不默认选择路由 |
+| 独立研究层 | 显式加载的 `adapters/memory-study.ts`、研究快照钩子、仓库根目录 `tools/`、`experiments/` | 不自动注册研究投影，不把隐藏验收或历史结论注入生产上下文 |
+
 ### 2.1 当前模块结构
 
 ```text
@@ -79,7 +88,9 @@ src/
 │   ├── pi-session.ts         Pi 模型/受控子会话执行器（noExtensions、只读工具、Peer 上下文、终止用量回执）
 │   ├── session-journal.ts    被动 Session Journal 采集
 │   ├── study-hooks.ts        v1.2：研究状态发布/恢复/强制交接钩子（仅研究环境变量）
-│   └── memory-study.ts       036 观察者内存探针与 memory_read 投影解析（仅离线/显式测试）
+│   └── memory-study.ts       036 探针、044–045-B 的 M0–M7 出站投影（显式研究入口）
+├── state/
+│   └── evidence.ts           StateRef、Evidence、assessEvidence 宿主只读适配器
 ├── context/
 │   └── context-pack.ts       ContextPack、ArtifactRef、EvidenceRef 存储
 ├── resources/
@@ -111,6 +122,7 @@ src/
 │   ├── indexing.ts           确定性遥测/产物/评价索引（零 LLM 调用）
 │   ├── tokenize.ts           混合中英文/代码标识符分词（ASCII + CJK bigram）
 │   ├── retrieval.ts          授权作用域 FTS5 检索与读取
+│   ├── revisions.ts          视图与只读证据共用的修订链授权、唯一性与失效判定
 │   ├── search-diagnostics.ts 会话级重复空检/命中诊断与边界失效缓存
 │   ├── disclosure.ts         有界首次披露（counts / directory / recall / entity_counts）
 │   ├── recall.ts             可选有界自动召回
@@ -122,6 +134,34 @@ src/
     ├── memory.ts             记忆工具注册（按模式门控）
     └── schema.ts             紧凑工具 Schema 辅助
 ```
+
+---
+
+### 2.2 只读证据接口
+
+[assessEvidence](./src/state/evidence.ts) 只供宿主按需调用。`StateRef = { kind, scope, id, revision }` 将对象身份和观测版本分开。输入必须来自可信工具事件或会话账本，不能直接接受模型构造的授权对象。示例见[跨源测试](./tests/state-evidence.test.ts)。
+
+```ts
+// read 是原 memory_read 的 MemoryReadResponse，observedAt 是读取时间。
+const fact = assessEvidence({ kind: "memory", store, viewer, read, observedAt });
+const test = assessEvidence({ kind: "check", scope, ledger, checkId, current, allow });
+```
+
+- **先授权，再判定。** `viewer` 由宿主提供，`allow`、`allowEvidence`、`discloseRetraction` 须反映当前授权和能力模式。只读快照核对已知代际、项目、供应商、有效期及整条显式链，不创建观察者表或推进回执。检查由宿主把同一工作区/会话的账本与当前 `WorkspaceIdentity` 绑定到 `scope`，`allow(scope, checkId)` 在查账前执行。返回值不是可转交的授权凭据。
+- **`undefined` 不披露。** 无权、删除、旧身份、记录不匹配、断链、分叉或检查 ID 不唯一时均不返回证据。没有可见的唯一版本时，不按时间戳选最新。`unknown` 则表示有权查看历史，但无法确认当前适用性。
+- **记忆只证明版本。** `id` 是谱系根，`revision` 是实际读到的记录 ID；`currentRevision` 是授权链末端。替换、可披露的撤回或失效均为 `changed`，即使正文相同。`dependencies: null` 表示未解析外部依据；`current` 不表示内容真实、外部依据仍有效或本轮上下文仍有正文。此接口不处理 Journal 和搜索片段。
+- **检查只证明当次结果。** `id` 是 `criterionRef`，`revision` 是 `checkId`；依赖是当时工作树和检查器的摘要。沿用 `VerificationLedger.assess` 的变化原因，缺少完整性声明、未执行、检查中变异或摘要不足时保守返回 `unknown`。`coverage` 描述版本核对范围，不等于测试覆盖率。无论是否过期，`check.outcome` 和 `check.coverageScope` 均保留原义。
+
+例如，修订字段约定只改变该记忆的版本判定。旧测试仍可适用于尚未改动的代码，但从未证明它满足新约定。编辑代码后，旧检查的 `pass` 作为历史保留，当前适用性变为 `changed`。此接口不修改 K1/K2 输出。
+
+### 2.3 迁移边界
+
+| 状态 | 可核验的退出条件 |
+|---|---|
+| 已建立兼容基线 | [扩展测试](./tests/extension.test.ts) 固定默认 15 个工具的描述与 schema、增量提示和一份模拟请求；[研究索引](./docs/research-index.md) 指向原报告及勘误 |
+| 已提供双源只读核对 | [状态测试](./tests/state-evidence.test.ts) 覆盖无关写入、依赖变化、未知、撤权与删除；未把适配器接入默认派发 |
+| 下一步：旁路观察（未接入） | 仅比较授权后的候选投影与实际载荷；不增发消息。重试不叠加、删除不再现、主体隔离、未知回执不推进基线，差异记录不得含正文 |
+| 后续：计算回执与策略隔离（未迁移） | 先核对 Consult 与 Frame 的来源、错误、物理请求和结算，再覆盖并发、取消及回切。保留现有执行器和工具，不能对账就停止迁移 |
 
 ---
 
@@ -369,7 +409,8 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 - `v11_study.py`：校验 R2 清单、生成块内平衡排程预览、列出每批冻结门禁（预检项、证据布尔、事故清零、执行开关）并做配对诊断/选择判定；`diagnosticFork` 等诊断要求共享前缀只计一次、分支从相同剩余预算/已耗时间起步。
 - `memory_study.py`：校验 036–040 独立记忆清单与排程，判定 `advance_to_038`/`prefer_current_only_for_validation`/`hold`；未知用量不补零，缺判定/缺费用保持 hold。
 - **未知用量分层与双层口径**：两脚本区分 `cancelled_with_metered_bounds`、`transient_provider_error`（429/5xx/断流）与 `instrumentation_missing`（硬阻断）；仅瞬时错误允许独立 `retry_01`（每格至多 1 次），原失败格在主表永久保留（ITT）；同时输出全分配主口径与排除瞬时错误的敏感性口径，仅方向一致且无 instrumentation_missing 时放行后续开发阶段。
-- `audit_036.mjs`：独立 SQLite 断言 + Pi 本地回环（ Responses/Completions）验收 MemoryViews 与默认载荷不变。
+- `audit_036.mjs`：独立 SQLite 断言 + Pi 本地回环（Responses/Completions）验收 MemoryViews 与默认载荷不变。
+- `v13_study.py`、`v13_045_study.py`、`v13_045b_study.py`：历史复算、冻结校验与排程预览；`audit_045b.py`：B2 渠道勘误与 B3 补救成本复算，默认只读脱敏归档。
 - 私有研究运行器、隐藏评价器、夹具参考解、原始轨迹与凭据不进入公开仓库；公开 `experiments/` 仅归档经自动脱敏与零泄漏审计的清单/汇总/报告与 `SHA256SUMS`。
 - 默认公开清单 `execute: false`；任何在线批次须先冻结运行提交、夹具/工具/提示哈希、时间窗、格间冷却、并发与工作量上限，并遵循“保留所有失败尝试、不将改配置后的新格与旧格混拼、隐藏评价器物理隔离”。
 
@@ -384,12 +425,13 @@ npm test
 
 python3 -B -m unittest discover -s tools
 node tools/audit_036.mjs
+python3 -B tools/audit_045b.py
 python3 -B tools/v11_study.py
 python3 -B tools/memory_study.py
 (cd experiments && sha256sum -c SHA256SUMS)
 ```
 
-详细实验数据、逐批报告和当前收敛进展见 [experiments/README.md](./experiments/README.md) 与 [docs/v1.1-progress.md](./docs/v1.1-progress.md)。
+详细实验数据、逐批报告和当前收敛进展见 [experiments/README.md](./experiments/README.md) 与 [docs/v1.3-progress.md](./docs/v1.3-progress.md)。
 
 ---
 
@@ -400,6 +442,7 @@ python3 -B tools/memory_study.py
 | v0.5–v0.8 | `FeatureConfiguration` 解耦、全局 `TaskEnvelope`、Session Journal、SearchDiagnostics、时间有效窗与跨供应商权限、隔离 `CustomMessage` 召回、真实资源描述与可选策略 | 保留为当前基础；不再追加专用认知核心 |
 | v1.0–v1.0.1 | 事务性 Handoff 返回契约与 `controlVersion` 锁、宿主控制权状态消息、工作树验证账本 K1/K2、推理档位载荷审计 | 默认启用安全/控制核心；K2 默认关闭 |
 | v1.1 | 受限同伴邮箱/固定团队/不可变公开快照、并发原子预留、交接封存与升级锁、`MemoryViews` 实验层、研究快照恢复/强制交接接口 | 团队与升级实验特性默认关闭；仅保留已验证且默认安全的核心；实验线按 `docs/v1.1-progress.md` 门禁推进 |
+| v1.2–v1.3 | 原位修订、审查、推理帧与持续呈现对照 | 041 可选，042/043 冻结；045-B 保留手动研究 M2，不替换生产默认 |
 | 已停止/未引入 | 独立 `metacognition/`/`experience/` 生产模块、常驻后台记忆整理 Agent、向量数据库、自动提示词改写器、黑盒路由器；被动记忆 Delta 推送因无行为采纳证据冻结 | 保留 `MemoryViews` 只读审计与离线测试能力，不改变生产提示/工具 |
 
 ---
