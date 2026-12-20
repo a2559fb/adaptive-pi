@@ -28,6 +28,14 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
   in `memory-study.ts`, and 044 derived errata (median two-middle averages,
   cache first/subsequent splits, update-hash caveats, polling-timestamp
   reclassification) without modifying the original 044 archive.
+- Online `045` real-session transfer (16 cells, 8 real Astra prefixes × M0/M2):
+  M2 8/8 vs M0 5/8 (changed 6/6 vs 3/6, net +3, pass-to-fail 0; stable both
+  2/2, zero false rewrite/projection, stable first-request histories equal);
+  all 16 usage known, prefixes valid 8/8, physical 108 requests / 32,660
+  non-cached I+O / $0.54598; quality passed but continuation I+O ratio
+  `S_M2/S_M0 = 1.2738` (+27.38% > +20%) → `QUALITY_PASS_COST_FAIL`
+  (`manual_experimental_only`), no cross-model replication proposal and no
+  default change. Archived in `experiments/reports/045.md`.
 - Online `044` diagnostic (20 cells, 4 tasks × M0–M4, GPT-6.3 Astra low):
   M0/M1 1/4, M2 4/4, M3 3/4, M4 4/4; M2 locked over M4 by lower paired strong
   non-cached I+O (2,824 vs 8,663); GO only to research-review preparation for
