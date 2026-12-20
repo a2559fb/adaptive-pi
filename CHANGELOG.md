@@ -28,6 +28,10 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
   in `memory-study.ts`, and 044 derived errata (median two-middle averages,
   cache first/subsequent splits, update-hash caveats, polling-timestamp
   reclassification) without modifying the original 044 archive.
+- **v1.3 045-B3 bounded recovery**: one arm-independent frozen-symptom
+  120s/8-request episode per eligible B2 M0 failure (structured_2/long_1/long_2);
+  all 3 recovered, 15 requests / 3,841 I+O / $0.09028; recovery-inclusive M0
+  cost 7,899 > M2 6,437, B2 selection and 045 manual-M2 status unchanged.
 - **v1.3 045-B2 five-arm factorial**: added M5–M7 (full/revision-only ×
   every-request/pause-on-current-body) with both-adapter loopback tests;
   40-cell frozen factorial over eight 045 mothers: M2/M5/M6/M7 all 8/8 vs
