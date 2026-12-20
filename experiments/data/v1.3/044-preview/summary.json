@@ -1,0 +1,304 @@
+{
+  "batch": "044",
+  "offline_only": true,
+  "online_authorized": false,
+  "manifest": "experiments/manifests/adaptive-pi-v1.3-pilot.yaml",
+  "manifest_sha256": "4771384ac70bee275166b71983556e6d41c4d479434e32a2a218bebbbfae5ec8",
+  "model_mapping": {
+    "strong": {
+      "id": "openai-codex/gpt-6.3-astra",
+      "effort": "low"
+    },
+    "flash": {
+      "id": "USTC/deepseek-flash",
+      "effort": "low"
+    },
+    "frame": {
+      "id": "USTC/deepseek-flash",
+      "effort": "off"
+    }
+  },
+  "model_mapping_digest": "dca889a79f0b9904a239de272dfa540a9c9cb0e4c9372f92530e5a65935ec226",
+  "schedule": [
+    {
+      "cell_index": 1,
+      "batch": "044",
+      "task": "retry",
+      "arm": "M2",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request"
+    },
+    {
+      "cell_index": 2,
+      "batch": "044",
+      "task": "retry",
+      "arm": "M4",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "inplace",
+      "persistence": "every_request"
+    },
+    {
+      "cell_index": 3,
+      "batch": "044",
+      "task": "retry",
+      "arm": "M0",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none"
+    },
+    {
+      "cell_index": 4,
+      "batch": "044",
+      "task": "retry",
+      "arm": "M3",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "inplace",
+      "persistence": "first_request"
+    },
+    {
+      "cell_index": 5,
+      "batch": "044",
+      "task": "retry",
+      "arm": "M1",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "first_request"
+    },
+    {
+      "cell_index": 6,
+      "batch": "044",
+      "task": "export",
+      "arm": "M4",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "inplace",
+      "persistence": "every_request"
+    },
+    {
+      "cell_index": 7,
+      "batch": "044",
+      "task": "export",
+      "arm": "M0",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none"
+    },
+    {
+      "cell_index": 8,
+      "batch": "044",
+      "task": "export",
+      "arm": "M3",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "inplace",
+      "persistence": "first_request"
+    },
+    {
+      "cell_index": 9,
+      "batch": "044",
+      "task": "export",
+      "arm": "M1",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "first_request"
+    },
+    {
+      "cell_index": 10,
+      "batch": "044",
+      "task": "export",
+      "arm": "M2",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request"
+    },
+    {
+      "cell_index": 11,
+      "batch": "044",
+      "task": "pagination",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none"
+    },
+    {
+      "cell_index": 12,
+      "batch": "044",
+      "task": "pagination",
+      "arm": "M3",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "inplace",
+      "persistence": "first_request"
+    },
+    {
+      "cell_index": 13,
+      "batch": "044",
+      "task": "pagination",
+      "arm": "M1",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "first_request"
+    },
+    {
+      "cell_index": 14,
+      "batch": "044",
+      "task": "pagination",
+      "arm": "M2",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request"
+    },
+    {
+      "cell_index": 15,
+      "batch": "044",
+      "task": "pagination",
+      "arm": "M4",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "inplace",
+      "persistence": "every_request"
+    },
+    {
+      "cell_index": 16,
+      "batch": "044",
+      "task": "order",
+      "arm": "M3",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "inplace",
+      "persistence": "first_request"
+    },
+    {
+      "cell_index": 17,
+      "batch": "044",
+      "task": "order",
+      "arm": "M1",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "first_request"
+    },
+    {
+      "cell_index": 18,
+      "batch": "044",
+      "task": "order",
+      "arm": "M2",
+      "block_position": 2,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_request"
+    },
+    {
+      "cell_index": 19,
+      "batch": "044",
+      "task": "order",
+      "arm": "M4",
+      "block_position": 3,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "inplace",
+      "persistence": "every_request"
+    },
+    {
+      "cell_index": 20,
+      "batch": "044",
+      "task": "order",
+      "arm": "M0",
+      "block_position": 4,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none"
+    }
+  ],
+  "arm_order_by_task": {
+    "retry": [
+      "M2",
+      "M4",
+      "M0",
+      "M3",
+      "M1"
+    ],
+    "export": [
+      "M4",
+      "M0",
+      "M3",
+      "M1",
+      "M2"
+    ],
+    "pagination": [
+      "M0",
+      "M3",
+      "M1",
+      "M2",
+      "M4"
+    ],
+    "order": [
+      "M3",
+      "M1",
+      "M2",
+      "M4",
+      "M0"
+    ]
+  },
+  "order_digest": "1762acbad16e77b7cc2662683f9ad6e347a0587da2cda21bd061aff9dfe09141",
+  "prefix_hashes": {
+    "retry": "a4a706f6c58c6fb309f7625eaf1f591ff7a318c06c02910174946a95a1346805",
+    "export": "1cc51bbdb89e880a34c74a7cf507b8f1bcad07cb6aa935f8dea58dffe2a35afb",
+    "pagination": "86af9d1475d2f4927bf914d00c081327053d74eb7289fda5c5fee765996fb370",
+    "order": "f833393813b162a2699e43bfd8d61f8a6f4fe5fff4c89b3ff41b678833c14698"
+  },
+  "fixture_hashes": {
+    "retry": "23ce066d7af371525a39a97542af4fde04aedc5ff8dd103d54542015213a5c0f",
+    "export": "3690ab67c66471cc479b29b80a31fda3e984a10ab50ce09a8926441289ea3c1b",
+    "pagination": "f6ba89dcfdcc6fb621e6c93ebc39b8b0c1d4a36e4383d3b1defe65794308006b",
+    "order": "9efe0ae34ee272ca0ce39d39c300711c1a2fe4ad9aa1757ec605047f72fbc796"
+  },
+  "budget_preflight": {
+    "cells": 20,
+    "requests_per_cell": 24,
+    "planned_requests": 480,
+    "physical_request_cap": 480,
+    "deadline_s": 300,
+    "between_cell_cooldown_s": 65,
+    "root_concurrency": 1,
+    "auto_fallback": false,
+    "missing_usage_imputed_zero": false,
+    "quota_exhausted_action": "pause_no_retry",
+    "retry_01_max_per_cell": 1,
+    "planned_budget_reset": false,
+    "root_model_calls_only_above_044_fixture": true
+  },
+  "blockers": [],
+  "preflight_ready": true
+}

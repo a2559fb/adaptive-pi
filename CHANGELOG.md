@@ -3,7 +3,30 @@
 All notable changes to Adaptive Pi are documented here. The format is concise and
 release-oriented; detailed experiment evidence lives under `experiments/`.
 
-## [Unreleased] - v1.2 offline primitives (default-off)
+## [Unreleased] - v1.3 offline primitives (default-off)
+
+### Added
+
+- **v1.3 memory projection study adapter** (`044`): `projectMemoryPayload` /
+  `memoryProjectionStudy` in `src/adapters/memory-study.ts` project M0–M4
+  append/in-place outbound presentation copies with shared update JSON,
+  authorization cleanup before treatment, logical-turn retry handling, compacted
+  read non-recreation, and immutable session/DB history. Production defaults
+  remain unchanged and all v1.2 switches remain off.
+- `StudyMonotonicClock`, prefix digest and final-request verification helpers
+  in `src/adapters/study-hooks.ts`; `tools/v13_study.py` offline manifest
+  validation, exact 044 schedule/preview and archive reconciliation; v1.3 draft
+  manifest switched to `openai-codex/gpt-6.3-astra@low` per maintainer instruction.
+- Offline v1.3 archive errata/reconciliation (`032-W-pilot-02` 4-task/16-cell
+  STOP index, `041` 21/17 projections, `042` unknown review usage, `043` F1
+  per-row discrepancy) without modifying original archives.
+- Online `044` diagnostic (20 cells, 4 tasks × M0–M4, GPT-6.3 Astra low):
+  M0/M1 1/4, M2 4/4, M3 3/4, M4 4/4; M2 locked over M4 by lower paired strong
+  non-cached I+O (2,824 vs 8,663); GO only to research-review preparation for
+  `045` (not started). One aborted attempt cell preserved and counted in physical
+  cost. Results archived in `experiments/reports/044.md`.
+
+## [v1.2] - offline primitives (default-off)
 
 ### Added
 
