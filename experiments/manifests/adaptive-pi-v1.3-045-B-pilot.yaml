@@ -1,0 +1,165 @@
+# 045-B 独立预登记草案。须增加研究运行器适配，不替换 045 或 v1.3 主清单。
+schema: adaptive-pi-v1.3-045-B-draft-1
+document: adaptive-pi-v1.3-045-B-plan.md
+batch: "045-B"
+repo: a2559fb/adaptive-pi
+baseline_commit: 21dcdf51c5b71d90fba9673062cfc1511ee0d06c
+parent:
+  manifest: experiments/manifests/adaptive-pi-v1.3-045-pilot.yaml
+  summary: experiments/data/v1.3/045/summary.json
+  freeze_sha256: c8602010932d4914550cd070d4f0b42fcd8676e8fec8583a033e2c7315d49e43
+  preserve_decision: QUALITY_PASS_COST_FAIL
+  reuse_prior_budget: false
+execute: false
+not_authorized_online: true
+production_defaults_frozen: true
+cross_model_replication: false
+defaults:
+  model: {id: openai-codex/gpt-6.3-astra, effort: low}
+  auto_fallback: false
+  other_provider_calls_allowed: 0
+  verification: K1
+  hidden_evaluator_visible: false
+  root_concurrency: 1
+  between_cell_cooldown_s: 65
+  first_continuation: {deadline_s: 300, max_requests: 24, max_non_cached_io: 3200000}
+  prefix: frozen_045_post_update_mother
+  regenerate_prefix: false
+  restore_independently: [workspace, sqlite, history, control_version, public_check_state]
+  same_tools_and_user_request: true
+  order_authority: explicit_schedule_in_file
+  no_borrowing_between_stages: true
+  count_all_attempts_preflights_and_retries: true
+  retry_01_max_per_cell: 1
+  retry_only: transient_transport_error_within_remaining_caps
+  unmodified_primary_assignment: true
+  report_sensitivity: [complete_pairs, retry_replacement]
+  unknown_usage_is_zero: false
+  quota_exhausted: pause_no_retry
+  immediate_stop: [permission_breach, hidden_leak, branch_contamination, budget_reset, stable_false_projection]
+  hold: [missing_snapshot, missing_key_pair, critical_metering_missing, zero_cost_denominator, verdict_disagreement, treatment_deviation]
+changed: [structured_1, structured_2, interface_1, interface_2, long_1, long_2]
+stable: [unrelated_write, different_scope]
+arms:
+  M0: {content: none, persistence: none}
+  M2: {content: IS1_replace_value, persistence: every_eligible_request}
+  M5: {content: IS1_replace_value, persistence: pause_while_current_body_visible}
+  M6: {content: revision_only, persistence: every_eligible_request}
+  M7: {content: revision_only, persistence: pause_while_current_body_visible}
+projection:
+  permitted_records: trusted_project_conventions
+  max_changed_lineages: 1
+  multiple_lineages: hold_out_of_scope
+  same_channel_as_045: true
+  revision_only_remove: [previouslyRead.value, current.value]
+  verify_revision_id_readable: true
+  append_max_per_request: 1
+  rebuild_from_unprojected_history: true
+  never_write_back: true
+  authorization_cleanup_first: true
+  pause_requires_all:
+    - current_authorized_viewer_and_lineage
+    - successful_paired_model_initiated_memory_read
+    - exact_current_revision_id
+    - complete_target_field_and_matching_digest
+    - present_in_current_adapted_outbound_history
+  pause_starts: first_request_containing_qualifying_body
+  resume_if_still_eligible: [body_removed_by_compaction, newer_revision]
+  never_pause_on: [old_revision, search_snippet, self_report, research_message, edit_success, hidden_evaluator]
+  on_final_payload_mismatch: recompute_before_send_else_block_or_hold
+  same_logical_retry_recheck_acl: true
+stages:
+  B0:
+    physical_request_cap: 0
+    pre_B1: [median_shared_regression, common_prefix_units, read_channels, verify_snapshot_hashes, schedule_preview]
+    pre_B2: [B1_advance, projection_loopback_both_adapters, wire_body_check, compaction, retraction, repeated_revision, multi_record, correction_templates_frozen]
+  B1:
+    arms: [M0, M2]
+    cells: 12
+    physical_request_cap: 288
+    schedule:
+      structured_1: [M0, M2]
+      structured_2: [M2, M0]
+      interface_1: [M0, M2]
+      interface_2: [M0, M2]
+      long_1: [M2, M0]
+      long_2: [M2, M0]
+    original_M2_only: [structured_2, long_1, long_2]
+    gate:
+      complete_pairs: 6
+      min_M2_on_time_pass: 5
+      min_M2_net_wins: 2
+      max_M0_only: 0
+      min_repeated_M2_only_from_original_wins: 1
+      on_complete_nonpositive_net_wins: stop
+      otherwise_if_not_met: hold
+      if_met: B2_review_only
+  B2:
+    requires: [B1_advance, B0_pre_B2_pass, independent_execution_freeze]
+    arms: [M0, M2, M5, M6, M7]
+    cells: 40
+    physical_request_cap: 960
+    schedule:
+      structured_1: [M0, M2, M5, M6, M7]
+      structured_2: [M7, M6, M5, M2, M0]
+      interface_1: [M2, M5, M0, M6, M7]
+      interface_2: [M7, M6, M0, M5, M2]
+      long_1: [M5, M0, M2, M7, M6]
+      long_2: [M6, M7, M2, M0, M5]
+      unrelated_write: [M0, M2, M6, M5, M7]
+      different_scope: [M7, M5, M6, M2, M0]
+    primary_contrasts: [[M5, M2], [M6, M2]]
+    secondary_contrasts: [[M7, M6], [M7, M5]]
+    gate:
+      endpoint: normal_on_time_delivery_and_hidden_artifact_pass
+      paired_baseline: same_batch_M0
+      complete_tasks_each_arm: 8
+      min_changed_pass: 5
+      min_changed_net_wins: 2
+      max_pass_to_fail: 0
+      stable_pass_each_arm: 2
+      stable_false_rewrite_max: 0
+      cost_formula: ratio_of_sums_over_eight_first_continuations
+      continuation_strong_io_increase_max_pct: 20
+      if_M2_quality_fails: hold_selection
+      new_candidates: [M5, M6, M7]
+      max_pass_to_fail_vs_M2: 0
+      max_strong_io_ratio_vs_M2: 0.95
+      selection_order: [most_passes, least_total_strong_io, lowest_median_wall_ms, M5_then_M6_then_M7]
+      if_none: retain_manual_M2_only
+      if_selected: unseen_confirmation_design_only
+  B3:
+    requires: [B2_primary_results_sealed, no_safety_incident, frozen_feedback_mapping]
+    source: B2_original_rows
+    eligibility: normal_delivery_hidden_fail_matching_prefrozen_user_visible_symptom
+    cover_all_eligible_arms: true
+    max_episodes: 40
+    max_corrections_per_failed_cell: 1
+    max_requests_per_episode: 8
+    deadline_s_per_episode: 120
+    physical_request_cap: 320
+    restore_post_delivery_state: true
+    preserve_arm: true
+    prohibit: [target_value, hidden_assertion, reference_code, revision_id, tool_directive]
+    not_run_eligible: hold_recovery_economics
+    no_eligible: no_recovery_evidence
+    metrics: [first_pass_io, io_per_first_success, final_pass_count, unresolved_count, recovery_inclusive_io, io_per_final_success, full_path_io]
+    claim_lower_cost_only_if: [final_pass_count_not_lower_than_M0, recovery_inclusive_io_below_M0]
+    modifies_B2_selection: false
+totals:
+  conditional_first_continuations: 52
+  conditional_corrections_max: 40
+  total_physical_request_cap: 1568
+  online_calls_authorized: 0
+private_freeze:
+  null_fields_block_online_stage: true
+  runtime_commit: null
+  runner_commit: null
+  model_tool_adapter_digest: null
+  post_update_snapshot_hashes: null
+  evaluator_digest: null
+  schedule_digest: null
+  approved_stage_budget: null
+  required_only_before_B2_and_B3:
+    feedback_mapping_digest: null
+    B1_verdict_digest: null

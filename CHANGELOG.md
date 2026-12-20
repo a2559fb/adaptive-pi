@@ -28,6 +28,12 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
   in `memory-study.ts`, and 044 derived errata (median two-middle averages,
   cache first/subsequent splits, update-hash caveats, polling-timestamp
   reclassification) without modifying the original 044 archive.
+- **v1.3 045-B B0/B1 preview**: added independent 045-B supplement/plan,
+  `tools/v13_045b_study.py` with unified median aggregation, strict/normalized
+  common-prefix metrics, read/output channel classification, 8-mother
+  recoverability checks, B1 12-row reverse schedule/288-cap preview and B1 gate
+  test vectors; original 045 archive preserved (derived errata only), no 045-B
+  online execution yet.
 - Online `045` real-session transfer (16 cells, 8 real Astra prefixes × M0/M2):
   M2 8/8 vs M0 5/8 (changed 6/6 vs 3/6, net +3, pass-to-fail 0; stable both
   2/2, zero false rewrite/projection, stable first-request histories equal);

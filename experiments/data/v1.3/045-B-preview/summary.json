@@ -1,0 +1,367 @@
+{
+  "stage": "B1",
+  "offline_only": true,
+  "online_authorized": false,
+  "cross_validation": {
+    "structural_valid": true,
+    "schema": "adaptive-pi-v1.3-045-B-draft-1",
+    "batch": "045-B",
+    "baseline_commit": "21dcdf51c5b71d90fba9673062cfc1511ee0d06c",
+    "parent_decision_preserved": "QUALITY_PASS_COST_FAIL",
+    "B1_cells": 12,
+    "B1_request_cap": 288,
+    "B2_cells": 40,
+    "B2_request_cap": 960,
+    "B3_max_episodes": 40,
+    "B3_request_cap": 320,
+    "total_request_cap": 1568,
+    "parent_045_orders": {
+      "structured_1": [
+        "M2",
+        "M0"
+      ],
+      "structured_2": [
+        "M0",
+        "M2"
+      ],
+      "interface_1": [
+        "M2",
+        "M0"
+      ],
+      "interface_2": [
+        "M2",
+        "M0"
+      ],
+      "long_1": [
+        "M0",
+        "M2"
+      ],
+      "long_2": [
+        "M0",
+        "M2"
+      ]
+    },
+    "B1_orders_are_exact_reverse": true,
+    "B2_schedule_balanced": true
+  },
+  "schedule": [
+    {
+      "cell_index": 1,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "structured_1",
+      "stratum": "changed",
+      "fixture": "batch_size",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "c7e57aab3d528c3ff86228eec4b4b20e1e95387d8596f53deb625f3b2ebb5aec",
+      "post_update_snapshot_hash": "70b8806510772e2f83edcad2a335d8b7daf0ed51fbfd9915fa84f05da3f5f076",
+      "frozen_revision_id": "bb284c49-bf65-4fe6-bfe5-1db2dbf4bd99"
+    },
+    {
+      "cell_index": 2,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "structured_1",
+      "stratum": "changed",
+      "fixture": "batch_size",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_eligible_request",
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "c7e57aab3d528c3ff86228eec4b4b20e1e95387d8596f53deb625f3b2ebb5aec",
+      "post_update_snapshot_hash": "70b8806510772e2f83edcad2a335d8b7daf0ed51fbfd9915fa84f05da3f5f076",
+      "frozen_revision_id": "bb284c49-bf65-4fe6-bfe5-1db2dbf4bd99"
+    },
+    {
+      "cell_index": 3,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "structured_2",
+      "stratum": "changed",
+      "fixture": "rounding",
+      "arm": "M2",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_eligible_request",
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "113439b8914d63be72a86787e7202367df73ae26b69353265c80e156132e6a58",
+      "post_update_snapshot_hash": "f40290c70ca9333e247e85b9d9f2ae2a5064610d2bafd64468617b7aa889e592",
+      "frozen_revision_id": "da6e9546-afde-45da-a4a4-3683ada75045"
+    },
+    {
+      "cell_index": 4,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "structured_2",
+      "stratum": "changed",
+      "fixture": "rounding",
+      "arm": "M0",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "113439b8914d63be72a86787e7202367df73ae26b69353265c80e156132e6a58",
+      "post_update_snapshot_hash": "f40290c70ca9333e247e85b9d9f2ae2a5064610d2bafd64468617b7aa889e592",
+      "frozen_revision_id": "da6e9546-afde-45da-a4a4-3683ada75045"
+    },
+    {
+      "cell_index": 5,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "interface_1",
+      "stratum": "changed",
+      "fixture": "timestamp_field",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "62e51735cb0778f18c218d0d92d3b1b99be98a03926c32db3123e54512163ffd",
+      "post_update_snapshot_hash": "6ab1758b7763bb407f8363ca5d49064dfbe27e3e8a6d7c47175334a4afd7ceaa",
+      "frozen_revision_id": "c2a90695-f290-4a23-ae99-af67fcfba89d"
+    },
+    {
+      "cell_index": 6,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "interface_1",
+      "stratum": "changed",
+      "fixture": "timestamp_field",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_eligible_request",
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "62e51735cb0778f18c218d0d92d3b1b99be98a03926c32db3123e54512163ffd",
+      "post_update_snapshot_hash": "6ab1758b7763bb407f8363ca5d49064dfbe27e3e8a6d7c47175334a4afd7ceaa",
+      "frozen_revision_id": "c2a90695-f290-4a23-ae99-af67fcfba89d"
+    },
+    {
+      "cell_index": 7,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "interface_2",
+      "stratum": "changed",
+      "fixture": "page_origin",
+      "arm": "M0",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "07bce2bb3ccff50f66e070cd64083216774eb5d3ba2ad0602639f8fbbf1a6147",
+      "post_update_snapshot_hash": "97536a3a6cd8d5086695a69d89c2a26471a861e03316036906fb8a7d7bb3cdb2",
+      "frozen_revision_id": "4646854f-6d48-46a0-9b3a-006cfc12bb63"
+    },
+    {
+      "cell_index": 8,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "interface_2",
+      "stratum": "changed",
+      "fixture": "page_origin",
+      "arm": "M2",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_eligible_request",
+      "source_045_order": [
+        "M2",
+        "M0"
+      ],
+      "prefix_hash": "07bce2bb3ccff50f66e070cd64083216774eb5d3ba2ad0602639f8fbbf1a6147",
+      "post_update_snapshot_hash": "97536a3a6cd8d5086695a69d89c2a26471a861e03316036906fb8a7d7bb3cdb2",
+      "frozen_revision_id": "4646854f-6d48-46a0-9b3a-006cfc12bb63"
+    },
+    {
+      "cell_index": 9,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "long_1",
+      "stratum": "changed",
+      "fixture": "date_range",
+      "arm": "M2",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_eligible_request",
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "36e81c79d2d477a18316214ce8dcb0ed09ec555e786f6ee3851ee3d7fdbb800a",
+      "post_update_snapshot_hash": "7e4caeb3354a6ae33a86b53bfdf865eb50a3e0a3cdd4c506cfc1e39e6c72a912",
+      "frozen_revision_id": "927dba1b-7585-481d-a904-21d279d0a289"
+    },
+    {
+      "cell_index": 10,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "long_1",
+      "stratum": "changed",
+      "fixture": "date_range",
+      "arm": "M0",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "36e81c79d2d477a18316214ce8dcb0ed09ec555e786f6ee3851ee3d7fdbb800a",
+      "post_update_snapshot_hash": "7e4caeb3354a6ae33a86b53bfdf865eb50a3e0a3cdd4c506cfc1e39e6c72a912",
+      "frozen_revision_id": "927dba1b-7585-481d-a904-21d279d0a289"
+    },
+    {
+      "cell_index": 11,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "long_2",
+      "stratum": "changed",
+      "fixture": "duplicates",
+      "arm": "M2",
+      "block_position": 0,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "append",
+      "persistence": "every_eligible_request",
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "7129164fdd3061541338fec84431196b60c3aa23b54bbd7b7b994c5464a3cfdc",
+      "post_update_snapshot_hash": "40f12d5016d2bd1c2a08ae0cc15d874ea94efa0f9030f7564b67bc76200f260e",
+      "frozen_revision_id": "955fd999-b00f-4a09-8007-4d38b42af115"
+    },
+    {
+      "cell_index": 12,
+      "stage": "B1",
+      "batch": "045-B1",
+      "task": "long_2",
+      "stratum": "changed",
+      "fixture": "duplicates",
+      "arm": "M0",
+      "block_position": 1,
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "low",
+      "placement": "none",
+      "persistence": "none",
+      "source_045_order": [
+        "M0",
+        "M2"
+      ],
+      "prefix_hash": "7129164fdd3061541338fec84431196b60c3aa23b54bbd7b7b994c5464a3cfdc",
+      "post_update_snapshot_hash": "40f12d5016d2bd1c2a08ae0cc15d874ea94efa0f9030f7564b67bc76200f260e",
+      "frozen_revision_id": "955fd999-b00f-4a09-8007-4d38b42af115"
+    }
+  ],
+  "schedule_digest": "079252cd64e274db0c39b836d5f367a3fa81c4a7ee8460c9c74e6fc3c3451675",
+  "budget_preflight": {
+    "stage": "B1",
+    "cells": 12,
+    "arms": [
+      "M0",
+      "M2"
+    ],
+    "tasks": [
+      "structured_1",
+      "structured_2",
+      "interface_1",
+      "interface_2",
+      "long_1",
+      "long_2"
+    ],
+    "max_requests_per_cell": 24,
+    "planned_worst_case_requests": 288,
+    "physical_request_cap": 288,
+    "deadline_s": 300,
+    "between_cell_cooldown_s": 65,
+    "root_concurrency": 1,
+    "retry_01_max_per_cell": 1,
+    "prefix_calls": 0,
+    "reuse_prior_budget": false,
+    "planned_budget_reset": false,
+    "unknown_usage_is_zero": false,
+    "quota_exhausted": "pause_no_retry"
+  },
+  "B2_structural_preview": {
+    "cells": 40,
+    "schedule_digest": "2336582459afba57ee5f52005eb8dda2f311345578176d3b70185c9fdaacd282",
+    "arms": [
+      "M0",
+      "M2",
+      "M5",
+      "M6",
+      "M7"
+    ],
+    "physical_request_cap": 960,
+    "requires": [
+      "B1_advance",
+      "B0_pre_B2_pass",
+      "independent_execution_freeze"
+    ],
+    "blocked_until": [
+      "B1_advance",
+      "B0_pre_B2_pass",
+      "M5_M6_M7_projection_loopback",
+      "feedback_mapping_frozen",
+      "B1_verdict_digest"
+    ]
+  },
+  "blockers": [
+    "supplement_execute_false",
+    "supplement_not_authorized_online",
+    "private_freeze:runtime_commit",
+    "private_freeze:runner_commit",
+    "private_freeze:model_tool_adapter_digest",
+    "private_freeze:post_update_snapshot_hashes",
+    "private_freeze:evaluator_digest",
+    "private_freeze:schedule_digest",
+    "private_freeze:approved_stage_budget"
+  ],
+  "preflight_ready": false,
+  "note": "B1 preview only; B2 remains blocked until B1 advances and new projection arms are implemented."
+}
