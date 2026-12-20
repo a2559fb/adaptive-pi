@@ -306,6 +306,7 @@ export interface StudyRelevantChange {
   assistantMessageId?: string;
   attributionStatus: StudyAttributionStatus;
   confidence: StudyAttributionConfidence;
+  relevant: boolean;
   satisfiesTarget: boolean;
   source: "tool" | "polling";
 }
@@ -335,6 +336,7 @@ export class StudyCausalWriteLinker {
   readonly relevantPaths: string[];
   readonly #readFile?: (path: string) => string | undefined;
   readonly #satisfiesTarget: (path: string, before: string, after: string) => boolean;
+  readonly #isRelevantChange: (path: string, before: string, after: string) => boolean;
   readonly #possibleWriters: Set<string>;
   readonly #now: () => number;
   readonly #requests: StudyRequestEvent[] = [];
@@ -351,6 +353,7 @@ export class StudyCausalWriteLinker {
     relevantPaths: string[];
     readFile?: (path: string) => string | undefined;
     satisfiesTarget?: (path: string, before: string, after: string) => boolean;
+    isRelevantChange?: (path: string, before: string, after: string) => boolean;
     possibleWriters?: string[];
     now?: () => number;
     clock?: { elapsedMs(): number };
@@ -359,6 +362,7 @@ export class StudyCausalWriteLinker {
     this.relevantPaths = [...options.relevantPaths];
     this.#readFile = options.readFile;
     this.#satisfiesTarget = options.satisfiesTarget ?? ((_path, before, after) => before !== after);
+    this.#isRelevantChange = options.isRelevantChange ?? (() => true);
     this.#possibleWriters = new Set(options.possibleWriters ?? ["edit", "write", "bash"]);
     this.#now = options.now ?? (options.clock ? () => options.clock!.elapsedMs() : () => performance.now());
   }
@@ -466,12 +470,14 @@ export class StudyCausalWriteLinker {
       const after = snap.contents[path] ?? "";
       let satisfies = false;
       try { satisfies = this.#satisfiesTarget(path, before, after); } catch { satisfies = false; }
+      let relevant = true;
+      try { relevant = this.#isRelevantChange(path, before, after); } catch { relevant = false; }
       const change: StudyRelevantChange = {
         cellId: this.cellId, path, beforeDigest, afterDigest, observedAtMs: endMs,
         ...(ambiguous || !linked ? {} : { toolCallId: tool.toolCallId, logicalRequestId: linked.logicalRequestId,
           ...(linked.attemptId === undefined ? {} : { attemptId: linked.attemptId }),
           assistantMessageId: linked.assistantMessageId }),
-        attributionStatus, confidence, satisfiesTarget: satisfies, source: "tool",
+        attributionStatus, confidence, relevant, satisfiesTarget: satisfies, source: "tool",
       };
       // Keep toolCallId even on unknown rows for audit; request ID stays absent.
       if (attributionStatus === "unknown") change.toolCallId = tool.toolCallId;
@@ -493,10 +499,12 @@ export class StudyCausalWriteLinker {
     if (baseline.digest === digest) return;
     let satisfies = false;
     try { satisfies = this.#satisfiesTarget(path, baseline.content ?? "", content ?? ""); } catch { satisfies = false; }
+    let relevant = true;
+    try { relevant = this.#isRelevantChange(path, baseline.content ?? "", content ?? ""); } catch { relevant = false; }
     const observedAtMs = monotonicMs ?? this.#now();
     const change: StudyRelevantChange = {
       cellId: this.cellId, path, beforeDigest: baseline.digest, afterDigest: digest, observedAtMs,
-      attributionStatus: "unknown", confidence: "none", satisfiesTarget: satisfies, source: "polling",
+      attributionStatus: "unknown", confidence: "none", relevant, satisfiesTarget: satisfies, source: "polling",
     };
     this.#pollingChanges.push(change);
     this.#events.push({ type: "file_change", ...change });
@@ -504,12 +512,20 @@ export class StudyCausalWriteLinker {
   }
 
   firstRelevantChange(): StudyRelevantChange | undefined {
-    const explicit = this.#toolChanges.filter(change => change.satisfiesTarget)
+    const explicit = this.#toolChanges.filter(change => change.relevant)
       .sort((a, b) => a.observedAtMs - b.observedAtMs || a.path.localeCompare(b.path))[0];
     if (explicit) return { ...explicit };
-    const polling = this.#pollingChanges.filter(change => change.satisfiesTarget)
+    const polling = this.#pollingChanges.filter(change => change.relevant)
       .sort((a, b) => a.observedAtMs - b.observedAtMs || a.path.localeCompare(b.path))[0];
     return polling ? { ...polling } : undefined;
+  }
+
+  /** First relevant change that satisfies the frozen target convention assertion. */
+  firstAdoption(): StudyRelevantChange | undefined {
+    const candidates = [...this.#toolChanges, ...this.#pollingChanges]
+      .filter(change => change.relevant && change.satisfiesTarget)
+      .sort((a, b) => a.observedAtMs - b.observedAtMs || a.path.localeCompare(b.path));
+    return candidates[0] ? { ...candidates[0] } : undefined;
   }
 
   allFileChanges(): StudyRelevantChange[] {

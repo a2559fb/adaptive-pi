@@ -24,6 +24,8 @@ it("045 causal link: direct edit links the producing request, not the immediatel
   assert.equal(first.assistantMessageId, "msg-1");
   assert.equal(first.satisfiesTarget, true);
   assert.equal(first.source, "tool");
+  assert.equal(linker.firstAdoption()?.logicalRequestId, "req-1");
+  assert.equal(linker.firstAdoption()?.satisfiesTarget, true);
   const snap = linker.snapshot();
   assert.equal(snap.requests.length, 2);
   assert.equal(snap.events.filter(e => e.type === "file_change").length, 1);
@@ -75,6 +77,7 @@ it("045 causal link: read-only and comment-only edits do not trigger relevance; 
   const files: Record<string, string> = { "solution.py": "value = 3 # old\n" };
   const linker = new StudyCausalWriteLinker({
     cellId: "cell-read", relevantPaths: ["solution.py"], readFile: p => files[p],
+    isRelevantChange: (_p, before, after) => before.split("#")[0]!.trim() !== after.split("#")[0]!.trim(),
     satisfiesTarget: (_p, _b, after) => after.split("#")[0]!.trim() === "value = 5",
   });
   linker.recordRequest({ logicalRequestId: "req-read", attemptId: 1, originalDigest: "o", finalDigest: "f", updatePresent: true });
@@ -90,6 +93,7 @@ it("045 causal link: read-only and comment-only edits do not trigger relevance; 
   linker.recordToolEnd({ toolCallId: "tc-comment" });
   assert.equal(linker.firstRelevantChange(), undefined);
   assert.equal(linker.allFileChanges().length, 1);
+  assert.equal(linker.allFileChanges()[0]!.relevant, false);
   assert.equal(linker.allFileChanges()[0]!.satisfiesTarget, false);
 
   linker.recordRequest({ logicalRequestId: "req-real", attemptId: 1, originalDigest: "o", finalDigest: "f", updatePresent: true });
