@@ -83,3 +83,19 @@ it("v1.5 ensurePrivateDirectory rejects symlinked parents", () => {
     assert.equal(ensurePrivateDirectory(join(base, "ok")).ok, true);
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
+it("v1.5 persistent user config selects daily mode without env override", () => {
+  const root = tempDir("v15-cfg-root-");
+  const home = tempDir("v15-cfg-home-");
+  try {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    mkdirSync(join(home, ".config", "adaptive-pi"), { recursive: true });
+    writeFileSync(join(home, ".config", "adaptive-pi", "config.json"), JSON.stringify({ mode: "daily" }));
+    const resolved = resolveRuntimePaths({ cwd: root, env: { HOME: home } as NodeJS.ProcessEnv, runId: "run:cfg" });
+    assert.equal(resolved.mode, "daily");
+    assert.equal(resolved.sources.mode, "user_config");
+    assert.equal(resolved.paths.memoryDbPath.startsWith(join(home, ".local")), true);
+    // Explicit environment override still wins over the persisted config.
+    const legacy = resolveRuntimePaths({ cwd: root, env: { HOME: home, ADAPTIVE_PI_MODE: "legacy" } as NodeJS.ProcessEnv, runId: "run:cfg2" });
+    assert.equal(legacy.mode, "legacy");
+  } finally { rmSync(root, { recursive: true, force: true }); rmSync(home, { recursive: true, force: true }); }
+});

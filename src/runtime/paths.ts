@@ -145,24 +145,48 @@ function typeError(error: unknown): string {
   return error instanceof Error ? error.name : "unknown";
 }
 
+function readUserConfigMode(configRoot: string, warnings: string[]): RuntimeMode | undefined {
+  const path = join(configRoot, "adaptive-pi", "config.json");
+  if (!existsSync(path)) return undefined;
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      warnings.push("invalid_user_config");
+      return undefined;
+    }
+    const mode = (parsed as Record<string, unknown>).mode;
+    if (mode === "daily" || mode === "legacy") return mode;
+    if (mode !== undefined) warnings.push("invalid_user_config_mode");
+  } catch {
+    warnings.push("invalid_user_config_json");
+  }
+  return undefined;
+}
+
 export function resolveRuntimePaths(request: RuntimePathRequest, config: RuntimePathConfig = {}): ResolvedRuntimePaths {
   const env = request.env ?? process.env;
   const platform = request.platform ?? process.platform;
   const cwd = resolve(request.cwd);
   const git = getGitRepoInfo(cwd);
   const projectRoot = canonical(request.projectRoot ?? git?.repoRoot ?? cwd);
-  const mode: RuntimeMode = config.mode ?? ((env.ADAPTIVE_PI_MODE ?? env.ADAPTIVE_PI_RUNTIME_MODE) === "daily" ? "daily" : "legacy");
+  const warnings: string[] = [];
+  const home = env.HOME?.trim() || homedir() || tmpdir();
+  const configRoot = xdgRoot(env, "XDG_CONFIG_HOME", join(home, ".config"), warnings);
+  const userConfigMode = env.NODE_TEST_CONTEXT ? undefined : readUserConfigMode(configRoot, warnings);
+  const envMode = (env.ADAPTIVE_PI_MODE ?? env.ADAPTIVE_PI_RUNTIME_MODE) === "daily" ? "daily" as const
+    : (env.ADAPTIVE_PI_MODE ?? env.ADAPTIVE_PI_RUNTIME_MODE) === "legacy" ? "legacy" as const : undefined;
+  const mode: RuntimeMode = config.mode ?? envMode ?? userConfigMode ?? "legacy";
   const runId = config.runId ?? request.runId ?? env.ADAPTIVE_PI_RUN_ID?.trim() ?? `run:${randomUUID()}`;
   const storageKey = `project-${sha(projectRoot, 16)}`;
   const projectId = localProjectId(projectRoot, env);
-  const warnings: string[] = [];
   const conflicts: string[] = [];
-  const sources: Record<string, string> = { mode: config.mode ? "config" : (env.ADAPTIVE_PI_MODE || env.ADAPTIVE_PI_RUNTIME_MODE ? "env" : "default"), projectRoot: git ? "git" : "cwd" };
+  const sources: Record<string, string> = {
+    mode: config.mode ? "config" : envMode ? "env" : userConfigMode ? "user_config" : "default",
+    projectRoot: git ? "git" : "cwd",
+  };
   if (platform !== "linux" && mode === "daily") {
     warnings.push("non_linux_daily_experimental");
   }
-  const home = env.HOME?.trim() || homedir() || tmpdir();
-  const configRoot = xdgRoot(env, "XDG_CONFIG_HOME", join(home, ".config"), warnings);
   const dataRoot = xdgRoot(env, "XDG_DATA_HOME", join(home, ".local", "share"), warnings);
   const stateRoot = xdgRoot(env, "XDG_STATE_HOME", join(home, ".local", "state"), warnings);
   const cacheRoot = xdgRoot(env, "XDG_CACHE_HOME", join(home, ".cache"), warnings);
