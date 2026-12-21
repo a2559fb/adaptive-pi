@@ -1,0 +1,107 @@
+{
+  "batch": "046-E",
+  "source": "tests/research-evidence.test.ts",
+  "cases_passed": 10,
+  "cases_expected": 10,
+  "regressions": [
+    {
+      "id": "R1",
+      "scenario": "current_failing_check",
+      "result": "current",
+      "outcome": "fail",
+      "validity_distinct": true
+    },
+    {
+      "id": "R2",
+      "scenario": "artifact_mutated_during_check",
+      "result": "unknown",
+      "authorized": true
+    },
+    {
+      "id": "R3",
+      "scenario": "reauthorize_after_revocation",
+      "result": "current",
+      "leak_before_auth": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "S1",
+      "kind": "file_slice",
+      "scenario": "same_version",
+      "result": "current",
+      "authorized": true
+    },
+    {
+      "id": "S2",
+      "kind": "file_slice",
+      "scenario": "unrelated_file_change",
+      "result": "current",
+      "authorized": true
+    },
+    {
+      "id": "S3",
+      "kind": "file_slice",
+      "scenario": "slice_changed",
+      "result": "changed",
+      "authorized": true
+    },
+    {
+      "id": "S4",
+      "kind": "file_slice",
+      "scenario": "incomplete_or_ambiguous",
+      "result": "unknown",
+      "authorized": true
+    },
+    {
+      "id": "S5",
+      "kind": "file_slice",
+      "scenario": "revoked",
+      "result": "undefined",
+      "authorized": false
+    },
+    {
+      "id": "V1",
+      "kind": "public_check",
+      "scenario": "same_version",
+      "result": "current",
+      "outcome": "pass",
+      "authorized": true
+    },
+    {
+      "id": "V2",
+      "kind": "public_check",
+      "scenario": "proven_unrelated_change_scoped",
+      "result": "current",
+      "outcome": "pass",
+      "authorized": true
+    },
+    {
+      "id": "V3",
+      "kind": "public_check",
+      "scenario": "dependency_or_checker_changed",
+      "result": "changed",
+      "outcome": "pass",
+      "authorized": true
+    },
+    {
+      "id": "V4",
+      "kind": "public_check",
+      "scenario": "incomplete_or_unexecuted",
+      "result": "unknown",
+      "outcome": "pass",
+      "authorized": true
+    },
+    {
+      "id": "V5",
+      "kind": "public_check",
+      "scenario": "revoked",
+      "result": "undefined",
+      "authorized": false
+    }
+  ],
+  "unauthorized_returned": 0,
+  "false_current": 0,
+  "scope_note": "Research-only adapter; production assessEvidence unchanged. V2 requires explicit complete dependency scope; otherwise conservative invalidation remains permitted.",
+  "production_default_change": false
+}

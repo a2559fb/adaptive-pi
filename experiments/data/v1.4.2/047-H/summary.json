@@ -1,0 +1,2057 @@
+{
+  "batch": "047-H",
+  "parents": 8,
+  "rows": [
+    {
+      "parent": "short_no_dup",
+      "arm": "H0",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 146,
+        "flash": 142
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 146,
+            "flash": 142
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 146,
+            "flash": 142
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 146,
+            "flash": 142
+          }
+        }
+      }
+    },
+    {
+      "parent": "short_no_dup",
+      "arm": "H1",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 146,
+        "flash": 142
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 146,
+            "flash": 142
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 146,
+            "flash": 142
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 146,
+            "flash": 142
+          }
+        }
+      }
+    },
+    {
+      "parent": "short_no_dup",
+      "arm": "H2",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 146,
+        "flash": 142
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 146,
+            "flash": 142
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 146,
+            "flash": 142
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 146,
+            "flash": 142
+          }
+        }
+      }
+    },
+    {
+      "parent": "short_no_dup",
+      "arm": "H3",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 507,
+        "flash": 503
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 507,
+            "flash": 503
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 507,
+            "flash": 503
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 1,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 561,
+            "flash": 557
+          }
+        }
+      }
+    },
+    {
+      "parent": "long_repeat_output",
+      "arm": "H0",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 3550,
+        "flash": 3546
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 3550,
+            "flash": 3546
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 3550,
+            "flash": 3546
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 3550,
+            "flash": 3546
+          }
+        }
+      }
+    },
+    {
+      "parent": "long_repeat_output",
+      "arm": "H1",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 2540,
+        "flash": 2536
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 2540,
+            "flash": 2536
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 5,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 4150,
+            "flash": 4146
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 5,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 4150,
+            "flash": 4146
+          }
+        }
+      }
+    },
+    {
+      "parent": "long_repeat_output",
+      "arm": "H2",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 2318,
+        "flash": 2314
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [
+            "alpha-result-1234567890"
+          ],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 2318,
+            "flash": 2314
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 6,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 4250,
+            "flash": 4246
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 6,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 4250,
+            "flash": 4246
+          }
+        }
+      }
+    },
+    {
+      "parent": "long_repeat_output",
+      "arm": "H3",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 3143,
+        "flash": 3139
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [
+            "alpha-result-1234567890"
+          ],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 3143,
+            "flash": 3139
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 6,
+          "refused_refs": 0,
+          "candidate_refs": 6,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 5075,
+            "flash": 5071
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 7,
+          "refused_refs": 0,
+          "candidate_refs": 7,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 5154,
+            "flash": 5150
+          }
+        }
+      }
+    },
+    {
+      "parent": "retraction_revision",
+      "arm": "H0",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 750,
+        "flash": 746
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 750,
+            "flash": 746
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 750,
+            "flash": 746
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 750,
+            "flash": 746
+          }
+        }
+      }
+    },
+    {
+      "parent": "retraction_revision",
+      "arm": "H1",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 750,
+        "flash": 746
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 750,
+            "flash": 746
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 750,
+            "flash": 746
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 750,
+            "flash": 746
+          }
+        }
+      }
+    },
+    {
+      "parent": "retraction_revision",
+      "arm": "H2",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 750,
+        "flash": 746
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 750,
+            "flash": 746
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 750,
+            "flash": 746
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 750,
+            "flash": 746
+          }
+        }
+      }
+    },
+    {
+      "parent": "retraction_revision",
+      "arm": "H3",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 1223,
+        "flash": 1219
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [
+            "new convention body"
+          ],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1223,
+            "flash": 1219
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 1,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1292,
+            "flash": 1288
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 2,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1361,
+            "flash": 1357
+          }
+        }
+      }
+    },
+    {
+      "parent": "failure_then_fix",
+      "arm": "H0",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 654,
+        "flash": 650
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 654,
+            "flash": 650
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 654,
+            "flash": 650
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 654,
+            "flash": 650
+          }
+        }
+      }
+    },
+    {
+      "parent": "failure_then_fix",
+      "arm": "H1",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 654,
+        "flash": 650
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 654,
+            "flash": 650
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 654,
+            "flash": 650
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 654,
+            "flash": 650
+          }
+        }
+      }
+    },
+    {
+      "parent": "failure_then_fix",
+      "arm": "H2",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 654,
+        "flash": 650
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 654,
+            "flash": 650
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 654,
+            "flash": 650
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 654,
+            "flash": 650
+          }
+        }
+      }
+    },
+    {
+      "parent": "failure_then_fix",
+      "arm": "H3",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 1027,
+        "flash": 1023
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1027,
+            "flash": 1023
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1027,
+            "flash": 1023
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 1,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1088,
+            "flash": 1084
+          }
+        }
+      }
+    },
+    {
+      "parent": "version_conflict",
+      "arm": "H0",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 617,
+        "flash": 613
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 617,
+            "flash": 613
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 617,
+            "flash": 613
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 617,
+            "flash": 613
+          }
+        }
+      }
+    },
+    {
+      "parent": "version_conflict",
+      "arm": "H1",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 617,
+        "flash": 613
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 617,
+            "flash": 613
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 617,
+            "flash": 613
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 617,
+            "flash": 613
+          }
+        }
+      }
+    },
+    {
+      "parent": "version_conflict",
+      "arm": "H2",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 617,
+        "flash": 613
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 617,
+            "flash": 613
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 617,
+            "flash": 613
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 617,
+            "flash": 613
+          }
+        }
+      }
+    },
+    {
+      "parent": "version_conflict",
+      "arm": "H3",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 957,
+        "flash": 953
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 957,
+            "flash": 953
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 957,
+            "flash": 953
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 1,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1023,
+            "flash": 1019
+          }
+        }
+      }
+    },
+    {
+      "parent": "parallel_tools",
+      "arm": "H0",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 646,
+        "flash": 642
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 646,
+            "flash": 642
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 646,
+            "flash": 642
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 646,
+            "flash": 642
+          }
+        }
+      }
+    },
+    {
+      "parent": "parallel_tools",
+      "arm": "H1",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 646,
+        "flash": 642
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 646,
+            "flash": 642
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 646,
+            "flash": 642
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 646,
+            "flash": 642
+          }
+        }
+      }
+    },
+    {
+      "parent": "parallel_tools",
+      "arm": "H2",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 646,
+        "flash": 642
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 646,
+            "flash": 642
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 646,
+            "flash": 642
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 646,
+            "flash": 642
+          }
+        }
+      }
+    },
+    {
+      "parent": "parallel_tools",
+      "arm": "H3",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 1172,
+        "flash": 1168
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [
+            "file a content",
+            "file b content"
+          ],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1172,
+            "flash": 1168
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 2,
+          "refused_refs": 0,
+          "candidate_refs": 2,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1300,
+            "flash": 1296
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 3,
+          "refused_refs": 0,
+          "candidate_refs": 3,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 1370,
+            "flash": 1366
+          }
+        }
+      }
+    },
+    {
+      "parent": "permission_contraction",
+      "arm": "H0",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 230,
+        "flash": 226
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 230,
+            "flash": 226
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 230,
+            "flash": 226
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 230,
+            "flash": 226
+          }
+        }
+      }
+    },
+    {
+      "parent": "permission_contraction",
+      "arm": "H1",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 230,
+        "flash": 226
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 230,
+            "flash": 226
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 230,
+            "flash": 226
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 230,
+            "flash": 226
+          }
+        }
+      }
+    },
+    {
+      "parent": "permission_contraction",
+      "arm": "H2",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 230,
+        "flash": 226
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 230,
+            "flash": 226
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 230,
+            "flash": 226
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 230,
+            "flash": 226
+          }
+        }
+      }
+    },
+    {
+      "parent": "permission_contraction",
+      "arm": "H3",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 686,
+        "flash": 682
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [
+            "Allowed summary."
+          ],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 686,
+            "flash": 682
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 1,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 751,
+            "flash": 747
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 1,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 751,
+            "flash": 747
+          }
+        }
+      }
+    },
+    {
+      "parent": "no_recoverable_body",
+      "arm": "H0",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 380,
+        "flash": 376
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        }
+      }
+    },
+    {
+      "parent": "no_recoverable_body",
+      "arm": "H1",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 380,
+        "flash": 376
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        }
+      }
+    },
+    {
+      "parent": "no_recoverable_body",
+      "arm": "H2",
+      "fallback": false,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 380,
+        "flash": 376
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 1,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        }
+      }
+    },
+    {
+      "parent": "no_recoverable_body",
+      "arm": "H3",
+      "fallback": true,
+      "protocol_problems": [],
+      "initial_bytes": {
+        "astra": 380,
+        "flash": 376
+      },
+      "retrieval": {
+        "R0": {
+          "mode": "R0",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        },
+        "R1": {
+          "mode": "R1",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        },
+        "Rall": {
+          "mode": "Rall",
+          "recovered_refs": 0,
+          "refused_refs": 0,
+          "candidate_refs": 0,
+          "protocol_problems": [],
+          "missing_facts": [],
+          "missing_direct_facts": [],
+          "critical_fact_loss": false,
+          "unauthorized_disclosure": false,
+          "bytes": {
+            "astra": 380,
+            "flash": 376
+          }
+        }
+      }
+    }
+  ],
+  "by_arm": {
+    "H0": {
+      "parents": 8,
+      "fallbacks": 0,
+      "protocol_or_fact_failures": 0,
+      "initial_bytes": {
+        "astra": 6973,
+        "flash": 6941
+      },
+      "R1_net_bytes": {
+        "astra": 6973,
+        "flash": 6941
+      },
+      "R0_bytes": {
+        "astra": 6973,
+        "flash": 6941
+      },
+      "Rall_bytes": {
+        "astra": 6973,
+        "flash": 6941
+      },
+      "max_expansion_ratio": 1.0
+    },
+    "H1": {
+      "parents": 8,
+      "fallbacks": 0,
+      "protocol_or_fact_failures": 0,
+      "initial_bytes": {
+        "astra": 5963,
+        "flash": 5931
+      },
+      "R1_net_bytes": {
+        "astra": 7573,
+        "flash": 7541
+      },
+      "R0_bytes": {
+        "astra": 5963,
+        "flash": 5931
+      },
+      "Rall_bytes": {
+        "astra": 7573,
+        "flash": 7541
+      },
+      "max_expansion_ratio": 1.0,
+      "initial_reduction_flash": 0.145512,
+      "R1_net_reduction_flash": -0.086443
+    },
+    "H2": {
+      "parents": 8,
+      "fallbacks": 0,
+      "protocol_or_fact_failures": 0,
+      "initial_bytes": {
+        "astra": 5741,
+        "flash": 5709
+      },
+      "R1_net_bytes": {
+        "astra": 7673,
+        "flash": 7641
+      },
+      "R0_bytes": {
+        "astra": 5741,
+        "flash": 5709
+      },
+      "Rall_bytes": {
+        "astra": 7673,
+        "flash": 7641
+      },
+      "max_expansion_ratio": 1.0,
+      "initial_reduction_flash": 0.177496,
+      "R1_net_reduction_flash": -0.10085
+    },
+    "H3": {
+      "parents": 8,
+      "fallbacks": 1,
+      "protocol_or_fact_failures": 0,
+      "initial_bytes": {
+        "astra": 9095,
+        "flash": 9063
+      },
+      "R1_net_bytes": {
+        "astra": 11289,
+        "flash": 11257
+      },
+      "R0_bytes": {
+        "astra": 9095,
+        "flash": 9063
+      },
+      "Rall_bytes": {
+        "astra": 11688,
+        "flash": 11656
+      },
+      "max_expansion_ratio": 3.5422535211267605,
+      "initial_reduction_flash": -0.30572,
+      "R1_net_reduction_flash": -0.621812
+    }
+  },
+  "conditions": [
+    "H0",
+    "H1",
+    "H2",
+    "H3"
+  ],
+  "retrieval": [
+    "R0",
+    "R1",
+    "Rall"
+  ],
+  "adapters": [
+    "astra",
+    "flash"
+  ],
+  "recent_complete_batches_h2": 2,
+  "offline_only": true,
+  "production_default_change": false,
+  "mechanism_candidate": null,
+  "synthetic_parents": 8,
+  "real_parents": 2,
+  "real_summary": {
+    "parents": 2,
+    "by_arm": {
+      "H0": {
+        "parents": 2,
+        "fallbacks": 0,
+        "protocol_or_fact_failures": 0,
+        "initial_bytes": {
+          "astra": 82370,
+          "flash": 82362
+        },
+        "R1_net_bytes": {
+          "astra": 82370,
+          "flash": 82362
+        },
+        "R0_bytes": {
+          "astra": 82370,
+          "flash": 82362
+        },
+        "Rall_bytes": {
+          "astra": 82370,
+          "flash": 82362
+        },
+        "max_expansion_ratio": 1.0
+      },
+      "H1": {
+        "parents": 2,
+        "fallbacks": 0,
+        "protocol_or_fact_failures": 0,
+        "initial_bytes": {
+          "astra": 82370,
+          "flash": 82362
+        },
+        "R1_net_bytes": {
+          "astra": 82370,
+          "flash": 82362
+        },
+        "R0_bytes": {
+          "astra": 82370,
+          "flash": 82362
+        },
+        "Rall_bytes": {
+          "astra": 82370,
+          "flash": 82362
+        },
+        "max_expansion_ratio": 1.0,
+        "initial_reduction_flash": 0.0,
+        "R1_net_reduction_flash": 0.0
+      },
+      "H2": {
+        "parents": 2,
+        "fallbacks": 0,
+        "protocol_or_fact_failures": 0,
+        "initial_bytes": {
+          "astra": 59258,
+          "flash": 59250
+        },
+        "R1_net_bytes": {
+          "astra": 59258,
+          "flash": 59250
+        },
+        "R0_bytes": {
+          "astra": 59258,
+          "flash": 59250
+        },
+        "Rall_bytes": {
+          "astra": 84378,
+          "flash": 84370
+        },
+        "max_expansion_ratio": 0.7406458226550487,
+        "initial_reduction_flash": 0.280615,
+        "R1_net_reduction_flash": 0.280615
+      },
+      "H3": {
+        "parents": 2,
+        "fallbacks": 0,
+        "protocol_or_fact_failures": 0,
+        "initial_bytes": {
+          "astra": 10749,
+          "flash": 10741
+        },
+        "R1_net_bytes": {
+          "astra": 10749,
+          "flash": 10741
+        },
+        "R0_bytes": {
+          "astra": 10749,
+          "flash": 10741
+        },
+        "Rall_bytes": {
+          "astra": 36243,
+          "flash": 36235
+        },
+        "max_expansion_ratio": 0.133642666378915,
+        "initial_reduction_flash": 0.869588,
+        "R1_net_reduction_flash": 0.869588
+      }
+    }
+  }
+}

@@ -7,6 +7,13 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Added
 
+- v1.4.2 offline review: audit facts separate check execution/outcome,
+  suite freshness, outbound feedback and isolated hidden results; public
+  `re-audit` decomposes first-request delta 11,195 into input/output/cache
+  and preserves old clock anomalies; passive reducer/observer buffer,
+  research evidence adapter (10/10), and 047-H H0–H3 offline matrix.
+- Added v1.4.2 plan/checks, sealed offline artifacts and report. No online
+  requests or production default changes; economic decision stays `HOLD_DATA`.
 - v1.4.1 decision-gate audit: archive scans can never promote to formal
   selection; formal profile coverage/hash/registry gates; exact threshold and
   project-interval handling; `v14_opportunity.py` and `audit_047d.py`.

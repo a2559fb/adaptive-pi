@@ -1,0 +1,14 @@
+schema: adaptive-pi-v1.4.2-offline-review
+baseline: "04afd60333c02e194b15a81839d7d3922241272b"
+execute: false
+online_authorized: false
+new_model_requests: 0
+production_defaults_frozen: true
+checks:
+  adaptive_pi_v142: 15/15
+  adaptive_pi_v141: 14/14
+  evidence_cases: 10/10
+  history_arms: [H0, H1, H2, H3]
+  history_retrieval: [R0, R1, Rall]
+  synthetic_parents: 8
+  real_parents_local: 2

@@ -1,0 +1,48 @@
+{
+  "batch": "observer",
+  "simulated_cases": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09",
+    "E10",
+    "E11",
+    "E12"
+  ],
+  "implemented_reducer_cases": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E10",
+    "E11",
+    "E12"
+  ],
+  "decision_layer_cases": [
+    "E08",
+    "E09"
+  ],
+  "tests": {
+    "python": "tools/test_v142_reduce.py",
+    "typescript": "tests/opportunity-observer.test.ts"
+  },
+  "switch_equivalence": {
+    "production_extension_unchanged": true,
+    "observer_default": "off",
+    "buffer_errors_do_not_throw": true,
+    "raw_content_stripped": true
+  },
+  "prospective_cycle": {
+    "started": false,
+    "reason": "no registered prospective cohort; archive/mock cannot fill primary queue"
+  },
+  "production_default_change": false
+}

@@ -1,0 +1,250 @@
+{
+  "version": "1.4.2",
+  "status": "offline_review_complete",
+  "engineering_status": "pass",
+  "mechanism_candidate": null,
+  "economic_decision": "HOLD_DATA",
+  "economic_gap": "no_frozen_prospective_primary_cohort",
+  "prior_047D": "HOLD_COVERAGE",
+  "next_action": "start_bounded_prospective_observer_cycle_when_participants_available",
+  "evidence": {
+    "re_audit": {
+      "path_ledger": [
+        46733,
+        36232,
+        21262
+      ],
+      "first_delta_total": 11195,
+      "later_delta": -434,
+      "first_breakdown": {
+        "uncached_input": 10748,
+        "output": 447,
+        "cache_write": 0
+      },
+      "workqueue": {
+        "check_attempted": true,
+        "check_outcome": "pass",
+        "suite_current_green": null,
+        "failure_in_outbound": null,
+        "hidden_outcome": "fail"
+      }
+    },
+    "observer": {
+      "simulated_cases_passed": 12,
+      "prospective_started": false
+    },
+    "evidence_046E": {
+      "passed": 10,
+      "expected": 10
+    },
+    "history_047H": {
+      "synthetic_parents": 8,
+      "real_parents": 2,
+      "synthetic_by_arm": {
+        "H0": {
+          "parents": 8,
+          "fallbacks": 0,
+          "protocol_or_fact_failures": 0,
+          "initial_bytes": {
+            "astra": 6973,
+            "flash": 6941
+          },
+          "R1_net_bytes": {
+            "astra": 6973,
+            "flash": 6941
+          },
+          "R0_bytes": {
+            "astra": 6973,
+            "flash": 6941
+          },
+          "Rall_bytes": {
+            "astra": 6973,
+            "flash": 6941
+          },
+          "max_expansion_ratio": 1.0
+        },
+        "H1": {
+          "parents": 8,
+          "fallbacks": 0,
+          "protocol_or_fact_failures": 0,
+          "initial_bytes": {
+            "astra": 5963,
+            "flash": 5931
+          },
+          "R1_net_bytes": {
+            "astra": 7573,
+            "flash": 7541
+          },
+          "R0_bytes": {
+            "astra": 5963,
+            "flash": 5931
+          },
+          "Rall_bytes": {
+            "astra": 7573,
+            "flash": 7541
+          },
+          "max_expansion_ratio": 1.0,
+          "initial_reduction_flash": 0.145512,
+          "R1_net_reduction_flash": -0.086443
+        },
+        "H2": {
+          "parents": 8,
+          "fallbacks": 0,
+          "protocol_or_fact_failures": 0,
+          "initial_bytes": {
+            "astra": 5741,
+            "flash": 5709
+          },
+          "R1_net_bytes": {
+            "astra": 7673,
+            "flash": 7641
+          },
+          "R0_bytes": {
+            "astra": 5741,
+            "flash": 5709
+          },
+          "Rall_bytes": {
+            "astra": 7673,
+            "flash": 7641
+          },
+          "max_expansion_ratio": 1.0,
+          "initial_reduction_flash": 0.177496,
+          "R1_net_reduction_flash": -0.10085
+        },
+        "H3": {
+          "parents": 8,
+          "fallbacks": 1,
+          "protocol_or_fact_failures": 0,
+          "initial_bytes": {
+            "astra": 9095,
+            "flash": 9063
+          },
+          "R1_net_bytes": {
+            "astra": 11289,
+            "flash": 11257
+          },
+          "R0_bytes": {
+            "astra": 9095,
+            "flash": 9063
+          },
+          "Rall_bytes": {
+            "astra": 11688,
+            "flash": 11656
+          },
+          "max_expansion_ratio": 3.5422535211267605,
+          "initial_reduction_flash": -0.30572,
+          "R1_net_reduction_flash": -0.621812
+        }
+      },
+      "real_by_arm": {
+        "H0": {
+          "parents": 2,
+          "fallbacks": 0,
+          "protocol_or_fact_failures": 0,
+          "initial_bytes": {
+            "astra": 82370,
+            "flash": 82362
+          },
+          "R1_net_bytes": {
+            "astra": 82370,
+            "flash": 82362
+          },
+          "R0_bytes": {
+            "astra": 82370,
+            "flash": 82362
+          },
+          "Rall_bytes": {
+            "astra": 82370,
+            "flash": 82362
+          },
+          "max_expansion_ratio": 1.0
+        },
+        "H1": {
+          "parents": 2,
+          "fallbacks": 0,
+          "protocol_or_fact_failures": 0,
+          "initial_bytes": {
+            "astra": 82370,
+            "flash": 82362
+          },
+          "R1_net_bytes": {
+            "astra": 82370,
+            "flash": 82362
+          },
+          "R0_bytes": {
+            "astra": 82370,
+            "flash": 82362
+          },
+          "Rall_bytes": {
+            "astra": 82370,
+            "flash": 82362
+          },
+          "max_expansion_ratio": 1.0,
+          "initial_reduction_flash": 0.0,
+          "R1_net_reduction_flash": 0.0
+        },
+        "H2": {
+          "parents": 2,
+          "fallbacks": 0,
+          "protocol_or_fact_failures": 0,
+          "initial_bytes": {
+            "astra": 59258,
+            "flash": 59250
+          },
+          "R1_net_bytes": {
+            "astra": 59258,
+            "flash": 59250
+          },
+          "R0_bytes": {
+            "astra": 59258,
+            "flash": 59250
+          },
+          "Rall_bytes": {
+            "astra": 84378,
+            "flash": 84370
+          },
+          "max_expansion_ratio": 0.7406458226550487,
+          "initial_reduction_flash": 0.280615,
+          "R1_net_reduction_flash": 0.280615
+        },
+        "H3": {
+          "parents": 2,
+          "fallbacks": 0,
+          "protocol_or_fact_failures": 0,
+          "initial_bytes": {
+            "astra": 10749,
+            "flash": 10741
+          },
+          "R1_net_bytes": {
+            "astra": 10749,
+            "flash": 10741
+          },
+          "R0_bytes": {
+            "astra": 10749,
+            "flash": 10741
+          },
+          "Rall_bytes": {
+            "astra": 36243,
+            "flash": 36235
+          },
+          "max_expansion_ratio": 0.133642666378915,
+          "initial_reduction_flash": 0.869588,
+          "R1_net_reduction_flash": 0.869588
+        }
+      }
+    },
+    "alternative_checks": {
+      "adaptive_pi_v142": "15/15",
+      "adaptive_pi_v141": "14/14"
+    }
+  },
+  "reopen_conditions": [
+    "frozen prospective primary cohort meeting source/registry/event integrity",
+    "independent offline history mechanism threshold if nominating 047-H",
+    "new separately pre-registered online batch; no online calls in v1.4.2"
+  ],
+  "online_authorized": false,
+  "online_requests": 0,
+  "production_default_change": false,
+  "d2_release": false
+}

@@ -192,22 +192,46 @@ def audit_local(path: Path, rounds_dir: Path) -> tuple[dict[str, Any], list[dict
             seen: set[tuple] = set()
             last_check = None
             category_usage: dict[str, int] = {}
+            missing_any = False
             for index, segment in enumerate(segments, 1):
                 category, kinds, last_check = classify_segment(segment, seen, last_check)
                 inference = segment.get("inference") or {}
-                usage = inference.get("usage") or {}
-                io = _noncached(usage)
+                usage = inference.get("usage")
+                io = _noncached(usage) if isinstance(usage, dict) else None
                 if io is None:
-                    io = 0
-                category_usage[category] = category_usage.get(category, 0) + io
+                    missing_any = True
+                else:
+                    category_usage[category] = category_usage.get(category, 0) + io
+                md = inference.get("metadata") or {}
+                started_at = segment.get("started_at")
+                ended_at = inference.get("endedAt")
+                if isinstance(started_at, (int, float)) and isinstance(ended_at, (int, float)):
+                    clock_status = ("invalid_order" if ended_at < started_at
+                                    else "resolution_limited" if ended_at == started_at else "ok")
+                    duration = ended_at - started_at
+                else:
+                    clock_status = "unknown"
+                    duration = None
                 suffix_rows.append({
                     "task": task, "condition": condition, "request_index": index,
                     "resource": segment.get("resource") or inference.get("resourceId"),
                     "noncached_io": io, "category": category, "action_kinds": kinds,
-                    "started_at": segment.get("started_at"), "ended_at": inference.get("endedAt"),
-                    "missing_usage": io == 0 and not usage,
+                    "started_at": started_at, "ended_at": ended_at,
+                    "missing_usage": io is None,
+                    "attempt_id": "attempt-" + hashlib.sha256(
+                        f"{task}:{condition}:{index}:{inference.get('spanId', '')}".encode()).hexdigest()[:12],
+                    "inference_span_hash": hashlib.sha256(str(inference.get("spanId", "")).encode()).hexdigest()[:12],
+                    "control_version": md.get("controlVersion"),
+                    "usage_source": md.get("usageSource"),
+                    "input_tokens": usage.get("inputTokens") if isinstance(usage, dict) else None,
+                    "output_tokens": usage.get("outputTokens") if isinstance(usage, dict) else None,
+                    "cache_read_tokens": usage.get("cacheReadTokens") if isinstance(usage, dict) else None,
+                    "cache_write_tokens": usage.get("cacheWriteTokens") if isinstance(usage, dict) else None,
+                    "duration_ms": duration, "clock_status": clock_status,
+                    "time_source": "trace_root_request_start_to_inference_end",
+                    "missing_reason": "missing_input_or_output" if io is None else None,
                 })
-            total = sum(category_usage.values())
+            total = None if missing_any else sum(category_usage.values())
             pair[target] = total
             pair[f"category_{condition}"] = category_usage
             pair[f"trace_requests_{condition}"] = len(segments)
@@ -220,16 +244,68 @@ def audit_local(path: Path, rounds_dir: Path) -> tuple[dict[str, Any], list[dict
         if isinstance(a_wall, (int, float)) and isinstance(f_wall, (int, float)):
             pair["wall_delta_F_minus_A_ms"] = round(f_wall - a_wall, 3)
         pair_rows.append(pair)
-    # Workqueue review uses local prefix trace when available.
+    # Workqueue review uses local prefix trace when available. Classify only
+    # observed facts; isolated hidden results and outbound feedback are explicit gaps.
     wq_trace = rounds_dir / "prefixes" / "new_multimodule_2" / "trace.jsonl"
     wq_segments = parse_trace_segments(wq_trace)
     wq_categories = []
     seen: set[tuple] = set()
     last_check = None
+    check_attempted = False
+    check_outcomes: list[str] = []
+    failure_in_outbound: bool | None = None
     for segment in wq_segments:
         category, kinds, last_check = classify_segment(segment, seen, last_check)
-        wq_categories.append({"category": category, "kinds": kinds,
-                              "noncached_io": _noncached(((segment.get("inference") or {}).get("usage"))) or 0})
+        inference = segment.get("inference") or {}
+        usage = inference.get("usage")
+        io = _noncached(usage) if isinstance(usage, dict) else None
+        wq_categories.append({"category": category, "kinds": kinds, "noncached_io": io,
+                              "missing_usage": io is None})
+        for action in segment.get("actions", []):
+            md = action.get("metadata") or {}
+            tool = md.get("toolName")
+            if tool in ("public_ci", "bash", "powershell") or any(
+                    str(r).startswith("check:") for r in (md.get("evidenceRefs") or [])):
+                if tool in ("public_ci",) or any(str(r).startswith("check:") for r in (md.get("evidenceRefs") or [])):
+                    check_attempted = True
+                    if action.get("status") == "failed" or (md.get("exitCode") not in (None, 0)):
+                        check_outcomes.append("fail")
+                    elif action.get("status") == "completed":
+                        check_outcomes.append("pass")
+        for evaluation in segment.get("evaluations", []):
+            md = evaluation.get("metadata") or {}
+            if md.get("criterionRef") or md.get("checkSource"):
+                check_attempted = True
+                status = str(md.get("outcome") or evaluation.get("status") or "").lower()
+                if status in ("fail", "failed") or md.get("exitCode") not in (None, 0):
+                    check_outcomes.append("fail")
+                elif status in ("pass", "passed", "completed"):
+                    check_outcomes.append("pass")
+        metadata = inference.get("metadata") or {}
+        for key in ("outbound_contains_failed_check", "failureInOutbound", "failure_in_outbound"):
+            if isinstance(metadata.get(key), bool):
+                failure_in_outbound = metadata[key]
+    if any(o == "fail" for o in check_outcomes):
+        check_outcome = "fail"
+        suite_current_green: bool | None = False
+    elif check_attempted and check_outcomes and all(o == "pass" for o in check_outcomes):
+        check_outcome = "pass"
+        suite_current_green = None  # no declared required suite in raw trace
+    else:
+        check_outcome = "unknown" if check_attempted else "unknown"
+        suite_current_green = None
+    prefix_outcome_path = rounds_dir / "prefixes" / "new_multimodule_2" / "prefix-outcome.json"
+    hidden_outcome = "unknown"
+    hidden_error_available = False
+    if prefix_outcome_path.exists():
+        try:
+            po = json.loads(prefix_outcome_path.read_text(encoding="utf-8"))
+            fe = po.get("final_eval") or {}
+            if isinstance(fe.get("hidden_ok"), bool):
+                hidden_outcome = "pass" if fe["hidden_ok"] else "fail"
+            hidden_error_available = bool(fe.get("hidden_error"))
+        except ValueError:
+            pass
     workqueue = {
         "task": "new_multimodule_2", "fixture": "m2-workqueue-v1",
         "normal_delivery": bool(ix[("new_multimodule_2", "D-A")].get("normal_delivery")),
@@ -239,12 +315,21 @@ def audit_local(path: Path, rounds_dir: Path) -> tuple[dict[str, Any], list[dict
         "strong_io": ix[("new_multimodule_2", "D-A")].get("strong_io"),
         "artifact_pass": ix[("new_multimodule_2", "D-A")].get("artifact_pass"),
         "requests": len(wq_segments), "request_categories": wq_categories,
-        "public_checks_green": any(item["category"] == "verify" for item in wq_categories),
-        "hidden_error_available_private": True,
-        "visible_feedback_failure": False,
-        "requirements_gap_evidence": "public ci_gate passed after edits; final delivery followed; hidden suite raised LeaseError on engine lease validation",
-        "cannot_infer": ["whether the model saw a hidden requirement", "whether an untracked shell change occurred",
-                         "whether the public suite covered lease fencing semantics"],
+        "check_attempted": check_attempted, "check_outcome": check_outcome,
+        "suite_current_green": suite_current_green,
+        "public_checks_green": suite_current_green,
+        "failure_in_outbound": failure_in_outbound,
+        "visible_feedback_failure": failure_in_outbound,
+        "hidden_outcome": hidden_outcome,
+        "hidden_error_available_private": hidden_error_available,
+        "requirements_gap_evidence": (
+            "isolated hidden evaluation failed; event evidence shows no public failure feedback"
+            if hidden_outcome == "fail" else "hidden outcome unavailable in provided local input"),
+        "review_note": None,
+        "cannot_infer": ["whether the model understood a hidden requirement",
+                         "whether an untracked shell change occurred",
+                         "whether the public suite covered lease fencing semantics",
+                         "whether a failed check reached a subsequent outbound request"],
     }
     public.update({"source": "local_trace_audit", "suffix_pairs": pair_rows,
                    "coverage": coverage, "workqueue": workqueue})
@@ -278,14 +363,22 @@ def write_outputs(out_dir: Path, audit: dict[str, Any], suffix_rows: list[dict[s
             writer.writerow({key: row.get(key) for key in fields})
     if audit.get("source") == "local_trace_audit":
         wq = audit.get("workqueue") or {}
+        hidden = wq.get("hidden_outcome")
+        if hidden == "fail":
+            conclusion = "公开事实未足以阻止交付，隔离验收失败；该题只作公开覆盖不足的陷阱/回归夹具，不计入独立成功样本。"
+        elif hidden == "pass":
+            conclusion = "隔离验收通过，但公开全绿仍需独立声明的必需套件证据。"
+        else:
+            conclusion = "隔离验收结果未知；不能从公开 trace 推断隐藏通过或失败。"
         text = [
-            "# new_multimodule_2 / workqueue 失败复盘", "",
+            "# new_multimodule_2 / workqueue 复盘", "",
             f"- 正常交付：{wq.get('normal_delivery')}；按时/产物通过：{wq.get('artifact_pass')}；强模型 I+O：{wq.get('strong_io')}；时长：{wq.get('wall_ms')} ms。",
             f"- 请求数：{wq.get('requests')}；请求类别：{wq.get('request_categories')}。",
-            f"- 可见公开检查通过：{wq.get('public_checks_green')}；可见失败反馈：{wq.get('visible_feedback_failure')}。",
-            f"- 私有隔离信息：{wq.get('requirements_gap_evidence')}。",
-            "- 不可由现有记录推断：无法确认模型是否看见隐藏要求、是否存在未追踪 Shell 修改、公开套件是否覆盖租约 fencing 语义。",
-            "- 结论：公开全绿后直接交付、隐藏验收发现 lease 校验错误，属于“公开证据覆盖不足”的过早完成风险案例；不能用隐藏通过替代公开 G，也不重新计入独立成功样本。",
+            f"- 公开检查：attempted={wq.get('check_attempted')}；outcome={wq.get('check_outcome')}；suite_current_green={wq.get('suite_current_green')}。",
+            f"- 出站失败反馈：failure_in_outbound={wq.get('failure_in_outbound')}（无出站副本时保持 unknown）。",
+            f"- 隔离验收旁表：hidden_outcome={hidden}；{wq.get('requirements_gap_evidence')}。",
+            "- 不可由现有记录推断：模型是否看见隐藏要求、是否存在未追踪 Shell 修改、公开套件是否覆盖关键语义、失败检查是否进入后续请求。",
+            f"- 结论：{conclusion}",
         ]
         (out_dir / "workqueue-review.md").write_text("\n".join(text) + "\n", encoding="utf-8")
 

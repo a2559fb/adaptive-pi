@@ -78,7 +78,7 @@ c73dd7b60eca89b1736c60cb26b6a0dbb438170d6c4a326cbbab3a4dcee9ddc9  manifests/adap
 624f0f4ac95f1d4ceb046b61ba7bfa19afda76481d0867ea13c68132e718c1d7  manifests/adaptive-pi-v1.3-045-pilot.yaml
 4771384ac70bee275166b71983556e6d41c4d479434e32a2a218bebbbfae5ec8  manifests/adaptive-pi-v1.3-pilot.yaml
 2edecd7122387afb1977c32c1e7406c72a74aceb2d11be49d097e36e79d1497f  manifests/pilot_readiness.json
-7871b1023638aafa2689bb1dd6ed07cc76779a1cce3500a898a51ce944ddd598  README.md
+6c3895534ff7106d854b194efdf1b5bbb3347c3b5cb037e07e6ac2f30daf2757  README.md
 b140506e11c37845a778eada1efe629ee2f9868a777588ace59496fdceb2504f  reports/022-errata-and-reconciliation.md
 a05b32bdcbe44a0b07047c9b191491bce94a579e84afc608c3810bbdcf857349  reports/032-A.md
 d5c65c3345fa017c23b153c562c902f1d3794c7e12f131545422e34b5da8bed0  reports/032-B0.md
@@ -133,3 +133,18 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  data/v1.4.1/D0
 6aa92ccbff174dfa19555cf57741f94975836e5d179f4af41b66bf2af68c141f  data/v1.4.1/D0/strata.csv
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  data/v1.4.1/D0/tasks.jsonl
 9cd2ee0efd48f8c06237322d8d4d441de670c74a45c4585a7dd7be2c5df0850c  data/v1.4.1/decision/decision.json
+ef252cdabce190edf2e357aa03609afb16bb41fc1e0c0ac2a46a33eaf8f9c838  data/v1.4.2/046-E/matrix.json
+d158235e56864c46c236f5bec482bbaf49dfed2017f5e872d7531f131b4d945f  data/v1.4.2/047-H/summary.json
+6c5f59f30ba278f0a9e38a05f934f39a6f92c4a41d875f22010aec2d0e92c148  data/v1.4.2/decision.json
+a6a61984573fc2686ec21f282bbe789ccc3f3d9d76f54d7c12060025bde52196  data/v1.4.2/manifest.yaml
+799ac12e6362cd95be05eaf9bdf29076046cea3e5f69c5c0e10f84fe75ba39aa  data/v1.4.2/observer/summary.json
+cbe6155dbd12626b9643d4efeaa8cda17ce6966652d32ff474aedf690f6d2659  data/v1.4.2/re-audit/audit-report.md
+95a2272bf50b28e17ce288e0ee22c9a4e91ead9438dc99b4e21e74b4651bc980  data/v1.4.2/re-audit/audit.json
+cca22e4ccc55ebf7344c434a6f43616a869020e97bce6d28432b3c445b929a78  data/v1.4.2/re-audit/coverage.json
+39c296021cfb176fe47e9d0654f3bc96cf5390ee34898b21e89fa8394104c792  data/v1.4.2/re-audit/evidence-timeline.jsonl
+7bf7b01dbc3111bb37b2b3ebde16e044ac9f7b8cf81e62330d5ad94d6bdd2d00  data/v1.4.2/re-audit/first-request-breakdown.json
+a9959c42c1db01b5c8dded0a1713ab381be282c0748ce31ced68482907be8814  data/v1.4.2/re-audit/request-audit.csv
+8dec580b87526529b69763890e0b5d30e682c1c559f83ffb1ed3ea8387c486d2  data/v1.4.2/re-audit/suffix-audit.csv
+8d22692f441d13acca12475b09dbec6ec2f462c4069bfa52c5e0f721ea97731c  data/v1.4.2/re-audit/workqueue-review.md
+57732367c396a08160c6c4a32b4432b758c27567fceb798113d59f2e48616a11  data/v1.4.2/summary.json
+aebd5bb4ac794be03c0dc34b532a8a10bac395694f5cd619598ccea6a904c9b6  reports/v1.4.2-offline-review.md

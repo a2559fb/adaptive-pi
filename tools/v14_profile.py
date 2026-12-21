@@ -33,6 +33,11 @@ def canonical_sha256(value: Any) -> str:
     return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
 
 
+def canonical_tasks_sha256(tasks: list[dict[str, Any]]) -> str:
+    """Stable digest shared by direct and CLI formal entry points."""
+    return canonical_sha256(tasks)
+
+
 def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -465,6 +470,70 @@ def _front_finish_missing(tasks: list[dict[str, Any]]) -> str | None:
     return None
 
 
+def _finish_qualifies(tasks: list[dict[str, Any]], total: tuple[float, float], optimistic: bool) -> bool:
+    values = _finish_values(tasks)
+    summed = _sum_intervals(values)
+    positive = [i for i, v in enumerate(values) if v and (v[1] if optimistic else v[0]) > 0]
+    projects = {str(tasks[i].get("project", "unknown")) for i in positive}
+    return bool(_at_least(summed, total, 0.20, optimistic) and len(positive) >= 3 and len(projects) >= 2)
+
+
+def _anchor_qualifies(tasks: list[dict[str, Any]], total: tuple[float, float],
+                      anchor: str, optimistic: bool) -> tuple[bool, dict[str, Any]]:
+    sums = _sum_intervals([_anchor_value(t, anchor, "eligible") for t in tasks])
+    if not _at_least(sums, total, 0.40, optimistic):
+        return False, {}
+    positive = 0
+    projects = set()
+    for task in tasks:
+        interval = _anchor_value(task, anchor, "eligible")
+        if interval and (interval[1] if optimistic else interval[0]) > 0:
+            positive += 1
+            projects.add(str(task.get("project", "unknown")))
+    if positive < 3 or len(projects) < 2:
+        return False, {}
+    all_projects = sorted({str(t.get("project", "unknown")) for t in tasks})
+    loop_ratios = []
+    for project in all_projects:
+        subset = [t for t in tasks if str(t.get("project", "unknown")) != project]
+        sub_total = _sum_intervals([_total_interval(t) for t in subset])
+        nums = _sum_intervals([_anchor_value(t, anchor, "eligible") for t in subset])
+        if not _at_least(nums, sub_total, 0.30, optimistic):
+            return False, {}
+        loop_ratios.append(min(1.0, (nums[1] / sub_total[0]) if optimistic and sub_total[0] > 0
+                               else (nums[0] / sub_total[1]) if not optimistic and sub_total[1] > 0 else 0.0))
+    ratio = _ratio(sums, total)
+    return True, {"U_lower": ratio["lower"], "U_upper": ratio["upper"],
+                  "eligible_U": ratio["value"],
+                  "U_raw": ratio["upper_raw"] if optimistic else ratio["lower_raw"],
+                  "positive_tasks": positive, "positive_projects": len(projects),
+                  "leave_one_project_out_U": round(min(loop_ratios), 6)}
+
+
+
+
+def _front_qualifies(tasks: list[dict[str, Any]], total: tuple[float, float],
+                     optimistic: bool) -> tuple[bool, dict[str, Any]]:
+    values = _front_values(tasks)
+    summed = _sum_intervals(values)
+    positive = [i for i, v in enumerate(values) if v and (v[1] if optimistic else v[0]) > 0]
+    projects = {str(tasks[i].get("project", "unknown")) for i in positive}
+    if not _at_least(summed, total, 0.50, optimistic):
+        return False, {}
+    ratio = _ratio(summed, total)
+    return True, {"front_share": ratio["upper"] if optimistic else ratio["lower"],
+                  "front_share_raw": ratio["upper_raw"] if optimistic else ratio["lower_raw"],
+                  "scope": "cross_project" if len(projects) >= 2 else "local_project"}
+
+
+def _tri_state(lower: bool, upper: bool) -> bool | None:
+    if lower and upper:
+        return True
+    if not lower and not upper:
+        return False
+    return None
+
+
 def decide_routes(tasks: list[dict[str, Any]], incidents: list[str] | None = None) -> dict[str, Any]:
     if incidents:
         return {"decision": "STOP_INCIDENT", "incidents": sorted(set(incidents)), "anchor": None,
@@ -476,43 +545,85 @@ def decide_routes(tasks: list[dict[str, Any]], incidents: list[str] | None = Non
     if len(tasks) < 20:
         return _hold("HOLD_DATA", "primary_tasks_below_20", task_count=len(tasks),
                      reopen="complete_frozen_cohort_to_20_or_7_days", **flags)
+    ids = [t.get("id") for t in tasks]
+    if any(not isinstance(i, str) or not i for i in ids):
+        return _hold("HOLD_DATA", "missing_task_id", reopen="repair_task_identity", **flags)
+    if len(set(ids)) != len(ids):
+        return _hold("HOLD_DATA", "duplicate_task_id", reopen="deduplicate_registry", **flags)
+    if any(not isinstance(t.get("project"), str) or not t.get("project") for t in tasks):
+        return _hold("HOLD_DATA", "missing_project_identity", reopen="repair_project_mapping", **flags)
     if not metrics["denominator_known"]:
         return _hold("HOLD_DATA", "zero_or_unknown_denominator", reopen="repair_critical_metering", **flags)
-    missing = _front_finish_missing(tasks)
-    if missing:
-        return _hold("HOLD_DATA", missing, reopen="complete_derived_fields_before_selection", **flags)
-    if any(_anchor_value(t, anchor, "eligible") is None for t in tasks for anchor in ANCHOR_ORDER):
-        return _hold("HOLD_DATA", "critical_anchor_interval_missing", reopen="repair_anchor_coverage", **flags)
-    lower = _scenario_decision(tasks, optimistic=False)
-    upper = _scenario_decision(tasks, optimistic=True)
-    if lower["route"] == "HOLD_DATA" or upper["route"] == "HOLD_DATA":
-        return _hold("HOLD_DATA", lower.get("reason") or upper.get("reason"),
-                     reopen="repair_missing_or_ambiguous_inputs", **flags)
-    lower_key = (lower["route"], lower.get("anchor"), lower.get("scope"))
-    upper_key = (upper["route"], upper.get("anchor"), upper.get("scope"))
-    if lower_key != upper_key:
-        return _hold("HOLD_DATA", "uncertainty_changes_route_or_anchor", lower=lower, upper=upper,
-                     reopen="bound_first_changing_gap_before_selecting", **flags)
-    route = lower["route"]
-    result: dict[str, Any] = {
-        "decision": route, "anchor": lower.get("anchor"), "metrics_scope": metrics,
-        "lower": lower, "upper": upper, "union_upper": union["upper"],
-        "handoff_single_global_excluded": union_excluded,
-        "requires_independent_confirmation": True, "production_default_change": False,
-        "reopen": "new_evidence_or_repeated_project_signal_only",
-    }
-    anchor = lower.get("anchor")
-    if route == "047-D" and anchor in metrics["anchors"]:
-        u = metrics["anchors"][anchor]["eligible"]
-        result["observed_U"] = metrics["anchors"][anchor]["observed"]["value"]
-        result["eligible_U"] = u["value"]
-        if u["known"] and Fraction(str(u["lower_raw"])) < Fraction("0.40"):
-            result["required_realization_ratio"] = round(0.30 / u["lower_raw"], 4)
-        result["local_only"] = lower.get("positive_projects", 0) < 2
-    if route == "FRONT":
-        result["scope"] = lower.get("scope", "cross_project")
-        result["cross_project_release"] = result["scope"] == "cross_project"
-    return result
+    for task in tasks:
+        finish = task.get("finish")
+        if not isinstance(finish, dict) or "eligible" not in finish or (
+                "io" not in finish and "suffix_io" not in finish):
+            return _hold("HOLD_DATA", "missing_finish", reopen="complete_derived_fields_before_selection", **flags)
+        if finish.get("eligible") is True and _interval(finish.get("io", finish.get("suffix_io"))) is None:
+            return _hold("HOLD_DATA", "missing_finish_io", reopen="complete_derived_fields_before_selection", **flags)
+    total = _sum_intervals([_total_interval(t) for t in tasks])
+    if total is None:
+        return _hold("HOLD_DATA", "missing_denominator_interval", reopen="repair_critical_metering", **flags)
+
+    finish_state = _tri_state(_finish_qualifies(tasks, total, False), _finish_qualifies(tasks, total, True))
+    if finish_state is None:
+        return _hold("HOLD_DATA", "uncertainty_changes_route_or_anchor", field="FINISH",
+                     lower=_finish_qualifies(tasks, total, False), upper=True, reopen="bound_first_changing_gap", **flags)
+    if finish_state:
+        ratio = _ratio(_sum_intervals(_finish_values(tasks)), total)
+        return {
+            "decision": "FINISH", "anchor": "G", "metrics_scope": metrics,
+            "finish_share": ratio["lower"], "finish_share_interval": [ratio["lower"], ratio["upper"]],
+            "route_field_gaps": [a for a in ANCHOR_ORDER
+                                 if any(_anchor_value(t, a, "eligible") is None for t in tasks)],
+            "requires_independent_confirmation": True, "production_default_change": False,
+            "reopen": "new_evidence_or_repeated_project_signal_only", **flags,
+        }
+
+    for anchor in ANCHOR_ORDER:
+        if any(_anchor_value(t, anchor, "eligible") is None for t in tasks):
+            return _hold("HOLD_DATA", "critical_anchor_interval_missing", field=anchor,
+                         reopen="repair_anchor_coverage", **flags)
+        lower_ok, lower_info = _anchor_qualifies(tasks, total, anchor, False)
+        upper_ok, upper_info = _anchor_qualifies(tasks, total, anchor, True)
+        state = _tri_state(lower_ok, upper_ok)
+        if state is None:
+            return _hold("HOLD_DATA", "uncertainty_changes_route_or_anchor", field=anchor,
+                         lower=lower_info, upper=upper_info, reopen="bound_first_changing_gap", **flags)
+        if state:
+            result = {"decision": "047-D", "anchor": anchor, "metrics_scope": metrics,
+                      "observed_U": metrics["anchors"][anchor]["observed"]["value"],
+                      **lower_info,
+                      "requires_independent_confirmation": True, "production_default_change": False,
+                      "reopen": "new_evidence_or_repeated_project_signal_only", **flags}
+            u = metrics["anchors"][anchor]["eligible"]
+            if u["known"] and Fraction(str(u["lower_raw"])) < Fraction("0.40"):
+                result["required_realization_ratio"] = round(0.30 / u["lower_raw"], 4)
+            result["local_only"] = lower_info.get("positive_projects", 0) < 2
+            return result
+
+    for task in tasks:
+        front = task.get("front")
+        if not isinstance(front, dict) or "edited" not in front or (
+                "prefix_io" not in front and "io" not in front):
+            return _hold("HOLD_DATA", "missing_front", reopen="complete_derived_fields_before_selection", **flags)
+        if front.get("edited") is True and _interval(front.get("prefix_io", front.get("io"))) is None:
+            return _hold("HOLD_DATA", "missing_front_io", reopen="complete_derived_fields_before_selection", **flags)
+    lower_ok, lower_info = _front_qualifies(tasks, total, False)
+    upper_ok, upper_info = _front_qualifies(tasks, total, True)
+    state = _tri_state(lower_ok, upper_ok)
+    if state is None or (state and lower_info.get("scope") != upper_info.get("scope")):
+        return _hold("HOLD_DATA", "uncertainty_changes_route_or_anchor", field="FRONT",
+                     lower=lower_info, upper=upper_info, reopen="bound_first_changing_gap", **flags)
+    if state:
+        return {"decision": "FRONT", "anchor": "pre_first_edit", "metrics_scope": metrics,
+                **lower_info, "scope": lower_info.get("scope", "cross_project"),
+                "cross_project_release": lower_info.get("scope") == "cross_project",
+                "requires_independent_confirmation": True, "production_default_change": False,
+                "reopen": "new_evidence_or_repeated_project_signal_only", **flags}
+    return {"decision": "046-E", "anchor": None, "fallback": True, "metrics_scope": metrics,
+            "requires_independent_confirmation": True, "production_default_change": False,
+            "reopen": "offline_evidence_benchmark_then_optional_behavior_study", **flags}
 
 
 def _duration_bucket(ms: Any) -> str:
@@ -605,6 +716,10 @@ def coverage_hold_reason(tasks: list[dict[str, Any]], coverage: dict[str, Any] |
         return "missing_frozen_hash"
     if coverage.get("registry_reconciled") is not True:
         return "registry_not_reconciled"
+    if "registered_task_ids" not in coverage or not isinstance(coverage.get("registered_task_ids"), list):
+        return "registry_required"
+    if coverage.get("input_sha256") != canonical_tasks_sha256(tasks):
+        return "input_digest_mismatch"
     for task in tasks:
         source = task.get("source")
         if not source:
@@ -612,12 +727,11 @@ def coverage_hold_reason(tasks: list[dict[str, Any]], coverage: dict[str, Any] |
         if source != "prospective":
             return "untrusted_task_source"
     registered = coverage.get("registered_task_ids")
-    if registered is not None:
-        try:
-            if sorted(map(str, registered)) != sorted(str(t.get("id")) for t in tasks):
-                return "registry_mismatch"
-        except TypeError:
+    try:
+        if sorted(map(str, registered)) != sorted(str(t.get("id")) for t in tasks):
             return "registry_mismatch"
+    except TypeError:
+        return "registry_mismatch"
     return None
 
 
@@ -659,10 +773,11 @@ def write_artifacts(tasks_path: Path, out_dir: Path, coverage: dict[str, Any] | 
         if line.strip():
             tasks.append(json.loads(line))
     input_hash = file_sha256(tasks_path)
+    task_digest = canonical_tasks_sha256(tasks)
     manifest_hash = file_sha256(MANIFEST)
     effective = dict(coverage or {})
     if effective.get("decision_input_ready") is True:
-        if effective.get("input_sha256") != input_hash:
+        if effective.get("input_sha256") != task_digest:
             effective.update(decision_input_ready=False, hold_reason="input_digest_mismatch")
         elif effective.get("manifest_sha256") != manifest_hash:
             effective.update(decision_input_ready=False, hold_reason="manifest_digest_mismatch")
@@ -678,6 +793,7 @@ def write_artifacts(tasks_path: Path, out_dir: Path, coverage: dict[str, Any] | 
     cov = {
         "manifest_sha256": manifest_hash,
         "inputs_sha256": input_hash,
+        "canonical_tasks_sha256": task_digest,
         "historical_checks": hist["checks"], "historical_all_pass": hist["all_checks_pass"],
         "historical_coverage": hist["coverage"], "collection": effective,
         "artifacts": {"tasks": len(tasks), "boundaries": len(boundaries)},

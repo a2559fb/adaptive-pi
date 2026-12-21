@@ -228,7 +228,7 @@ class V14Offline(unittest.TestCase):
         return {
             "decision_input_ready": True, "source": "prospective_registered",
             "frozen": True, "manifest_sha256": p.file_sha256(p.MANIFEST),
-            "input_sha256": "test-hash", "registry_reconciled": True,
+            "input_sha256": p.canonical_tasks_sha256(tasks or []), "registry_reconciled": True,
             "registered_task_ids": [t["id"] for t in (tasks or [])],
         }
 
