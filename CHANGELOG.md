@@ -7,6 +7,13 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Added
 
+- v1.5.1 review hotfix: enforce seal permission matrix across collector
+  owner/generation, project/root scope and active/draining/stopped/expired/
+  sealing/sealed states; require close receipt digest in v1.5.1 reconciliation
+  (missing→partial, mismatch→quarantined, receipt missing→partial/missing);
+  revalidate manifest before sealing and quarantine broken manifests instead
+  of marking sealed; status exposes `report_ready`. Added regression tests
+  and refreshed sealed admission evidence (Node 269, Python 80).
 - v1.5.1 daily integration repair: independent SQLite field controller with
   preparing→active manifest publication, transactional 20-task intake,
   deadline/stop/resume/seal and snapshot export; real Pi host field gate and

@@ -92,3 +92,5 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 - [v1.5.1 报告](../experiments/reports/v1.5.1-integration-review.md) 与 [decision](../experiments/data/v1.5.1/decision.json)：独立 `control.sqlite` 控制周期/登记/run 绑定/反馈/任务组；prepare 不计时，start 经 preparing→原子 manifest→active；20 接单与 draining 同事务、21st 业务继续不登记、双进程最后名额仅一次提交；真实 Pi 扩展完成 prepare→任务→report→feedback good→undo→seal→后续业务继续。
 - 独立 `v151_cycle.py` 强制 `enrolled=verified+partial+missing+quarantined_enrolled`，关键样例 20=18+1+1；加入未登记完整 run 报告 orphan=1 且阻断发布；快照篡改/缺件/非法时区非零退出；纯 Flash 不生成 Astra 节省率。
 - 不安全 daily 路径真实零写入、isolated 自动拒绝；验证 identity 通过宿主回执共享避免重复扫描。结果：`daily_runtime_ready/field_capture_ready/feedback_ready/release_candidate=pass`，`formal_gate_verified=not_verified`，`field_started=not_started`，经济性维持 `HOLD_DATA`。
+
+- v1.5.1 复审修复：封存权限按采集者 owner/generation、项目/根与周期状态分级（同项目第二终端 active/draining 拒绝、stopped/expired 允许、sealing 需旧 owner 已结束、异项目一律拒绝）；关闭收据摘要缺失归 partial、不匹配归 quarantined、文件缺失归 partial/missing；封存前复核 manifest，异常进入 quarantined 并暴露 `report_ready=false`，不再出现 sealed 但不可报告。

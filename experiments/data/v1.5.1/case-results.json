@@ -1,7 +1,7 @@
 {
   "schema": "adaptive-pi-v1.5.1-admission-evidence-1",
-  "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-  "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+  "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+  "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
   "toolchain": {
     "node": "v26.15.1",
     "python": "3.14.10",
@@ -20,14 +20,14 @@
         "controller_prepare_start": true,
         "runtime_lifecycle": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "76f688931fb6e18c13dcd72544821e470ceefbc7721efeba896e95bd6632aa88"
+      "input_digest": "eba4d2133a01422d1a217ff242db6bd1379df53e526443c680f369eb20017fa5"
     },
     {
       "case_id": "E02",
@@ -41,14 +41,14 @@
         "template_modified_refused": true,
         "yaml_and_scope_guard": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "dc53b4c1b6a22b496f9343b0da8916e46593c2825372535103e4139000209b1b"
+      "input_digest": "27f30eefba04a5c1f7e7b8d533ae28454b6863e4b8acd8c122c4359dc084a2b4"
     },
     {
       "case_id": "E03",
@@ -61,14 +61,14 @@
       "bound_assertions": {
         "real_pi_field_lifecycle": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "16a779cc2d5a91fdb98d71e5d243c53065799202c2d13911b3a7a7c9dcff48fd"
+      "input_digest": "3f8ccab1d57239b0903690f80c23b6ff93908fd7a9e2e81c564370f76dcf9a35"
     },
     {
       "case_id": "E04",
@@ -83,14 +83,14 @@
         "runtime_20th_drains": true,
         "reconciliation_21st_rejected": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "ae185cc0d9ec2b6f050c30623fea4563935c101536fa0e440cca5dd81b0681de"
+      "input_digest": "aa1101697843f00d82879977632bb685584f145ef525c351c6dcb50d4214fb6b"
     },
     {
       "case_id": "E05",
@@ -103,14 +103,14 @@
       "bound_assertions": {
         "competing_controllers": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "57676a8b6bb6f76bf8643c7e4ccdcffed897d055f993e2543b4faae5e7497c3f"
+      "input_digest": "0a4e1c8deda60cfb45526bac35658b65ee9d175935203bf8a936aa1c04a1dcde"
     },
     {
       "case_id": "E06",
@@ -124,14 +124,14 @@
         "deadline_gates": true,
         "resume_preserves_deadline": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "c695cd3ad976af4640c7977c4cab7bb7cfa7df8cd6623b724939f46e8e8f986a"
+      "input_digest": "59cb82d01410780f3f0969e4797a8a911bd1925ad6b05f879285fa6689959d12"
     },
     {
       "case_id": "E07",
@@ -145,14 +145,14 @@
         "stop_seal_semantics": true,
         "runtime_stop_seal": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "6dae9c14ae2364cbf4701712027366fcb1c93fe9da828d17a39a58995a6e6f76"
+      "input_digest": "67cdc2a8e6bdc0fe594b1e406d4900a1c46506220158a43f2d1d2241f15b6522"
     },
     {
       "case_id": "E08",
@@ -166,14 +166,14 @@
         "duplicate_intake_idempotent": true,
         "duplicate_20th_draining": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "76abe7d2824ff261aec5db680c60b0836eb6392477fdbb3dd522c9886ba756a4"
+      "input_digest": "701da34741b834f6c015cab642ae0522905af41c1deb53816b93b41a3e2f89e0"
     },
     {
       "case_id": "E09",
@@ -187,14 +187,14 @@
         "resume_generation_invalidation": true,
         "resume_pid_liveness_guard": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "d7740b8f414b76d3ec960f887ca4293e6197f5cec24ddc7e6c68c8197d3a1684"
+      "input_digest": "bef8f58e23811e83b86043e0d08f6d4e4e95d543f190d5cc8e925fa1eff292a1"
     },
     {
       "case_id": "E10",
@@ -211,14 +211,14 @@
         "snapshot_tamper_blocked": true,
         "missing_manifest_blocked": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "3e24e19404cdd397b9507a5313368b923621488380cb94dd4ea0dea5731c6fe2"
+      "input_digest": "beb92057932f90bc3d9de14dbd3913dd09891e564d5798423150462df0c35930"
     },
     {
       "case_id": "E11",
@@ -232,14 +232,14 @@
         "reconciliation_split": true,
         "orphan_blocked": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "4e7ed290f885e8251f4a00f3156c8e46c9767bfb32dddf2cce167f77d857ea63"
+      "input_digest": "e8af93bf1e37288785389e2e7c3b7f91e6ec652332e72221f2cec7cd4e61f739"
     },
     {
       "case_id": "E12",
@@ -253,14 +253,14 @@
         "reconciliation_split": true,
         "reconciliation_formula_ok": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "140aab1f5f4d050ec390b2cff9ffd57db2ff8b54a4a703b0c882cf64976dd33c"
+      "input_digest": "e539f9ce1525c58645b46009c36ee7ac4104e5fe7faa3a9659d93ff43663d4f7"
     },
     {
       "case_id": "E13",
@@ -274,14 +274,14 @@
         "real_pi_feedback_undo_seal": true,
         "cross_restart_feedback": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "23c957405c3d44c8e78d14736e89a9b8cafa572964e7a80ad040b06121f8f113"
+      "input_digest": "90f5d98356059c9b9c524233453d9506e1e581461e9c5dfe092fb282a3763ed9"
     },
     {
       "case_id": "E14",
@@ -294,14 +294,14 @@
       "bound_assertions": {
         "feedback_reeval_undo": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "5a68aa5d14cfa506fcae07161b4fe9f84e7bf9753f037ab5c6c97bf8132056fc"
+      "input_digest": "5fe501378479eca8749c8f935432701c1d310560e1d30f94bc1cd49b11fcf5dc"
     },
     {
       "case_id": "E15",
@@ -314,14 +314,14 @@
       "bound_assertions": {
         "episode_semantics": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "6bcd2f97af3b8f3cb63f8a88c2d1d5b46c076017b55087b3a86a9fda60978608"
+      "input_digest": "3c27d906c8e89fb01eae0ab634027c1f06df43f128d60a64a7a7275d4a5874fb"
     },
     {
       "case_id": "E16",
@@ -335,14 +335,14 @@
         "runtime_feedback_gate": true,
         "extension_feedback_local_only": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "69007d6c144b0a64668211d04eb289f43e1f9c8026b8f1a59598b4cb04e4a173"
+      "input_digest": "2fa025b736a63f04379aaa7a5d31ab84f7948967fe8a9448a12bad6e547b7642"
     },
     {
       "case_id": "E17",
@@ -356,14 +356,14 @@
         "unsafe_xdg_zero_writes": true,
         "disabled_artifacts_zero_writes": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "8153082823d8afc302da694096506e3078822b706424bde4c43b607de2e31129"
+      "input_digest": "6c1cd68ec3ea490af80f6ce8d9fab6b40334dd6eccb6a18ca891dadbd24f6e44"
     },
     {
       "case_id": "E18",
@@ -377,14 +377,14 @@
         "v15_suite_valid": true,
         "node_all_pass": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "7fed8cc540062aca9c6ef76d441bca515299ae8d6a35ba19d75460e495368475"
+      "input_digest": "0d4e53e5fbcf06b287d811ed2830830394228cee82020de0a78fc90216184f81"
     },
     {
       "case_id": "E19",
@@ -398,14 +398,14 @@
         "v1432_suite_valid": true,
         "node_all_pass": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "3e21d75df1dfa46cc2f0858488499c83c6278b672bf5a735dfbf220e971e5027"
+      "input_digest": "67b11d7cce1fd04ce1f35816cee3a99173e7e8140fe8c86319952d90a1813e38"
     },
     {
       "case_id": "E20",
@@ -420,14 +420,14 @@
         "hotfix_restart_and_sealing": true,
         "real_pi_seal_report": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "c7315381b23654a2b07b93d006b1f657725d139ef7eb62d75a7067d83aa89cda"
+      "input_digest": "6ac5b883355d47226da44df87d6957d7062ecac4c821319f74f2128023248f95"
     },
     {
       "case_id": "E21",
@@ -442,14 +442,14 @@
         "parity_all_equiv": true,
         "timing_pass": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "4bf4ef0ea765d8dd1ebc8183189a31a796f3e47c1da7985f1510281fafc94c70"
+      "input_digest": "41e598b3c4cf8516a4c2a006ef9034d93b84f7b4aa9ae3b06aade08cca9f79e4"
     },
     {
       "case_id": "E22",
@@ -464,14 +464,14 @@
         "close_receipt_tamper_blocked": true,
         "negative_all_expected": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "c2309ee8ce6e8039c024aa38d6edc0ccd96006f6e2dd26a2a97a5f1fef065c26"
+      "input_digest": "cde9912ae1d89ea6ddd2cc562258b3a122b1085bcd7268b6e96f7c16f339b8b3"
     },
     {
       "case_id": "E23",
@@ -485,14 +485,14 @@
         "host_tests_pass": true,
         "real_pi_extension": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "e8613f960ab201abcdfb66d7cac9a06f9df05b66c09beec263aefe8a1cf1ed4c"
+      "input_digest": "f0a413b05df5553a28f6c6a807a6b23641ab2f90516041e522cd722d3e4f223a"
     },
     {
       "case_id": "E24",
@@ -506,14 +506,14 @@
         "runtime_pure_flash_na": true,
         "reconciliation_pure_flash_na": true
       },
-      "implementation_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
-      "test_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
+      "implementation_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
+      "test_commit": "beef92b7836a8fd794947b638f111d8d9135412c",
       "toolchain": {
         "node": "v26.15.1",
         "python": "3.14.10",
         "platform": "Linux-7.3.9-zen1-1-zen-x86_64-with-glibc2.44"
       },
-      "input_digest": "361ad84bf03ad1d2567ff16f6fe04f8d39fc531a26b204abc141202b358a5f87"
+      "input_digest": "bb891d38d45cfcc11a3e5441cfd480dd28eccea6f9b87094ba61bf77632070a4"
     }
   ],
   "command_exits": {
