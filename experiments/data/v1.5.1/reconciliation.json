@@ -1,0 +1,545 @@
+{
+  "schema": "adaptive-pi-v1.5.1-admission-evidence-1",
+  "sample": "20_intakes_18_verified_1_cancelled_partial_1_crash_missing",
+  "expected": {
+    "enrolled": 20,
+    "verified": 18,
+    "partial": 1,
+    "missing": 1,
+    "quarantined_enrolled": 0,
+    "orphan_rows": 0,
+    "twenty_first_enrollment": "rejected_quota_reached"
+  },
+  "actual": {
+    "counts": {
+      "enrolled": 20,
+      "verified": 18,
+      "partial": 1,
+      "missing": 1,
+      "quarantined_enrolled": 0,
+      "orphan_rows": 0,
+      "orphan_runs": 0,
+      "idle_runs": 0
+    },
+    "formula_check": {
+      "equation": "enrolled = verified + partial + missing + quarantined_enrolled",
+      "expected": 20,
+      "actual": 20,
+      "ok": true
+    },
+    "extra21": [
+      "quota_reached"
+    ],
+    "pure_flash": true,
+    "astra_savings_ratio": "N/A"
+  },
+  "good_report": {
+    "schema": "adaptive-pi-v1.5.1-report-1",
+    "cycle_id": "cycle:4132723a-dc48-467c-9584-ec1216d0783d",
+    "project_binding": "proj",
+    "state": "sealed",
+    "provisional": false,
+    "snapshot_version": 1,
+    "snapshot_digest": "46adeaecbd39fca00fdd8dae9ce133c0b68512781507eec085ad4c35628f49f4",
+    "manifest_digest": "9446e4bc6c87650715053d516c009b924d0a379f45eb4721ef32d6e517a1151d",
+    "cycle": {
+      "started_at": "2026-12-21T00:00:00Z",
+      "deadline_at": "2026-12-28T00:00:00Z",
+      "max_tasks": 20,
+      "stop_reason": "sealed",
+      "sealed_at": "2026-12-21T00:10:00Z"
+    },
+    "counts": {
+      "enrolled": 20,
+      "verified": 18,
+      "partial": 1,
+      "missing": 1,
+      "quarantined_enrolled": 0,
+      "orphan_rows": 0,
+      "orphan_runs": 0,
+      "idle_runs": 0
+    },
+    "formula_check": {
+      "equation": "enrolled = verified + partial + missing + quarantined_enrolled",
+      "expected": 20,
+      "actual": 20,
+      "ok": true
+    },
+    "verified_rows": [
+      {
+        "study_task_id": "study:860fa470-34c7-4bb5-9dfd-c6d8cdfac55b",
+        "run_id": "run:fixture-1",
+        "ordinal": 1,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:87e9e8f8-4a17-44ea-b3ee-bc25f729fcec",
+        "run_id": "run:fixture-2",
+        "ordinal": 2,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:662a9ba7-15ed-480f-9356-243d604fa249",
+        "run_id": "run:fixture-3",
+        "ordinal": 3,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:c08c2a26-1a65-4453-83db-1eee22709ea2",
+        "run_id": "run:fixture-5",
+        "ordinal": 5,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:fe349c10-798f-4af6-80a3-a93623aa33f5",
+        "run_id": "run:fixture-6",
+        "ordinal": 6,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:bf65c3ef-2120-4b4c-b22a-4ea9cca066a1",
+        "run_id": "run:fixture-7",
+        "ordinal": 7,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:eb429ca7-c148-4071-b7f5-b166a1558c6e",
+        "run_id": "run:fixture-9",
+        "ordinal": 9,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:be6cd593-2f52-4d8e-9662-9c570cd8ceee",
+        "run_id": "run:fixture-10",
+        "ordinal": 10,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:1b15db15-b8d6-4479-8007-e5ff8e9993b7",
+        "run_id": "run:fixture-11",
+        "ordinal": 11,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:c18c8e45-aff4-413c-b5ff-b99323b74258",
+        "run_id": "run:fixture-12",
+        "ordinal": 12,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:ef65062f-6506-4ab9-8ecb-8e4442ff2442",
+        "run_id": "run:fixture-13",
+        "ordinal": 13,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:73db3963-2fbc-4442-a6a7-23ac5de629b8",
+        "run_id": "run:fixture-14",
+        "ordinal": 14,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:0248797f-358a-44ba-a43d-2490b03768c1",
+        "run_id": "run:fixture-15",
+        "ordinal": 15,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:a2322a3f-084d-4730-b813-b286cf5b07c5",
+        "run_id": "run:fixture-16",
+        "ordinal": 16,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:b38103a8-003f-4e6d-afdc-dd0cc3c20514",
+        "run_id": "run:fixture-17",
+        "ordinal": 17,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:7bcc361c-3683-4d91-ae21-669d585dba96",
+        "run_id": "run:fixture-18",
+        "ordinal": 18,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:db41a12d-1184-492b-83e1-0d7e6a571eea",
+        "run_id": "run:fixture-19",
+        "ordinal": 19,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      },
+      {
+        "study_task_id": "study:6059f85d-445d-402c-aed9-40b97bbef3b4",
+        "run_id": "run:fixture-20",
+        "ordinal": 20,
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "duration_ms": 1,
+        "outcome": "pass",
+        "gaps": [],
+        "outcome_source": "field_observation"
+      }
+    ],
+    "partial_rows": [
+      {
+        "study_task_id": "study:95a0e4c8-197c-42d2-8417-7c400a3690ba",
+        "ordinal": 4,
+        "run_id": "run:fixture-4",
+        "project_id": "proj",
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "state": "cancelled",
+        "reason": "enrollment_state:cancelled",
+        "outcome": "cancelled",
+        "duration_ms": 1
+      }
+    ],
+    "missing_rows": [
+      {
+        "study_task_id": "study:23f4cd01-4ecc-461f-8994-909758949276",
+        "ordinal": 8,
+        "run_id": "run:fixture-8",
+        "project_id": "proj",
+        "initial_resource": "USTC/deepseek-flash",
+        "initial_effort": "low",
+        "state": "missing",
+        "reason": "run_missing"
+      }
+    ],
+    "quarantined_enrolled": [],
+    "orphan_rows": [],
+    "idle_runs": [],
+    "resources": {
+      "totals": {
+        "strong_io": 0,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 0,
+        "missing_io_tasks": 0,
+        "team_sum_complete": true
+      },
+      "by_initial_resource": {
+        "strong": {
+          "tasks": 0,
+          "strong_io": 0,
+          "flash_io": 0,
+          "other_io": 0,
+          "team_io": 0,
+          "missing_io_tasks": 0
+        },
+        "flash": {
+          "tasks": 18,
+          "strong_io": 0,
+          "flash_io": 0,
+          "other_io": 0,
+          "team_io": 0,
+          "missing_io_tasks": 0
+        },
+        "other_or_unknown": {
+          "tasks": 0,
+          "strong_io": 0,
+          "flash_io": 0,
+          "other_io": 0,
+          "team_io": 0,
+          "missing_io_tasks": 0
+        },
+        "mixed_or_unknown": {
+          "tasks": 0,
+          "strong_io": 0,
+          "flash_io": 0,
+          "other_io": 0,
+          "team_io": 0,
+          "missing_io_tasks": 0
+        }
+      },
+      "mixed_actual_resource_tasks": 0,
+      "pure_flash_cycle": true,
+      "astra_savings_ratio": "N/A",
+      "note": "missing usage fields remain unknown; pure Flash cannot be interpreted as Astra savings"
+    },
+    "durations": {
+      "lt_60s": {
+        "tasks": 18,
+        "strong_io": 0,
+        "missing_duration": 0
+      },
+      "60_to_300s": {
+        "tasks": 0,
+        "strong_io": 0,
+        "missing_duration": 0
+      },
+      "gt_300s": {
+        "tasks": 0,
+        "strong_io": 0,
+        "missing_duration": 0
+      },
+      "unknown": {
+        "tasks": 0,
+        "strong_io": 0
+      }
+    },
+    "behavior": {
+      "status": "unavailable",
+      "reason": "v1.4.3.2 per-run minimal rows do not provide complete tool exposure/acceptance fields; raw trace is not imported"
+    },
+    "feedback": {
+      "records": 0,
+      "effective_records": 0,
+      "revoked_records": 0,
+      "revoke_rows": 0,
+      "verdicts": {
+        "good": 0,
+        "partial": 0,
+        "failed": 0
+      },
+      "tags": [],
+      "verified_tasks_with_feedback": 0,
+      "feedback_coverage": 0.0,
+      "unlabelled_verified": 18,
+      "effective_feedback": [],
+      "note": "unlabelled is not satisfaction; feedback is local only and never injected into model or memory",
+      "episodes": [],
+      "episode_count": 0,
+      "episode_note": "episodes are a supplementary view and never replace enrollment denominator"
+    },
+    "research_opportunities": {
+      "status": "partial",
+      "first_failure_observed_yes": 0,
+      "first_failure_observed_unknown": 18,
+      "cf_candidate_yes": 0,
+      "cf_candidate_unknown": 18,
+      "cf_recoverable_yes": 0,
+      "note": "observable checks are reported as counts; missing baseline/feedback/recovery evidence stays unknown and does not imply no opportunity"
+    },
+    "blocked": false,
+    "blocked_reasons": [],
+    "errors": []
+  },
+  "orphan_negative": {
+    "error": "orphan_evidence_present",
+    "exit_code": 1,
+    "counts": {
+      "enrolled": 20,
+      "verified": 18,
+      "partial": 1,
+      "missing": 1,
+      "quarantined_enrolled": 0,
+      "orphan_rows": 1,
+      "orphan_runs": 1,
+      "idle_runs": 0
+    },
+    "blocked": true
+  },
+  "passed": true
+}

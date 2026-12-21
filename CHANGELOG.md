@@ -7,6 +7,17 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Added
 
+- v1.5.1 daily integration repair: independent SQLite field controller with
+  preparing→active manifest publication, transactional 20-task intake,
+  deadline/stop/resume/seal and snapshot export; real Pi host field gate and
+  per-task sealed runs; `/feedback` re-evaluation/undo/episode semantics with
+  local-switch/template guards and no model/memory injection; independent
+  `tools/v151_cycle.py` reconciliation with formula enforcement, orphan
+  blocking, snapshot/timezone validation and pure-Flash-safe reporting; unsafe
+  daily path fallback with zero workspace writes and shared verification
+  receipts. Added 24-case evidence, key 20=18+1+1 reconciliation, negative
+  variants and sealed artifacts. Formal gate stays not_verified, field cycle
+  not started, economic decision HOLD_DATA, zero online requests.
 - v1.5 Phase A daily engineering: external XDG runtime paths with safe read-only
   legacy preflight and doctor/status/report/feedback commands; 4,096-event /
   8 MiB observer queue with scheduled serial flushing, idle-run classification

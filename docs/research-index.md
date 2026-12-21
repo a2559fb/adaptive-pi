@@ -86,3 +86,9 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 
 - [v1.5 报告](../experiments/reports/v1.5-daily-runtime-field.md) 与 [decision](../experiments/data/v1.5/decision.json)：Phase A 完成外置 XDG 路径/迁移预检、只读诊断命令、4,096/8MiB 观察队列自动刷盘（10,000 事件正常负载零丢失、超速故障可见且不完整）、SQLite busy_timeout 50ms 与被动索引有界重试、结构化检查命令分类、冻结声明检查、工作区成本记录，以及周期模板/20 任务/168 小时/分层汇总/反馈撤回与报表。
 - 验收：v1.5 脚本 34/34（基线复现 34/34），admission 13/13，旧回归 126/126，9 个反例变体全部按预期失败/阻断；30 对 F on/off 回放零差异（中位差值 3.99ms / 最近秩 p95 6.78ms）。当前 `daily_runtime_ready=pass`、`field_capture_ready=pass`、`feedback_ready=pass`、`formal_gate_verified=not_verified`、`field_started=not_started`；经济性维持 `HOLD_DATA`。
+
+## v1.5.1 日常集成与现场准入
+
+- [v1.5.1 报告](../experiments/reports/v1.5.1-integration-review.md) 与 [decision](../experiments/data/v1.5.1/decision.json)：独立 `control.sqlite` 控制周期/登记/run 绑定/反馈/任务组；prepare 不计时，start 经 preparing→原子 manifest→active；20 接单与 draining 同事务、21st 业务继续不登记、双进程最后名额仅一次提交；真实 Pi 扩展完成 prepare→任务→report→feedback good→undo→seal→后续业务继续。
+- 独立 `v151_cycle.py` 强制 `enrolled=verified+partial+missing+quarantined_enrolled`，关键样例 20=18+1+1；加入未登记完整 run 报告 orphan=1 且阻断发布；快照篡改/缺件/非法时区非零退出；纯 Flash 不生成 Astra 节省率。
+- 不安全 daily 路径真实零写入、isolated 自动拒绝；验证 identity 通过宿主回执共享避免重复扫描。结果：`daily_runtime_ready/field_capture_ready/feedback_ready/release_candidate=pass`，`formal_gate_verified=not_verified`，`field_started=not_started`，经济性维持 `HOLD_DATA`。

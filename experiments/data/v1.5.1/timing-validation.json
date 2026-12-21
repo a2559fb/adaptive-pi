@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "blocking_reasons": [],
+  "failure_reasons": [],
+  "summary": {
+    "pairs": 30,
+    "valid_delta_samples": 30,
+    "delta_median_ms": 2.54,
+    "delta_p95_nearest_rank_ms": 26.84,
+    "note": "on - off delta across all provided pairs; scope limited to the measured local scenario"
+  }
+}

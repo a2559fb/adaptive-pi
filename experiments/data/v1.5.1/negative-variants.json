@@ -1,0 +1,180 @@
+{
+  "schema": "adaptive-pi-v1.5.1-admission-evidence-1",
+  "v151_reconcile_variants": {
+    "snapshot_tamper": {
+      "blocked": true,
+      "exit_code": 2,
+      "error": "snapshot_digest_mismatch"
+    },
+    "missing_manifest": {
+      "blocked": true,
+      "exit_code": 2,
+      "error": "manifest_missing"
+    },
+    "invalid_timezone": {
+      "blocked": true,
+      "exit_code": 2,
+      "error": "manifest_timezone_invalid"
+    }
+  },
+  "v15_collector_variants": {
+    "complete": {
+      "status": {
+        "daily_runtime_ready": "pass",
+        "field_capture_ready": "pass",
+        "feedback_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "passed": true
+    },
+    "missing_S": {
+      "status": {
+        "daily_runtime_ready": "pass",
+        "field_capture_ready": "blocked",
+        "feedback_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "capture:S:capture_missing",
+        "formal_acceptance_not_executed_this_round",
+        "no_local_start_record"
+      ],
+      "passed": true
+    },
+    "timing_dropped": {
+      "status": {
+        "daily_runtime_ready": "pass",
+        "field_capture_ready": "fail",
+        "feedback_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "formal_acceptance_not_executed_this_round",
+        "no_local_start_record",
+        "timing:pair_1:dropped"
+      ],
+      "passed": true
+    },
+    "on_off_request_diff": {
+      "status": {
+        "daily_runtime_ready": "pass",
+        "field_capture_ready": "fail",
+        "feedback_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "capture:F:comparison_requests_equal",
+        "formal_acceptance_not_executed_this_round",
+        "no_local_start_record"
+      ],
+      "passed": true
+    },
+    "failed_13_of_34": {
+      "status": {
+        "daily_runtime_ready": "fail",
+        "field_capture_ready": "fail",
+        "feedback_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "daily_runtime_ready_fail",
+        "failed_case:db.recovered",
+        "failed_case:digest.contentChanged",
+        "failed_case:digest.limitUnknown",
+        "failed_case:exec../gradlew test",
+        "failed_case:exec.bun test",
+        "failed_case:exec.cat test.py",
+        "failed_case:exec.dotnet test",
+        "failed_case:exec.echo npm test",
+        "failed_case:exec.git status",
+        "failed_case:exec.make test",
+        "failed_case:exec.mvn test",
+        "failed_case:exec.npm run build",
+        "failed_case:exec.npm run lint",
+        "failed_case:exec.npm test",
+        "failed_case:exec.pnpm test",
+        "failed_case:exec.yarn test",
+        "failed_case:host.declared_custom",
+        "failed_case:idle.no_tasks",
+        "failed_case:idle.not_broken",
+        "failed_case:long.sequence",
+        "failed_case:long.terminal",
+        "formal_acceptance_not_executed_this_round",
+        "no_local_start_record"
+      ],
+      "passed": true
+    },
+    "duplicate_case_ids": {
+      "status": {
+        "daily_runtime_ready": "blocked",
+        "field_capture_ready": "blocked",
+        "feedback_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "checks:duplicate_case_id",
+        "checks:passed_ok_count_mismatch",
+        "checks:total_row_count_mismatch",
+        "daily_runtime_ready_blocked",
+        "formal_acceptance_not_executed_this_round",
+        "no_local_start_record"
+      ],
+      "passed": true
+    },
+    "relabeled_old_material": {
+      "status": {
+        "daily_runtime_ready": "blocked",
+        "field_capture_ready": "blocked",
+        "feedback_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "checks:candidate_commit_mismatch",
+        "daily_runtime_ready_blocked",
+        "formal_acceptance_not_executed_this_round",
+        "no_local_start_record"
+      ],
+      "passed": true
+    },
+    "missing_baseline": {
+      "status": {
+        "daily_runtime_ready": "pass",
+        "field_capture_ready": "pass",
+        "feedback_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "baseline": {
+        "status": "not_run",
+        "candidate_commit": "54e7666b39923e29d1b8dce47265a7b3268f256d",
+        "valid": false,
+        "result": null,
+        "reason": "baseline result not provided; no fallback success synthesized"
+      },
+      "passed": true
+    },
+    "old_formal_registration_replaced": {
+      "status": {
+        "daily_runtime_ready": "pass",
+        "field_capture_ready": "fail",
+        "feedback_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "formal_acceptance_not_executed_this_round",
+        "formal_isolation:production_did_not_refuse_test_batch",
+        "no_local_start_record"
+      ],
+      "passed": true
+    }
+  },
+  "all_expected": true
+}
