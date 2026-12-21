@@ -141,10 +141,12 @@ export class ArtifactStore {
   readonly #artifacts = new Map<string, ArtifactRef>();
   readonly #contextPacks = new Map<string, ContextPack>();
   readonly #onRegister?: (artifact: ArtifactRef) => void;
+  readonly #disabled: boolean;
 
-  constructor(baseDir: string, options?: { onRegister?: (artifact: ArtifactRef) => void }) {
+  constructor(baseDir: string, options?: { onRegister?: (artifact: ArtifactRef) => void; disabled?: boolean }) {
     this.baseDir = resolve(baseDir);
     if (options?.onRegister) this.#onRegister = options.onRegister;
+    this.#disabled = options?.disabled === true;
   }
 
   writeTextArtifact(options: {
@@ -158,11 +160,13 @@ export class ArtifactStore {
     allowedProviders?: string[];
     metadata?: Record<string, unknown>;
   }): ArtifactRef {
-    mkdirSync(this.baseDir, { recursive: true });
     const id = options.id ?? randomUUID();
     const safeName = options.filename.replace(/[^a-zA-Z0-9._-]/g, "_");
     const filePath = join(this.baseDir, safeName);
-    writeFileSync(filePath, options.content, "utf8");
+    if (!this.#disabled) {
+      mkdirSync(this.baseDir, { recursive: true });
+      writeFileSync(filePath, options.content, "utf8");
+    }
     const ref: ArtifactRef = {
       id,
       kind: options.kind,
@@ -251,6 +255,7 @@ export class ArtifactStore {
   getContextPack(id: string): ContextPack | undefined {
     const existing = this.#contextPacks.get(id);
     if (existing) return structuredClone(existing);
+    if (this.#disabled) return undefined;
     const filePath = join(this.baseDir, `context-pack-${id.replace(/[^a-zA-Z0-9._-]/g, "_")}.json`);
     if (!existsSync(filePath)) return undefined;
     const parsed = JSON.parse(readFileSync(filePath, "utf8")) as ContextPack;

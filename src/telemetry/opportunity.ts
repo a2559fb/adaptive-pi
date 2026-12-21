@@ -81,6 +81,19 @@ const ALLOWED_KEYS = new Set([
   "materialUnknown",
 ]);
 
+export interface OpportunityEventSink {
+  readonly runId: string;
+  readonly closePath?: string;
+  readonly configError?: boolean;
+  readonly pathConflict?: boolean;
+  record(raw: unknown): void;
+  drain(): OpportunityEvent[];
+  flush(): boolean;
+  close(receiptPath?: string): boolean;
+  revoke(taskId: string): void;
+  stats(): OpportunityStats;
+}
+
 export interface OpportunityObserverOptions {
   maxEvents?: number;
   maxBytes?: number;
@@ -96,7 +109,7 @@ export interface OpportunityObserverOptions {
 
 /** Bounded, default-off, metadata-only observer buffer. It never throws into
  * the host loop and never accepts raw message bodies, prompts, paths or secrets. */
-export class OpportunityObserver {
+export class OpportunityObserver implements OpportunityEventSink {
   readonly #maxEvents: number;
   readonly #maxBytes: number;
   readonly #flushEvents: number;

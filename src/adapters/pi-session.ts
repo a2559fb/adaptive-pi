@@ -129,6 +129,7 @@ export class PiExecutor implements ComputeExecutor {
   readonly #modelRuntime?: unknown;
   readonly #peerSnapshot?: PeerSnapshot;
   readonly #worktreesBaseDir?: string;
+  readonly #disableIsolated: boolean;
 
   constructor(options: {
     modelRegistry: ModelRegistry;
@@ -139,8 +140,11 @@ export class PiExecutor implements ComputeExecutor {
     modelRuntime?: unknown;
     peerSnapshot?: PeerSnapshot;
     worktreesBaseDir?: string;
+    disableIsolated?: boolean;
   }) {
     this.#peerSnapshot = options.peerSnapshot;
+    if (options.worktreesBaseDir) this.#worktreesBaseDir = options.worktreesBaseDir;
+    this.#disableIsolated = options.disableIsolated === true;
     this.#registry = options.modelRegistry;
     this.#cwd = options.cwd;
     this.#agentDir = options.agentDir ?? getAgentDir();
@@ -171,6 +175,9 @@ export class PiExecutor implements ComputeExecutor {
     // allowNetwork defaults to false and true was rejected above, so bash is never permitted yet.
     if (requestedTools.includes("bash")) {
       throw new PermissionError("bash cannot be used when allowNetwork is false because network isolation is unavailable");
+    }
+    if (input.workspace === "isolated" && this.#disableIsolated) {
+      throw new PermissionError("isolated workspace unavailable: runtime data paths are not verified safe");
     }
     if (input.workspace === "isolated" && !getGitRepoInfo(this.#cwd)) {
       throw new PermissionError(
@@ -594,7 +601,7 @@ export class PiExecutor implements ComputeExecutor {
 
 export function runtimeExecutorFromContext(
   ctx: ExtensionContext,
-  options?: { allowedResources?: readonly string[]; artifacts?: ArtifactStore; peerSnapshot?: PeerSnapshot; worktreesBaseDir?: string },
+  options?: { allowedResources?: readonly string[]; artifacts?: ArtifactStore; peerSnapshot?: PeerSnapshot; worktreesBaseDir?: string; disableIsolated?: boolean },
 ): {
   executor: PiExecutor;
   models: Model<any>[];
@@ -620,6 +627,7 @@ export function runtimeExecutorFromContext(
       cwd: ctx.cwd,
       peerSnapshot: options?.peerSnapshot,
       ...(options?.worktreesBaseDir === undefined ? {} : { worktreesBaseDir: options.worktreesBaseDir }),
+      ...(options?.disableIsolated ? { disableIsolated: true } : {}),
       ...(options?.artifacts === undefined ? {} : { artifacts: options.artifacts }),
     }),
     models: filteredModels,

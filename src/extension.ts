@@ -9,7 +9,7 @@ import {
   fixedTeamReports, launchFixedTeam, loadStudyProfile, registerStudyProfileHooks, validateStudyUpgrade,
 } from "./adapters/study-profile.ts";
 import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
-import { registerOpportunityHost } from "./adapters/opportunity-host.ts";
+import { registerOpportunityHost, type FieldGate } from "./adapters/opportunity-host.ts";
 import {
   publishStudyState,
   readStudyRestoreState,
@@ -18,6 +18,7 @@ import {
   studyStateFileFromEnv,
 } from "./adapters/study-session.ts";
 import { loadFeatureConfiguration, type FeatureConfiguration } from "./config.ts";
+import { FieldRuntime, type FieldRuntimeContext } from "./field/runtime.ts";
 import { envAllowedResources, envInteger, envPositiveNumber, parseJsonObjectEnv } from "./config-env.ts";
 import { parseMemoryReadOutput } from "./observation/memory-wire.ts";
 import { ArtifactStore } from "./context/context-pack.ts";
@@ -67,7 +68,7 @@ import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspa
 import { getGitRepoInfo } from "./runtime/worktree.ts";
 import { ensurePrivateDirectory, migrationPreflight, resolveRuntimePaths } from "./runtime/paths.ts";
 import { OpportunityObserver } from "./telemetry/opportunity.ts";
-import { JsonlTraceRecorder } from "./telemetry/trace.ts";
+import { JsonlTraceRecorder, NullTraceRecorder, type TraceRecorder } from "./telemetry/trace.ts";
 import { normalizeUsage } from "./telemetry/usage.ts";
 import {
   classifyVerificationFailure,
@@ -218,7 +219,7 @@ interface SessionState {
   projectId: string;
   latestCtx: ExtensionContext;
   runtime: ComputeRuntime;
-  traceRecorder: JsonlTraceRecorder;
+  traceRecorder: TraceRecorder;
   actionObserver: ActionObserver;
   executor: PiExecutor;
   artifacts: ArtifactStore;
@@ -243,6 +244,10 @@ interface SessionState {
   returnTurnSeq: number;
   verificationLedger: VerificationLedger;
   pendingPreVerifyIdentity: Map<string, WorkspaceIdentity>;
+  verificationReceipts: Map<string, {
+    artifactDigest?: string; checkerDigest?: string; complete?: boolean;
+    failureKind?: string; outcome?: "pass" | "fail";
+  }>;
   lastRequestedEffort?: string;
   lastProviderPayloadEffort?: string;
   rootMeter: RootMeter;
@@ -308,8 +313,14 @@ export default function (pi: ExtensionAPI): void {
   const { auditRequests, upgrade, fixedSize, peerFiles } = study;
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
   const runtimeRunId = process.env.ADAPTIVE_PI_RUN_ID?.trim() || `run:${randomUUID()}`;
-  const v15DailyMode = (process.env.ADAPTIVE_PI_MODE ?? process.env.ADAPTIVE_PI_RUNTIME_MODE) === "daily"
+  const initialRuntimePaths = resolveRuntimePaths({ cwd: process.cwd(), env: process.env, runId: runtimeRunId });
+  const v15DailyMode = initialRuntimePaths.mode === "daily"
     || process.env.ADAPTIVE_PI_ENABLE_V15_COMMANDS === "1";
+  const fieldRuntime = new FieldRuntime();
+  const fieldContextFor = (ctx: { cwd: string }): FieldRuntimeContext => {
+    const resolved = resolveRuntimePaths({ cwd: ctx.cwd, env: process.env, runId: runtimeRunId });
+    return { studiesRoot: resolved.paths.studiesRoot, projectBinding: resolved.projectId, projectRoot: resolved.projectRoot };
+  };
   const observerFile = process.env.ADAPTIVE_PI_V143_OBSERVER_FILE?.trim();
   const observerDir = process.env.ADAPTIVE_PI_V1432_OBSERVER_DIR?.trim();
   const observerSourceEnv = process.env.ADAPTIVE_PI_V143_OBSERVER_SOURCE;
@@ -400,10 +411,10 @@ export default function (pi: ExtensionAPI): void {
       }
       if (!runtimePaths.safe) {
         // Daily mode never silently writes runtime products into the business repo.
+        // Fall back to memory-only state, a no-op trace sink and disabled artifacts.
         dbPath = ":memory:";
-        const degraded = resolve(runtimePaths.paths.cacheRoot, "degraded");
-        tracePath = resolve(degraded, "trace.jsonl");
-        artifactsDir = resolve(degraded, "artifacts");
+        tracePath = "";
+        artifactsDir = "";
       }
     }
 
@@ -419,7 +430,9 @@ export default function (pi: ExtensionAPI): void {
     const recall = new MemoryRecall(retrieval);
     const disclosure = new MemoryDisclosure(memoryStore, recall);
     const views = features.memory.inplaceSupersession ? new MemoryViews(memoryStore) : undefined;
+    const persistRuntime = runtimePaths.mode !== "daily" || runtimePaths.safe;
     const artifacts = new ArtifactStore(artifactsDir, {
+      disabled: !persistRuntime,
       onRegister: (artifact) => {
         if (features.telemetry.indexObservations) indexer.indexArtifact(artifact);
       },
@@ -429,7 +442,10 @@ export default function (pi: ExtensionAPI): void {
       allowedResources: envAllowedResources(),
       peerSnapshot,
       artifacts,
-      ...(runtimePaths.mode === "daily" ? { worktreesBaseDir: runtimePaths.paths.worktreesRoot } : {}),
+      ...(runtimePaths.mode === "daily" ? {
+        worktreesBaseDir: runtimePaths.paths.worktreesRoot,
+        disableIsolated: !runtimePaths.safe,
+      } : {}),
     });
     const metadataOverrides = parseJsonObjectEnv<ResourceMetadataOverride>("ADAPTIVE_PI_RESOURCE_METADATA");
     const resources = applyResourceMetadataOverrides(rawResources, metadataOverrides);
@@ -446,7 +462,7 @@ export default function (pi: ExtensionAPI): void {
     }
 
     const recoveryLimit = envInteger("ADAPTIVE_PI_RECOVERY_LIMIT", 1, 0);
-    const traceRecorder = new JsonlTraceRecorder(tracePath);
+    const traceRecorder = persistRuntime ? new JsonlTraceRecorder(tracePath) : new NullTraceRecorder();
     const peerMailbox =
       features.compute.peerCommunication !== "off"
         ? new PeerMailboxCoordinator({
@@ -695,6 +711,7 @@ export default function (pi: ExtensionAPI): void {
       returnTurnSeq: 0,
       verificationLedger,
       pendingPreVerifyIdentity: new Map<string, WorkspaceIdentity>(),
+      verificationReceipts: new Map(),
     };
     publishStudyState(state);
     return state;
@@ -2083,6 +2100,17 @@ export default function (pi: ExtensionAPI): void {
       truncated: Boolean(preIdentity?.truncated || postIdentity.truncated),
     });
 
+    current.verificationReceipts.set(event.toolCallId, {
+      ...(postIdentity.digestComplete ? { artifactDigest: postIdentity.worktreeDigest } : {}),
+      checkerDigest: `tests:${postIdentity.testDigest}|cfg:${postIdentity.configDigest}|lock:${postIdentity.lockfileDigest}`,
+      complete: postIdentity.digestComplete,
+      ...(failureKind === undefined ? {} : { failureKind }),
+      outcome: event.isError ? "fail" : "pass",
+    });
+    if (current.verificationReceipts.size > 128) {
+      const oldest = current.verificationReceipts.keys().next().value;
+      if (oldest !== undefined) current.verificationReceipts.delete(oldest);
+    }
     if (features.telemetry.enabled) current.actionObserver.addEvidence(event.toolCallId, `check:${vRecord.checkId}`);
     const activeResource = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
     current.runtime.recordEvaluation(
@@ -2126,16 +2154,74 @@ export default function (pi: ExtensionAPI): void {
   pi.on("session_shutdown", async () => {
     const current = state;
     state = undefined;
+    try { fieldRuntime.close(); } catch { /* observation failure never blocks user work */ }
     await disposeState(current);
   });
   if (v15DailyMode) {
   pi.registerCommand("adaptive", {
     description: "Local diagnostics and study controls (does not call models or modify workspace)",
     handler: async (args, ctx) => {
-      const sub = (args.trim().split(/\s+/)[0] || "status").toLowerCase();
+      const tokens = args.trim().split(/\s+/).filter(Boolean);
+      const sub = (tokens[0] || "status").toLowerCase();
       const resolved = resolveRuntimePaths({ cwd: ctx.cwd, env: process.env, runId: runtimeRunId });
+      const fieldCtx = fieldContextFor(ctx);
+      if (sub === "field") {
+        const action = (tokens[1] || "status").toLowerCase();
+        if (action === "prepare") {
+          const templateArg = tokens.slice(2).join(" ");
+          if (!templateArg) { ctx.ui.notify("usage: /adaptive field prepare <local-template>", "warning"); return; }
+          const result = fieldRuntime.prepare(fieldCtx, resolve(ctx.cwd, templateArg));
+          ctx.ui.notify(result.prepared === true
+            ? `field prepared cycle=${result.cycle_id} project=${result.project_binding} max_tasks=${result.max_accepted_tasks} max_hours=${result.max_elapsed_hours}; not started`
+            : `field prepare refused: ${(result.reasons as string[] | undefined)?.join(",") ?? "unknown"}`,
+            result.prepared === true ? "info" : "warning");
+          return;
+        }
+        if (action === "start") {
+          const result = fieldRuntime.start(fieldCtx);
+          ctx.ui.notify(result.started === true
+            ? `field active cycle=${result.cycle_id} owner=${String(result.owner).slice(0, 24)}… generation=${result.generation} deadline=${result.deadline_at}`
+            : `field start refused: ${(result.reasons as string[] | undefined)?.join(",") ?? "unknown"}`,
+            result.started === true ? "info" : "warning");
+          return;
+        }
+        if (action === "resume") {
+          const cycleId = tokens[2] ?? fieldRuntime.latestCycleDir(fieldCtx)?.cycleId;
+          if (!cycleId) { ctx.ui.notify("field resume: no cycle found", "warning"); return; }
+          const result = fieldRuntime.resume(fieldCtx, cycleId);
+          ctx.ui.notify(result.resumed === true
+            ? `field resumed cycle=${cycleId} generation=${result.generation} deadline=${result.deadline_at} (quota/deadline preserved)`
+            : `field resume refused: ${(result.reasons as string[] | undefined)?.join(",") ?? "unknown"}`,
+            result.resumed === true ? "info" : "warning");
+          return;
+        }
+        if (action === "stop") {
+          const result = fieldRuntime.stop(fieldCtx, tokens[2] ?? "manual_stop");
+          ctx.ui.notify(result.stopped === true
+            ? `field stopped cycle=${result.cycle_id}; user Pi tasks continue, new research content is truncated`
+            : `field stop refused: ${(result.reasons as string[] | undefined)?.join(",") ?? "unknown"}`,
+            result.stopped === true ? "info" : "warning");
+          return;
+        }
+        if (action === "seal") {
+          const result = fieldRuntime.seal(fieldCtx);
+          if (result.sealed !== true) {
+            ctx.ui.notify(`field seal refused: ${(result.reasons as string[] | undefined)?.join(",") ?? "unknown"}${result.open_tasks ? ` open_tasks=${result.open_tasks}` : ""}`, "warning");
+            return;
+          }
+          const cycleDir = result.directory as string;
+          const report = fieldRuntime.report(cycleDir, resolve(cycleDir, "summary.json"), resolve(cycleDir, "report.md"));
+          ctx.ui.notify(report.available === true
+            ? `field sealed cycle=${result.cycle_id} snapshot=${String(result.snapshot_digest).slice(0, 12)}… report=report.md`
+            : `field sealed cycle=${result.cycle_id}; report unavailable: ${report.reason}`,
+            report.available === true ? "info" : "warning");
+          return;
+        }
+        // field status falls through to shared status.
+      }
       if (sub === "doctor") {
         const migration = migrationPreflight(resolved);
+        const fs = fieldRuntime.status(fieldCtx);
         const observationState = observer
           ? (observer.configError ? "path_conflict"
             : (observer.pathConflict ? "path_conflict"
@@ -2152,27 +2238,45 @@ export default function (pi: ExtensionAPI): void {
           `state=${resolved.paths.stateRoot} studies=${resolved.paths.studiesRoot} worktrees=${resolved.paths.worktreesRoot}`,
           `sources=${JSON.stringify(resolved.sources)}`,
           `observation=${observationState} source=${observerSource} allowed=${observerAllowedProjects.length}`,
+          `field_state=${String(fs.state)} cycle=${String(fs.cycle_id ?? "none")} collector_busy=${Boolean(fs.collector_busy)}`,
           `legacy_found=${resolved.legacy.found} migration_safe=${migration.safeToMigrate}`,
           `warnings=${resolved.warnings.length ? resolved.warnings.join(",") : "none"} conflicts=${resolved.conflicts.length ? resolved.conflicts.join(",") : "none"}`,
-          "formal_gate=not_verified economic=HOLD_DATA field_started=not_started",
+          "formal_gate=not_verified economic=HOLD_DATA",
         ].join("\n"), resolved.safe ? "info" : "warning");
         return;
       }
       if (sub === "report") {
+        const latest = fieldRuntime.latestCycleDir(fieldCtx);
+        if (!latest) {
+          ctx.ui.notify("adaptive report unavailable: no local field cycle exists", "info");
+          return;
+        }
+        const st = fieldRuntime.status(fieldCtx);
+        if (st.state !== "sealed") fieldRuntime.exportSnapshot(fieldCtx, latest.cycleId, true);
+        const report = fieldRuntime.report(latest.cycleDir, resolve(latest.cycleDir, "summary.json"), resolve(latest.cycleDir, "report.md"));
+        if (report.available !== true) {
+          ctx.ui.notify(`adaptive report unavailable: ${report.reason}`, "warning");
+          return;
+        }
+        const r = report.report as Record<string, any>;
         ctx.ui.notify([
           "adaptive report (local summary)",
-          `mode=${resolved.mode} observation=${observer ? "enabled" : "disabled"}`,
-          "field_started=not_started; no active cycle report is available in this session",
-          "Only verified sealed runs can enter the primary view; partial/unsealed runs are reported separately.",
+          `cycle=${r.cycle_id} state=${r.state} provisional=${r.provisional}`,
+          `enrolled=${r.counts.enrolled} verified=${r.counts.verified} partial=${r.counts.partial} missing=${r.counts.missing} quarantined=${r.counts.quarantined_enrolled}`,
+          `orphan_rows=${r.counts.orphan_rows} idle_runs=${r.counts.idle_runs} formula_ok=${r.formula_check.ok}`,
+          `feedback_coverage=${r.feedback.feedback_coverage} effective=${r.feedback.effective_records}`,
+          `report=${report.markdown_path}`,
         ].join("\n"), "info");
         return;
       }
       // status / default
+      const fs = fieldRuntime.status(fieldCtx);
       ctx.ui.notify([
         "adaptive status",
         `mode=${resolved.mode} safe=${resolved.safe} observation=${observer ? "configured" : "disabled"}`,
-        `runId=${resolved.runId} memory=${resolved.paths.memoryDbPath}`,
-        `field_started=not_started queue≈${observer ? "4096/8MiB" : "off"} dropped=${observer ? "see close receipt" : "n/a"}`,
+        `field_state=${String(fs.state)} cycle=${String(fs.cycle_id ?? "none")} enrolled=${String(fs.enrolled ?? 0)}/${String(fs.max_tasks ?? 20)}`,
+        `this_process_collector=${Boolean(fs.this_process_collector)} collector_busy=${Boolean(fs.collector_busy)} open_tasks=${String(fs.open_tasks ?? 0)} remaining_ms=${String(fs.remaining_ms ?? "n/a")}`,
+        `feedback_enabled=${Boolean(fs.feedback_enabled)} queue=${fs.queue ? JSON.stringify(fs.queue) : "off"}`,
         "formal_d0=HOLD_DATA formal_gate=not_verified",
       ].join("\n"), "info");
     },
@@ -2181,41 +2285,49 @@ export default function (pi: ExtensionAPI): void {
   pi.registerCommand("feedback", {
     description: "Record optional local structured feedback (never injected into model or memory)",
     handler: async (args, ctx) => {
-      if (process.env.ADAPTIVE_PI_FEEDBACK_ENABLED !== "1") {
-        ctx.ui.notify("feedback is disabled (set local config ADAPTIVE_PI_FEEDBACK_ENABLED=1 explicitly)", "info");
-        return;
-      }
       const tokens = args.trim().split(/\s+/).filter(Boolean);
       if (tokens.length === 0) {
-        ctx.ui.notify("usage: /feedback good|partial|failed [tag <tag>] | episode new|add <episode-id> <task-id> | undo", "info");
+        ctx.ui.notify("usage: /feedback good|partial|failed [tag <tag>] [task <id>] | episode new|add <episode-id> <task-id> | undo [feedbackId]", "info");
         return;
       }
-      const verdicts = ["good", "partial", "failed"];
-      const resolved = resolveRuntimePaths({ cwd: ctx.cwd, env: process.env, runId: runtimeRunId });
-      const feedbackDir = resolve(resolved.paths.studiesRoot, "feedback");
-      const created = ensurePrivateDirectory(feedbackDir);
-      if (!created.ok) {
-        ctx.ui.notify(`feedback local store unavailable: ${created.reason ?? "unknown"}`, "warning");
+      const fieldCtx = fieldContextFor(ctx);
+      const sessionKey = ctx.sessionManager.getSessionId();
+      const result = fieldRuntime.feedback(fieldCtx, tokens, sessionKey);
+      if (result.ok === true) {
+        const what = result.command === "undo" ? `undone feedback=${String(result.feedback_id)}`
+          : result.command === "episode" ? `episode=${String(result.episode_id ?? result.reasons ?? "")}`
+          : `feedback=${String(result.feedback_id)} verdict=${String(result.verdict ?? "tags")}`;
+        ctx.ui.notify(`recorded locally (${what}; not visible to model, memory, or routing)`, "info");
         return;
       }
-      const entry: Record<string, unknown> = {
-        feedbackId: `fb:${randomUUID()}`,
-        recordedAt: new Date().toISOString(),
-        targetType: "session",
-        targetId: resolved.runId,
-        family: "unknown",
-        risk: "unknown",
-        verdict: verdicts.includes(tokens[0] ?? "") ? tokens[0] : "unknown",
-        tags: tokens[0] === "tag" ? tokens.slice(1) : tokens.filter(token => !verdicts.includes(token)),
-        supersedes: tokens[0] === "undo" ? "previous" : undefined,
-        revoked: tokens[0] === "undo", mode: resolved.mode,
-      };
-      try {
-        appendFileSync(resolve(feedbackDir, "feedback.jsonl"), JSON.stringify(entry) + "\n", { encoding: "utf8", mode: 0o600 });
-        ctx.ui.notify("feedback recorded locally (not visible to model, memory, or routing)", "info");
-      } catch {
-        ctx.ui.notify("feedback write failed; no model or user task was changed", "warning");
+      const reasons = (result.reasons as string[] | undefined) ?? [];
+      if (reasons.includes("no_research_cycle") && process.env.ADAPTIVE_PI_FEEDBACK_ENABLED === "1") {
+        const resolved = resolveRuntimePaths({ cwd: ctx.cwd, env: process.env, runId: runtimeRunId });
+        const feedbackDir = resolve(resolved.paths.studiesRoot, "daily-feedback");
+        const created = ensurePrivateDirectory(feedbackDir);
+        if (!created.ok) { ctx.ui.notify(`daily feedback local store unavailable: ${created.reason ?? "unknown"}`, "warning"); return; }
+        const verdicts = ["good", "partial", "failed"];
+        const entry: Record<string, unknown> = {
+          feedbackId: `fb:${randomUUID()}`, recordedAt: new Date().toISOString(),
+          scope: "daily", targetType: "session", targetId: resolved.runId,
+          family: "unknown", risk: "unknown",
+          verdict: verdicts.includes(tokens[0] ?? "") ? tokens[0] : "unknown",
+          tags: tokens.filter(token => !verdicts.includes(token)),
+          revoked: false, mode: resolved.mode,
+        };
+        try {
+          appendFileSync(resolve(feedbackDir, "feedback.jsonl"), JSON.stringify(entry) + "\n", { encoding: "utf8", mode: 0o600 });
+          ctx.ui.notify("daily feedback recorded locally (separate from research cycles; not model-visible)", "info");
+        } catch {
+          ctx.ui.notify("feedback write failed; no model or user task was changed", "warning");
+        }
+        return;
       }
+      if (reasons.includes("no_research_cycle") && process.env.ADAPTIVE_PI_FEEDBACK_ENABLED !== "1") {
+        ctx.ui.notify("feedback is disabled (explicit local enablement required)", "info");
+        return;
+      }
+      ctx.ui.notify(`feedback refused: ${reasons.join(",") || "unknown"}`, "warning");
     },
   });
   }
@@ -2230,6 +2342,50 @@ export default function (pi: ExtensionAPI): void {
       getState: (ctx) => getState(ctx),
       getEffort: (ctx) => {
         try { return pi.getThinkingLevel(); } catch { return ctx.thinkingLevel; }
+      },
+      getVerificationReceipt: (ctx, toolCallId) => {
+        try {
+          const current = getState(ctx);
+          const receipt = current.verificationReceipts.get(toolCallId);
+          if (receipt) current.verificationReceipts.delete(toolCallId);
+          return receipt;
+        } catch { return undefined; }
+      },
+    });
+  } else if (v15DailyMode) {
+    const fieldGate: FieldGate = {
+      projectAllowed: (ctx, current) => {
+        const fc = fieldContextFor(ctx);
+        return fieldRuntime.projectAllowed(fc) && current.projectId === fc.projectBinding;
+      },
+      beginTask: (ctx, _current, info) => {
+        const fc = fieldContextFor(ctx);
+        return fieldRuntime.beginTask(fc, { sessionId: info.sessionId, model: info.model, effort: info.effort });
+      },
+      allowEvent: (ctx, taskId) => {
+        const fc = fieldContextFor(ctx);
+        return fieldRuntime.allowEvent(fc, taskId);
+      },
+      onTerminal: (ctx, taskId, status) => {
+        const fc = fieldContextFor(ctx);
+        fieldRuntime.onTerminal(fc, taskId, status);
+      },
+    };
+    registerOpportunityHost(pi, {
+      observer: fieldRuntime.sink,
+      source: "field_observation",
+      fieldGate,
+      getState: (ctx) => getState(ctx),
+      getEffort: (ctx) => {
+        try { return pi.getThinkingLevel(); } catch { return ctx.thinkingLevel; }
+      },
+      getVerificationReceipt: (ctx, toolCallId) => {
+        try {
+          const current = getState(ctx);
+          const receipt = current.verificationReceipts.get(toolCallId);
+          if (receipt) current.verificationReceipts.delete(toolCallId);
+          return receipt;
+        } catch { return undefined; }
       },
     });
   }

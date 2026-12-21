@@ -23,6 +23,11 @@ export interface TraceRecorder {
   read(): TraceEvent[];
 }
 
+export class NullTraceRecorder implements TraceRecorder {
+  append(_event: TraceEvent): void { /* persistent trace disabled by unsafe runtime path */ }
+  read(): TraceEvent[] { return []; }
+}
+
 export class JsonlTraceRecorder implements TraceRecorder {
   readonly path: string;
 

@@ -2,9 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import type { OpportunityObserver } from "../telemetry/opportunity.ts";
+import type { OpportunityEventSink } from "../telemetry/opportunity.ts";
 import { resourceId } from "../resources/registry.ts";
-import { classifyVerificationFailure, computeWorkspaceIdentity, loadDeclaredProjectChecks, type DeclaredProjectCheck } from "../telemetry/verification.ts";
+import { classifyVerificationFailure, loadDeclaredProjectChecks, type DeclaredProjectCheck } from "../telemetry/verification.ts";
 import { isVerificationCommand } from "../runtime/workspace-guard.ts";
 import { normalizeUsage } from "../telemetry/usage.ts";
 
@@ -20,8 +20,27 @@ type ObserverState = {
   lastAssistant?: { stopReason?: string };
 };
 
+export interface FieldGate {
+  projectAllowed(ctx: ExtensionContext, current: ObserverState): boolean;
+  beginTask(ctx: ExtensionContext, current: ObserverState, info: {
+    sessionId: string; projectId: string; root: string; model?: string; effort?: string;
+  }): { allowed: boolean; taskId?: string; reason?: string };
+  allowEvent?(ctx: ExtensionContext, taskId: string): boolean;
+  onTerminal?(ctx: ExtensionContext, taskId: string, status: "pass" | "failed" | "cancelled"): void;
+}
+
+export interface VerificationProjection {
+  artifactDigest?: string;
+  checkerDigest?: string;
+  complete?: boolean;
+  failureKind?: string;
+  outcome?: "pass" | "fail";
+}
+
 export interface OpportunityHostOptions {
-  observer: OpportunityObserver;
+  observer: OpportunityEventSink;
+  fieldGate?: FieldGate;
+  getVerificationReceipt?: (ctx: ExtensionContext, toolCallId: string) => VerificationProjection | undefined;
   getState: (ctx: ExtensionContext) => ObserverState;
   getEffort: (ctx: ExtensionContext) => string | undefined;
   source?: "archive" | "mock" | "replay" | "prospective" | "field_observation";
@@ -123,7 +142,7 @@ function sha12(value: string): string {
 export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHostOptions): void {
   const { observer, getState, getEffort } = options;
   const source = options.source ?? "field_observation";
-  const runId = options.runId ?? observer.runId;
+  const fixedRunId = options.runId;
   const mono = () => Math.round(performance.now() * 1000) / 1000;
   const sessions = new Map<string, SessionRuntime>();
   const sessionKey = (ctx: ExtensionContext) => ctx.sessionManager.getSessionId();
@@ -141,7 +160,7 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
     task.seq += 1;
     try {
       observer.record({
-        schemaVersion: "adaptive-pi-v1.4.3.1-events-1", runId, taskId: task.taskId,
+        schemaVersion: "adaptive-pi-v1.4.3.1-events-1", runId: fixedRunId ?? observer.runId, taskId: task.taskId,
         parentTaskId: undefined, branchId: "root", seq: task.seq,
         clockDomain: "host-monotonic", monotonicMs: mono(), eventKind,
         sourceRef: `host:${eventKind}`, completeness: "complete", ...extra,
@@ -151,6 +170,7 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
     }
   };
   const projectAllowed = (ctx: ExtensionContext, current: ObserverState): boolean => {
+    if (options.fieldGate) return options.fieldGate.projectAllowed(ctx, current);
     if (!options.allowedProjects) return source === "mock" || source === "replay";
     return options.allowedProjects.includes(current.projectId);
   };
@@ -175,21 +195,33 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
     if (!task || task.terminated || task.quarantined) return undefined;
     const currentProject = current.projectId;
     const currentRoot = canonicalRoot(ctx.cwd);
-    const allowed = options.allowedProjects
-      ? options.allowedProjects.includes(currentProject)
-      : (source === "mock" || source === "replay");
+    const allowed = projectAllowed(ctx, current);
     if (currentProject !== task.projectKey || currentRoot !== task.root || !allowed) {
       quarantine(sess, task, "authorization_scope_changed");
       return undefined;
     }
+    if (options.fieldGate?.allowEvent && !options.fieldGate.allowEvent(ctx, task.taskId)) {
+      // A stopped/expired field cycle truncates future research content but
+      // must not emit a new gap event after the stop boundary.
+      task.quarantined = true;
+      task.terminated = true;
+      task.openTools.clear();
+      task.pendingBatchCalls.clear();
+      task.toolState.clear();
+      delete task.currentAttempt;
+      if (sess.activeTask?.taskId === task.taskId) sess.activeTask = undefined;
+      sess.toolBindings.clear();
+      return undefined;
+    }
     return task;
   };
-  const createTask = (ctx: ExtensionContext, current: ObserverState, sess: SessionRuntime): TaskState => {
+  const createTask = (ctx: ExtensionContext, current: ObserverState, sess: SessionRuntime,
+                      taskIdOverride?: string): TaskState => {
     const projectKey = current.projectId || ctx.cwd;
     const root = canonicalRoot(ctx.cwd);
     const declaredChecks = loadDeclaredProjectChecks(ctx.cwd).map(check => ({ ...check }));
     const task: TaskState = {
-      taskId: `task:${randomUUID()}`,
+      taskId: taskIdOverride ?? `task:${randomUUID()}`,
       seq: 0, opened: false, terminated: false, quarantined: false,
       sessionId: current.sessionId, projectKey, root,
       projectAlias: `project:${sha12(projectKey)}`,
@@ -227,7 +259,17 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
         }
       }
       if (!projectAllowed(ctx, current)) return;
-      createTask(ctx, current, sess);
+      let taskIdOverride: string | undefined;
+      if (options.fieldGate) {
+        const model = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
+        const intake = options.fieldGate.beginTask(ctx, current, {
+          sessionId: current.sessionId, projectId: current.projectId,
+          root: canonicalRoot(ctx.cwd), model, effort: getEffort(ctx),
+        });
+        if (!intake.allowed) return;
+        taskIdOverride = intake.taskId;
+      }
+      createTask(ctx, current, sess, taskIdOverride);
     } catch {
       // Passive observer failures never affect user work.
     }
@@ -463,9 +505,10 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
       const classified = isVerificationCommand(command);
       if (!classified && !match) return;
       const sess = sessionFor(ctx);
-      const identity = computeWorkspaceIdentity(ctx.cwd);
-      const artifactDigest = identity.digestComplete ? identity.worktreeDigest : undefined;
-      const checkerDigest = `tests:${identity.testDigest}|cfg:${identity.configDigest}|lock:${identity.lockfileDigest}`;
+      const receipt = options.getVerificationReceipt?.(ctx, event.toolCallId);
+      const artifactDigest = receipt?.artifactDigest;
+      const checkerDigest = receipt?.checkerDigest;
+      const complete = receipt?.complete === true;
       const bound = sess.toolBindings.get(event.toolCallId);
       const rawContent = (event as { content?: unknown }).content;
       const outputText = Array.isArray(rawContent)
@@ -473,16 +516,19 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
           .filter((b): b is { type?: string; text?: string } => Boolean(b && typeof b === "object"))
           .filter(b => b.type === "text" && typeof b.text === "string").map(b => b.text as string).join("\n")
         : typeof rawContent === "string" ? rawContent : "";
-      const failureKind = event.isError ? classifyVerificationFailure(outputText, command) : undefined;
+      const failureKind = receipt?.failureKind
+        ?? (event.isError && outputText.length > 0 && options.getVerificationReceipt === undefined
+          ? classifyVerificationFailure(outputText, command) : undefined);
       record(task, "check", {
         ...(bound ? { requestId: bound.requestId, batchId: bound.batchId, attemptId: bound.attemptId } : {}),
         criterion: match?.id ?? (matches.length > 1
           ? `ambiguous:${createHash("sha256").update(command).digest("hex").slice(0, 8)}`
           : `shell:${createHash("sha256").update(command).digest("hex").slice(0, 8)}`),
-        declaredRequired: Boolean(match), executed: true, complete: identity.digestComplete,
-        outcome: event.isError ? "fail" : "pass",
+        declaredRequired: Boolean(match), executed: true, complete,
+        outcome: receipt?.outcome ?? (event.isError ? "fail" : "pass"),
         ...(failureKind ? { failureKind } : {}),
-        artifactDigest, checkerDigest,
+        ...(artifactDigest ? { artifactDigest } : {}),
+        ...(checkerDigest ? { checkerDigest } : {}),
       });
     } catch {
       // ignore
@@ -499,9 +545,9 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
           record(task, "gap", { gapReason: "settled_with_pending_work" });
         }
         const stop = task.lastStopReason;
-        record(task, "task_terminal", {
-          status: event.aborted || stop === "aborted" ? "cancelled" : stop === "error" ? "failed" : "pass",
-        });
+        const terminalStatus = event.aborted || stop === "aborted" ? "cancelled" : stop === "error" ? "failed" : "pass";
+        record(task, "task_terminal", { status: terminalStatus });
+        options.fieldGate?.onTerminal?.(ctx, task.taskId, terminalStatus);
         task.terminated = true;
         if (sess.activeTask?.taskId === task.taskId) sess.activeTask = undefined;
         sess.toolBindings.clear();
