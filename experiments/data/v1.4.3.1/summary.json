@@ -1,0 +1,103 @@
+{
+  "version": "1.4.3.1",
+  "schema": "adaptive-pi-v1.4.3.1-summary-1",
+  "engineering_status": {
+    "basic_host_loop": "pass",
+    "field_ready": "pass",
+    "formal_gate_verified": "pass",
+    "field_started": "not_started"
+  },
+  "checks_1431": {
+    "passed": 44,
+    "total": 44,
+    "exit_code": 0
+  },
+  "host_scenarios": {
+    "F": {
+      "present": true,
+      "tasks": 1,
+      "event_count": 15,
+      "closure_closed": true
+    },
+    "A": {
+      "present": true,
+      "tasks": 1,
+      "event_count": 26,
+      "closure_closed": true
+    },
+    "M": {
+      "present": true,
+      "tasks": 1,
+      "event_count": 9,
+      "closure_closed": true
+    },
+    "S": {
+      "present": true,
+      "tasks": 2,
+      "event_count": 19,
+      "closure_closed": true
+    }
+  },
+  "timing": {
+    "pairs": 30,
+    "p50_ms": 60.36,
+    "p95_ms": 166.28,
+    "outbound_differences": 0
+  },
+  "formal_positive": {
+    "decision": "FINISH",
+    "reason": null,
+    "reason_codes": [],
+    "test_only": true,
+    "verification_level": "test_only_independent_batch"
+  },
+  "formal_production_refusal": {
+    "decision": "HOLD_DATA",
+    "reason": "test_batch_rejected_by_production",
+    "reason_codes": [
+      "test_batch_rejected_by_production"
+    ],
+    "test_only": true,
+    "verification_level": null
+  },
+  "fault_sample": {
+    "closed_return": true,
+    "stats": {
+      "buffered": 0,
+      "pending": 0,
+      "attempted": 3,
+      "accepted": 1,
+      "dropped": 2,
+      "errors": 0,
+      "unknownFields": 0,
+      "revoked": 0,
+      "written": 1,
+      "maxEvents": 1,
+      "droppedByTask": {
+        "loss": 2
+      }
+    },
+    "close_receipt": {
+      "schema": "adaptive-pi-v1.4.3.1-close-1",
+      "closed": false,
+      "complete": false,
+      "event_count": 1,
+      "events_sha256": "2f50336406b4e4556f01fc53f2f6ddcf22454f011341dcc8564206474cd616a1",
+      "attempted": 3,
+      "accepted": 1,
+      "written": 1,
+      "dropped": 2,
+      "errors": 0,
+      "pending": 0,
+      "dropped_by_task": {
+        "loss": 2
+      },
+      "revoked_tasks": 0,
+      "created_at": "2026-12-21T08:58:09.069Z"
+    },
+    "persisted_events": 1
+  },
+  "economic_decision": "HOLD_DATA",
+  "production_default_change": false,
+  "online_requests": 0
+}

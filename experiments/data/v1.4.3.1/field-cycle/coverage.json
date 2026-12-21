@@ -1,0 +1,37 @@
+{
+  "batch": "v1.4.3.1-field-observation",
+  "schema": "adaptive-pi-v1.4.3.1-field-observation-1",
+  "enabled": false,
+  "source": "field_observation",
+  "allowed_projects": [],
+  "started": false,
+  "started_at": null,
+  "timezone": "Asia/Shanghai",
+  "stop_on_first": {
+    "days": 7,
+    "all_accepted_tasks": 20
+  },
+  "descriptive_minimum": 10,
+  "allow_any_model": true,
+  "additional_provider_requests": 0,
+  "raw_content": false,
+  "formal_d0": false,
+  "execute_047_cf": false,
+  "production_default_change": false,
+  "observed": {
+    "tasks": 0,
+    "terminals": 0,
+    "right_censored": 0,
+    "unknown_source": 0
+  },
+  "reason": "not started: requires user-selected authorized project allowlist and local enablement; no synthetic tasks were promoted to field data",
+  "readiness_evidence": {
+    "r1_formal_matrix": "formal-matrix.json",
+    "r2_evidence_cases": "evidence-cases.json",
+    "r3_r4_host_integration": "observer-integration/summary.json",
+    "timing": "timing.json",
+    "checks_fixed": "fixed.json",
+    "checks_baseline": "baseline.json"
+  },
+  "formal_d0_decision": "HOLD_DATA"
+}

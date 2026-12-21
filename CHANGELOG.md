@@ -7,6 +7,17 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Added
 
+- v1.4.3.1 field-admission repair: formal decision now requires a verified
+  frozen batch directory/independent registry (self-asserted coverage holds,
+  incidents stop, test-only batches are labelled and rejected by production);
+  reducer `v1431-reducer-1` recomputes current check green, locks first
+  terminal/failure, handles effort deviations, sequence holes, batch-ambiguous
+  boundaries and gaps; real Pi host separates independent tasks, binds tool
+  actions to producing requests, adds project allowlisting, failure
+  classification, privacy projection and atomic close receipts. Added 44/44
+  repair checks, formal/evidence/timing/host artifacts and field-admission
+  decision; no online requests, production default changes, or D2 release;
+  economic decision stays `HOLD_DATA`.
 - v1.4.3 host/observer integration: default-off `OpportunityHost` adapter on the
   real Pi extension with sanitized metadata-only events; reducer now buckets
   strong/Flash/other non-cached I+O, tracks primary queue/protocol deviations,

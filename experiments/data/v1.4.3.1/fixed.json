@@ -1,0 +1,294 @@
+{
+  "candidate_commit": "d1242c94961cc3ed827facc295343244356ebb2e",
+  "command": "python3 -B tools/adaptive_pi_v1431_checks.py --repo . --expect fixed --json",
+  "exit_code": 0,
+  "result": {
+    "mode": "fixed",
+    "passed": 44,
+    "total": 44,
+    "results": [
+      {
+        "name": "positive.pure_control",
+        "actual": "FINISH",
+        "expected": "FINISH",
+        "ok": true
+      },
+      {
+        "name": "positive.strong_total",
+        "actual": 2000,
+        "expected": 2000,
+        "ok": true
+      },
+      {
+        "name": "positive.finish_total",
+        "actual": 1200,
+        "expected": 1200,
+        "ok": true
+      },
+      {
+        "name": "positive.flash",
+        "actual": [
+          0,
+          2000
+        ],
+        "expected": [
+          0,
+          2000
+        ],
+        "ok": true
+      },
+      {
+        "name": "positive.high",
+        "actual": [
+          2000,
+          0
+        ],
+        "expected": [
+          2000,
+          0
+        ],
+        "ok": true
+      },
+      {
+        "name": "positive.mixed",
+        "actual": [
+          800,
+          1200
+        ],
+        "expected": [
+          800,
+          1200
+        ],
+        "ok": true
+      },
+      {
+        "name": "gate.self_asserted",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "gate.no_ledger",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "gate.tail_gap",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "gate.bad_manifest",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "gate.no_event_hash",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "gate.bad_version",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "gate.not_frozen",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "gate.mismatch",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "gate.incident_on_row",
+        "actual": "STOP_INCIDENT",
+        "expected": "STOP_INCIDENT",
+        "ok": true
+      },
+      {
+        "name": "finish.count_fail",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "finish.count_edit",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "finish.count_artifact",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "finish.count_noop",
+        "actual": 20,
+        "expected": 20,
+        "ok": true
+      },
+      {
+        "name": "finish.count_reserved",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "gaps.aggregated_reserved",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "gate.reserved",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "finish.count_unstable",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "gaps.aggregated_unstable",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "gate.unstable",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "finish.count_pending",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "gaps.aggregated_pending",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "gate.pending",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "finish.count_child",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "gaps.aggregated_child",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "gate.child",
+        "actual": "HOLD_DATA",
+        "expected": "HOLD_DATA",
+        "ok": true
+      },
+      {
+        "name": "finish.count_quiet",
+        "actual": 20,
+        "expected": 20,
+        "ok": true
+      },
+      {
+        "name": "task.first_terminal_preserved",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "task.effort_deviation",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "gaps.seq_hole",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "check.undeclared_activated_C",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "host.open_count",
+        "actual": 2,
+        "expected": 2,
+        "ok": true
+      },
+      {
+        "name": "host.terminal_count",
+        "actual": 2,
+        "expected": 2,
+        "ok": true
+      },
+      {
+        "name": "host.distinct_tasks",
+        "actual": 2,
+        "expected": 2,
+        "ok": true
+      },
+      {
+        "name": "host.one_terminal_each",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "host.no_raw_check",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "host.declaration_matches",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "host.action_associated",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "host.drop_counter",
+        "actual": 2,
+        "expected": 2,
+        "ok": true
+      }
+    ]
+  }
+}

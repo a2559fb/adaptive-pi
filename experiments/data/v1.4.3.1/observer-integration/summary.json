@@ -1,0 +1,778 @@
+{
+  "batch": "v1.4.3.1-observer-integration",
+  "schema": "adaptive-pi-v1.4.3.1-observer-integration-1",
+  "source": "real Pi host with local scripted provider (source=mock)",
+  "scenarios": {
+    "F": {
+      "present": true,
+      "event_count": 15,
+      "parse_errors": [],
+      "event_file": "events/F.jsonl",
+      "receipt": {
+        "scenario": "F",
+        "source": "mock",
+        "request_count": 3,
+        "event_count": 15,
+        "event_bytes": 8392,
+        "close_receipt": {
+          "schema": "adaptive-pi-v1.4.3.1-close-1",
+          "closed": true,
+          "complete": true,
+          "event_count": 15,
+          "events_sha256": "dce822bc5b99cd69bacaffc622de7eabfe06ca2a22a9435c7a3c689490e06f3f",
+          "attempted": 15,
+          "accepted": 15,
+          "written": 15,
+          "dropped": 0,
+          "errors": 0,
+          "pending": 0,
+          "dropped_by_task": {},
+          "revoked_tasks": 0,
+          "created_at": "2026-12-21T08:58:08.118Z"
+        },
+        "normalized_request_sha256": "1a1680602e84e37220d3c54ede82a68e8b0634afb66c89a060ba8011af89fd94"
+      },
+      "comparison": {
+        "scenario": "F",
+        "off_request_count": 3,
+        "on_request_count": 3,
+        "off_requests_sha256": "1a1680602e84e37220d3c54ede82a68e8b0634afb66c89a060ba8011af89fd94",
+        "on_requests_sha256": "1a1680602e84e37220d3c54ede82a68e8b0634afb66c89a060ba8011af89fd94",
+        "requests_equal": true,
+        "text_equal": true,
+        "file_equal": true,
+        "off_errors": 0,
+        "on_errors": 0,
+        "off_event_count": 0,
+        "on_event_count": 15,
+        "on_event_bytes": 8392,
+        "on_close_closed": true,
+        "on_close_dropped": 0,
+        "on_close_errors": 0,
+        "on_close_written": 15,
+        "privacy_raw_prompt_absent": true,
+        "privacy_raw_content_absent": true
+      },
+      "closure": {
+        "tasks": 1,
+        "terminals": 1,
+        "sequence_holes": [],
+        "parse_errors": [],
+        "closed": true,
+        "event_count_ok": true,
+        "close_proof": {
+          "schema": "adaptive-pi-v1.4.3.1-close-1",
+          "closed": true,
+          "complete": true,
+          "event_count": 15,
+          "events_sha256": "dce822bc5b99cd69bacaffc622de7eabfe06ca2a22a9435c7a3c689490e06f3f",
+          "attempted": 15,
+          "accepted": 15,
+          "written": 15,
+          "dropped": 0,
+          "errors": 0,
+          "pending": 0,
+          "dropped_by_task": {},
+          "revoked_tasks": 0,
+          "created_at": "2026-12-21T08:58:08.118Z"
+        }
+      },
+      "rows": [
+        {
+          "id": "host-F-task:2ab",
+          "source": "mock",
+          "primary_queue": false,
+          "actual_resources": [
+            "USTC/deepseek-flash"
+          ],
+          "strong_io": 0,
+          "flash_io": 36,
+          "other_io": 0,
+          "team_io": 36,
+          "outcome": "pass",
+          "front": {
+            "edited": true,
+            "prefix_io": 0
+          },
+          "finish": {
+            "eligible": true,
+            "io": 0,
+            "reason": "green_then_no_material_change"
+          },
+          "anchors": {
+            "T": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "completed_before_window",
+              "evidence_ref": "task_terminal"
+            },
+            "T_plus": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "completed_before_window",
+              "evidence_ref": "task_terminal"
+            },
+            "E": {
+              "kind": "bounded",
+              "observed": 0,
+              "eligible": [
+                0,
+                0
+              ],
+              "reason": "eligibility_unknown",
+              "evidence_ref": "boundary:6"
+            },
+            "C": {
+              "kind": "bounded",
+              "observed": 0,
+              "eligible": [
+                0,
+                0
+              ],
+              "reason": "eligibility_unknown",
+              "evidence_ref": "boundary:12"
+            },
+            "G": {
+              "kind": "bounded",
+              "observed": 0,
+              "eligible": [
+                0,
+                0
+              ],
+              "reason": "eligibility_unknown",
+              "evidence_ref": "boundary:12"
+            }
+          },
+          "gaps": [],
+          "protocol_deviations": [],
+          "checks": [
+            {
+              "criterion": "check:682ef42937f47278",
+              "outcome": "pass",
+              "artifactDigest": "fc66078c75ba1afc92e55cd99510d392bb4ad741576892feb9b5e0061a9ec581",
+              "checkerDigest": "h:45ea0917bee50e23"
+            }
+          ],
+          "first_failure_observed": "no",
+          "first_failure_before_first_edit": null,
+          "cf_candidate": "no",
+          "cf_recoverable": "no"
+        }
+      ],
+      "reduction": {
+        "task_count": 1,
+        "gaps": [],
+        "incidents": [],
+        "reducer_version": "v1431-reducer-1"
+      },
+      "privacy": {
+        "no_raw_prompt": true,
+        "no_raw_file_content": true,
+        "paths_aliased": true,
+        "source_is_mock": true
+      }
+    },
+    "A": {
+      "present": true,
+      "event_count": 26,
+      "parse_errors": [],
+      "event_file": "events/A.jsonl",
+      "receipt": {
+        "scenario": "A",
+        "source": "mock",
+        "request_count": 5,
+        "event_count": 26,
+        "event_bytes": 14843,
+        "close_receipt": {
+          "schema": "adaptive-pi-v1.4.3.1-close-1",
+          "closed": true,
+          "complete": true,
+          "event_count": 26,
+          "events_sha256": "7dafc6f72d183d55e66710632089b93b24a62336462250f84c81acf165d2652f",
+          "attempted": 26,
+          "accepted": 26,
+          "written": 26,
+          "dropped": 0,
+          "errors": 0,
+          "pending": 0,
+          "dropped_by_task": {},
+          "revoked_tasks": 0,
+          "created_at": "2026-12-21T08:58:08.354Z"
+        },
+        "normalized_request_sha256": "10a4a91c68d5bc84f40966e366eb171ecf673e027862ed5da0acee0013fde1e2"
+      },
+      "comparison": {
+        "scenario": "A",
+        "off_request_count": 5,
+        "on_request_count": 5,
+        "off_requests_sha256": "10a4a91c68d5bc84f40966e366eb171ecf673e027862ed5da0acee0013fde1e2",
+        "on_requests_sha256": "10a4a91c68d5bc84f40966e366eb171ecf673e027862ed5da0acee0013fde1e2",
+        "requests_equal": true,
+        "text_equal": true,
+        "file_equal": true,
+        "off_errors": 0,
+        "on_errors": 0,
+        "off_event_count": 0,
+        "on_event_count": 26,
+        "on_event_bytes": 14843,
+        "on_close_closed": true,
+        "on_close_dropped": 0,
+        "on_close_errors": 0,
+        "on_close_written": 26,
+        "privacy_raw_prompt_absent": true,
+        "privacy_raw_content_absent": true
+      },
+      "closure": {
+        "tasks": 1,
+        "terminals": 1,
+        "sequence_holes": [],
+        "parse_errors": [],
+        "closed": true,
+        "event_count_ok": true,
+        "close_proof": {
+          "schema": "adaptive-pi-v1.4.3.1-close-1",
+          "closed": true,
+          "complete": true,
+          "event_count": 26,
+          "events_sha256": "7dafc6f72d183d55e66710632089b93b24a62336462250f84c81acf165d2652f",
+          "attempted": 26,
+          "accepted": 26,
+          "written": 26,
+          "dropped": 0,
+          "errors": 0,
+          "pending": 0,
+          "dropped_by_task": {},
+          "revoked_tasks": 0,
+          "created_at": "2026-12-21T08:58:08.354Z"
+        }
+      },
+      "rows": [
+        {
+          "id": "host-A-task:1d0",
+          "source": "mock",
+          "primary_queue": true,
+          "actual_resources": [
+            "openai-codex/gpt-6.3-astra"
+          ],
+          "strong_io": 60,
+          "flash_io": 0,
+          "other_io": 0,
+          "team_io": 60,
+          "outcome": "pass",
+          "front": {
+            "edited": true,
+            "prefix_io": 36
+          },
+          "finish": {
+            "eligible": true,
+            "io": 12,
+            "reason": "green_then_no_material_change"
+          },
+          "anchors": {
+            "T": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "completed_before_window",
+              "evidence_ref": "task_terminal"
+            },
+            "T_plus": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "completed_before_window",
+              "evidence_ref": "task_terminal"
+            },
+            "E": {
+              "kind": "bounded",
+              "observed": 24,
+              "eligible": [
+                0,
+                24
+              ],
+              "reason": "eligibility_unknown",
+              "evidence_ref": "boundary:17"
+            },
+            "C": {
+              "kind": "observed",
+              "observed": 36,
+              "eligible": [
+                0,
+                0
+              ],
+              "reason": "pre_edit_no_handoff",
+              "evidence_ref": "boundary:12"
+            },
+            "G": {
+              "kind": "bounded",
+              "observed": 12,
+              "eligible": [
+                0,
+                12
+              ],
+              "reason": "eligibility_unknown",
+              "evidence_ref": "boundary:23"
+            }
+          },
+          "gaps": [],
+          "protocol_deviations": [],
+          "checks": [
+            {
+              "criterion": "check:d8fd3a79d588ae1f",
+              "outcome": "fail",
+              "artifactDigest": "04c34df8766d12f38e6599ae73ccc4b2507e140d6b314cd4ebc3626322aca583",
+              "checkerDigest": "h:45ea0917bee50e23"
+            },
+            {
+              "criterion": "check:d8fd3a79d588ae1f",
+              "outcome": "pass",
+              "artifactDigest": "e38e5b314ea68bc3593b772c561674b56cee458f9c29ddfa77672ba9f249ed1b",
+              "checkerDigest": "h:45ea0917bee50e23"
+            }
+          ],
+          "first_failure_observed": "yes",
+          "first_failure_before_first_edit": true,
+          "cf_candidate": "no",
+          "cf_recoverable": "no"
+        }
+      ],
+      "reduction": {
+        "task_count": 1,
+        "gaps": [],
+        "incidents": [],
+        "reducer_version": "v1431-reducer-1"
+      },
+      "privacy": {
+        "no_raw_prompt": true,
+        "no_raw_file_content": true,
+        "paths_aliased": true,
+        "source_is_mock": true
+      }
+    },
+    "M": {
+      "present": true,
+      "event_count": 9,
+      "parse_errors": [],
+      "event_file": "events/M.jsonl",
+      "receipt": {
+        "scenario": "M",
+        "source": "mock",
+        "request_count": 2,
+        "event_count": 9,
+        "event_bytes": 4832,
+        "close_receipt": {
+          "schema": "adaptive-pi-v1.4.3.1-close-1",
+          "closed": true,
+          "complete": true,
+          "event_count": 9,
+          "events_sha256": "bf31118f22361e0a52afdb9e6abcf6dec346f99a136654853836cb0c6cae67ad",
+          "attempted": 9,
+          "accepted": 9,
+          "written": 9,
+          "dropped": 0,
+          "errors": 0,
+          "pending": 0,
+          "dropped_by_task": {},
+          "revoked_tasks": 0,
+          "created_at": "2026-12-21T08:58:08.447Z"
+        },
+        "normalized_request_sha256": "9cf26b0b0841dea8c505abfbc3e560f41b541d737a120d0c83a624f2255ddecb"
+      },
+      "comparison": {
+        "scenario": "M",
+        "off_request_count": 2,
+        "on_request_count": 2,
+        "off_requests_sha256": "9cf26b0b0841dea8c505abfbc3e560f41b541d737a120d0c83a624f2255ddecb",
+        "on_requests_sha256": "9cf26b0b0841dea8c505abfbc3e560f41b541d737a120d0c83a624f2255ddecb",
+        "requests_equal": true,
+        "text_equal": true,
+        "file_equal": true,
+        "off_errors": 0,
+        "on_errors": 0,
+        "off_event_count": 0,
+        "on_event_count": 9,
+        "on_event_bytes": 4832,
+        "on_close_closed": true,
+        "on_close_dropped": 0,
+        "on_close_errors": 0,
+        "on_close_written": 9,
+        "privacy_raw_prompt_absent": true,
+        "privacy_raw_content_absent": true
+      },
+      "closure": {
+        "tasks": 1,
+        "terminals": 1,
+        "sequence_holes": [],
+        "parse_errors": [],
+        "closed": true,
+        "event_count_ok": true,
+        "close_proof": {
+          "schema": "adaptive-pi-v1.4.3.1-close-1",
+          "closed": true,
+          "complete": true,
+          "event_count": 9,
+          "events_sha256": "bf31118f22361e0a52afdb9e6abcf6dec346f99a136654853836cb0c6cae67ad",
+          "attempted": 9,
+          "accepted": 9,
+          "written": 9,
+          "dropped": 0,
+          "errors": 0,
+          "pending": 0,
+          "dropped_by_task": {},
+          "revoked_tasks": 0,
+          "created_at": "2026-12-21T08:58:08.447Z"
+        }
+      },
+      "rows": [
+        {
+          "id": "host-M-task:c7b",
+          "source": "mock",
+          "primary_queue": true,
+          "actual_resources": [
+            "USTC/deepseek-flash",
+            "openai-codex/gpt-6.3-astra"
+          ],
+          "strong_io": 12,
+          "flash_io": 12,
+          "other_io": 0,
+          "team_io": 24,
+          "outcome": "pass",
+          "front": null,
+          "finish": {
+            "eligible": false,
+            "io": 0,
+            "reason": "no_valid_green"
+          },
+          "anchors": {
+            "T": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "verified_no_boundary",
+              "evidence_ref": null
+            },
+            "T_plus": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "verified_no_boundary",
+              "evidence_ref": null
+            },
+            "E": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "verified_no_boundary",
+              "evidence_ref": null
+            },
+            "C": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "verified_no_boundary",
+              "evidence_ref": null
+            },
+            "G": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "verified_no_boundary",
+              "evidence_ref": null
+            }
+          },
+          "gaps": [
+            "protocol_deviation"
+          ],
+          "protocol_deviations": [
+            "model_deviation:openai-codex/gpt-6.3-astra:USTC/deepseek-flash"
+          ],
+          "checks": [],
+          "first_failure_observed": "unknown",
+          "first_failure_before_first_edit": null,
+          "cf_candidate": "unknown",
+          "cf_recoverable": "unknown"
+        }
+      ],
+      "reduction": {
+        "task_count": 1,
+        "gaps": [
+          "protocol_deviation"
+        ],
+        "incidents": [],
+        "reducer_version": "v1431-reducer-1"
+      },
+      "privacy": {
+        "no_raw_prompt": true,
+        "no_raw_file_content": true,
+        "paths_aliased": true,
+        "source_is_mock": true
+      }
+    },
+    "S": {
+      "present": true,
+      "event_count": 19,
+      "parse_errors": [],
+      "event_file": "events/S.jsonl",
+      "receipt": {
+        "scenario": "S",
+        "source": "mock",
+        "request_count": 4,
+        "event_count": 19,
+        "event_bytes": 10388,
+        "close_receipt": {
+          "schema": "adaptive-pi-v1.4.3.1-close-1",
+          "closed": true,
+          "complete": true,
+          "event_count": 19,
+          "events_sha256": "ac961e26136df80b86a44b5c81535da0e076b76189420938675c5035561f76ff",
+          "attempted": 19,
+          "accepted": 19,
+          "written": 19,
+          "dropped": 0,
+          "errors": 0,
+          "pending": 0,
+          "dropped_by_task": {},
+          "revoked_tasks": 0,
+          "created_at": "2026-12-21T08:58:03.603Z"
+        }
+      },
+      "comparison": null,
+      "closure": {
+        "tasks": 2,
+        "terminals": 2,
+        "sequence_holes": [],
+        "parse_errors": [],
+        "closed": true,
+        "event_count_ok": true,
+        "close_proof": {
+          "schema": "adaptive-pi-v1.4.3.1-close-1",
+          "closed": true,
+          "complete": true,
+          "event_count": 19,
+          "events_sha256": "ac961e26136df80b86a44b5c81535da0e076b76189420938675c5035561f76ff",
+          "attempted": 19,
+          "accepted": 19,
+          "written": 19,
+          "dropped": 0,
+          "errors": 0,
+          "pending": 0,
+          "dropped_by_task": {},
+          "revoked_tasks": 0,
+          "created_at": "2026-12-21T08:58:03.603Z"
+        }
+      },
+      "rows": [
+        {
+          "id": "host-S-task:771",
+          "source": "mock",
+          "primary_queue": false,
+          "actual_resources": [
+            "USTC/deepseek-flash"
+          ],
+          "strong_io": 0,
+          "flash_io": 36,
+          "other_io": 0,
+          "team_io": 36,
+          "outcome": "pass",
+          "front": {
+            "edited": true,
+            "prefix_io": 0
+          },
+          "finish": {
+            "eligible": true,
+            "io": 0,
+            "reason": "green_then_no_material_change"
+          },
+          "anchors": {
+            "T": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "completed_before_window",
+              "evidence_ref": "task_terminal"
+            },
+            "T_plus": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "completed_before_window",
+              "evidence_ref": "task_terminal"
+            },
+            "E": {
+              "kind": "bounded",
+              "observed": 0,
+              "eligible": [
+                0,
+                0
+              ],
+              "reason": "eligibility_unknown",
+              "evidence_ref": "boundary:6"
+            },
+            "C": {
+              "kind": "bounded",
+              "observed": 0,
+              "eligible": [
+                0,
+                0
+              ],
+              "reason": "eligibility_unknown",
+              "evidence_ref": "boundary:12"
+            },
+            "G": {
+              "kind": "bounded",
+              "observed": 0,
+              "eligible": [
+                0,
+                0
+              ],
+              "reason": "eligibility_unknown",
+              "evidence_ref": "boundary:12"
+            }
+          },
+          "gaps": [],
+          "protocol_deviations": [],
+          "checks": [
+            {
+              "criterion": "check:7f607bb45858f4e8",
+              "outcome": "pass",
+              "artifactDigest": "fda8d012f5104bf184328c935293e5376fe361f9e104a546a45378dad8565ea2",
+              "checkerDigest": "h:45ea0917bee50e23"
+            }
+          ],
+          "first_failure_observed": "no",
+          "first_failure_before_first_edit": null,
+          "cf_candidate": "no",
+          "cf_recoverable": "no"
+        },
+        {
+          "id": "host-S-task:f79",
+          "source": "mock",
+          "primary_queue": false,
+          "actual_resources": [
+            "USTC/deepseek-flash"
+          ],
+          "strong_io": null,
+          "flash_io": null,
+          "other_io": null,
+          "team_io": null,
+          "outcome": "cancelled",
+          "front": {
+            "edited": false,
+            "prefix_io": 0
+          },
+          "finish": {
+            "eligible": false,
+            "io": 0,
+            "reason": "verified_no_valid_green"
+          },
+          "anchors": {
+            "T": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "completed_before_window",
+              "evidence_ref": "task_terminal"
+            },
+            "T_plus": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "completed_before_window",
+              "evidence_ref": "task_terminal"
+            },
+            "E": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "verified_no_edit",
+              "evidence_ref": "task_terminal"
+            },
+            "C": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "verified_no_boundary",
+              "evidence_ref": null
+            },
+            "G": {
+              "kind": "absent",
+              "observed": 0,
+              "eligible": 0,
+              "reason": "verified_no_boundary",
+              "evidence_ref": null
+            }
+          },
+          "gaps": [],
+          "protocol_deviations": [],
+          "checks": [
+            {
+              "criterion": "check:7f607bb45858f4e8",
+              "outcome": "pass",
+              "artifactDigest": "fda8d012f5104bf184328c935293e5376fe361f9e104a546a45378dad8565ea2",
+              "checkerDigest": "h:45ea0917bee50e23"
+            }
+          ],
+          "first_failure_observed": "unknown",
+          "first_failure_before_first_edit": null,
+          "cf_candidate": "unknown",
+          "cf_recoverable": "unknown"
+        }
+      ],
+      "reduction": {
+        "task_count": 2,
+        "gaps": [],
+        "incidents": [],
+        "reducer_version": "v1431-reducer-1"
+      },
+      "privacy": {
+        "no_raw_prompt": true,
+        "no_raw_file_content": true,
+        "paths_aliased": true,
+        "source_is_mock": true
+      }
+    }
+  },
+  "fault_sample": {
+    "closed_return": true,
+    "stats": {
+      "buffered": 0,
+      "pending": 0,
+      "attempted": 3,
+      "accepted": 1,
+      "dropped": 2,
+      "errors": 0,
+      "unknownFields": 0,
+      "revoked": 0,
+      "written": 1,
+      "maxEvents": 1,
+      "droppedByTask": {
+        "loss": 2
+      }
+    },
+    "close_receipt": {
+      "schema": "adaptive-pi-v1.4.3.1-close-1",
+      "closed": false,
+      "complete": false,
+      "event_count": 1,
+      "events_sha256": "2f50336406b4e4556f01fc53f2f6ddcf22454f011341dcc8564206474cd616a1",
+      "attempted": 3,
+      "accepted": 1,
+      "written": 1,
+      "dropped": 2,
+      "errors": 0,
+      "pending": 0,
+      "dropped_by_task": {
+        "loss": 2
+      },
+      "revoked_tasks": 0,
+      "created_at": "2026-12-21T08:58:09.069Z"
+    },
+    "persisted_events": 1
+  },
+  "online_requests": 0,
+  "production_default_change": false,
+  "formal_entry_result": "HOLD_DATA",
+  "formal_entry_reason": "local scripted host source=mock is not a frozen prospective cohort"
+}
