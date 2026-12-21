@@ -278,6 +278,7 @@ export class FieldRuntime {
     const now = this.#now();
     const result = controller.stopCycle(cycleId, {
       ...(matchesActive && active ? { owner: active.owner, generation: active.generation } : {}),
+      projectBinding: ctxInfo.projectBinding, projectRoot: ctxInfo.projectRoot,
       reason, now,
     });
     if (matchesActive && active) {
@@ -303,12 +304,17 @@ export class FieldRuntime {
     const now = this.#now();
     if (matchesActive && active) this.#closeCurrentObserver(active, now);
     const result = controller.sealCycle(cycleId, {
-      ...(matchesActive && active ? { owner: active.owner, generation: active.generation } : {}), now,
+      ...(matchesActive && active ? { owner: active.owner, generation: active.generation } : {}),
+      projectBinding: ctxInfo.projectBinding, projectRoot: ctxInfo.projectRoot,
+      now,
     });
     if (result.sealed === true) {
       if (matchesActive) this.#active = undefined;
       this.#lastCycleId = cycleId;
       this.#lastStudiesRoot = ctxInfo.studiesRoot;
+    } else if (result.state === "quarantined" && matchesActive && active) {
+      this.#closeCurrentObserver(active, now);
+      this.#active = undefined;
     }
     return result;
   }

@@ -232,12 +232,19 @@ def reconcile_cycle(cycle_dir: Path | str) -> dict[str, Any]:
         if not run.get("sealed"):
             add_status(partial_rows, enr, "run_unsealed:" + ",".join(run.get("reasons", [])))
             continue
+        close_path = root / "runs" / rid / "close.json"
         expected_close_digest = binding.get("close_receipt_digest")
-        if expected_close_digest:
-            close_path = root / "runs" / rid / "close.json"
-            if not close_path.is_file() or _sha(close_path) != expected_close_digest:
-                add_status(quarantined_enrolled, enr, "close_receipt_digest_mismatch")
-                continue
+        if not close_path.is_file():
+            add_status(partial_rows, enr, "close_receipt_file_missing")
+            continue
+        if not isinstance(expected_close_digest, str) or not expected_close_digest.strip():
+            # v1.5.1 field data must bind the close receipt digest; a missing
+            # digest can never be promoted to Verified.
+            add_status(partial_rows, enr, "close_receipt_digest_missing")
+            continue
+        if _sha(close_path) != expected_close_digest:
+            add_status(quarantined_enrolled, enr, "close_receipt_digest_mismatch")
+            continue
         if run.get("event_count") == 0:
             add_status(missing_rows, enr, "enrolled_without_events")
             continue

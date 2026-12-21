@@ -286,6 +286,10 @@ it("v1.5.1: reconciliation separates verified, partial, missing, quarantined, or
       events_sha256: createHash("sha256").update("").digest("hex"),
       attempted: 0, accepted: 0, written: 0, pending: 0, dropped: 0, errors: 0,
     }));
+    for (const rid of ["run-v", "run-m", "run-q"]) {
+      const digest = createHash("sha256").update(readFileSync(join(cycleDir, "runs", rid, "close.json"))).digest("hex");
+      controller.recordRunClose(cycleId, rid, digest, clock.now);
+    }
     const sealed = controller.sealCycle(cycleId, { owner: "owner:test", generation: 1 });
     assert.equal(sealed.sealed, true, JSON.stringify(sealed));
     const python = `
@@ -363,5 +367,115 @@ console.log(JSON.stringify(out)); c.close();
       assert.equal(verify.status({ cycleId }).enrolled, 20);
       assert.equal(verify.status({ cycleId }).state, "draining");
     } finally { verify.close(); }
+  } finally { controller.close(); rmSync(base, { recursive: true, force: true }); }
+});
+it("v1.5.1 review fix: seal permission matrix enforces collector, project and state boundaries", () => {
+  const { base, project, studies, controller, templatePath, clock } = setup(["proj", "proj2"]);
+  const other = new FieldController({ studiesRoot: studies, now: () => clock.now, ownerId: "owner:other" });
+  const projectB = join(base, "projectB");
+  mkdirSync(projectB);
+  try {
+    const prep = controller.prepareCycle(templatePath, { projectBinding: "proj", projectRoot: project });
+    const cycleId = prep.cycle_id as string;
+    assert.equal(controller.startCycle(cycleId, { projectBinding: "proj", projectRoot: project }).started, true);
+    // Active: foreign project denied; same-project non-collector denied; current collector allowed (after stop).
+    const foreignActive = other.sealCycle(cycleId, {
+      owner: "owner:test", generation: 1, projectBinding: "proj2", projectRoot: projectB,
+    });
+    assert.equal(foreignActive.sealed, false);
+    assert.ok((foreignActive.reasons as string[]).includes("project_mismatch"));
+    const nonCollectorActive = other.sealCycle(cycleId, { projectBinding: "proj", projectRoot: project });
+    assert.equal(nonCollectorActive.sealed, false);
+    assert.ok((nonCollectorActive.reasons as string[]).includes("collector_busy"));
+    const wrongRoot = other.sealCycle(cycleId, {
+      owner: "owner:test", generation: 1, projectBinding: "proj", projectRoot: projectB,
+    });
+    assert.equal(wrongRoot.sealed, false);
+    assert.ok((wrongRoot.reasons as string[]).includes("root_mismatch"));
+    // Stopped: same-project other terminal allowed, foreign project denied.
+    const stopped = controller.stopCycle(cycleId, {
+      owner: "owner:test", generation: 1, projectBinding: "proj", projectRoot: project, reason: "manual_stop",
+    });
+    assert.equal(stopped.stopped, true);
+    const foreignStopped = other.sealCycle(cycleId, { projectBinding: "proj2", projectRoot: projectB });
+    assert.equal(foreignStopped.sealed, false);
+    assert.ok((foreignStopped.reasons as string[]).includes("project_mismatch"));
+    const sealedStopped = other.sealCycle(cycleId, { projectBinding: "proj", projectRoot: project });
+    assert.equal(sealedStopped.sealed, true, JSON.stringify(sealedStopped));
+    // Sealed query allowed in same project, denied from another project.
+    const querySame = other.sealCycle(cycleId, { projectBinding: "proj", projectRoot: project });
+    assert.equal(querySame.sealed, true);
+    assert.equal(querySame.already, true);
+    const queryForeign = other.sealCycle(cycleId, { projectBinding: "proj2", projectRoot: projectB });
+    assert.equal(queryForeign.sealed, false);
+    assert.ok((queryForeign.reasons as string[]).includes("project_mismatch"));
+    // Expired: same-project other terminal allowed; foreign denied.
+    const prep2 = controller.prepareCycle(templatePath, { projectBinding: "proj", projectRoot: project });
+    const cycle2 = prep2.cycle_id as string;
+    controller.startCycle(cycle2, { projectBinding: "proj", projectRoot: project, now: clock.now });
+    clock.now = new Date("2026-12-29T00:00:00Z");
+    const foreignExpired = other.sealCycle(cycle2, { projectBinding: "proj2", projectRoot: projectB });
+    assert.equal(foreignExpired.sealed, false);
+    assert.ok((foreignExpired.reasons as string[]).includes("project_mismatch"));
+    const sealedExpired = other.sealCycle(cycle2, { projectBinding: "proj", projectRoot: project });
+    assert.equal(sealedExpired.sealed, true, JSON.stringify(sealedExpired));
+  } finally { controller.close(); other.close(); rmSync(base, { recursive: true, force: true }); }
+});
+
+it("v1.5.1 review fix: seal re-validates manifest and quarantines instead of marking sealed", () => {
+  const { base, project, controller, templatePath, clock } = setup();
+  try {
+    const prep = controller.prepareCycle(templatePath, { projectBinding: "proj", projectRoot: project });
+    const cycleId = prep.cycle_id as string;
+    const started = controller.startCycle(cycleId, { projectBinding: "proj", projectRoot: project });
+    const manifest = join(started.cycle_dir as string, "manifest.json");
+    rmSync(manifest);
+    const result = controller.sealCycle(cycleId, {
+      owner: "owner:test", generation: 1, projectBinding: "proj", projectRoot: project, now: clock.now,
+    });
+    assert.equal(result.sealed, false);
+    assert.equal(result.state, "quarantined");
+    assert.ok((result.reasons as string[]).includes("manifest_missing"));
+    const status = controller.status({ cycleId });
+    assert.equal(status.state, "quarantined");
+    assert.equal(status.report_ready, false);
+    const again = controller.sealCycle(cycleId, { projectBinding: "proj", projectRoot: project });
+    assert.equal(again.sealed, false);
+    assert.ok((again.reasons as string[])[0]?.includes("cannot_seal:quarantined"));
+  } finally { controller.close(); rmSync(base, { recursive: true, force: true }); }
+});
+
+it("v1.5.1 review fix: missing close receipt digest classifies as partial, never verified", () => {
+  const { base, project, controller, templatePath, clock } = setup();
+  try {
+    const prep = controller.prepareCycle(templatePath, { projectBinding: "proj", projectRoot: project });
+    const cycleId = prep.cycle_id as string;
+    const started = controller.startCycle(cycleId, { projectBinding: "proj", projectRoot: project });
+    const cycleDir = started.cycle_dir as string;
+    const got = controller.beginIntake(cycleId, {
+      intakeKey: "no-digest", runId: "run-no-digest", owner: "owner:test", generation: 1,
+      projectBinding: "proj", projectRoot: project,
+      initialResource: "USTC/deepseek-flash", initialEffort: "low",
+    });
+    const taskId = got.study_task_id as string;
+    controller.markEnrollmentTerminal(cycleId, taskId, "completed", "pass", clock.now);
+    writeRun(cycleDir, "run-no-digest", taskId, completionEvents("run-no-digest", taskId, "proj"));
+    // Deliberately do NOT call recordRunClose: close_receipt_digest stays NULL.
+    const sealed = controller.sealCycle(cycleId, { owner: "owner:test", generation: 1 });
+    assert.equal(sealed.sealed, true, JSON.stringify(sealed));
+    const python = `
+import sys, json
+sys.path.insert(0, ${JSON.stringify(join(REPO, "tools"))})
+import v151_cycle as c
+r = c.reconcile_cycle(${JSON.stringify(cycleDir)})
+print(json.dumps(r))
+`;
+    const report = JSON.parse(execFileSync("python3", ["-B", "-c", python], { cwd: REPO, encoding: "utf8" }));
+    assert.equal(report.counts.enrolled, 1);
+    assert.equal(report.counts.verified, 0);
+    assert.equal(report.counts.partial, 1);
+    assert.equal(report.counts.quarantined_enrolled, 0);
+    assert.equal(report.formula_check.ok, true);
+    assert.equal(report.partial_rows[0].reason, "close_receipt_digest_missing");
   } finally { controller.close(); rmSync(base, { recursive: true, force: true }); }
 });
