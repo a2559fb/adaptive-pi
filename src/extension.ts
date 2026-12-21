@@ -8,6 +8,7 @@ import {
   fixedTeamReports, launchFixedTeam, loadStudyProfile, registerStudyProfileHooks, validateStudyUpgrade,
 } from "./adapters/study-profile.ts";
 import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
+import { registerOpportunityHost } from "./adapters/opportunity-host.ts";
 import {
   publishStudyState,
   readStudyRestoreState,
@@ -63,6 +64,7 @@ import {
 } from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
+import { OpportunityObserver } from "./telemetry/opportunity.ts";
 import { JsonlTraceRecorder } from "./telemetry/trace.ts";
 import { normalizeUsage } from "./telemetry/usage.ts";
 import {
@@ -303,6 +305,8 @@ export default function (pi: ExtensionAPI): void {
   const study = loadStudyProfile(features);
   const { auditRequests, upgrade, fixedSize, peerFiles } = study;
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
+  const observerFile = process.env.ADAPTIVE_PI_V143_OBSERVER_FILE?.trim();
+  const observer = observerFile ? new OpportunityObserver({ path: observerFile }) : undefined;
   let state: SessionState | undefined;
 
   const closeOpenRoot = (current: SessionState, reason: "retry" | "settled" | "shutdown") => {
@@ -2074,4 +2078,17 @@ export default function (pi: ExtensionAPI): void {
     state = undefined;
     await disposeState(current);
   });
+  if (observer) {
+    const sourceEnv = process.env.ADAPTIVE_PI_V143_OBSERVER_SOURCE;
+    const source = sourceEnv === "archive" || sourceEnv === "mock" || sourceEnv === "replay"
+      || sourceEnv === "prospective" || sourceEnv === "field_observation" ? sourceEnv : "field_observation";
+    registerOpportunityHost(pi, {
+      observer,
+      source,
+      getState: (ctx) => getState(ctx),
+      getEffort: (ctx) => {
+        try { return pi.getThinkingLevel(); } catch { return ctx.thinkingLevel; }
+      },
+    });
+  }
 }
