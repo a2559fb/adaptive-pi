@@ -1,7 +1,7 @@
 {
   "schema": "adaptive-pi-v1.5.1-decision-1",
   "baseline": "be0b0c5664553ac36266271bf3daf1c26a73e8be",
-  "candidate_commit": "9a302d705cd9dbcd0bc4b60337108ae61f3f8c98",
+  "candidate_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
   "decision_commit_note": "decision archived separately after implementation/test commit",
   "daily_runtime_ready": "pass",
   "field_capture_ready": "pass",

@@ -2,7 +2,7 @@
   "schema": "adaptive-pi-v1.5.1-admission-evidence-1",
   "status": "provided",
   "baseline_commit": "be0b0c5664553ac36266271bf3daf1c26a73e8be",
-  "candidate_commit": "9a302d705cd9dbcd0bc4b60337108ae61f3f8c98",
+  "candidate_commit": "4dbd84fc683d16d05457a2065e29ac439dc0d279",
   "source": "archived v1.5 evidence under experiments/data/v1.5/",
   "checks": {
     "daily_runtime_ready": "pass",

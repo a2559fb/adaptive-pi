@@ -35,13 +35,13 @@
   },
   "good_report": {
     "schema": "adaptive-pi-v1.5.1-report-1",
-    "cycle_id": "cycle:4132723a-dc48-467c-9584-ec1216d0783d",
+    "cycle_id": "cycle:7166c7c5-5625-4f0b-9441-0e62637ac108",
     "project_binding": "proj",
     "state": "sealed",
     "provisional": false,
     "snapshot_version": 1,
-    "snapshot_digest": "46adeaecbd39fca00fdd8dae9ce133c0b68512781507eec085ad4c35628f49f4",
-    "manifest_digest": "9446e4bc6c87650715053d516c009b924d0a379f45eb4721ef32d6e517a1151d",
+    "snapshot_digest": "b4430910a1eef4c424c0533c44ca61a673ced654bf734c603c932ef75c6478d1",
+    "manifest_digest": "350ecd5cdc90e5938731ff92529d4bd2588815d6dfcd6bb68f537815b75e4a00",
     "cycle": {
       "started_at": "2026-12-21T00:00:00Z",
       "deadline_at": "2026-12-28T00:00:00Z",
@@ -67,7 +67,7 @@
     },
     "verified_rows": [
       {
-        "study_task_id": "study:860fa470-34c7-4bb5-9dfd-c6d8cdfac55b",
+        "study_task_id": "study:80a68a6b-32fc-4616-ab02-42935f4b3637",
         "run_id": "run:fixture-1",
         "ordinal": 1,
         "initial_resource": "USTC/deepseek-flash",
@@ -85,7 +85,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:87e9e8f8-4a17-44ea-b3ee-bc25f729fcec",
+        "study_task_id": "study:c87dda4b-f6e3-4230-86e3-e8a8a1fb65ac",
         "run_id": "run:fixture-2",
         "ordinal": 2,
         "initial_resource": "USTC/deepseek-flash",
@@ -103,7 +103,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:662a9ba7-15ed-480f-9356-243d604fa249",
+        "study_task_id": "study:6dcdd585-0d7d-41e9-a839-8f7cb8071533",
         "run_id": "run:fixture-3",
         "ordinal": 3,
         "initial_resource": "USTC/deepseek-flash",
@@ -121,7 +121,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:c08c2a26-1a65-4453-83db-1eee22709ea2",
+        "study_task_id": "study:f7096291-8fff-41d2-84a8-26c5a8fe81d4",
         "run_id": "run:fixture-5",
         "ordinal": 5,
         "initial_resource": "USTC/deepseek-flash",
@@ -139,7 +139,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:fe349c10-798f-4af6-80a3-a93623aa33f5",
+        "study_task_id": "study:09123c1b-be0f-4828-b79d-d5ecd168158d",
         "run_id": "run:fixture-6",
         "ordinal": 6,
         "initial_resource": "USTC/deepseek-flash",
@@ -157,7 +157,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:bf65c3ef-2120-4b4c-b22a-4ea9cca066a1",
+        "study_task_id": "study:8c0814b3-e9fe-4dee-8515-a1ab2b88543a",
         "run_id": "run:fixture-7",
         "ordinal": 7,
         "initial_resource": "USTC/deepseek-flash",
@@ -175,7 +175,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:eb429ca7-c148-4071-b7f5-b166a1558c6e",
+        "study_task_id": "study:7407925e-33ec-4949-90d6-e39e1eb0fa66",
         "run_id": "run:fixture-9",
         "ordinal": 9,
         "initial_resource": "USTC/deepseek-flash",
@@ -193,7 +193,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:be6cd593-2f52-4d8e-9662-9c570cd8ceee",
+        "study_task_id": "study:ddf7daf6-f27e-4989-92b7-f6366930ad24",
         "run_id": "run:fixture-10",
         "ordinal": 10,
         "initial_resource": "USTC/deepseek-flash",
@@ -211,7 +211,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:1b15db15-b8d6-4479-8007-e5ff8e9993b7",
+        "study_task_id": "study:aa3dbe34-7c8b-40b5-9973-40bc105a2acd",
         "run_id": "run:fixture-11",
         "ordinal": 11,
         "initial_resource": "USTC/deepseek-flash",
@@ -229,7 +229,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:c18c8e45-aff4-413c-b5ff-b99323b74258",
+        "study_task_id": "study:ee5c1b26-4deb-443d-a5f2-408e67f68463",
         "run_id": "run:fixture-12",
         "ordinal": 12,
         "initial_resource": "USTC/deepseek-flash",
@@ -247,7 +247,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:ef65062f-6506-4ab9-8ecb-8e4442ff2442",
+        "study_task_id": "study:1059c466-09e3-4e16-a06a-ba71c17faa3a",
         "run_id": "run:fixture-13",
         "ordinal": 13,
         "initial_resource": "USTC/deepseek-flash",
@@ -265,7 +265,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:73db3963-2fbc-4442-a6a7-23ac5de629b8",
+        "study_task_id": "study:8441fb34-bb37-4566-a26b-ed7401dde118",
         "run_id": "run:fixture-14",
         "ordinal": 14,
         "initial_resource": "USTC/deepseek-flash",
@@ -283,7 +283,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:0248797f-358a-44ba-a43d-2490b03768c1",
+        "study_task_id": "study:fa2acd5b-a86f-4e01-a700-230a6301e0cd",
         "run_id": "run:fixture-15",
         "ordinal": 15,
         "initial_resource": "USTC/deepseek-flash",
@@ -301,7 +301,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:a2322a3f-084d-4730-b813-b286cf5b07c5",
+        "study_task_id": "study:89660275-687e-433a-817f-58deae8bfb55",
         "run_id": "run:fixture-16",
         "ordinal": 16,
         "initial_resource": "USTC/deepseek-flash",
@@ -319,7 +319,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:b38103a8-003f-4e6d-afdc-dd0cc3c20514",
+        "study_task_id": "study:f5907b4e-676e-4862-a18b-b0980aa4cec1",
         "run_id": "run:fixture-17",
         "ordinal": 17,
         "initial_resource": "USTC/deepseek-flash",
@@ -337,7 +337,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:7bcc361c-3683-4d91-ae21-669d585dba96",
+        "study_task_id": "study:fe0810e4-ac6e-4d57-b5cd-7a18f17bc043",
         "run_id": "run:fixture-18",
         "ordinal": 18,
         "initial_resource": "USTC/deepseek-flash",
@@ -355,7 +355,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:db41a12d-1184-492b-83e1-0d7e6a571eea",
+        "study_task_id": "study:03edf42c-7670-4bfd-97b6-268f1f5f7491",
         "run_id": "run:fixture-19",
         "ordinal": 19,
         "initial_resource": "USTC/deepseek-flash",
@@ -373,7 +373,7 @@
         "outcome_source": "field_observation"
       },
       {
-        "study_task_id": "study:6059f85d-445d-402c-aed9-40b97bbef3b4",
+        "study_task_id": "study:be5e3268-b3b8-43da-adea-aee63fe047b6",
         "run_id": "run:fixture-20",
         "ordinal": 20,
         "initial_resource": "USTC/deepseek-flash",
@@ -393,7 +393,7 @@
     ],
     "partial_rows": [
       {
-        "study_task_id": "study:95a0e4c8-197c-42d2-8417-7c400a3690ba",
+        "study_task_id": "study:f0353fda-3d78-4e59-8665-8f4933bf3103",
         "ordinal": 4,
         "run_id": "run:fixture-4",
         "project_id": "proj",
@@ -407,7 +407,7 @@
     ],
     "missing_rows": [
       {
-        "study_task_id": "study:23f4cd01-4ecc-461f-8994-909758949276",
+        "study_task_id": "study:9a83f98e-9a3b-4d9f-b9a9-d03fafe44c1e",
         "ordinal": 8,
         "run_id": "run:fixture-8",
         "project_id": "proj",

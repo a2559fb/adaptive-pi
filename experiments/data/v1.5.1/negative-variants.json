@@ -15,6 +15,11 @@
       "blocked": true,
       "exit_code": 2,
       "error": "manifest_timezone_invalid"
+    },
+    "close_receipt_tamper": {
+      "blocked": true,
+      "exit_code": 0,
+      "error": "close_receipt_digest_mismatch"
     }
   },
   "v15_collector_variants": {
