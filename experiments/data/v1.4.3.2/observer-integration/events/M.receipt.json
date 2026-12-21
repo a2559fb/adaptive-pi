@@ -1,0 +1,29 @@
+{
+  "scenario": "M",
+  "source": "mock",
+  "request_count": 2,
+  "event_count": 9,
+  "event_bytes": 4831,
+  "close_receipt": {
+    "schema": "adaptive-pi-v1.4.3.2-close-1",
+    "closed": true,
+    "complete": true,
+    "runId": "run:38577c78-774c-47b2-ac96-a73c95df3746",
+    "event_count": 9,
+    "last_seq": 9,
+    "terminal_count": 1,
+    "events_sha256": "7cc149d124891a228831ea92bd60830b867b513e5fae3a668dde1b130f0ab8cc",
+    "attempted": 9,
+    "accepted": 9,
+    "written": 9,
+    "dropped": 0,
+    "errors": 0,
+    "pending": 0,
+    "parse_failures": 0,
+    "dropped_by_task": {},
+    "revoked_tasks": 0,
+    "revoked_after_write": false,
+    "created_at": "2026-12-21T10:00:25.505Z"
+  },
+  "normalized_request_sha256": "e5ace57c8fa49cd1d6d02cbc45f9b9277be50ef5eb31577d8eb3c3bf12fb8def"
+}

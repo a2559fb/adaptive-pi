@@ -1,0 +1,209 @@
+{
+  "candidate_commit": "b8a1c293c5eb19d8107f2e33d1ef52c80f233425",
+  "command": "external adaptive_pi_v1432_checks.py --expect fixed --json",
+  "exit_code": 0,
+  "result": {
+    "valid": true,
+    "kind": "repair",
+    "reasons": [],
+    "passed": 27,
+    "total": 27,
+    "results": [
+      {
+        "name": "collector.basic_host_loop_not_pass",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "collector.field_ready_not_pass",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "collector.formal_gate_verified_not_pass",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "collector.no_fallback_success",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "cf.A0",
+        "actual": "no",
+        "expected": "no",
+        "ok": true
+      },
+      {
+        "name": "cf.prefix",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "cf.repaired",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "cf.environment_then_impl",
+        "actual": "no",
+        "expected": "no",
+        "ok": true
+      },
+      {
+        "name": "cf.environment",
+        "actual": "no",
+        "expected": "no",
+        "ok": true
+      },
+      {
+        "name": "cf.missing_checker",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "cf.baseline_failed",
+        "actual": "no",
+        "expected": "no",
+        "ok": true
+      },
+      {
+        "name": "cf.missing_baseline",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "cf.invalidated",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "cf.no_exec",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "cf.first_pass",
+        "actual": "no",
+        "expected": "no",
+        "ok": true
+      },
+      {
+        "name": "cf.no_feedback",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "restore.prior_restore",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "restore.matched_restore",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "restore.denied_restore",
+        "actual": "no",
+        "expected": "no",
+        "ok": true
+      },
+      {
+        "name": "restore.late_restore",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "run.initial",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "run.no_false_close",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "run.preserve_original",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "host.two_tasks",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "host.late",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "host.denied",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "host.midchange",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      }
+    ],
+    "case_names": [
+      "collector.basic_host_loop_not_pass",
+      "collector.field_ready_not_pass",
+      "collector.formal_gate_verified_not_pass",
+      "collector.no_fallback_success",
+      "cf.A0",
+      "cf.prefix",
+      "cf.repaired",
+      "cf.environment_then_impl",
+      "cf.environment",
+      "cf.missing_checker",
+      "cf.baseline_failed",
+      "cf.missing_baseline",
+      "cf.invalidated",
+      "cf.no_exec",
+      "cf.first_pass",
+      "cf.no_feedback",
+      "restore.prior_restore",
+      "restore.matched_restore",
+      "restore.denied_restore",
+      "restore.late_restore",
+      "run.initial",
+      "run.no_false_close",
+      "run.preserve_original",
+      "host.two_tasks",
+      "host.late",
+      "host.denied",
+      "host.midchange"
+    ],
+    "failed_ids": [],
+    "version_status": "match",
+    "candidate_commit": "b8a1c293c5eb19d8107f2e33d1ef52c80f233425",
+    "test_script_sha256": "3dad465e9c37210f68c36f87456155bf6ba208708b1b8aef3d349375b052a282"
+  }
+}

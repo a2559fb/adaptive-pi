@@ -1,0 +1,222 @@
+{
+  "schema": "adaptive-pi-v1.4.3.2-acceptance-variants-1",
+  "variants": {
+    "complete": {
+      "actual": {
+        "basic_host_loop": "pass",
+        "field_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "expected": {
+        "basic_host_loop": "pass",
+        "field_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "passed": true
+    },
+    "delete_S_capture": {
+      "actual": {
+        "basic_host_loop": "blocked",
+        "field_ready": "blocked",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "basic_host_loop_blocked",
+        "formal_acceptance_not_executed_this_round",
+        "missing_capture:S",
+        "no_explicit_start_record"
+      ],
+      "passed": true
+    },
+    "delete_close_receipt": {
+      "actual": {
+        "basic_host_loop": "blocked",
+        "field_ready": "blocked",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "S:missing",
+        "S:receipt_missing",
+        "basic_host_loop_blocked",
+        "formal_acceptance_not_executed_this_round",
+        "no_explicit_start_record"
+      ],
+      "passed": true
+    },
+    "failed_13_of_44": {
+      "actual": {
+        "basic_host_loop": "pass",
+        "field_ready": "fail",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "failed_case:legacy_case_13",
+        "failed_case:legacy_case_14",
+        "failed_case:legacy_case_15",
+        "failed_case:legacy_case_16",
+        "failed_case:legacy_case_17",
+        "failed_case:legacy_case_18",
+        "failed_case:legacy_case_19",
+        "failed_case:legacy_case_20",
+        "failed_case:legacy_case_21",
+        "failed_case:legacy_case_22",
+        "failed_case:legacy_case_23",
+        "failed_case:legacy_case_24",
+        "failed_case:legacy_case_25",
+        "failed_case:legacy_case_26",
+        "failed_case:legacy_case_27",
+        "failed_case:legacy_case_28",
+        "failed_case:legacy_case_29",
+        "failed_case:legacy_case_30",
+        "failed_case:legacy_case_31",
+        "failed_case:legacy_case_32",
+        "failed_case:legacy_case_33",
+        "failed_case:legacy_case_34",
+        "failed_case:legacy_case_35",
+        "failed_case:legacy_case_36",
+        "failed_case:legacy_case_37",
+        "failed_case:legacy_case_38",
+        "failed_case:legacy_case_39",
+        "failed_case:legacy_case_40",
+        "failed_case:legacy_case_41",
+        "failed_case:legacy_case_42",
+        "failed_case:legacy_case_43",
+        "formal_acceptance_not_executed_this_round",
+        "missing_required_case:cf.A0",
+        "missing_required_case:cf.environment",
+        "missing_required_case:cf.environment_then_impl",
+        "missing_required_case:cf.missing_checker",
+        "missing_required_case:cf.prefix",
+        "missing_required_case:cf.repaired",
+        "missing_required_case:collector.basic_host_loop_not_pass",
+        "missing_required_case:collector.field_ready_not_pass",
+        "missing_required_case:collector.formal_gate_verified_not_pass",
+        "missing_required_case:collector.no_fallback_success",
+        "no_explicit_start_record",
+        "required_repair_cases_missing"
+      ],
+      "passed": true
+    },
+    "duplicate_case_ids": {
+      "actual": {
+        "basic_host_loop": "pass",
+        "field_ready": "blocked",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "formal_acceptance_not_executed_this_round",
+        "no_explicit_start_record",
+        "regression:duplicate_case_id",
+        "regression:passed_ok_count_mismatch"
+      ],
+      "passed": true
+    },
+    "empty_case_results": {
+      "actual": {
+        "basic_host_loop": "pass",
+        "field_ready": "blocked",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "formal_acceptance_not_executed_this_round",
+        "missing_required_case:cf.A0",
+        "missing_required_case:cf.environment",
+        "missing_required_case:cf.environment_then_impl",
+        "missing_required_case:cf.missing_checker",
+        "missing_required_case:cf.prefix",
+        "missing_required_case:cf.repaired",
+        "missing_required_case:collector.basic_host_loop_not_pass",
+        "missing_required_case:collector.field_ready_not_pass",
+        "missing_required_case:collector.formal_gate_verified_not_pass",
+        "missing_required_case:collector.no_fallback_success",
+        "no_explicit_start_record",
+        "regression:empty_or_missing_results",
+        "required_repair_cases_missing"
+      ],
+      "passed": true
+    },
+    "timing_dropped_sample": {
+      "actual": {
+        "basic_host_loop": "pass",
+        "field_ready": "fail",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "formal_acceptance_not_executed_this_round",
+        "no_explicit_start_record",
+        "timing:pair_1:dropped"
+      ],
+      "passed": true
+    },
+    "on_off_request_diff": {
+      "actual": {
+        "basic_host_loop": "fail",
+        "field_ready": "fail",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "F:comparison_requests_equal",
+        "basic_host_loop_fail",
+        "formal_acceptance_not_executed_this_round",
+        "no_explicit_start_record"
+      ],
+      "passed": true
+    },
+    "relabeled_old_material": {
+      "actual": {
+        "basic_host_loop": "pass",
+        "field_ready": "blocked",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "formal_acceptance_not_executed_this_round",
+        "no_explicit_start_record",
+        "regression:candidate_commit_mismatch"
+      ],
+      "passed": true
+    },
+    "missing_baseline": {
+      "actual": {
+        "basic_host_loop": "pass",
+        "field_ready": "pass",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "baseline": {
+        "status": "not_run",
+        "baseline_commit": "d1242c94961cc3ed827facc295343244356ebb2e",
+        "candidate_commit": "b8a1c293c5eb19d8107f2e33d1ef52c80f233425",
+        "result": null,
+        "reason": "original baseline result not provided; no fallback success synthesized"
+      },
+      "passed": true
+    },
+    "old_registration_replaces_production": {
+      "actual": {
+        "basic_host_loop": "pass",
+        "field_ready": "fail",
+        "formal_gate_verified": "not_verified",
+        "field_started": "not_started"
+      },
+      "reasons": [
+        "formal_acceptance_not_executed_this_round",
+        "formal_isolation:production_did_not_refuse_test_batch",
+        "no_explicit_start_record"
+      ],
+      "passed": true
+    }
+  },
+  "all_expected": true,
+  "online_requests": 0,
+  "production_default_change": false
+}

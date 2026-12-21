@@ -1,0 +1,85 @@
+{
+  "version": "1.4.3.2",
+  "schema": "adaptive-pi-v1.4.3.2-decision-1",
+  "status": "engineering_review",
+  "engineering_status": {
+    "basic_host_loop": "pass",
+    "field_ready": "pass",
+    "formal_gate_verified": "not_verified",
+    "field_started": "not_started"
+  },
+  "status_details": {
+    "schema": "adaptive-pi-v1.4.3.2-engineering-status-1",
+    "basic_host_loop": {
+      "status": "pass",
+      "reasons": [],
+      "references": [
+        "observer-integration/summary.json"
+      ]
+    },
+    "field_ready": {
+      "status": "pass",
+      "reasons": [],
+      "references": [
+        "fixed.json",
+        "timing.json",
+        "evidence-cases.json",
+        "admission.json",
+        "observer-integration/summary.json"
+      ]
+    },
+    "formal_gate_verified": {
+      "status": "not_verified",
+      "reasons": [
+        "formal_acceptance_not_executed_this_round"
+      ],
+      "references": [
+        "formal-matrix.json"
+      ]
+    },
+    "field_started": {
+      "status": "not_started",
+      "reasons": [
+        "no_explicit_start_record"
+      ]
+    },
+    "requirements_schema": "adaptive-pi-v1.4.3.2-requirements-1"
+  },
+  "evidence": {
+    "basic_host_loop": "observer-integration/summary.json",
+    "field_ready": [
+      "fixed.json",
+      "legacy-regression.json",
+      "timing.json",
+      "evidence-cases.json",
+      "admission.json",
+      "observer-integration/summary.json"
+    ],
+    "formal_gate_verified": "formal-matrix.json",
+    "field_started": "field-start.json",
+    "baseline": "baseline.json"
+  },
+  "reason_codes": [
+    "formal_acceptance_not_executed_this_round",
+    "no_explicit_start_record"
+  ],
+  "mechanism_candidate": null,
+  "economic_decision": "HOLD_DATA",
+  "prior_047D": "HOLD_COVERAGE",
+  "prior_047H": "frozen_no_claim",
+  "future_047_CF": {
+    "selected": false,
+    "execute": false
+  },
+  "next_action": "enable_bounded_field_observation_cycle_in_user_selected_project",
+  "online_requests": 0,
+  "production_default_change": false,
+  "d2_release": false,
+  "candidate_commit": "b8a1c293c5eb19d8107f2e33d1ef52c80f233425",
+  "integrity": {
+    "old_v1.4.3_1_archive_preserved": true,
+    "reducer_version": "v1431-reducer-1",
+    "event_schema": "adaptive-pi-v1.4.3.1-events-1",
+    "candidate_commit": "b8a1c293c5eb19d8107f2e33d1ef52c80f233425"
+  }
+}

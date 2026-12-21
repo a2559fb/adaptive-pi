@@ -7,6 +7,18 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Added
 
+- v1.4.3.2 acceptance and sealing repair: new pure engineering evaluator and
+  receipt-only collector (missing/contradictory evidence blocks or fails,
+  missing baseline is `not_run`, version/digest binding, 11 demonstrated
+  failure variants); immutable first-check snapshot with single matching
+  boundary and tri-state CF/recoverability; per-run cycle directory with
+  exclusive files, atomic close receipts, cross-process summary and unsafe
+  path rejection; single host authorization check on every normal hook with
+  project/root allowlisting, quarantine of scope changes, zero out-of-root
+  reads and no `lastAssistant` mutation. Added 27/27 checks, admission matrix
+  and sealed v1.4.3.2 artifacts. No online requests or production changes;
+  economic decision remains `HOLD_DATA`, formal gate `not_verified`, field
+  observation not started.
 - v1.4.3.1 field-admission repair: formal decision now requires a verified
   frozen batch directory/independent registry (self-asserted coverage holds,
   incidents stop, test-only batches are labelled and rejected by production);

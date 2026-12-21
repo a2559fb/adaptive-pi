@@ -76,3 +76,8 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 
 - [修复报告](../experiments/reports/v1.4.3.1-repair-review.md) 与 [decision](../experiments/data/v1.4.3.1/decision.json)：正式入口只接受独立冻结批次目录验证（自报 coverage 拒绝、事故优先 STOP、test-only 产物明确隔离且生产拒绝）；归约器 `v1431-reducer-1` 以当前版本重算检查有效性、锁定首次终态/失败、记录 effort 偏离/序号空洞/批次不确定，并禁止旧推断边界进入正式裁决；旧 A 轨迹全部 quiet boundary 设 `reserved=1` 后 12 FINISH I+O 归零。
 - 真实 Pi 宿主新增独立多任务/取消、工具产生请求关联、失败分类/CF 三态、项目白名单、项目隔离脱敏、关闭回执与丢失统计；F/A/M/S 场景闭环，30 对交替回放零出站差异、零丢失，小缓冲故障被检测且 close 标不完整。工程状态细分 `basic_host_loop/field_ready/formal_gate_verified=pass`、`field_started=not_started`；现场周期等待用户本地启用，经济性仍 `HOLD_DATA`。
+
+## v1.4.3.2 验收可失败性与运行封存
+
+- [修复报告](../experiments/reports/v1.4.3.2-acceptance-repair.md) 与 [decision](../experiments/data/v1.4.3.2/decision.json)：验收改为证据驱动纯函数，缺件 blocked、矛盾/失败 fail、缺基线 `not_run`，11 个负例变体全部按预期拒绝；首检快照与唯一批次边界锁定，后续成功/失败不能改写候选与恢复状态；旧 A 轨迹 quiet boundary 全设 `reserved=1` 后 12 FINISH I+O 归零。
+- 观察器按周期目录独立运行文件与原子回执，旧单文件路径独占防串写；两进程并发/重启汇总幂等/崩溃未封存/撤权隔离通过。宿主所有普通回调统一核验活动任务+项目+根路径+白名单，禁止回退已结束任务，越界路径读取前拒绝。结果：`basic_host_loop=pass`、`field_ready=pass`、`formal_gate_verified=not_verified`、`field_started=not_started`；经济性维持 `HOLD_DATA`。

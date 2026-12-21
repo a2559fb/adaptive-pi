@@ -1,0 +1,21 @@
+{
+  "scenario": "M",
+  "off_request_count": 2,
+  "on_request_count": 2,
+  "off_requests_sha256": "e5ace57c8fa49cd1d6d02cbc45f9b9277be50ef5eb31577d8eb3c3bf12fb8def",
+  "on_requests_sha256": "e5ace57c8fa49cd1d6d02cbc45f9b9277be50ef5eb31577d8eb3c3bf12fb8def",
+  "requests_equal": true,
+  "text_equal": true,
+  "file_equal": true,
+  "off_errors": 0,
+  "on_errors": 0,
+  "off_event_count": 0,
+  "on_event_count": 9,
+  "on_event_bytes": 4831,
+  "on_close_closed": true,
+  "on_close_dropped": 0,
+  "on_close_errors": 0,
+  "on_close_written": 9,
+  "privacy_raw_prompt_absent": true,
+  "privacy_raw_content_absent": true
+}

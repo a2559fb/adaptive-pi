@@ -1,0 +1,352 @@
+{
+  "batch": "v1.4.3.1-evidence-cases",
+  "schema": "adaptive-pi-v1.4.3.1-evidence-cases-1",
+  "cases": {
+    "pass_two_checkers": {
+      "green": true,
+      "finish": {
+        "eligible": true,
+        "io": 10,
+        "reason": "green_then_no_material_change"
+      },
+      "G": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:8"
+      },
+      "C": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:8"
+      },
+      "gaps": [],
+      "protocol_deviations": []
+    },
+    "single_fail": {
+      "green": false,
+      "finish": {
+        "eligible": false,
+        "io": 0,
+        "reason": "verified_no_valid_green"
+      },
+      "G": {
+        "kind": "observed",
+        "observed": 0,
+        "eligible": [
+          0,
+          0
+        ],
+        "reason": "no_valid_green",
+        "evidence_ref": "check:6"
+      },
+      "C": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:8"
+      },
+      "gaps": [],
+      "protocol_deviations": []
+    },
+    "duplicate_fail": {
+      "green": false,
+      "finish": {
+        "eligible": false,
+        "io": 0,
+        "reason": "verified_no_valid_green"
+      },
+      "G": {
+        "kind": "observed",
+        "observed": 0,
+        "eligible": [
+          0,
+          0
+        ],
+        "reason": "no_valid_green",
+        "evidence_ref": "check:6"
+      },
+      "C": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:9"
+      },
+      "gaps": [],
+      "protocol_deviations": []
+    },
+    "missing_digest": {
+      "green": false,
+      "finish": {
+        "eligible": false,
+        "io": 0,
+        "reason": "verified_no_valid_green"
+      },
+      "G": {
+        "kind": "observed",
+        "observed": 0,
+        "eligible": [
+          0,
+          0
+        ],
+        "reason": "no_valid_green",
+        "evidence_ref": "check:6"
+      },
+      "C": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:8"
+      },
+      "gaps": [],
+      "protocol_deviations": []
+    },
+    "edit_after_green_before_boundary": {
+      "green": false,
+      "finish": {
+        "eligible": false,
+        "io": 0,
+        "reason": "no_valid_green"
+      },
+      "G": {
+        "kind": "observed",
+        "observed": 0,
+        "eligible": [
+          0,
+          0
+        ],
+        "reason": "material_change",
+        "evidence_ref": "check:7"
+      },
+      "C": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:10"
+      },
+      "gaps": [],
+      "protocol_deviations": []
+    },
+    "noop_writeback": {
+      "green": true,
+      "finish": {
+        "eligible": true,
+        "io": 10,
+        "reason": "green_then_no_material_change"
+      },
+      "G": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:10"
+      },
+      "C": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:10"
+      },
+      "gaps": [],
+      "protocol_deviations": []
+    },
+    "quiet_before_green": {
+      "green": false,
+      "finish": {
+        "eligible": false,
+        "io": 0,
+        "reason": "no_valid_green"
+      },
+      "G": {
+        "kind": "unknown",
+        "observed": null,
+        "eligible": null,
+        "reason": "missing_qualified_green_boundary",
+        "evidence_ref": null
+      },
+      "C": {
+        "kind": "absent",
+        "observed": 0,
+        "eligible": 0,
+        "reason": "verified_no_boundary",
+        "evidence_ref": null
+      },
+      "gaps": [],
+      "protocol_deviations": []
+    },
+    "no_snapshot": {
+      "green": false,
+      "finish": {
+        "eligible": false,
+        "io": 0,
+        "reason": "no_valid_green"
+      },
+      "G": {
+        "kind": "unknown",
+        "observed": null,
+        "eligible": null,
+        "reason": "missing_qualified_green_boundary",
+        "evidence_ref": null
+      },
+      "C": {
+        "kind": "absent",
+        "observed": 0,
+        "eligible": 0,
+        "reason": "verified_no_boundary",
+        "evidence_ref": null
+      },
+      "gaps": [
+        "inferred_boundary_unqualified"
+      ],
+      "protocol_deviations": []
+    },
+    "pending_settle": {
+      "green": false,
+      "finish": {
+        "eligible": false,
+        "io": 0,
+        "reason": "no_valid_green"
+      },
+      "G": {
+        "kind": "absent",
+        "observed": 0,
+        "eligible": 0,
+        "reason": "verified_no_boundary",
+        "evidence_ref": null
+      },
+      "C": {
+        "kind": "absent",
+        "observed": 0,
+        "eligible": 0,
+        "reason": "verified_no_boundary",
+        "evidence_ref": null
+      },
+      "gaps": [
+        "host_boundary_unqualified"
+      ],
+      "protocol_deviations": []
+    },
+    "serial_tools_batch": {
+      "green": false,
+      "finish": {
+        "eligible": false,
+        "io": 0,
+        "reason": "no_valid_green"
+      },
+      "G": {
+        "kind": "absent",
+        "observed": 0,
+        "eligible": 0,
+        "reason": "verified_no_boundary",
+        "evidence_ref": null
+      },
+      "C": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:8"
+      },
+      "gaps": [
+        "batch_unknown"
+      ],
+      "protocol_deviations": []
+    },
+    "edit_after_boundary": {
+      "green": false,
+      "finish": {
+        "eligible": false,
+        "io": 0,
+        "reason": "material_change_after_green"
+      },
+      "G": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:8"
+      },
+      "C": {
+        "kind": "bounded",
+        "observed": 10,
+        "eligible": [
+          0,
+          10
+        ],
+        "reason": "eligibility_unknown",
+        "evidence_ref": "boundary:8"
+      },
+      "gaps": [],
+      "protocol_deviations": []
+    }
+  },
+  "ts_evidence": {
+    "pass_two_checkers": {
+      "status": "current"
+    },
+    "single_fail": {
+      "status": "changed",
+      "reason": "check_failed"
+    },
+    "missing_digest": {
+      "status": "unknown",
+      "reason": "artifact_digest_missing"
+    },
+    "edit_after_green_before_boundary": {
+      "status": "changed",
+      "reason": "dependency_changed"
+    },
+    "undeclared_ignored": {
+      "status": "current"
+    }
+  },
+  "legacy_A_reserved_sensitivity": {
+    "source": "experiments/data/v1.4.3/observer-integration/events/A.jsonl",
+    "original_finish_io": 12,
+    "reserved_finish_io": 0,
+    "reserved_gaps": [
+      "host_boundary_unqualified"
+    ],
+    "reserved_deterministic_eligibility_lost": true
+  },
+  "online_requests": 0,
+  "production_default_change": false
+}

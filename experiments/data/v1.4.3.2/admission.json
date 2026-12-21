@@ -1,0 +1,19 @@
+{
+  "schema": "adaptive-pi-v1.4.3.2-admission-1",
+  "test_only": true,
+  "cases": {
+    "cf_prefix_invariant": true,
+    "cf_first_check_locked": true,
+    "cf_restore_boundary_locked": true,
+    "run.two_processes": true,
+    "run.restart_summary_idempotent": true,
+    "run.crash_unsealed": true,
+    "run.repeated_close": true,
+    "host.scope_matrix": true,
+    "host.unauthorized_zero_reads": true
+  },
+  "passed": 9,
+  "total": 9,
+  "online_requests": 0,
+  "production_default_change": false
+}

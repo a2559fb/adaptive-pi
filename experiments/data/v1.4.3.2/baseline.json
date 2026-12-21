@@ -1,0 +1,178 @@
+{
+  "status": "provided",
+  "baseline_commit": "52cc197cd6474e491edae323735803950c2d95d1",
+  "candidate_commit": "b8a1c293c5eb19d8107f2e33d1ef52c80f233425",
+  "command": "python3 -B tools/adaptive_pi_v1432_checks.py --repo <baseline-52cc197> --expect baseline --json",
+  "exit_code": 0,
+  "result": {
+    "mode": "baseline",
+    "passed": 27,
+    "total": 27,
+    "results": [
+      {
+        "name": "collector.basic_host_loop_not_pass",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "collector.field_ready_not_pass",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "collector.formal_gate_verified_not_pass",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "collector.no_fallback_success",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "cf.A0",
+        "actual": "no",
+        "expected": "no",
+        "ok": true
+      },
+      {
+        "name": "cf.prefix",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "cf.repaired",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "cf.environment_then_impl",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "cf.environment",
+        "actual": "no",
+        "expected": "no",
+        "ok": true
+      },
+      {
+        "name": "cf.missing_checker",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "cf.baseline_failed",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "cf.missing_baseline",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "cf.invalidated",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "cf.no_exec",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "cf.first_pass",
+        "actual": "no",
+        "expected": "no",
+        "ok": true
+      },
+      {
+        "name": "cf.no_feedback",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "restore.prior_restore",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "restore.matched_restore",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "restore.denied_restore",
+        "actual": "unknown",
+        "expected": "unknown",
+        "ok": true
+      },
+      {
+        "name": "restore.late_restore",
+        "actual": "yes",
+        "expected": "yes",
+        "ok": true
+      },
+      {
+        "name": "run.initial",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "run.no_false_close",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "run.preserve_original",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "host.two_tasks",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "host.late",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "host.denied",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "host.midchange",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      }
+    ],
+    "synthetic_only": true
+  },
+  "error": null
+}
