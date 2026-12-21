@@ -756,7 +756,11 @@ def build(capture: Path, timing: Path, out: Path, baseline_result: Path | None =
     capture_validation = validate_capture(capture)
     build_observer(capture, out / "observer-integration")
     timing_validation = validate_timing(timing)
-    _write_json(out / "timing.json", timing_validation)
+    _write_json(out / "timing-validation.json", timing_validation)
+    if timing.exists():
+        shutil.copy2(timing, out / "timing.json")
+    else:
+        _write_json(out / "timing.json", timing_validation)
     evidence_validation = validate_evidence_cases(evidence_result)
     if evidence_result is not None and evidence_result.exists():
         try:
