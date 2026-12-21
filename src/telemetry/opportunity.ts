@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { appendFileSync, closeSync, existsSync, fsyncSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, unlinkSync, writeSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 export type OpportunitySchema = "adaptive-pi-v1.4.2-events-1" | "adaptive-pi-v1.4.3.1-events-1";
 
@@ -52,6 +52,8 @@ const KNOWN_REASONS = new Set([
   "observer_restart", "message_sensitive", "host-monotonic", "monotonic",
   "daily", "normal", "write", "edit", "read", "bash", "powershell", "public_ci",
   "handoff", "agents", "memory", "unknown-project", "local", "message_end",
+  "authorization_scope_changed", "artifact_digest_unknown", "ambiguous_intake",
+  "settled_with_pending_work", "observer_shutdown_open_task", "missing_tail",
 ]);
 const ENUM_KEYS = new Set([
   "reason", "gapReason", "status", "outcome", "source", "family", "risk", "tool", "eventKind",
@@ -71,14 +73,33 @@ const ALLOWED_KEYS = new Set([
   "clockOffsetKnown", "source", "failureKind", "failureClass", "feedbackAvailable",
   "environmentComplete", "dependencyScopeComplete", "artifactMutatedDuringCheck",
   "firstFailureObserved", "cfCandidate", "cfRecoverable", "baselineFailed", "closed",
+  "materialUnknown",
 ]);
+
+export interface OpportunityObserverOptions {
+  maxEvents?: number;
+  path?: string;
+  cycleDir?: string;
+  cycleId?: string;
+  runId?: string;
+}
 
 /** Bounded, default-off, metadata-only observer buffer. It never throws into
  * the host loop and never accepts raw message bodies, prompts, paths or secrets. */
 export class OpportunityObserver {
   readonly #maxEvents: number;
   readonly #path?: string;
+  readonly #defaultReceiptPath?: string;
+  readonly #cycleDir?: string;
+  readonly #cycleId?: string;
   readonly #salt = randomUUID();
+  #runId?: string;
+  #configError = false;
+  #pathChecked = false;
+  #ownsPath = false;
+  #pathConflict = false;
+  #closed = false;
+  #closedReceipt?: string;
   #buffer: OpportunityEvent[] = [];
   #attempted = 0;
   #accepted = 0;
@@ -87,14 +108,115 @@ export class OpportunityObserver {
   #unknownFields = 0;
   #written = 0;
   #seq = 0;
+  #lastSeq = 0;
+  #terminalWritten = 0;
   #taskProject = new Map<string, string>();
   #taskRun = new Map<string, string>();
   #droppedByTask = new Map<string, number>();
   #revokedTasks = new Set<string>();
+  #writtenTaskIds = new Set<string>();
+  #revokedAfterFlush = false;
 
-  constructor(options: { maxEvents?: number; path?: string } = {}) {
+  constructor(options: OpportunityObserverOptions = {}) {
     this.#maxEvents = Math.max(1, options.maxEvents ?? 512);
-    if (options.path) this.#path = options.path;
+    if (options.runId) this.#runId = options.runId;
+    if (options.path && options.cycleDir) {
+      this.#configError = true;
+      return;
+    }
+    if (options.cycleDir) {
+      this.#cycleDir = options.cycleDir;
+      const runId = options.runId ?? this.#runId ?? `run:${randomUUID()}`;
+      this.#runId = runId;
+      this.#cycleId = options.cycleId ?? "cycle";
+      this.#path = join(options.cycleDir, "runs", runId, "events.jsonl");
+      this.#defaultReceiptPath = join(options.cycleDir, "runs", runId, "close.json");
+    } else if (options.path) {
+      this.#path = options.path;
+      this.#defaultReceiptPath = `${options.path}.close.json`;
+    }
+  }
+
+  get runId(): string {
+    if (!this.#runId) this.#runId = `run:${randomUUID()}`;
+    return this.#runId;
+  }
+
+  get cycleId(): string | undefined { return this.#cycleId; }
+  get eventsPath(): string | undefined { return this.#path; }
+  get closePath(): string | undefined { return this.#defaultReceiptPath; }
+  get pathConflict(): boolean { return this.#pathConflict; }
+  get configError(): boolean { return this.#configError; }
+
+  #safeDirectory(path: string): boolean {
+    try {
+      const stat = lstatSync(path);
+      return stat.isDirectory() && !stat.isSymbolicLink();
+    } catch (error) {
+      return (error as NodeJS.ErrnoException).code === "ENOENT";
+    }
+  }
+
+  #ensureParentDir(path: string): boolean {
+    try {
+      const dir = dirname(path);
+      if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
+      const stat = lstatSync(dir);
+      if (!stat.isDirectory() || stat.isSymbolicLink()) return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  #ensurePath(): boolean {
+    if (this.#configError) return false;
+    if (!this.#path) return true;
+    if (this.#ownsPath) return true;
+    if (this.#pathChecked) return !this.#pathConflict && false;
+    this.#pathChecked = true;
+    try {
+      if (this.#cycleDir) {
+        const cyclePath = this.#cycleDir;
+        if (!existsSync(cyclePath)) {
+          try { mkdirSync(cyclePath, { recursive: true, mode: 0o700 }); } catch { /* handled below */ }
+        }
+        if (!this.#safeDirectory(cyclePath) || !existsSync(cyclePath)) {
+          this.#pathConflict = true; this.#errors += 1; return false;
+        }
+        const runs = join(cyclePath, "runs");
+        if (!existsSync(runs)) {
+          try { mkdirSync(runs, { recursive: false, mode: 0o700 }); } catch { /* handled below */ }
+        }
+        if (!this.#safeDirectory(runs) || !existsSync(runs)) {
+          this.#pathConflict = true; this.#errors += 1; return false;
+        }
+        const runDir = dirname(this.#path);
+        if (!existsSync(runDir)) {
+          try { mkdirSync(runDir, { recursive: false, mode: 0o700 }); } catch { /* handled below */ }
+        }
+        if (!this.#safeDirectory(runDir) || !existsSync(runDir)) {
+          this.#pathConflict = true; this.#errors += 1; return false;
+        }
+      } else if (!this.#ensureParentDir(this.#path)) {
+        this.#pathConflict = true; this.#errors += 1; return false;
+      }
+      if (existsSync(this.#path) || (this.#defaultReceiptPath && existsSync(this.#defaultReceiptPath))) {
+        // A compatible single-file path is exclusive to the first run. Never
+        // append to, truncate, overwrite or relabel another instance's file.
+        this.#pathConflict = true;
+        this.#errors += 1;
+        return false;
+      }
+      const fd = openSync(this.#path, "wx", 0o600);
+      closeSync(fd);
+      this.#ownsPath = true;
+      return true;
+    } catch {
+      this.#errors += 1;
+      this.#pathConflict = true;
+      return false;
+    }
   }
 
   #alias(project: string, kind: string, value: string): string {
@@ -152,6 +274,10 @@ export class OpportunityObserver {
   record(raw: unknown): void {
     this.#attempted += 1;
     try {
+      if (this.#configError || this.#closed) {
+        this.#errors += 1;
+        return;
+      }
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
         this.#errors += 1;
         return;
@@ -175,6 +301,7 @@ export class OpportunityObserver {
       if (item.eventKind === "task_open" && typeof item.runId === "string") {
         this.#taskRun.set(taskKey, item.runId);
       }
+      const incomingRun = typeof item.runId === "string" ? this.#safeLabel(item.runId) : undefined;
       this.#unknownFields += Object.keys(item).filter(key => !ALLOWED_KEYS.has(key)).length;
       if (this.#buffer.length >= this.#maxEvents) {
         this.#dropped += 1;
@@ -256,7 +383,7 @@ export class OpportunityObserver {
       this.#seq += 1;
       const event: OpportunityEvent = {
         schemaVersion: "adaptive-pi-v1.4.3.1-events-1",
-        runId: String(clean.runId ?? this.#taskRun.get(taskKey) ?? "local"),
+        runId: String(clean.runId ?? this.#runId ?? this.#taskRun.get(taskKey) ?? "local"),
         taskId: String(clean.taskId ?? "unknown"),
         branchId: String(clean.branchId ?? "root"),
         seq: typeof clean.seq === "number" ? clean.seq : this.#seq,
@@ -270,7 +397,8 @@ export class OpportunityObserver {
       // Never allow projected fields to alter the schema/identity invariant.
       event.schemaVersion = "adaptive-pi-v1.4.3.1-events-1";
       event.taskId = String(clean.taskId ?? "unknown");
-      event.runId = String(clean.runId ?? this.#taskRun.get(taskKey) ?? "local");
+      if (!this.#runId) this.#runId = incomingRun ?? String(clean.runId ?? this.#taskRun.get(taskKey) ?? "local");
+      event.runId = this.#runId;
       event.branchId = String(clean.branchId ?? "root");
       event.seq = typeof clean.seq === "number" ? clean.seq : this.#seq;
       this.#buffer.push(event);
@@ -283,6 +411,7 @@ export class OpportunityObserver {
   /** Stop observing a revoked task and clear any not-yet-written buffers for it. */
   revoke(taskId: string): void {
     this.#revokedTasks.add(taskId);
+    if (this.#writtenTaskIds.has(taskId)) this.#revokedAfterFlush = true;
     this.#buffer = this.#buffer.filter(event => event.taskId !== taskId);
   }
 
@@ -293,14 +422,20 @@ export class OpportunityObserver {
   }
 
   flush(): boolean {
-    if (!this.#path) return true;
+    if (this.#configError) return false;
+    if (!this.#path) return this.#buffer.length === 0;
+    if (this.#pathConflict || !this.#ensurePath()) return false;
     if (this.#buffer.length === 0) return true;
     try {
-      const dir = dirname(this.#path);
-      if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
       const lines = this.#buffer.map(event => `${JSON.stringify(event)}\n`).join("");
       appendFileSync(this.#path, lines, { encoding: "utf8", mode: 0o600 });
       this.#written += this.#buffer.length;
+      for (const event of this.#buffer) {
+        if (typeof event.seq === "number" && event.seq > this.#lastSeq) this.#lastSeq = event.seq;
+        if (event.eventKind === "task_terminal") this.#terminalWritten += 1;
+        this.#writtenTaskIds.add(event.taskId);
+      }
+      if (!this.#runId) this.#runId = this.#buffer[0]?.runId;
       this.#buffer = [];
       return true;
     } catch {
@@ -310,21 +445,58 @@ export class OpportunityObserver {
   }
 
   /** Publish an atomic close receipt after the event file is fully flushed.
-   * Failure is reported to the caller and never throws into the host loop. */
+   * The return value distinguishes safe publication (true) from an ownership,
+   * write or honesty failure (false); the receipt's closed/complete fields
+   * separately describe whether the run itself is complete. */
   close(receiptPath?: string): boolean {
     try {
+      if (this.#configError || this.#pathConflict) return false;
       if (!this.flush()) return false;
-      if (!receiptPath) return true;
-      const dir = dirname(receiptPath);
-      if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
-      const eventsSha = this.#path && existsSync(this.#path)
-        ? createHash("sha256").update(readFileSync(this.#path)).digest("hex") : "";
-      const complete = this.#dropped === 0 && this.#errors === 0 && this.#buffer.length === 0;
+      const target = receiptPath ?? this.#defaultReceiptPath;
+      if (this.#closed) return !target || this.#closedReceipt === target;
+      if (!target) {
+        this.#closed = true;
+        return true;
+      }
+      if (!this.#ensureParentDir(target)) {
+        this.#errors += 1;
+        return false;
+      }
+      if (existsSync(target)) {
+        this.#pathConflict = true;
+        this.#errors += 1;
+        return false;
+      }
+      let actualCount = 0;
+      let eventsSha = "";
+      let parseFailures = 0;
+      if (this.#path && existsSync(this.#path)) {
+        const raw = readFileSync(this.#path);
+        eventsSha = createHash("sha256").update(raw).digest("hex");
+        const lines = raw.toString("utf8").split("\n").filter(line => line.trim().length > 0);
+        actualCount = lines.length;
+        for (const line of lines) {
+          try {
+            const parsed = JSON.parse(line) as { runId?: unknown };
+            if (!parsed || typeof parsed !== "object" || parsed.runId !== this.#runId) parseFailures += 1;
+          } catch {
+            parseFailures += 1;
+          }
+        }
+      }
+      const complete = this.#dropped === 0 && this.#errors === 0 && this.#buffer.length === 0
+        && parseFailures === 0 && this.#attempted === this.#accepted
+        && this.#accepted === this.#written && this.#written === actualCount
+        && this.#written > 0 && !this.#revokedAfterFlush;
       const payload = {
-        schema: "adaptive-pi-v1.4.3.1-close-1",
+        schema: "adaptive-pi-v1.4.3.2-close-1",
         closed: complete,
         complete,
-        event_count: this.#written,
+        runId: this.#runId,
+        ...(this.#cycleId ? { cycleId: this.#cycleId } : {}),
+        event_count: actualCount,
+        last_seq: this.#lastSeq,
+        terminal_count: this.#terminalWritten,
         events_sha256: eventsSha,
         attempted: this.#attempted,
         accepted: this.#accepted,
@@ -332,11 +504,34 @@ export class OpportunityObserver {
         dropped: this.#dropped,
         errors: this.#errors,
         pending: this.#buffer.length,
+        parse_failures: parseFailures,
         dropped_by_task: Object.fromEntries(this.#droppedByTask),
         revoked_tasks: this.#revokedTasks.size,
+        revoked_after_write: this.#revokedAfterFlush,
         created_at: new Date().toISOString(),
       };
-      writeFileSync(receiptPath, JSON.stringify(payload, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
+      const temp = `${target}.tmp-${process.pid}-${randomUUID()}`;
+      try {
+        const fd = openSync(temp, "wx", 0o600);
+        try {
+          writeSync(fd, JSON.stringify(payload, null, 2) + "\n");
+          fsyncSync(fd);
+        } finally {
+          closeSync(fd);
+        }
+        try {
+          linkSync(temp, target);
+        } catch {
+          // Another instance published first; never overwrite its receipt.
+          this.#pathConflict = true;
+          this.#errors += 1;
+          return false;
+        }
+      } finally {
+        try { if (existsSync(temp)) unlinkSync(temp); } catch { /* best effort */ }
+      }
+      this.#closed = true;
+      this.#closedReceipt = target;
       return true;
     } catch {
       this.#errors += 1;

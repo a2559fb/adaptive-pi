@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext, SessionBoundaryDraft } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
@@ -306,17 +306,29 @@ export default function (pi: ExtensionAPI): void {
   const { auditRequests, upgrade, fixedSize, peerFiles } = study;
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
   const observerFile = process.env.ADAPTIVE_PI_V143_OBSERVER_FILE?.trim();
+  const observerDir = process.env.ADAPTIVE_PI_V1432_OBSERVER_DIR?.trim();
   const observerSourceEnv = process.env.ADAPTIVE_PI_V143_OBSERVER_SOURCE;
   const observerSource = observerSourceEnv === "archive" || observerSourceEnv === "mock" || observerSourceEnv === "replay"
       || observerSourceEnv === "prospective" || observerSourceEnv === "field_observation" ? observerSourceEnv : "field_observation";
   const observerAllowedProjects = (process.env.ADAPTIVE_PI_V1431_ALLOWED_PROJECTS ?? "")
     .split(",").map(item => item.trim()).filter(Boolean);
-  // Field/prospective observation requires an explicit non-empty project allowlist.
-  // Mock/replay local integration does not touch any real project setting.
-  const observerEnabled = Boolean(observerFile) && (
-    observerSource === "mock" || observerSource === "replay" || observerAllowedProjects.length > 0
-  );
-  const observer = observerEnabled && observerFile ? new OpportunityObserver({ path: observerFile }) : undefined;
+  // Configuration conflicts and unsafe/unauthorized field settings keep
+  // observation off without throwing into Pi user work.
+  const observerConfigConflict = Boolean(observerFile) && Boolean(observerDir);
+  const observerSourceAllowed = observerSource === "mock" || observerSource === "replay"
+    || observerAllowedProjects.length > 0;
+  const observerEnabled = !observerConfigConflict && (Boolean(observerFile) || Boolean(observerDir))
+    && observerSourceAllowed;
+  const observerRunId = `run:${randomUUID()}`;
+  const observer = observerEnabled
+    ? (observerDir
+      ? new OpportunityObserver({
+          cycleDir: observerDir,
+          cycleId: process.env.ADAPTIVE_PI_V1432_CYCLE_ID?.trim() || undefined,
+          runId: observerRunId,
+        })
+      : new OpportunityObserver({ path: observerFile as string, runId: observerRunId }))
+    : undefined;
   let state: SessionState | undefined;
 
   const closeOpenRoot = (current: SessionState, reason: "retry" | "settled" | "shutdown") => {
@@ -2092,7 +2104,8 @@ export default function (pi: ExtensionAPI): void {
     registerOpportunityHost(pi, {
       observer,
       source: observerSource,
-      closeReceiptPath: `${observerFile}.close.json`,
+      runId: observer.runId,
+      closeReceiptPath: observer.closePath,
       allowedProjects: observerAllowedProjects.length > 0 ? observerAllowedProjects : undefined,
       getState: (ctx) => getState(ctx),
       getEffort: (ctx) => {

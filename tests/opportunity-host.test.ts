@@ -119,7 +119,7 @@ async function runScenario(scenario: Scenario, observerOn: boolean) {
     if (observerOn && captureDir) {
       const dir = join(captureDir, scenario);
       mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dir, "events.jsonl"), events.map(event => JSON.stringify(event)).join("\n") + "\n", "utf8");
+      writeFileSync(join(dir, "events.jsonl"), readFileSync(eventPath, "utf8"), "utf8");
       writeFileSync(join(dir, "receipt.json"), JSON.stringify({
         scenario, source: "mock", request_count: normalized.length,
         event_count: events.length, event_bytes: eventBytes,

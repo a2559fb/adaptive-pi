@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { lstatSync, readFileSync, realpathSync } from "node:fs";
+import { relative, resolve, sep } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { OpportunityObserver } from "../telemetry/opportunity.ts";
 import { resourceId } from "../resources/registry.ts";
@@ -27,6 +27,7 @@ export interface OpportunityHostOptions {
   source?: "archive" | "mock" | "replay" | "prospective" | "field_observation";
   closeReceiptPath?: string;
   allowedProjects?: string[];
+  runId?: string;
 }
 
 interface AttemptBinding {
@@ -38,17 +39,24 @@ interface AttemptBinding {
   outcome?: "pending" | "failed" | "completed";
 }
 
+interface SafeDigest {
+  digest?: string;
+  state: "ok" | "absent" | "denied" | "unknown";
+}
+
 interface TaskState {
   taskId: string;
   seq: number;
   opened: boolean;
   terminated: boolean;
+  quarantined: boolean;
   sessionId: string;
   projectKey: string;
   projectAlias: string;
+  root: string;
   openTools: Set<string>;
   pendingBatchCalls: Set<string>;
-  toolState: Map<string, { path?: string; before?: string; command?: string; parent?: boolean }>;
+  toolState: Map<string, { path?: string; before?: SafeDigest; command?: string; parent?: boolean; denied?: boolean }>;
   currentAttempt?: AttemptBinding;
   attemptCounter: number;
   lastStopReason?: string;
@@ -58,15 +66,50 @@ interface TaskState {
 
 interface SessionRuntime {
   activeTask?: TaskState;
-  latestTask?: TaskState;
   toolBindings: Map<string, AttemptBinding>;
 }
 
-function digest(path: string): string | undefined {
+const MAX_READ_BYTES = 1_000_000;
+
+function canonicalRoot(path: string): string {
   try {
-    return existsSync(path) ? createHash("sha256").update(readFileSync(path)).digest("hex") : undefined;
+    return realpathSync(path);
   } catch {
-    return undefined;
+    return resolve(path);
+  }
+}
+
+function withinRoot(root: string, candidate: string): boolean {
+  const rel = relative(root, candidate);
+  return rel === "" || (!rel.startsWith("..") && !rel.startsWith(sep) && !/^[A-Za-z]:/.test(rel));
+}
+
+function safeDigest(root: string, rawPath: string): SafeDigest {
+  const abs = resolve(root, rawPath);
+  // Authorized-root containment is checked before any filesystem access.
+  if (!withinRoot(root, abs)) return { state: "denied" };
+  let stat;
+  try {
+    stat = lstatSync(abs);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT") return { state: "absent" };
+    return { state: "unknown" };
+  }
+  if (stat.isSymbolicLink()) return { state: "denied" };
+  if (!stat.isFile()) return { state: "unknown" };
+  if (stat.size > MAX_READ_BYTES) return { state: "unknown" };
+  let real: string;
+  try {
+    real = realpathSync(abs);
+  } catch {
+    return { state: "unknown" };
+  }
+  if (!withinRoot(root, real)) return { state: "denied" };
+  try {
+    return { digest: createHash("sha256").update(readFileSync(real)).digest("hex"), state: "ok" };
+  } catch {
+    return { state: "unknown" };
   }
 }
 
@@ -79,10 +122,9 @@ function sha12(value: string): string {
 export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHostOptions): void {
   const { observer, getState, getEffort } = options;
   const source = options.source ?? "field_observation";
-  const runId = `run:${randomUUID()}`;
+  const runId = options.runId ?? observer.runId;
   const mono = () => Math.round(performance.now() * 1000) / 1000;
   const sessions = new Map<string, SessionRuntime>();
-  let taskCounter = 0;
   const sessionKey = (ctx: ExtensionContext) => ctx.sessionManager.getSessionId();
   const sessionFor = (ctx: ExtensionContext): SessionRuntime => {
     const key = sessionKey(ctx);
@@ -93,11 +135,8 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
     }
     return state;
   };
-  const currentTask = (ctx: ExtensionContext): TaskState | undefined => {
-    const sess = sessionFor(ctx);
-    return sess.activeTask ?? sess.latestTask;
-  };
   const record = (task: TaskState, eventKind: string, extra: Record<string, unknown> = {}) => {
+    if (task.quarantined) return;
     task.seq += 1;
     try {
       observer.record({
@@ -110,17 +149,47 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
       // Observation is passive; never throw into the host loop.
     }
   };
-  const projectAllowed = (current: ObserverState): boolean => {
+  const projectAllowed = (ctx: ExtensionContext, current: ObserverState): boolean => {
     if (!options.allowedProjects) return source === "mock" || source === "replay";
     return options.allowedProjects.includes(current.projectId);
   };
+  const quarantine = (sess: SessionRuntime, task: TaskState, reason: string): void => {
+    if (task.quarantined) return;
+    record(task, "gap", { gapReason: reason });
+    task.quarantined = true;
+    task.terminated = true;
+    task.openTools.clear();
+    task.pendingBatchCalls.clear();
+    task.toolState.clear();
+    delete task.currentAttempt;
+    if (sess.activeTask?.taskId === task.taskId) sess.activeTask = undefined;
+    sess.toolBindings.clear();
+  };
+  /** The single read-only authorization check used by every normal hook. It
+   * verifies the active task, current project, workspace root and allowlist
+   * before any tool argument, file digest, declaration or usage is inspected. */
+  const activeForObservation = (ctx: ExtensionContext, current: ObserverState): TaskState | undefined => {
+    const sess = sessionFor(ctx);
+    const task = sess.activeTask;
+    if (!task || task.terminated || task.quarantined) return undefined;
+    const currentProject = current.projectId;
+    const currentRoot = canonicalRoot(ctx.cwd);
+    const allowed = options.allowedProjects
+      ? options.allowedProjects.includes(currentProject)
+      : (source === "mock" || source === "replay");
+    if (currentProject !== task.projectKey || currentRoot !== task.root || !allowed) {
+      quarantine(sess, task, "authorization_scope_changed");
+      return undefined;
+    }
+    return task;
+  };
   const createTask = (ctx: ExtensionContext, current: ObserverState, sess: SessionRuntime): TaskState => {
-    taskCounter += 1;
     const projectKey = current.projectId || ctx.cwd;
+    const root = canonicalRoot(ctx.cwd);
     const task: TaskState = {
       taskId: `task:${randomUUID()}`,
-      seq: 0, opened: false, terminated: false,
-      sessionId: current.sessionId, projectKey,
+      seq: 0, opened: false, terminated: false, quarantined: false,
+      sessionId: current.sessionId, projectKey, root,
       projectAlias: `project:${sha12(projectKey)}`,
       openTools: new Set(), pendingBatchCalls: new Set(), toolState: new Map(),
       attemptCounter: 0, childActive: 0,
@@ -136,7 +205,7 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
     });
     task.opened = true;
     sess.activeTask = task;
-    sess.latestTask = task;
+    sess.toolBindings.clear();
     return task;
   };
 
@@ -144,18 +213,18 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
     try {
       if (event.messageType !== "user") return;
       const current = getState(ctx);
-      if (!projectAllowed(current)) return;
       const sess = sessionFor(ctx);
       if (sess.activeTask && !sess.activeTask.terminated) {
-        // A user message during an active task cannot be proven to be a new
-        // independent intake; preserve the active task and record the ambiguity.
-        record(sess.activeTask, "gap", { gapReason: "ambiguous_intake" });
-        return;
+        const active = activeForObservation(ctx, current);
+        if (active) {
+          // A user message during an active task cannot be proven to be a new
+          // independent intake; preserve the active task and record ambiguity.
+          record(active, "gap", { gapReason: "ambiguous_intake" });
+          return;
+        }
       }
-      const task = createTask(ctx, current, sess);
-      // Clear stale tool bindings when opening a new independent task.
-      sess.toolBindings.clear();
-      void task;
+      if (!projectAllowed(ctx, current)) return;
+      createTask(ctx, current, sess);
     } catch {
       // Passive observer failures never affect user work.
     }
@@ -164,11 +233,11 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
   pi.on("before_provider_headers", (_event, ctx) => {
     try {
       const current = getState(ctx);
-      const sess = sessionFor(ctx);
-      const task = sess.activeTask ?? sess.latestTask;
+      const task = activeForObservation(ctx, current);
       if (!task) return;
       // Runtime control state keeps using the original session/runtime key;
       // the research taskId is observer-only and never replaces it.
+      const sess = sessionFor(ctx);
       const control = current.runtime.getControlState(current.sessionId);
       const model = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
       task.attemptCounter += 1;
@@ -179,6 +248,7 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
         batchId: `batch:${attemptId}`, controlVersion: control.controlVersion, outcome: "pending",
       };
       task.currentAttempt = binding;
+      void sess;
       record(task, "dispatch", {
         attemptId, inferenceSpanId: span, requestId: binding.requestId, batchId: binding.batchId,
         model, provider: ctx.model?.provider, effort: getEffort(ctx),
@@ -191,21 +261,18 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
 
   pi.on("message_end", (event, ctx) => {
     try {
+      const current = getState(ctx);
+      const task = activeForObservation(ctx, current);
+      if (!task) return;
       const msg = event.message as {
         role?: string; usage?: Parameters<typeof normalizeUsage>[0]; stopReason?: string;
         durationMs?: number; content?: unknown[];
       };
       if (msg.role !== "assistant") return;
-      const current = getState(ctx);
       const sess = sessionFor(ctx);
-      const task = sess.activeTask ?? sess.latestTask;
-      if (!task) return;
       const attempt = task.currentAttempt;
       if (!attempt) return;
       task.lastStopReason = msg.stopReason;
-      if (current && typeof current === "object") {
-        current.lastAssistant = current.lastAssistant ?? { stopReason: msg.stopReason };
-      }
       // Bind every tool call in this assistant message to the producing
       // request before the in-flight attempt is cleared.
       const content = Array.isArray(msg.content) ? msg.content : [];
@@ -241,9 +308,9 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
   pi.on("tool_execution_start", (event, ctx) => {
     try {
       const current = getState(ctx);
-      const sess = sessionFor(ctx);
-      const task = sess.activeTask ?? sess.latestTask;
+      const task = activeForObservation(ctx, current);
       if (!task) return;
+      const sess = sessionFor(ctx);
       const tool = event.toolName;
       task.openTools.add(event.toolCallId);
       const bound = sess.toolBindings.get(event.toolCallId);
@@ -254,8 +321,10 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
       if (tool === "write" || tool === "edit") {
         const rawPath = toolArgs?.path;
         if (typeof rawPath === "string") {
-          const absolute = resolve(ctx.cwd, rawPath);
-          task.toolState.set(event.toolCallId, { path: rawPath, before: digest(absolute), parent: isChild });
+          const before = safeDigest(task.root, rawPath);
+          task.toolState.set(event.toolCallId, {
+            path: rawPath, before, parent: isChild, denied: before.state === "denied",
+          });
         }
       } else if (tool === "bash" || tool === "powershell") {
         const command = toolArgs?.command;
@@ -274,9 +343,9 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
   pi.on("tool_execution_end", (event, ctx) => {
     try {
       const current = getState(ctx);
-      const sess = sessionFor(ctx);
-      const task = sess.activeTask ?? sess.latestTask;
+      const task = activeForObservation(ctx, current);
       if (!task) return;
+      const sess = sessionFor(ctx);
       const tool = event.toolName;
       const bound = sess.toolBindings.get(event.toolCallId);
       task.openTools.delete(event.toolCallId);
@@ -284,11 +353,21 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
       const meta = task.toolState.get(event.toolCallId);
       task.toolState.delete(event.toolCallId);
       if (meta?.parent) task.childActive = Math.max(0, task.childActive - 1);
+      let after: SafeDigest | undefined;
       let material: boolean | undefined;
-      let after: string | undefined;
-      if (meta?.path) {
-        after = digest(resolve(ctx.cwd, meta.path));
-        material = meta.before !== after;
+      let materialUnknown = false;
+      let pathDenied = Boolean(meta?.denied);
+      if (meta?.path && !pathDenied) {
+        after = safeDigest(task.root, meta.path);
+        if (after.state === "denied") pathDenied = true;
+        else if (meta.before && (meta.before.state === "unknown" || after.state === "unknown")) {
+          materialUnknown = true;
+        } else if (meta.before && (meta.before.state === "ok" || meta.before.state === "absent")
+          && (after.state === "ok" || after.state === "absent")) {
+          material = meta.before.digest !== after.digest;
+        } else {
+          materialUnknown = true;
+        }
       }
       const common = {
         toolCallId: event.toolCallId, tool,
@@ -302,10 +381,22 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
           untracked: !isVerificationCommand(meta?.command ?? ""),
           ...(meta?.parent ? { child: true } : {}),
         });
+      } else if (pathDenied) {
+        // Never export an unauthorized path or use two undefined digests as "no change".
+        record(task, "action_end", {
+          ...common, untracked: true, materialUnknown: true,
+          ...(meta?.parent ? { child: true } : {}),
+        });
       } else {
         record(task, "action_end", {
           ...common,
-          ...(meta?.path ? { path: meta.path, beforeDigest: meta.before, afterDigest: after, material: material === true } : {}),
+          ...(meta?.path ? {
+            path: meta.path,
+            ...(meta.before?.digest ? { beforeDigest: meta.before.digest } : {}),
+            ...(after?.digest ? { afterDigest: after.digest } : {}),
+            ...(material === undefined ? {} : { material }),
+            ...(materialUnknown ? { materialUnknown: true, untracked: true } : {}),
+          } : {}),
           ...(meta?.parent ? { child: true } : {}),
         });
       }
@@ -350,6 +441,9 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
 
   pi.on("tool_result", (event, ctx) => {
     try {
+      const current = getState(ctx);
+      const task = activeForObservation(ctx, current);
+      if (!task) return;
       const input = event.input as { command?: unknown } | undefined;
       const toolArgs = (event as { args?: { command?: unknown } }).args;
       const command = typeof input?.command === "string" ? input.command
@@ -357,10 +451,7 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
       const tool = event.toolName;
       const isTool = tool === "bash" || tool === "powershell" || tool === "public_ci";
       if (!isTool || !isVerificationCommand(command)) return;
-      const current = getState(ctx);
       const sess = sessionFor(ctx);
-      const task = sess.activeTask ?? sess.latestTask;
-      if (!task) return;
       const declared = loadDeclaredProjectChecks(ctx.cwd);
       const match = declared.find(check =>
         check.commandPattern ? new RegExp(check.commandPattern, "i").test(command) : command.includes(check.id));
@@ -381,7 +472,6 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
         declaredRequired: Boolean(match), executed: true, complete: identity.digestComplete,
         outcome: event.isError ? "fail" : "pass",
         ...(failureKind ? { failureKind } : {}),
-        ...(event.isError ? { feedbackAvailable: outputText.length > 0 } : {}),
         artifactDigest, checkerDigest,
       });
     } catch {
@@ -391,19 +481,19 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
 
   pi.on("agent_settled", (event, ctx) => {
     try {
+      const current = getState(ctx);
       const sess = sessionFor(ctx);
-      const task = sess.activeTask;
+      const task = activeForObservation(ctx, current);
       if (task && task.opened && !task.terminated) {
         if (task.openTools.size > 0 || task.pendingBatchCalls.size > 0 || task.currentAttempt) {
           record(task, "gap", { gapReason: "settled_with_pending_work" });
         }
-        const current = getState(ctx);
-        const stop = task.lastStopReason ?? current.lastAssistant?.stopReason;
+        const stop = task.lastStopReason;
         record(task, "task_terminal", {
           status: event.aborted || stop === "aborted" ? "cancelled" : stop === "error" ? "failed" : "pass",
         });
         task.terminated = true;
-        sess.activeTask = undefined;
+        if (sess.activeTask?.taskId === task.taskId) sess.activeTask = undefined;
         sess.toolBindings.clear();
       }
       observer.flush();
@@ -418,9 +508,10 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
         const task = sess.activeTask;
         if (task && !task.terminated) {
           record(task, "gap", { gapReason: "observer_shutdown_open_task" });
+          task.terminated = true;
         }
       }
-      observer.close(options.closeReceiptPath);
+      observer.close(options.closeReceiptPath ?? observer.closePath);
     } catch {
       // ignore
     }

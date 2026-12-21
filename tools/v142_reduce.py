@@ -6,6 +6,7 @@ The observer is default-off; this module only validates and reduces events.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -33,6 +34,7 @@ ALLOWED_EVENT_KEYS = {
     "environmentComplete", "dependencyScopeComplete", "artifactMutatedDuringCheck",
     "firstFailureObserved", "cfCandidate", "cfRecoverable", "baselineFailed",
     "attempted", "accepted", "written", "dropped", "closeProof", "closed",
+    "materialUnknown",
 }
 
 
@@ -126,6 +128,7 @@ def _new_task(event: dict[str, Any]) -> dict[str, Any]:
         "seen_version_keys": set(),
         "checks": {}, "undeclared_checks": {},
         "first_check_seq": None, "first_check_outcome": None,
+        "first_check_snapshot": None, "first_check_boundary_seq": None,
         "check_completed_seq": None, "suite_green_seq": None,
         "suite_invalidated_seq": None, "current_green": False,
         "first_green_seq": None, "green_invalidated_seq": None,
@@ -269,7 +272,9 @@ def _boundary_snapshot(task: dict[str, Any], event: dict[str, Any], reason: str,
     return {
         "seq": event.get("seq"), "monotonicMs": event.get("monotonicMs"),
         "clockDomain": event.get("clockDomain"), "reason": reason,
-        "batchId": event.get("batchId"),
+        "runId": task.get("runId"), "taskId": task.get("id"),
+        "branchId": event.get("branchId") or "root",
+        "batchId": event.get("batchId"), "authorized": bool(task.get("authorized", True)),
         "qualified": qualified,
         "material": bool(task["material"]),
         "check_completed": check_completed,
@@ -284,9 +289,32 @@ def _boundary_snapshot(task: dict[str, Any], event: dict[str, Any], reason: str,
     }
 
 
+def _boundary_matches_first_check(boundary: dict[str, Any], snapshot: dict[str, Any]) -> bool:
+    if not boundary.get("qualified"):
+        return False
+    bseq = boundary.get("seq")
+    cseq = snapshot.get("seq")
+    if not isinstance(bseq, int) or not isinstance(cseq, int) or bseq <= cseq:
+        return False
+    batch = snapshot.get("batchId")
+    if not batch or boundary.get("batchId") != batch:
+        return False
+    for key in ("runId", "taskId", "branchId"):
+        if snapshot.get(key) is not None and boundary.get(key) != snapshot.get(key):
+            return False
+    if boundary.get("untracked_side_effect"):
+        return False
+    return True
+
+
 def _record_boundary(task: dict[str, Any], event: dict[str, Any], reason: str,
                      *, qualified: bool) -> None:
-    task["boundaries"].append(_boundary_snapshot(task, event, reason, qualified=qualified))
+    boundary = _boundary_snapshot(task, event, reason, qualified=qualified)
+    task["boundaries"].append(boundary)
+    snapshot = task.get("first_check_snapshot")
+    if (snapshot is not None and task.get("first_check_boundary_seq") is None
+            and _boundary_matches_first_check(boundary, snapshot)):
+        task["first_check_boundary_seq"] = boundary.get("seq")
 
 
 def _process_check(task: dict[str, Any], event: dict[str, Any]) -> None:
@@ -322,8 +350,34 @@ def _process_check(task: dict[str, Any], event: dict[str, Any]) -> None:
         # declaredRequired flag cannot activate C/G or shadow a declared check.
         task["undeclared_checks"][criterion] = record
         return
-    task["checks"][criterion] = record
     seq = event.get("seq")
+    if task.get("first_check_snapshot") is None:
+        # Lock the first declared check moment immutably before any later
+        # checks, repairs or failures can change the task's latest state.
+        material_seq = task.get("first_material_seq")
+        task["first_check_snapshot"] = {
+            "runId": task.get("runId"), "taskId": task.get("id"),
+            "branchId": event.get("branchId") or "root",
+            "attemptId": event.get("attemptId") or event.get("requestId"),
+            "requestId": event.get("requestId"),
+            "batchId": event.get("batchId"),
+            "criterion": criterion, "seq": seq,
+            "first_material_seq_at_check": material_seq,
+            "first_material_before_check": bool(
+                isinstance(material_seq, int) and isinstance(seq, int) and material_seq < seq),
+            "executed": executed, "outcome": outcome,
+            "failureKind": event.get("failureKind"),
+            "feedbackAvailable": event.get("feedbackAvailable"),
+            "baselineFailed": event.get("baselineFailed"),
+            "artifactDigest": artifact, "checkerDigest": checker,
+            "complete": complete,
+            "environmentComplete": event.get("environmentComplete"),
+            "dependencyScopeComplete": event.get("dependencyScopeComplete"),
+            "artifactMutatedDuringCheck": event.get("artifactMutatedDuringCheck"),
+            "authorized": bool(task.get("authorized", True)),
+            "first_material_seq_observed_later": False,
+        }
+    task["checks"][criterion] = record
     if executed:
         if task["first_check_seq"] is None:
             task["first_check_seq"] = seq
@@ -350,6 +404,9 @@ def _process_action_end(task: dict[str, Any], event: dict[str, Any]) -> None:
         task["pending_writes"] = max(0, task["pending_writes"] - 1)
     if event.get("child"):
         task["active_children"] = max(0, task["active_children"] - 1)
+    if event.get("materialUnknown") is True:
+        _record_gap(task, "artifact_digest_unknown")
+        task["untracked"] = True
     if event.get("untracked") and event.get("material") is not False:
         _record_gap(task, "untracked_side_effect")
         task["untracked"] = True
@@ -605,57 +662,101 @@ def reduce_events(events: list[dict[str, Any]], *, cutoff_ms: int | None = None,
 
 
 def _cf_fields(task: dict[str, Any]) -> dict[str, Any]:
-    """Tri-state CF preconditions from frozen observations (no branch creation)."""
-    declared = task.get("declared_checks") or []
-    first = task["checks"].get(declared[0]) if declared else None
-    if not declared or task.get("first_check_seq") is None:
-        first_observed = "unknown"
-    elif task.get("first_check_outcome") == "fail":
+    """Tri-state CF facts from the immutable first-check snapshot and its one
+    matching qualified boundary. Later repairs/failures never rewrite them."""
+    snapshot = task.get("first_check_snapshot")
+    codes: list[str] = []
+    if snapshot is None:
+        return {
+            "first_failure_observed": "unknown",
+            "first_failure_before_first_edit": None,
+            "cf_candidate": "unknown", "cf_recoverable": "unknown",
+            "cf_reason_codes": ["first_check_missing"],
+        }
+    executed = snapshot.get("executed") is True
+    outcome = snapshot.get("outcome")
+    before = not snapshot.get("first_material_before_check", False)
+    if not executed:
+        first_observed = "unknown"; codes.append("first_check_not_executed")
+    elif outcome == "fail":
         first_observed = "yes"
+    elif outcome == "pass":
+        first_observed = "no"; codes.append("first_check_passed")
     else:
-        first_observed = "no"
-    first_failure_seq = task.get("first_check_seq") if first_observed == "yes" else None
-    before_first_edit = None
-    if first_failure_seq is not None and task.get("first_material_seq") is not None:
-        before_first_edit = first_failure_seq < task["first_material_seq"]
-    elif first_failure_seq is not None and task.get("material") is False:
-        before_first_edit = True
-    feedback = None
-    if first_observed == "yes":
-        feedback = bool(first and first.get("feedbackAvailable"))
+        first_observed = "unknown"; codes.append("first_check_outcome_unknown")
     candidate = "unknown"
-    if first_observed == "no":
+    if not executed:
+        candidate = "unknown"
+    elif outcome == "pass":
         candidate = "no"
-    elif first_observed == "yes":
-        kinds = [rec.get("failureKind") for rec in task["checks"].values()]
-        kind = kinds[0] if kinds else None
-        if before_first_edit is True:
-            candidate = "no"
-        elif kind == "environment_failure" or kind == "test_script_error":
-            candidate = "no"
-        elif task.get("authorized") is False:
-            candidate = "no"
-        elif before_first_edit is False and kind == "implementation_failure" and feedback is True:
-            candidate = "yes"
-        elif before_first_edit is False and kind in ("implementation_failure", "unlocalized"):
-            candidate = "unknown"
+    elif outcome != "fail":
+        candidate = "unknown"
+    else:
+        failure_kind = snapshot.get("failureKind")
+        if failure_kind in ("environment_failure", "test_script_error"):
+            candidate = "no"; codes.append(str(failure_kind))
+        elif snapshot.get("baselineFailed") is True:
+            candidate = "no"; codes.append("baseline_failed")
+        elif before:
+            candidate = "no"; codes.append("failure_before_first_edit")
+        elif failure_kind != "implementation_failure":
+            candidate = "unknown"; codes.append("failure_kind_not_implementation")
+        elif snapshot.get("baselineFailed") is not False:
+            candidate = "unknown"; codes.append("baseline_unknown")
+        elif not snapshot.get("artifactDigest"):
+            candidate = "unknown"; codes.append("artifact_digest_missing")
+        elif not snapshot.get("checkerDigest"):
+            candidate = "unknown"; codes.append("checker_digest_missing")
+        elif snapshot.get("complete") is not True:
+            candidate = "unknown"; codes.append("check_incomplete")
+        elif snapshot.get("artifactMutatedDuringCheck") is not False:
+            candidate = "unknown"; codes.append("artifact_mutated_during_check")
+        elif snapshot.get("environmentComplete") is not True:
+            candidate = "unknown"; codes.append("environment_scope_unknown")
+        elif snapshot.get("dependencyScopeComplete") is not True:
+            candidate = "unknown"; codes.append("dependency_scope_unknown")
+        elif snapshot.get("feedbackAvailable") is not True:
+            candidate = "unknown"; codes.append("feedback_unavailable")
+        elif snapshot.get("authorized") is not True:
+            candidate = "unknown"; codes.append("authorization_revoked")
         else:
-            candidate = "no" if kind is not None and kind != "implementation_failure" else "unknown"
+            candidate = "yes"
     recoverable = "unknown"
     if candidate == "no":
         recoverable = "no"
-    # Explicit child/fixture can prove recoverability; real host leaves unknown
-    # unless a qualified boundary has positive restore/fork evidence.
-    for boundary in task.get("boundaries", []):
-        if (boundary.get("qualified") and boundary.get("restore_known") is True
-                and boundary.get("canFork") is True and boundary.get("budget_tail_known") is True):
-            recoverable = "yes" if candidate == "yes" else recoverable
-            break
+    elif candidate != "yes":
+        recoverable = "unknown"
+    else:
+        boundary = None
+        wanted = task.get("first_check_boundary_seq")
+        if wanted is not None:
+            boundary = next((b for b in task.get("boundaries", []) if b.get("seq") == wanted), None)
+        if boundary is None or not boundary.get("qualified"):
+            recoverable = "unknown"; codes.append("first_check_boundary_missing")
+        elif boundary.get("untracked_side_effect"):
+            recoverable = "unknown"; codes.append("untracked_boundary")
+        elif boundary.get("authorized") is not True:
+            recoverable = "unknown"; codes.append("boundary_authorization_unknown")
+        elif boundary.get("restore_known") is True and boundary.get("canFork") is False:
+            recoverable = "no"; codes.append("fork_denied")
+        elif (boundary.get("restore_known") is True and boundary.get("canFork") is True
+              and boundary.get("budget_tail_known") is True
+              and boundary.get("control_stable") is True):
+            recoverable = "yes"
+        else:
+            recoverable = "unknown"
+            if boundary.get("restore_known") is not True:
+                codes.append("restore_unknown")
+            elif boundary.get("canFork") is not True:
+                codes.append("fork_unknown")
+            else:
+                codes.append("budget_or_control_unknown")
     return {
         "first_failure_observed": first_observed,
-        "first_failure_before_first_edit": before_first_edit,
+        "first_failure_before_first_edit": before if first_observed == "yes" else None,
         "cf_candidate": candidate,
         "cf_recoverable": recoverable,
+        "cf_reason_codes": codes,
     }
 
 
