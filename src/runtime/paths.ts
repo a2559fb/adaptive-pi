@@ -244,7 +244,9 @@ export function resolveRuntimePaths(request: RuntimePathRequest, config: Runtime
         inspectExisting(abs, warnings, conflicts, label);
       } else {
         // Check existing parent directory without creating or following links.
-        let parent = abs;
+        let parent = label === "artifactsDir"
+          ? abs
+          : dirname(abs);
         while (!existsSync(parent) && parent !== dirname(parent)) parent = dirname(parent);
         if (existsSync(parent)) inspectExisting(parent, warnings, conflicts, `${label}_parent`);
       }
