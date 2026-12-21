@@ -7,6 +7,14 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Added
 
+- v1.4.3 host/observer integration: default-off `OpportunityHost` adapter on the
+  real Pi extension with sanitized metadata-only events; reducer now buckets
+  strong/Flash/other non-cached I+O, tracks primary queue/protocol deviations,
+  validates FRONT/FINISH evidence and requires frozen registry/ledger coverage.
+  Host tests prove switch-equivalence across F/A/M scenarios and 30 paired
+  replays with zero outbound differences; 047-H adds finite R1-unique/replay
+  correction (H1 14.55%, H2 13.11%, still below 15%). No online requests,
+  production default changes, or D2 release; economic decision stays `HOLD_DATA`.
 - v1.4.2 offline review: audit facts separate check execution/outcome,
   suite freshness, outbound feedback and isolated hidden results; public
   `re-audit` decomposes first-request delta 11,195 into input/output/cache

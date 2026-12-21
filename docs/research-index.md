@@ -66,3 +66,8 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 - 新条目写清命题、证据与反例、适用范围、当前决策和什么结果能改变决策。保留旧报告，冲突数字另列勘误；[历版进度](./v1.1-progress.md) → [v1.2](./v1.2-progress.md) → [v1.3](./v1.3-progress.md) 按各自时间点解释。
 - 首次产物、首次按时、补救后通过分列。物理账按实际请求去重，独立路径各计所需前缀、重试和返工；缺失不补零。按同一任务组合汇总强模型 I+O，另列团队总量、缓存、价格、等待和困难子集。
 - [发布门槛](./v1.3-plan.md) 仍要求独立未见确认集上强模型节省下界 ≥30%、产物与按时通过率差下界均 ≥−5 个百分点、零权限及控制权事故。局部候选门槛不替代发布条件。
+
+## v1.4.3 真实宿主接入与资源账
+
+- [v1.4.3 报告](../experiments/reports/v1.4.3-host-and-observer.md) 与 [decision](../experiments/data/v1.4.3/decision.json)：默认关闭的 Pi 宿主观察适配器把真实 F/A/M 场景事件经脱敏后送入归约器；开关观察器出站请求与产物一致，30 对交替回放零差异，无原始内容泄漏。归约按 strong/Flash/other 非缓存 I+O 分桶，正式 coverage 需冻结登记册与非空 ledger，非主队列/协议偏离/缺证检查不触发 FINISH。
+- F 纯 Flash 三段 36 I+O：strong 0、非主队列，正式与测试登记均 `HOLD_DATA`；A 合规 Astra 60 I+O 且 `gaps=[]` 仅作单任务边界，本地模拟来源 `mock` 仍 `HOLD_DATA`；独立 test-only 矩阵中 20 条合规 Astra low 可计算 `FINISH`，20 条 Flash/高努力/混合均被拒，撤掉冻结凭据或伪造 coverage 即 HOLD；M 混合 24 I+O 记 `model_deviation`。047-H 有限修正 H1 unique 14.55%、H2 unique 13.11%，仍未达 15%，不提名机制候选。经济性维持 `HOLD_DATA`，下一步为在现场参与者可用时启动有限观察周期。

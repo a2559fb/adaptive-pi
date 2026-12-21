@@ -13,7 +13,7 @@ class V142History(unittest.TestCase):
         self.assertEqual(len(rows), 8 * 4)
         self.assertEqual(set(summary["by_arm"]), {"H0", "H1", "H2", "H3"})
         for row in rows:
-            self.assertEqual(set(row["retrieval"]), {"R0", "R1", "Rall"})
+            self.assertEqual(set(row["retrieval"]), {"R0", "R1-legacy", "R1-unique", "R1-replay", "Rall"})
             self.assertEqual(set(row["initial_bytes"]), {"astra", "flash"})
             self.assertFalse(row["protocol_problems"])
             for mode in row["retrieval"].values():
@@ -23,6 +23,13 @@ class V142History(unittest.TestCase):
         fallback_h3 = [r for r in rows if r["parent"] == "no_recoverable_body" and r["arm"] == "H3"]
         self.assertTrue(fallback_h3 and fallback_h3[0]["fallback"])
         self.assertTrue(summary["by_arm"]["H1"]["initial_bytes"]["flash"] < summary["by_arm"]["H0"]["initial_bytes"]["flash"])
+        self.assertEqual(summary["by_arm"]["H0"]["initial_bytes"]["flash"], 6941)
+        self.assertEqual(summary["by_arm"]["H1"]["initial_bytes"]["flash"], 5931)
+        self.assertEqual(summary["by_arm"]["H2"]["initial_bytes"]["flash"], 5709)
+        self.assertEqual(summary["by_arm"]["H1"]["R1_legacy_net_bytes"]["flash"], 7541)
+        self.assertEqual(summary["by_arm"]["H2"]["R1_legacy_net_bytes"]["flash"], 7641)
+        self.assertEqual(summary["by_arm"]["H1"]["R1_unique_net_bytes"]["flash"], 5931)
+        self.assertEqual(summary["by_arm"]["H2"]["R1_unique_net_bytes"]["flash"], 6031)
 
     def test_h1_keeps_role_and_scope_distinct_and_dedups_tool_results(self):
         messages = [
@@ -46,12 +53,12 @@ class V142History(unittest.TestCase):
         h2 = next(r for r in rows if r["arm"] == "H2")
         self.assertFalse(h2["fallback"])
         expanded, _ = h.expand_refs([], {}, "R1", [], ["task"])
-        h2_r1 = h2["retrieval"]["R1"]
+        h2_r1 = h2["retrieval"]["R1-unique"]
         self.assertFalse(h2_r1["critical_fact_loss"])
         self.assertFalse(h2_r1["unauthorized_disclosure"])
         failure_parent = next(p for p in h.synthetic_parents() if p["id"] == "failure_then_fix")
         failure = next(r for r in h.evaluate_parent(failure_parent) if r["arm"] == "H2")
-        self.assertFalse(failure["retrieval"]["R1"]["critical_fact_loss"])
+        self.assertFalse(failure["retrieval"]["R1-unique"]["critical_fact_loss"])
 
     def test_h3_retrieval_after_revocation_and_fallback(self):
         ref = "ref:toolResult:restricted:v1:root:abc:1"

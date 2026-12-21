@@ -1,0 +1,508 @@
+{
+  "batch": "v1.4.3-formal-matrix",
+  "schema": "adaptive-pi-v1.4.3-formal-matrix-1",
+  "test_only": true,
+  "online_requests": 0,
+  "production_default_change": false,
+  "cases": {
+    "flash": {
+      "mode": "flash",
+      "tasks": 20,
+      "event_count": 200,
+      "source": "prospective",
+      "primary_queue_tasks": 0,
+      "strong_io_total": 0,
+      "flash_io_total": 2000,
+      "gaps": [],
+      "test_only_registration": true,
+      "unregistered": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "test_registration": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "forged_ready_coverage_decision": {
+        "decision": "HOLD_DATA",
+        "reason": "non_primary_queue_task",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "withdrawn_frozen_decision": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      }
+    },
+    "high": {
+      "mode": "high",
+      "tasks": 20,
+      "event_count": 200,
+      "source": "prospective",
+      "primary_queue_tasks": 0,
+      "strong_io_total": 2000,
+      "flash_io_total": 0,
+      "gaps": [],
+      "test_only_registration": true,
+      "unregistered": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "test_registration": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "forged_ready_coverage_decision": {
+        "decision": "HOLD_DATA",
+        "reason": "non_primary_queue_task",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "withdrawn_frozen_decision": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      }
+    },
+    "mixed": {
+      "mode": "mixed",
+      "tasks": 20,
+      "event_count": 200,
+      "source": "prospective",
+      "primary_queue_tasks": 20,
+      "strong_io_total": 800,
+      "flash_io_total": 1200,
+      "gaps": [],
+      "test_only_registration": true,
+      "unregistered": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "test_registration": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "forged_ready_coverage_decision": {
+        "decision": "HOLD_DATA",
+        "reason": "protocol_deviation_present",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "withdrawn_frozen_decision": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      }
+    },
+    "control": {
+      "mode": "control",
+      "tasks": 20,
+      "event_count": 200,
+      "source": "prospective",
+      "primary_queue_tasks": 20,
+      "strong_io_total": 2000,
+      "flash_io_total": 0,
+      "gaps": [],
+      "test_only_registration": true,
+      "unregistered": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "test_registration": {
+        "decision": "FINISH",
+        "anchor": "G",
+        "metrics_scope": {
+          "task_count": 20,
+          "denominator_interval": [
+            2000.0,
+            2000.0
+          ],
+          "denominator_known": true,
+          "anchors": {
+            "T_plus": {
+              "observed": {
+                "lower": 0.0,
+                "upper": 0.0,
+                "lower_raw": 0.0,
+                "upper_raw": 0.0,
+                "value": 0.0,
+                "exact": true,
+                "known": true
+              },
+              "eligible": {
+                "lower": 0.0,
+                "upper": 0.0,
+                "lower_raw": 0.0,
+                "upper_raw": 0.0,
+                "value": 0.0,
+                "exact": true,
+                "known": true
+              },
+              "observed_io": [
+                0.0,
+                0.0
+              ],
+              "eligible_io": [
+                0.0,
+                0.0
+              ]
+            },
+            "E": {
+              "observed": {
+                "lower": 0.6,
+                "upper": 0.6,
+                "lower_raw": 0.6,
+                "upper_raw": 0.6,
+                "value": 0.6,
+                "exact": true,
+                "known": true
+              },
+              "eligible": {
+                "lower": 0.0,
+                "upper": 0.6,
+                "lower_raw": 0.0,
+                "upper_raw": 0.6,
+                "value": null,
+                "exact": false,
+                "known": true
+              },
+              "observed_io": [
+                1200.0,
+                1200.0
+              ],
+              "eligible_io": [
+                0.0,
+                1200.0
+              ]
+            },
+            "C": {
+              "observed": {
+                "lower": 0.6,
+                "upper": 0.6,
+                "lower_raw": 0.6,
+                "upper_raw": 0.6,
+                "value": 0.6,
+                "exact": true,
+                "known": true
+              },
+              "eligible": {
+                "lower": 0.0,
+                "upper": 0.6,
+                "lower_raw": 0.0,
+                "upper_raw": 0.6,
+                "value": null,
+                "exact": false,
+                "known": true
+              },
+              "observed_io": [
+                1200.0,
+                1200.0
+              ],
+              "eligible_io": [
+                0.0,
+                1200.0
+              ]
+            },
+            "G": {
+              "observed": {
+                "lower": 0.6,
+                "upper": 0.6,
+                "lower_raw": 0.6,
+                "upper_raw": 0.6,
+                "value": 0.6,
+                "exact": true,
+                "known": true
+              },
+              "eligible": {
+                "lower": 0.0,
+                "upper": 0.6,
+                "lower_raw": 0.0,
+                "upper_raw": 0.6,
+                "value": null,
+                "exact": false,
+                "known": true
+              },
+              "observed_io": [
+                1200.0,
+                1200.0
+              ],
+              "eligible_io": [
+                0.0,
+                1200.0
+              ]
+            }
+          },
+          "union_U": {
+            "lower": 0.0,
+            "upper": 0.6,
+            "lower_raw": 0.0,
+            "upper_raw": 0.6,
+            "value": null,
+            "exact": false,
+            "known": true
+          },
+          "union_eligible_io": [
+            0.0,
+            1200.0
+          ]
+        },
+        "finish_share": 0.6,
+        "finish_share_interval": [
+          0.6,
+          0.6
+        ],
+        "route_field_gaps": [],
+        "requires_independent_confirmation": true,
+        "production_default_change": false,
+        "reopen": "new_evidence_or_repeated_project_signal_only",
+        "union_upper": 0.6,
+        "handoff_single_global_excluded": false
+      },
+      "forged_ready_coverage_decision": {
+        "decision": "FINISH",
+        "anchor": "G",
+        "metrics_scope": {
+          "task_count": 20,
+          "denominator_interval": [
+            2000.0,
+            2000.0
+          ],
+          "denominator_known": true,
+          "anchors": {
+            "T_plus": {
+              "observed": {
+                "lower": 0.0,
+                "upper": 0.0,
+                "lower_raw": 0.0,
+                "upper_raw": 0.0,
+                "value": 0.0,
+                "exact": true,
+                "known": true
+              },
+              "eligible": {
+                "lower": 0.0,
+                "upper": 0.0,
+                "lower_raw": 0.0,
+                "upper_raw": 0.0,
+                "value": 0.0,
+                "exact": true,
+                "known": true
+              },
+              "observed_io": [
+                0.0,
+                0.0
+              ],
+              "eligible_io": [
+                0.0,
+                0.0
+              ]
+            },
+            "E": {
+              "observed": {
+                "lower": 0.6,
+                "upper": 0.6,
+                "lower_raw": 0.6,
+                "upper_raw": 0.6,
+                "value": 0.6,
+                "exact": true,
+                "known": true
+              },
+              "eligible": {
+                "lower": 0.0,
+                "upper": 0.6,
+                "lower_raw": 0.0,
+                "upper_raw": 0.6,
+                "value": null,
+                "exact": false,
+                "known": true
+              },
+              "observed_io": [
+                1200.0,
+                1200.0
+              ],
+              "eligible_io": [
+                0.0,
+                1200.0
+              ]
+            },
+            "C": {
+              "observed": {
+                "lower": 0.6,
+                "upper": 0.6,
+                "lower_raw": 0.6,
+                "upper_raw": 0.6,
+                "value": 0.6,
+                "exact": true,
+                "known": true
+              },
+              "eligible": {
+                "lower": 0.0,
+                "upper": 0.6,
+                "lower_raw": 0.0,
+                "upper_raw": 0.6,
+                "value": null,
+                "exact": false,
+                "known": true
+              },
+              "observed_io": [
+                1200.0,
+                1200.0
+              ],
+              "eligible_io": [
+                0.0,
+                1200.0
+              ]
+            },
+            "G": {
+              "observed": {
+                "lower": 0.6,
+                "upper": 0.6,
+                "lower_raw": 0.6,
+                "upper_raw": 0.6,
+                "value": 0.6,
+                "exact": true,
+                "known": true
+              },
+              "eligible": {
+                "lower": 0.0,
+                "upper": 0.6,
+                "lower_raw": 0.0,
+                "upper_raw": 0.6,
+                "value": null,
+                "exact": false,
+                "known": true
+              },
+              "observed_io": [
+                1200.0,
+                1200.0
+              ],
+              "eligible_io": [
+                0.0,
+                1200.0
+              ]
+            }
+          },
+          "union_U": {
+            "lower": 0.0,
+            "upper": 0.6,
+            "lower_raw": 0.0,
+            "upper_raw": 0.6,
+            "value": null,
+            "exact": false,
+            "known": true
+          },
+          "union_eligible_io": [
+            0.0,
+            1200.0
+          ]
+        },
+        "finish_share": 0.6,
+        "finish_share_interval": [
+          0.6,
+          0.6
+        ],
+        "route_field_gaps": [],
+        "requires_independent_confirmation": true,
+        "production_default_change": false,
+        "reopen": "new_evidence_or_repeated_project_signal_only",
+        "union_upper": 0.6,
+        "handoff_single_global_excluded": false
+      },
+      "withdrawn_frozen_decision": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      }
+    }
+  },
+  "unknown_source_control": {
+    "mode": "control",
+    "tasks": 20,
+    "event_count": 200,
+    "source": "unknown",
+    "primary_queue_tasks": 20,
+    "strong_io_total": 2000,
+    "flash_io_total": 0,
+    "gaps": [],
+    "test_only_registration": true,
+    "unregistered": {
+      "decision": "HOLD_DATA",
+      "reason": "explicit_not_ready",
+      "anchor": null,
+      "production_default_change": false,
+      "requires_independent_confirmation": false,
+      "reopen": "complete_frozen_prospective_coverage"
+    },
+    "test_registration": {
+      "decision": "HOLD_DATA",
+      "reason": "explicit_not_ready",
+      "anchor": null,
+      "production_default_change": false,
+      "requires_independent_confirmation": false,
+      "reopen": "complete_frozen_prospective_coverage"
+    },
+    "forged_ready_coverage_decision": {
+      "decision": "HOLD_DATA",
+      "reason": "untrusted_task_source",
+      "anchor": null,
+      "production_default_change": false,
+      "requires_independent_confirmation": false,
+      "reopen": "complete_frozen_prospective_coverage"
+    },
+    "withdrawn_frozen_decision": {
+      "decision": "HOLD_DATA",
+      "reason": "explicit_not_ready",
+      "anchor": null,
+      "production_default_change": false,
+      "requires_independent_confirmation": false,
+      "reopen": "complete_frozen_prospective_coverage"
+    }
+  }
+}

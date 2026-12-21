@@ -1,0 +1,31 @@
+schema: adaptive-pi-v1.4.3-proposal-r1
+baseline: "d2f9df0d2819ffe4c103859a0e00a0420ffb8515"
+production_defaults_frozen: true
+extra_online_requests_this_version: 0
+observer:
+  enabled: false
+  allowed_projects: []
+  raw_content: false
+  integration_proven: true
+  field_cycle: {starts_at: null, days: 7, max_all_tasks: 20, target_min: 10}
+formal_d0:
+  starts_at: null
+  primary_resource: openai-codex/gpt-6.3-astra
+  effort: low
+  days: 7
+  max_primary: 30
+  min_primary: 20
+  enrollment_ledger: null
+  frozen_manifest: null
+  current_decision: HOLD_DATA
+future_047_cf:
+  execute: false
+  selected: false
+  fixture_count: 6
+  history: H0
+  trigger: first_declared_check_implementation_failure
+  max_branches: 2
+  max_seconds_per_full_path: 300
+  max_requests_per_full_path: 24
+  max_batch_requests: 288
+  isolated_evaluation_ready: false

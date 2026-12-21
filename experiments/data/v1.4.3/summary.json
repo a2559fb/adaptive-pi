@@ -1,0 +1,24 @@
+{
+  "version": "1.4.3",
+  "engineering_status": "pass",
+  "mechanism_candidate": null,
+  "economic_decision": "HOLD_DATA",
+  "next_action": "start_bounded_field_observation_cycle",
+  "online_requests": 0,
+  "production_default_change": false,
+  "d2_release": false,
+  "host_integration": {
+    "scenarios": [
+      "F",
+      "A",
+      "M"
+    ],
+    "pairs": 30,
+    "outbound_differences": 0
+  },
+  "formal_checks": {
+    "adaptive_pi_v143": "26/26",
+    "adaptive_pi_v142": "15/15",
+    "adaptive_pi_v141": "14/14"
+  }
+}

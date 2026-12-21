@@ -1,0 +1,260 @@
+{
+  "version": "1.4.3",
+  "status": "offline_and_host_review_complete",
+  "engineering_status": "pass",
+  "mechanism_candidate": null,
+  "economic_decision": "HOLD_DATA",
+  "economic_gap": "no_frozen_prospective_primary_cohort",
+  "prior_047D": "HOLD_COVERAGE",
+  "next_action": "start_bounded_field_observation_cycle",
+  "host_integration": {
+    "source": "real Pi host with local scripted provider (source=mock)",
+    "scenarios": [
+      {
+        "scenario": "F",
+        "events": 15,
+        "source": "mock",
+        "resource_accounting": {
+          "strong_io": 0,
+          "flash_io": 36,
+          "other_io": 0,
+          "team_io": 36,
+          "actual_resources": [
+            "USTC/deepseek-flash"
+          ],
+          "protocol_deviations": []
+        },
+        "formal_unregistered": "HOLD_DATA",
+        "formal_test_registration": null
+      },
+      {
+        "scenario": "A",
+        "events": 26,
+        "source": "mock",
+        "resource_accounting": {
+          "strong_io": 60,
+          "flash_io": 0,
+          "other_io": 0,
+          "team_io": 60,
+          "actual_resources": [
+            "openai-codex/gpt-6.3-astra"
+          ],
+          "protocol_deviations": []
+        },
+        "formal_unregistered": "HOLD_DATA",
+        "formal_test_registration": "HOLD_DATA"
+      },
+      {
+        "scenario": "M",
+        "events": 9,
+        "source": "mock",
+        "resource_accounting": {
+          "strong_io": 12,
+          "flash_io": 12,
+          "other_io": 0,
+          "team_io": 24,
+          "actual_resources": [
+            "USTC/deepseek-flash",
+            "openai-codex/gpt-6.3-astra"
+          ],
+          "protocol_deviations": [
+            "model_deviation:openai-codex/gpt-6.3-astra:USTC/deepseek-flash"
+          ]
+        },
+        "formal_unregistered": "HOLD_DATA",
+        "formal_test_registration": "HOLD_DATA"
+      }
+    ],
+    "switch_equivalence": {
+      "test": "tests/opportunity-host.test.ts",
+      "outbound_requests_diff": 0,
+      "request_count_per_arm": {
+        "F": 3,
+        "A": 5,
+        "M": 2
+      },
+      "pairs": 30
+    },
+    "timing": {
+      "pairs": 30,
+      "scenarios": 60,
+      "p50_ms": 45.3,
+      "p95_ms": 53.36,
+      "outbound_differences": 0,
+      "observer_dropped": 0,
+      "note": "local machine diagnostic only; alternating off/on order"
+    },
+    "privacy": {
+      "raw_prompt_present": false,
+      "raw_content_present": false,
+      "paths_hashed": true,
+      "source_inferred_from_validity": false
+    }
+  },
+  "formal_matrix": {
+    "test_only": true,
+    "cases": {
+      "flash": {
+        "strong_io_total": 0,
+        "flash_io_total": 2000,
+        "primary_queue_tasks": 0,
+        "unregistered": "HOLD_DATA",
+        "test_registration": "HOLD_DATA",
+        "forged_ready": "HOLD_DATA",
+        "withdrawn_frozen": "HOLD_DATA"
+      },
+      "high": {
+        "strong_io_total": 2000,
+        "flash_io_total": 0,
+        "primary_queue_tasks": 0,
+        "unregistered": "HOLD_DATA",
+        "test_registration": "HOLD_DATA",
+        "forged_ready": "HOLD_DATA",
+        "withdrawn_frozen": "HOLD_DATA"
+      },
+      "mixed": {
+        "strong_io_total": 800,
+        "flash_io_total": 1200,
+        "primary_queue_tasks": 20,
+        "unregistered": "HOLD_DATA",
+        "test_registration": "HOLD_DATA",
+        "forged_ready": "HOLD_DATA",
+        "withdrawn_frozen": "HOLD_DATA"
+      },
+      "control": {
+        "strong_io_total": 2000,
+        "flash_io_total": 0,
+        "primary_queue_tasks": 20,
+        "unregistered": "HOLD_DATA",
+        "test_registration": "FINISH",
+        "forged_ready": "FINISH",
+        "withdrawn_frozen": "HOLD_DATA"
+      }
+    },
+    "unknown_source_control": {
+      "source": "unknown",
+      "unregistered": "HOLD_DATA",
+      "withdrawn_frozen": "HOLD_DATA"
+    }
+  },
+  "history_047H": {
+    "synthetic_by_arm": {
+      "H0": {
+        "initial_bytes": {
+          "astra": 6973,
+          "flash": 6941
+        },
+        "R1_legacy_net_bytes": {
+          "astra": 6973,
+          "flash": 6941
+        },
+        "R1_unique_net_bytes": {
+          "astra": 6973,
+          "flash": 6941
+        },
+        "R1_replay_net_bytes": {
+          "astra": 6973,
+          "flash": 6941
+        },
+        "R1_unique_reduction_flash": null
+      },
+      "H1": {
+        "initial_bytes": {
+          "astra": 5963,
+          "flash": 5931
+        },
+        "R1_legacy_net_bytes": {
+          "astra": 7573,
+          "flash": 7541
+        },
+        "R1_unique_net_bytes": {
+          "astra": 5963,
+          "flash": 5931
+        },
+        "R1_replay_net_bytes": {
+          "astra": 5963,
+          "flash": 5931
+        },
+        "R1_unique_reduction_flash": 0.145512
+      },
+      "H2": {
+        "initial_bytes": {
+          "astra": 5741,
+          "flash": 5709
+        },
+        "R1_legacy_net_bytes": {
+          "astra": 7673,
+          "flash": 7641
+        },
+        "R1_unique_net_bytes": {
+          "astra": 6063,
+          "flash": 6031
+        },
+        "R1_replay_net_bytes": {
+          "astra": 6419,
+          "flash": 6387
+        },
+        "R1_unique_reduction_flash": 0.131105
+      },
+      "H3": {
+        "initial_bytes": {
+          "astra": 9095,
+          "flash": 9063
+        },
+        "R1_legacy_net_bytes": {
+          "astra": 11289,
+          "flash": 11257
+        },
+        "R1_unique_net_bytes": {
+          "astra": 9679,
+          "flash": 9647
+        },
+        "R1_replay_net_bytes": {
+          "astra": 10352,
+          "flash": 10320
+        },
+        "R1_unique_reduction_flash": -0.389857
+      }
+    },
+    "mechanism_candidate": null,
+    "note": "H1 unique reduction 14.55% below 15%; H2 unique 13.11%; no online history experiment nominated"
+  },
+  "field_cycle": {
+    "batch": "v1.4.3-field-observation",
+    "started": false,
+    "started_at": null,
+    "timezone": "Asia/Shanghai",
+    "planned": {
+      "days": 7,
+      "max_all_tasks": 20,
+      "target_min": 10,
+      "any_model_config": true
+    },
+    "observed": {
+      "tasks": 0,
+      "terminals": 0,
+      "right_censored": 0,
+      "unknown_source": 0
+    },
+    "reason": "no field participants registered in this environment; no tasks or extra online calls were fabricated",
+    "observer_integration": {
+      "test": "tests/opportunity-host.test.ts",
+      "outbound_requests_diff": 0,
+      "request_count_per_arm": {
+        "F": 3,
+        "A": 5,
+        "M": 2
+      }
+    },
+    "formal_d0": "HOLD_DATA",
+    "production_default_change": false
+  },
+  "future_047_CF": {
+    "execute": false,
+    "selected": false,
+    "reason": "field failure distribution and observer cycle not yet available"
+  },
+  "online_requests": 0,
+  "production_default_change": false,
+  "d2_release": false
+}

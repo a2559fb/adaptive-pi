@@ -218,18 +218,48 @@ def build_h3_events(messages: list[dict[str, Any]], refs: dict[str, dict[str, An
     return out, new_refs
 
 
+def _visible_text(events: list[dict[str, Any]]) -> str:
+    visible = []
+    for item in events:
+        content = item.get("content")
+        if isinstance(content, str):
+            visible.append(content)
+        elif isinstance(content, list):
+            for block in content:
+                if isinstance(block, dict) and block.get("type") == "text":
+                    visible.append(str(block.get("text", "")))
+    return "\n".join(visible)
+
+
 def expand_refs(events: list[dict[str, Any]], refs: dict[str, dict[str, Any]],
-                mode: str, required: list[str], allowed_scopes: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+                mode: str, required: list[str], allowed_scopes: list[str],
+                required_facts: list[str] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     scopes = set(allowed_scopes)
+    replay = False
     if mode == "R0":
         candidates: set[str] = set()
-    elif mode == "R1":
+    elif mode in ("R1", "R1-legacy"):
         candidates = set(required)
+    elif mode == "R1-unique":
+        facts = list(required_facts or [])
+        visible = _visible_text(events)
+        missing_facts = [fact for fact in facts if fact not in visible]
+        candidates = {ref for ref in required if any(
+            fact in str(refs.get(ref, {}).get("text", "")) for fact in missing_facts)}
+    elif mode == "R1-replay":
+        replay = True
+        facts = list(required_facts or [])
+        visible = _visible_text(events)
+        missing_facts = [fact for fact in facts if fact not in visible]
+        candidates = {ref for ref in required if any(
+            fact in str(refs.get(ref, {}).get("text", "")) for fact in missing_facts)}
     else:
         candidates = set(refs)
     expanded = copy.deepcopy(events)
     recovered: list[str] = []
     refused: list[str] = []
+    seen_equivalence: set[tuple] = set()
+    recovered_blocks = []
     for item in expanded:
         content = item.get("content")
         if not isinstance(content, list):
@@ -246,12 +276,26 @@ def expand_refs(events: list[dict[str, Any]], refs: dict[str, dict[str, Any]],
                 refused.append(str(ref))
                 block["blocked"] = "unauthorized"
                 continue
-            if ref in candidates:
+            eligible = ref in candidates
+            if eligible and mode in ("R1-unique", "R1-replay"):
+                signature = (record.get("role"), record.get("scope"), record.get("version"),
+                             record.get("owner"), _body_hash(str(record.get("text", ""))))
+                if signature in seen_equivalence:
+                    eligible = False
+                else:
+                    seen_equivalence.add(signature)
+            if eligible:
                 block["recovered_text"] = record.get("text", "")
                 block["recovered_role"] = record.get("role")
+                recovered_blocks.append(str(record.get("text", "")))
                 recovered.append(str(ref))
+    if replay and recovered_blocks:
+        # Approximate replay cost: recovery payload plus one subsequent resend.
+        expanded.append({"role": "system", "synthetic": "replay_resend",
+                         "content": [{"type": "text", "text": "\n".join(recovered_blocks)}]})
     return expanded, {"mode": mode, "recovered_refs": len(recovered), "refused_refs": len(refused),
-                      "candidate_refs": len(candidates)}
+                      "candidate_refs": len(candidates),
+                      **({"approximate_replay": True} if replay else {})}
 
 
 def serialize_events(events: list[dict[str, Any]], adapter: str) -> bytes:
@@ -333,8 +377,9 @@ def evaluate_parent(parent: dict[str, Any]) -> list[dict[str, Any]]:
                                 if any(fact in str(record.get("text", "")) for fact in parent.get("required_facts", []))
                                 and not record.get("restricted")]
         recovery = {}
-        for retrieval in ("R0", "R1", "Rall"):
-            expanded, stats = expand_refs(events, refs, retrieval, required_for_arm, allowed_scopes)
+        for retrieval in ("R0", "R1-legacy", "R1-unique", "R1-replay", "Rall"):
+            expanded, stats = expand_refs(events, refs, retrieval, required_for_arm, allowed_scopes,
+                                          parent.get("required_facts", []))
             protocol_problems = validate_protocol(expanded, allowed_scopes)
             serialized_text = _all_strings(expanded)
             missing = [needle for needle in parent.get("required_facts", []) if needle not in serialized_text]
@@ -474,8 +519,20 @@ def summarize_history(parents: list[dict[str, Any]]) -> dict[str, Any]:
             "initial_bytes": {
                 adapter: sum(r["initial_bytes"][adapter] for r in arms) for adapter in ("astra", "flash")
             },
+            "R1_legacy_net_bytes": {
+                adapter: sum(r["retrieval"]["R1-legacy"]["bytes"][adapter] for r in arms)
+                for adapter in ("astra", "flash")
+            },
+            "R1_unique_net_bytes": {
+                adapter: sum(r["retrieval"]["R1-unique"]["bytes"][adapter] for r in arms)
+                for adapter in ("astra", "flash")
+            },
+            "R1_replay_net_bytes": {
+                adapter: sum(r["retrieval"]["R1-replay"]["bytes"][adapter] for r in arms)
+                for adapter in ("astra", "flash")
+            },
             "R1_net_bytes": {
-                adapter: sum(r["retrieval"]["R1"]["bytes"][adapter] for r in arms)
+                adapter: sum(r["retrieval"]["R1-legacy"]["bytes"][adapter] for r in arms)
                 for adapter in ("astra", "flash")
             },
             "R0_bytes": {adapter: sum(r["retrieval"]["R0"]["bytes"][adapter] for r in arms)
@@ -491,6 +548,8 @@ def summarize_history(parents: list[dict[str, Any]]) -> dict[str, Any]:
         if arm in by_arm and base0_flash:
             by_arm[arm]["initial_reduction_flash"] = round(1 - by_arm[arm]["initial_bytes"]["flash"] / base0_flash, 6)
             by_arm[arm]["R1_net_reduction_flash"] = round(1 - by_arm[arm]["R1_net_bytes"]["flash"] / base0_flash, 6)
+            by_arm[arm]["R1_unique_reduction_flash"] = round(1 - by_arm[arm]["R1_unique_net_bytes"]["flash"] / base0_flash, 6)
+            by_arm[arm]["R1_replay_reduction_flash"] = round(1 - by_arm[arm]["R1_replay_net_bytes"]["flash"] / base0_flash, 6)
     return {
         "batch": "047-H", "parents": len(parents), "rows": all_rows, "by_arm": by_arm,
         "conditions": ["H0", "H1", "H2", "H3"], "retrieval": ["R0", "R1", "Rall"],

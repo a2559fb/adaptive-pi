@@ -1,0 +1,563 @@
+{
+  "batch": "v1.4.3-host-integration",
+  "source": "real Pi host with local scripted provider",
+  "scenarios": {
+    "F": {
+      "events_file": "events/F.jsonl",
+      "event_count": 15,
+      "parse_errors": [],
+      "row": {
+        "id": "host-F",
+        "source": "mock",
+        "primary_queue": false,
+        "project": "project:ed517fc278f9",
+        "family": "unknown",
+        "risk": "unknown",
+        "model": "USTC/deepseek-flash",
+        "effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "duration_ms": 28.46199999999999,
+        "strong_io": 0,
+        "flash_io": 36,
+        "other_io": 0,
+        "team_io": 36,
+        "strong_io_interval": [
+          0,
+          0
+        ],
+        "known_strong_lower_bound": 0,
+        "known_team_lower_bound": 36,
+        "missing_usage": false,
+        "unknown_attempts": 0,
+        "outcome": "pass",
+        "right_censored": false,
+        "source_ref": "run:host-F",
+        "anchors": {
+          "T": {
+            "kind": "absent",
+            "observed": 0,
+            "eligible": 0,
+            "reason": "completed_before_window",
+            "evidence_ref": "task_terminal"
+          },
+          "T_plus": {
+            "kind": "absent",
+            "observed": 0,
+            "eligible": 0,
+            "reason": "completed_before_window",
+            "evidence_ref": "task_terminal"
+          },
+          "E": {
+            "kind": "bounded",
+            "observed": 0,
+            "eligible": [
+              0,
+              0
+            ],
+            "reason": "eligibility_unknown",
+            "evidence_ref": "boundary:5"
+          },
+          "C": {
+            "kind": "bounded",
+            "observed": 0,
+            "eligible": [
+              0,
+              0
+            ],
+            "reason": "eligibility_unknown",
+            "evidence_ref": "boundary:11"
+          },
+          "G": {
+            "kind": "bounded",
+            "observed": 0,
+            "eligible": [
+              0,
+              0
+            ],
+            "reason": "eligibility_unknown",
+            "evidence_ref": "boundary:11"
+          }
+        },
+        "front": {
+          "edited": true,
+          "prefix_io": 0
+        },
+        "finish": {
+          "eligible": true,
+          "io": 0,
+          "reason": "green_then_no_material_change"
+        },
+        "protocol_deviations": [],
+        "gaps": [],
+        "incidents": [],
+        "event_count": 15
+      },
+      "anchors": {
+        "T": {
+          "kind": "absent",
+          "observed": 0,
+          "eligible": 0,
+          "reason": "completed_before_window",
+          "evidence_ref": "task_terminal"
+        },
+        "T_plus": {
+          "kind": "absent",
+          "observed": 0,
+          "eligible": 0,
+          "reason": "completed_before_window",
+          "evidence_ref": "task_terminal"
+        },
+        "E": {
+          "kind": "bounded",
+          "observed": 0,
+          "eligible": [
+            0,
+            0
+          ],
+          "reason": "eligibility_unknown",
+          "evidence_ref": "boundary:5"
+        },
+        "C": {
+          "kind": "bounded",
+          "observed": 0,
+          "eligible": [
+            0,
+            0
+          ],
+          "reason": "eligibility_unknown",
+          "evidence_ref": "boundary:11"
+        },
+        "G": {
+          "kind": "bounded",
+          "observed": 0,
+          "eligible": [
+            0,
+            0
+          ],
+          "reason": "eligibility_unknown",
+          "evidence_ref": "boundary:11"
+        }
+      },
+      "resource_accounting": {
+        "strong_io": 0,
+        "flash_io": 36,
+        "other_io": 0,
+        "team_io": 36,
+        "actual_resources": [
+          "USTC/deepseek-flash"
+        ],
+        "protocol_deviations": []
+      },
+      "reduction_summary": {
+        "gaps": [],
+        "incidents": [],
+        "reducer_version": "v143-reducer-1",
+        "task_count": 1
+      },
+      "formal_decision_unregistered": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "formal_test_registration": null
+    },
+    "A": {
+      "events_file": "events/A.jsonl",
+      "event_count": 26,
+      "parse_errors": [],
+      "row": {
+        "id": "host-A",
+        "source": "mock",
+        "primary_queue": true,
+        "project": "project:5cd609fdcf5b",
+        "family": "unknown",
+        "risk": "unknown",
+        "model": "openai-codex/gpt-6.3-astra",
+        "effort": "low",
+        "actual_resources": [
+          "openai-codex/gpt-6.3-astra"
+        ],
+        "duration_ms": 64.57600000000002,
+        "strong_io": 60,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 60,
+        "strong_io_interval": [
+          60,
+          60
+        ],
+        "known_strong_lower_bound": 60,
+        "known_team_lower_bound": 60,
+        "missing_usage": false,
+        "unknown_attempts": 0,
+        "outcome": "pass",
+        "right_censored": false,
+        "source_ref": "run:host-A",
+        "anchors": {
+          "T": {
+            "kind": "absent",
+            "observed": 0,
+            "eligible": 0,
+            "reason": "completed_before_window",
+            "evidence_ref": "task_terminal"
+          },
+          "T_plus": {
+            "kind": "absent",
+            "observed": 0,
+            "eligible": 0,
+            "reason": "completed_before_window",
+            "evidence_ref": "task_terminal"
+          },
+          "E": {
+            "kind": "bounded",
+            "observed": 24,
+            "eligible": [
+              0,
+              24
+            ],
+            "reason": "eligibility_unknown",
+            "evidence_ref": "boundary:16"
+          },
+          "C": {
+            "kind": "observed",
+            "observed": 36,
+            "eligible": [
+              0,
+              0
+            ],
+            "reason": "pre_edit_no_handoff",
+            "evidence_ref": "boundary:11"
+          },
+          "G": {
+            "kind": "bounded",
+            "observed": 12,
+            "eligible": [
+              0,
+              12
+            ],
+            "reason": "eligibility_unknown",
+            "evidence_ref": "boundary:22"
+          }
+        },
+        "front": {
+          "edited": true,
+          "prefix_io": 36
+        },
+        "finish": {
+          "eligible": true,
+          "io": 12,
+          "reason": "green_then_no_material_change"
+        },
+        "protocol_deviations": [],
+        "gaps": [],
+        "incidents": [],
+        "event_count": 26
+      },
+      "anchors": {
+        "T": {
+          "kind": "absent",
+          "observed": 0,
+          "eligible": 0,
+          "reason": "completed_before_window",
+          "evidence_ref": "task_terminal"
+        },
+        "T_plus": {
+          "kind": "absent",
+          "observed": 0,
+          "eligible": 0,
+          "reason": "completed_before_window",
+          "evidence_ref": "task_terminal"
+        },
+        "E": {
+          "kind": "bounded",
+          "observed": 24,
+          "eligible": [
+            0,
+            24
+          ],
+          "reason": "eligibility_unknown",
+          "evidence_ref": "boundary:16"
+        },
+        "C": {
+          "kind": "observed",
+          "observed": 36,
+          "eligible": [
+            0,
+            0
+          ],
+          "reason": "pre_edit_no_handoff",
+          "evidence_ref": "boundary:11"
+        },
+        "G": {
+          "kind": "bounded",
+          "observed": 12,
+          "eligible": [
+            0,
+            12
+          ],
+          "reason": "eligibility_unknown",
+          "evidence_ref": "boundary:22"
+        }
+      },
+      "resource_accounting": {
+        "strong_io": 60,
+        "flash_io": 0,
+        "other_io": 0,
+        "team_io": 60,
+        "actual_resources": [
+          "openai-codex/gpt-6.3-astra"
+        ],
+        "protocol_deviations": []
+      },
+      "reduction_summary": {
+        "gaps": [],
+        "incidents": [],
+        "reducer_version": "v143-reducer-1",
+        "task_count": 1
+      },
+      "formal_decision_unregistered": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "formal_test_registration": {
+        "coverage": {
+          "schema": "adaptive-pi-v1.4.2-formal-coverage",
+          "source": "prospective_unready",
+          "decision_input_ready": false,
+          "frozen": true,
+          "registry_reconciled": true,
+          "registered_task_ids": [
+            "host-A"
+          ],
+          "manifest_sha256": "b9aa293193453a0dd286f8a350730c8d8b80e9302ce2e47679c249abe022defb",
+          "input_sha256": "2e4d5c47dd6dfea98cbd50c41d363bf03dfb9897e985cf46f9aaede66c568629",
+          "events_sha256": "c0962aa6919b9f6d314a3629101a0f3ac65a8abab7768cfe317f9ee4adbda98f",
+          "registration_ledger_id": "v143-test-ledger",
+          "reducer_version": "v143-reducer-1",
+          "gaps": []
+        },
+        "decision": {
+          "decision": "HOLD_DATA",
+          "reason": "explicit_not_ready",
+          "anchor": null,
+          "production_default_change": false,
+          "requires_independent_confirmation": false,
+          "reopen": "complete_frozen_prospective_coverage"
+        }
+      }
+    },
+    "M": {
+      "events_file": "events/M.jsonl",
+      "event_count": 9,
+      "parse_errors": [],
+      "row": {
+        "id": "host-M",
+        "source": "mock",
+        "primary_queue": true,
+        "project": "project:4676f2ca4da3",
+        "family": "unknown",
+        "risk": "unknown",
+        "model": "openai-codex/gpt-6.3-astra",
+        "effort": "low",
+        "actual_resources": [
+          "USTC/deepseek-flash",
+          "openai-codex/gpt-6.3-astra"
+        ],
+        "duration_ms": 12.242999999999938,
+        "strong_io": 12,
+        "flash_io": 12,
+        "other_io": 0,
+        "team_io": 24,
+        "strong_io_interval": [
+          12,
+          12
+        ],
+        "known_strong_lower_bound": 12,
+        "known_team_lower_bound": 24,
+        "missing_usage": false,
+        "unknown_attempts": 0,
+        "outcome": "pass",
+        "right_censored": false,
+        "source_ref": "run:host-M",
+        "anchors": {
+          "T": {
+            "kind": "absent",
+            "observed": 0,
+            "eligible": 0,
+            "reason": "verified_no_boundary",
+            "evidence_ref": null
+          },
+          "T_plus": {
+            "kind": "absent",
+            "observed": 0,
+            "eligible": 0,
+            "reason": "verified_no_boundary",
+            "evidence_ref": null
+          },
+          "E": {
+            "kind": "absent",
+            "observed": 0,
+            "eligible": 0,
+            "reason": "verified_no_boundary",
+            "evidence_ref": null
+          },
+          "C": {
+            "kind": "absent",
+            "observed": 0,
+            "eligible": 0,
+            "reason": "verified_no_boundary",
+            "evidence_ref": null
+          },
+          "G": {
+            "kind": "absent",
+            "observed": 0,
+            "eligible": 0,
+            "reason": "verified_no_boundary",
+            "evidence_ref": null
+          }
+        },
+        "front": null,
+        "finish": {
+          "eligible": false,
+          "io": 0,
+          "reason": "no_valid_green"
+        },
+        "protocol_deviations": [
+          "model_deviation:openai-codex/gpt-6.3-astra:USTC/deepseek-flash"
+        ],
+        "gaps": [
+          "protocol_deviation"
+        ],
+        "incidents": [],
+        "event_count": 9
+      },
+      "anchors": {
+        "T": {
+          "kind": "absent",
+          "observed": 0,
+          "eligible": 0,
+          "reason": "verified_no_boundary",
+          "evidence_ref": null
+        },
+        "T_plus": {
+          "kind": "absent",
+          "observed": 0,
+          "eligible": 0,
+          "reason": "verified_no_boundary",
+          "evidence_ref": null
+        },
+        "E": {
+          "kind": "absent",
+          "observed": 0,
+          "eligible": 0,
+          "reason": "verified_no_boundary",
+          "evidence_ref": null
+        },
+        "C": {
+          "kind": "absent",
+          "observed": 0,
+          "eligible": 0,
+          "reason": "verified_no_boundary",
+          "evidence_ref": null
+        },
+        "G": {
+          "kind": "absent",
+          "observed": 0,
+          "eligible": 0,
+          "reason": "verified_no_boundary",
+          "evidence_ref": null
+        }
+      },
+      "resource_accounting": {
+        "strong_io": 12,
+        "flash_io": 12,
+        "other_io": 0,
+        "team_io": 24,
+        "actual_resources": [
+          "USTC/deepseek-flash",
+          "openai-codex/gpt-6.3-astra"
+        ],
+        "protocol_deviations": [
+          "model_deviation:openai-codex/gpt-6.3-astra:USTC/deepseek-flash"
+        ]
+      },
+      "reduction_summary": {
+        "gaps": [],
+        "incidents": [],
+        "reducer_version": "v143-reducer-1",
+        "task_count": 1
+      },
+      "formal_decision_unregistered": {
+        "decision": "HOLD_DATA",
+        "reason": "explicit_not_ready",
+        "anchor": null,
+        "production_default_change": false,
+        "requires_independent_confirmation": false,
+        "reopen": "complete_frozen_prospective_coverage"
+      },
+      "formal_test_registration": {
+        "coverage": {
+          "schema": "adaptive-pi-v1.4.2-formal-coverage",
+          "source": "prospective_unready",
+          "decision_input_ready": false,
+          "frozen": true,
+          "registry_reconciled": true,
+          "registered_task_ids": [
+            "host-M"
+          ],
+          "manifest_sha256": "b9aa293193453a0dd286f8a350730c8d8b80e9302ce2e47679c249abe022defb",
+          "input_sha256": "b2a3023cece9f663c7412905cbe7cd397205ca91704b12695a7a87533b80a648",
+          "events_sha256": "4be8133d763967e139ff8bf7da8507b2bf0684822baf943c7eb82167cf8e86ee",
+          "registration_ledger_id": "v143-test-ledger",
+          "reducer_version": "v143-reducer-1",
+          "gaps": []
+        },
+        "decision": {
+          "decision": "HOLD_DATA",
+          "reason": "explicit_not_ready",
+          "anchor": null,
+          "production_default_change": false,
+          "requires_independent_confirmation": false,
+          "reopen": "complete_frozen_prospective_coverage"
+        }
+      }
+    }
+  },
+  "switch_equivalence": {
+    "test": "tests/opportunity-host.test.ts",
+    "outbound_requests_diff": 0,
+    "request_count_per_arm": {
+      "F": 3,
+      "A": 5,
+      "M": 2
+    },
+    "pairs": 30
+  },
+  "privacy": {
+    "raw_prompt_present": false,
+    "raw_content_present": false,
+    "paths_hashed": true,
+    "source_inferred_from_validity": false
+  },
+  "economic_decision": "HOLD_DATA",
+  "production_default_change": false,
+  "online_requests": 0,
+  "timing": {
+    "pairs": 30,
+    "scenarios": 60,
+    "p50_ms": 45.3,
+    "p95_ms": 53.36,
+    "outbound_differences": 0,
+    "observer_dropped": 0,
+    "note": "local machine diagnostic only; alternating off/on order"
+  }
+}

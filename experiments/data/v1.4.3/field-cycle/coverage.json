@@ -1,0 +1,30 @@
+{
+  "batch": "v1.4.3-field-observation",
+  "started": false,
+  "started_at": null,
+  "timezone": "Asia/Shanghai",
+  "planned": {
+    "days": 7,
+    "max_all_tasks": 20,
+    "target_min": 10,
+    "any_model_config": true
+  },
+  "observed": {
+    "tasks": 0,
+    "terminals": 0,
+    "right_censored": 0,
+    "unknown_source": 0
+  },
+  "reason": "no field participants registered in this environment; no tasks or extra online calls were fabricated",
+  "observer_integration": {
+    "test": "tests/opportunity-host.test.ts",
+    "outbound_requests_diff": 0,
+    "request_count_per_arm": {
+      "F": 3,
+      "A": 5,
+      "M": 2
+    }
+  },
+  "formal_d0": "HOLD_DATA",
+  "production_default_change": false
+}
