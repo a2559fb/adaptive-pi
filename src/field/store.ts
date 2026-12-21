@@ -148,7 +148,7 @@ CREATE TABLE IF NOT EXISTS cycles (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_cycles_one_open_scope
   ON cycles(project_binding, root_binding)
-  WHERE state IN ('prepared','preparing','active','draining','expired','stopped');
+  WHERE state IN ('prepared','preparing','active','draining','expired','stopped','sealing');
 CREATE TABLE IF NOT EXISTS enrollments (
   cycle_id TEXT NOT NULL,
   study_task_id TEXT NOT NULL,

@@ -180,8 +180,10 @@ it("v1.5.1: feedback add/re-evaluate/undo/episode semantics and standalone repor
     controller.markEnrollmentTerminal(cycleId, idB, "completed", undefined, clock.now);
     writeRun(cycleDir, taskA.run_id as string, idA, completionEvents(taskA.run_id as string, idA, "proj"));
     writeRun(cycleDir, taskB.run_id as string, idB, completionEvents(taskB.run_id as string, idB, "proj"));
-    controller.recordRunClose(cycleId, taskA.run_id as string, "digest-a");
-    controller.recordRunClose(cycleId, taskB.run_id as string, "digest-b");
+    const closeDigestA = createHash("sha256").update(readFileSync(join(cycleDir, "runs", taskA.run_id as string, "close.json"))).digest("hex");
+    const closeDigestB = createHash("sha256").update(readFileSync(join(cycleDir, "runs", taskB.run_id as string, "close.json"))).digest("hex");
+    controller.recordRunClose(cycleId, taskA.run_id as string, closeDigestA);
+    controller.recordRunClose(cycleId, taskB.run_id as string, closeDigestB);
     // Ambiguous default target (two completed in same session) is rejected.
     assert.equal(controller.addFeedback(cycleId, { scope: "research", sessionKey: "s1", verdict: "good" }).added, false);
     const good = controller.addFeedback(cycleId, { scope: "research", sessionKey: "s1", targetTaskId: idA, verdict: "good", tags: ["slow"] });

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -175,6 +175,96 @@ it("v1.5.1 regression: YAML template starts cleanly, resume enforces scope/state
     rt1.close();
     rt2.close();
     rt3.close();
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+it("v1.5.1 hotfix: cross-restart seal after stop/expire, recoverable sealing, manifest guard, and close_receipt_digest check", () => {
+  const base = mkdtempSync(join(tmpdir(), "field-hotfix-"));
+  const project = join(base, "project");
+  mkdirSync(project);
+  const studiesRoot = join(base, "studies");
+  const ctx: FieldRuntimeContext = { studiesRoot, projectBinding: "proj", projectRoot: project };
+  const yamlRaw = readFileSync(join(REPO, "experiments/manifests/adaptive-pi-v1.5-field.yaml"), "utf8")
+    .replace("project_allowlist: []", "project_allowlist:\n    - proj");
+  const yamlPath = join(base, "template.yaml");
+  writeFileSync(yamlPath, yamlRaw, "utf8");
+  let now = new Date("2026-12-21T00:00:00Z");
+  const rt1 = new FieldRuntime({ now: () => now });
+  const rt2 = new FieldRuntime({ now: () => now });
+  const rt3 = new FieldRuntime({ now: () => now });
+  const rt4 = new FieldRuntime({ now: () => now });
+  try {
+    // Scenario A: stop -> restart -> independent seal + repeated seal returns directory.
+    assert.equal(rt1.prepare(ctx, yamlPath).prepared, true);
+    const s1 = rt1.start(ctx);
+    assert.equal(s1.started, true);
+    const c1 = s1.cycle_id as string;
+    const c1Dir = s1.cycle_dir as string;
+    const t1 = rt1.beginTask(ctx, { sessionId: "s1", model: "USTC/deepseek-flash", effort: "low" });
+    assert.equal(t1.allowed, true);
+    const runId1 = rt1.activeRunId!;
+    rt1.sink.record({ taskId: t1.taskId!, runId: runId1, branchId: "root", seq: 1, clockDomain: "mock", monotonicMs: 1,
+      eventKind: "task_open", source: "field_observation", project: "proj", model: "USTC/deepseek-flash", effort: "low",
+      declaredChecks: [], authorized: true });
+    rt1.sink.record({ taskId: t1.taskId!, runId: runId1, branchId: "root", seq: 2, clockDomain: "mock", monotonicMs: 2,
+      eventKind: "task_terminal", status: "pass" });
+    rt1.onTerminal(ctx, t1.taskId!, "pass");
+
+    // P0-3: deleting manifest.json blocks new intake and resume.
+    const manifestPath = join(c1Dir, "manifest.json");
+    const manifestBackup = readFileSync(manifestPath, "utf8");
+    unlinkSync(manifestPath);
+    const blockedIntake = rt1.beginTask(ctx, { sessionId: "s1", model: "USTC/deepseek-flash", effort: "low" });
+    assert.equal(blockedIntake.allowed, false);
+    assert.equal(blockedIntake.reason, "manifest_missing");
+    writeFileSync(manifestPath, manifestBackup, "utf8");
+
+    assert.equal(rt1.stop(ctx, "manual_stop").stopped, true);
+    rt1.close();
+
+    // P0-2: inject snapshot write failure (EISDIR) -> stays in sealing, does NOT falsely mark sealed.
+    const snapPath = join(c1Dir, "snapshot.json");
+    mkdirSync(snapPath);
+    const failedSeal = rt2.seal(ctx);
+    assert.equal(failedSeal.sealed, false);
+    assert.equal(failedSeal.state, "sealing");
+    assert.equal(rt2.status(ctx).state, "sealing");
+    rmSync(snapPath, { recursive: true, force: true });
+
+    // P0-1 + P0-2: retry seal from fresh runtime recovers sealing -> sealed; repeated seal returns directory.
+    const recoveredSeal = rt2.seal(ctx);
+    assert.equal(recoveredSeal.sealed, true, JSON.stringify(recoveredSeal));
+    assert.equal(recoveredSeal.directory, c1Dir);
+    assert.equal(existsSync(snapPath), true);
+    const repeatSeal = rt2.seal(ctx);
+    assert.equal(repeatSeal.sealed, true);
+    assert.equal(repeatSeal.already, true);
+    assert.equal(repeatSeal.directory, c1Dir);
+    assert.ok(typeof repeatSeal.snapshot_digest === "string" && repeatSeal.snapshot_digest.length > 0);
+
+    // P1-1: tampering close.json bytes (even whitespace) is caught by v151_cycle.py via close_receipt_digest.
+    const repOk = rt2.report(c1Dir, join(c1Dir, "summary-ok.json"), join(c1Dir, "report-ok.md"));
+    assert.equal(repOk.available, true);
+    assert.equal((repOk.report as any).counts.verified, 1);
+    appendFileSync(join(c1Dir, "runs", runId1, "close.json"), " ");
+    const repTamper = rt2.report(c1Dir, join(c1Dir, "summary-tamper.json"), join(c1Dir, "report-tamper.md"));
+    assert.equal(repTamper.available, true);
+    assert.equal((repTamper.report as any).counts.verified, 0);
+    assert.equal((repTamper.report as any).counts.quarantined_enrolled, 1);
+
+    // Scenario B: expired cycle after restart can be sealed without resume, unblocking next cycle.
+    assert.equal(rt3.prepare(ctx, yamlPath).prepared, true);
+    const s2 = rt3.start(ctx);
+    assert.equal(s2.started, true);
+    rt3.close();
+    now = new Date("2026-12-29T00:00:00Z");
+    assert.equal(rt4.status(ctx).state, "expired");
+    const sealedExpired = rt4.seal(ctx);
+    assert.equal(sealedExpired.sealed, true, JSON.stringify(sealedExpired));
+    assert.equal(rt4.prepare(ctx, yamlPath).prepared, true);
+  } finally {
+    rt1.close(); rt2.close(); rt3.close(); rt4.close();
     rmSync(base, { recursive: true, force: true });
   }
 });

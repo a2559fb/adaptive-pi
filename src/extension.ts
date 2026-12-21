@@ -2207,7 +2207,7 @@ export default function (pi: ExtensionAPI): void {
           return;
         }
         if (action === "seal") {
-          const result = fieldRuntime.seal(fieldCtx);
+          const result = fieldRuntime.seal(fieldCtx, tokens[2]);
           if (result.sealed !== true) {
             ctx.ui.notify(`field seal refused: ${(result.reasons as string[] | undefined)?.join(",") ?? "unknown"}${result.open_tasks ? ` open_tasks=${result.open_tasks}` : ""}`, "warning");
             return;
@@ -2215,7 +2215,7 @@ export default function (pi: ExtensionAPI): void {
           const cycleDir = result.directory as string;
           const report = fieldRuntime.report(cycleDir, resolve(cycleDir, "summary.json"), resolve(cycleDir, "report.md"));
           ctx.ui.notify(report.available === true
-            ? `field sealed cycle=${result.cycle_id} snapshot=${String(result.snapshot_digest).slice(0, 12)}… report=report.md`
+            ? `field sealed cycle=${result.cycle_id} snapshot=${String(result.snapshot_digest ?? "n/a").slice(0, 12)}… report=report.md`
             : `field sealed cycle=${result.cycle_id}; report unavailable: ${report.reason}`,
             report.available === true ? "info" : "warning");
           return;

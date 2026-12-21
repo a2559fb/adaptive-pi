@@ -3,7 +3,7 @@ import { chmodSync, closeSync, existsSync, fsyncSync, mkdirSync, openSync, readF
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { FieldStore, canonicalRoot, ensurePrivateDirectory, parseFieldTemplate, sha256Text, validateFieldTemplate, type FieldTemplate } from "./store.ts";
 
-export type CycleState = "prepared" | "preparing" | "active" | "draining" | "expired" | "stopped" | "quarantined" | "sealed";
+export type CycleState = "prepared" | "preparing" | "active" | "draining" | "expired" | "stopped" | "sealing" | "quarantined" | "sealed";
 export type EnrollmentState = "open" | "completed" | "failed" | "cancelled" | "censored" | "partial" | "missing" | "quarantined";
 
 export interface FieldControllerOptions {
@@ -201,6 +201,20 @@ export class FieldController {
     return null;
   }
 
+  #verifyManifest(row: CycleRow): string | null {
+    const manifestPath = join(this.studiesRoot, "cycles", row.cycle_id, "manifest.json");
+    let raw: string;
+    try {
+      raw = readFileSync(manifestPath, "utf8");
+    } catch {
+      return "manifest_missing";
+    }
+    if (row.manifest_digest && sha256Text(raw) !== row.manifest_digest) {
+      return "manifest_digest_mismatch";
+    }
+    return null;
+  }
+
   #expireIfDue(store: FieldStore, row: CycleRow, now: Date): CycleRow {
     if ((row.state === "active" || row.state === "draining") && row.deadline_at) {
       const deadline = parseIso(row.deadline_at);
@@ -256,7 +270,7 @@ export class FieldController {
     const store = this.#needStore();
     try {
       const result = this.#withBusyRetry(() => store.transaction(true, () => {
-        const existing = store.db.prepare("SELECT cycle_id FROM cycles WHERE project_binding = ? AND root_binding = ? AND state IN ('prepared','preparing','active','draining','expired','stopped')")
+        const existing = store.db.prepare("SELECT cycle_id FROM cycles WHERE project_binding = ? AND root_binding = ? AND state IN ('prepared','preparing','active','draining','expired','stopped','sealing')")
           .get(options.projectBinding, root) as { cycle_id?: string } | undefined;
         if (existing?.cycle_id) return { ok: false, reasons: ["open_cycle_exists"] as string[] };
         if (this.#cycleById(store, cycleId)) return { ok: false, reasons: ["cycle_id_exists"] as string[] };
@@ -395,6 +409,8 @@ export class FieldController {
         scopeReasons.push("root_mismatch");
       }
       if (scopeReasons.length > 0) return { resumed: false, reasons: scopeReasons };
+      const manifestErr = this.#verifyManifest(row);
+      if (manifestErr) return { resumed: false, reasons: [manifestErr] };
       const generation = row.generation + 1;
       store.db.prepare(`UPDATE cycles SET owner = ?, generation = ?, updated_at = ?, last_seen_at = ? WHERE cycle_id = ?`)
         .run(this.ownerId, generation, text, text, cycleId);
@@ -440,6 +456,8 @@ export class FieldController {
           ordinal: existingKey.ordinal, run_id: existingKey.run_id, state_after: row.state };
       }
       if (row.state !== "active") return { enrolled: false, reasons: [row.state === "draining" ? "quota_reached" : row.state] };
+      const manifestErr = this.#verifyManifest(row);
+      if (manifestErr) return { enrolled: false, reasons: [manifestErr] };
       const deadline = parseIso(row.deadline_at);
       if (deadline && now.getTime() >= deadline.getTime()) {
         store.db.prepare("UPDATE cycles SET state = 'expired', stop_reason = 'deadline_reached', updated_at = ?, revision = revision + 1 WHERE cycle_id = ?")
@@ -534,7 +552,7 @@ export class FieldController {
       const row = this.#cycleById(store, cycleId);
       if (!row) return { stopped: false, reasons: ["cycle_not_found"] };
       if (row.state === "stopped") return { stopped: true, already: true, state: "stopped", cycle_id: cycleId };
-      if (row.state === "sealed") return { stopped: false, reasons: ["cycle_sealed"] };
+      if (row.state === "sealed" || row.state === "sealing") return { stopped: false, reasons: [row.state === "sealing" ? "cycle_sealing" : "cycle_sealed"] };
       if (options.owner && options.generation !== undefined) {
         const ownerErr = this.#verifyOwner(row, options.owner, options.generation);
         if (ownerErr) return { stopped: false, reasons: [ownerErr] };
@@ -608,43 +626,85 @@ export class FieldController {
     const store = this.#needStore();
     const now = options.now ?? this.#nowDate();
     const text = nowIso(now);
-    const result = this.#withBusyRetry(() => store.transaction(true, () => {
+    const cycleDir = join(this.studiesRoot, "cycles", cycleId);
+    const phase1 = this.#withBusyRetry(() => store.transaction(true, () => {
       let row = this.#cycleById(store, cycleId);
-      if (!row) return { sealed: false, reasons: ["cycle_not_found"] };
-      if (row.state === "sealed") return { sealed: true, already: true, state: "sealed", cycle_id: cycleId };
-      if (options.owner && options.generation !== undefined) {
-        const ownerErr = this.#verifyOwner(row, options.owner, options.generation);
-        if (ownerErr) return { sealed: false, reasons: [ownerErr] };
+      if (!row) return { ok: false, sealed: false, reasons: ["cycle_not_found"] };
+      if (row.state === "sealed") {
+        let existingDigest: string | null = null;
+        try {
+          const snap = JSON.parse(readFileSync(join(cycleDir, "snapshot.json"), "utf8")) as { snapshot_digest?: string };
+          if (typeof snap.snapshot_digest === "string") existingDigest = snap.snapshot_digest;
+        } catch { /* best effort */ }
+        return {
+          ok: true, sealed: true, already: true, state: "sealed", cycle_id: cycleId,
+          directory: cycleDir, snapshot_digest: existingDigest,
+        };
       }
       if (row.state === "prepared" || row.state === "preparing" || row.state === "quarantined") {
-        return { sealed: false, reasons: [`cannot_seal:${row.state}`] };
+        return { ok: false, sealed: false, reasons: [`cannot_seal:${row.state}`] };
       }
-      row = this.#expireIfDue(store, row, now);
-      if (row.state === "stopped") {
-        store.db.prepare("UPDATE enrollments SET state = 'partial', terminal_reason = 'stopped', terminal_at = ? WHERE cycle_id = ? AND state = 'open'")
-          .run(text, cycleId);
+      if (row.state !== "sealing") {
+        if (options.owner && options.generation !== undefined) {
+          const ownerErr = this.#verifyOwner(row, options.owner, options.generation);
+          if (ownerErr) return { ok: false, sealed: false, reasons: [ownerErr] };
+        }
+        row = this.#expireIfDue(store, row, now);
+        if (row.state === "stopped") {
+          store.db.prepare("UPDATE enrollments SET state = 'partial', terminal_reason = 'stopped', terminal_at = ? WHERE cycle_id = ? AND state = 'open'")
+            .run(text, cycleId);
+        }
+        const openCount = Number((store.db.prepare("SELECT COUNT(*) AS n FROM enrollments WHERE cycle_id = ? AND state = 'open'").get(cycleId) as { n: number }).n);
+        if (openCount > 0) return { ok: false, sealed: false, reasons: ["open_tasks"], open_tasks: openCount };
+        store.db.prepare("UPDATE cycles SET state = 'sealing', sealed_at = COALESCE(sealed_at, ?), updated_at = ?, revision = revision + 1, stop_reason = COALESCE(stop_reason, 'sealed') WHERE cycle_id = ?")
+          .run(text, text, cycleId);
+        row = this.#cycleById(store, cycleId)!;
       }
-      const openCount = Number((store.db.prepare("SELECT COUNT(*) AS n FROM enrollments WHERE cycle_id = ? AND state = 'open'").get(cycleId) as { n: number }).n);
-      if (openCount > 0) return { sealed: false, reasons: ["open_tasks"], open_tasks: openCount };
-      store.db.prepare("UPDATE cycles SET state = 'sealed', sealed_at = ?, updated_at = ?, revision = revision + 1, stop_reason = COALESCE(stop_reason, 'sealed') WHERE cycle_id = ?")
-        .run(text, text, cycleId);
+      const sealedAt = row.sealed_at ?? text;
       const snapshot = this.#snapshot(store, cycleId, false, now);
-      return { sealed: true, already: false, state: "sealed", cycle_id: cycleId, snapshot };
+      return { ok: true, sealed: false, already: false, revision: row.revision, sealedAt, snapshot };
     }));
-    if (!result.sealed) return result;
-    if (result.already) return result;
-    const snapshot = result.snapshot as Record<string, unknown> | undefined;
-    if (!snapshot) return { sealed: false, reasons: ["snapshot_failed"] };
-    // Refresh snapshot state to sealed before writing and recompute its digest.
+    if (!phase1.ok) return { sealed: false, reasons: phase1.reasons, ...("open_tasks" in phase1 ? { open_tasks: phase1.open_tasks } : {}) };
+    if (phase1.already) {
+      return {
+        sealed: true, already: true, state: "sealed", cycle_id: cycleId,
+        directory: phase1.directory, snapshot_digest: phase1.snapshot_digest,
+      };
+    }
+    const snapshot = phase1.snapshot as Record<string, unknown> | undefined;
+    if (!snapshot) return { sealed: false, state: "sealing", cycle_id: cycleId, reasons: ["snapshot_failed"] };
+    const sealedAt = String(phase1.sealedAt ?? text);
     const cycle = snapshot.cycle as Record<string, unknown>;
     cycle.state = "sealed";
-    cycle.sealed_at = text;
+    cycle.sealed_at = sealedAt;
     delete snapshot.snapshot_digest;
     snapshot.snapshot_digest = sha256Text(JSON.stringify(snapshot));
-    const digest = this.#writeSnapshot(cycleId, snapshot);
-    return { sealed: true, already: Boolean(result.already), state: "sealed", cycle_id: cycleId,
+    let digest: string;
+    try {
+      digest = this.#writeSnapshot(cycleId, snapshot);
+      const verifyText = readFileSync(join(cycleDir, "snapshot.json"), "utf8");
+      if (sha256Text(verifyText) !== digest) {
+        return { sealed: false, state: "sealing", cycle_id: cycleId, reasons: ["snapshot_verify_mismatch"] };
+      }
+    } catch (error) {
+      return {
+        sealed: false, state: "sealing", cycle_id: cycleId,
+        reasons: [`snapshot_write_failed:${error instanceof Error ? error.name : "error"}`],
+      };
+    }
+    const committed = this.#withBusyRetry(() => store.transaction(true, () => {
+      const current = this.#cycleById(store, cycleId);
+      if (!current || current.state !== "sealing" || current.revision !== phase1.revision) {
+        return { ok: false, reasons: ["sealing_revision_conflict"] };
+      }
+      store.db.prepare("UPDATE cycles SET state = 'sealed', sealed_at = ?, updated_at = ? WHERE cycle_id = ? AND state = 'sealing' AND revision = ?")
+        .run(sealedAt, text, cycleId, phase1.revision);
+      return { ok: true };
+    }));
+    if (!committed.ok) return { sealed: false, state: "sealing", cycle_id: cycleId, reasons: committed.reasons };
+    return { sealed: true, already: false, state: "sealed", cycle_id: cycleId,
              snapshot_digest: snapshot.snapshot_digest, file_digest: digest,
-             directory: join(this.studiesRoot, "cycles", cycleId) };
+             directory: cycleDir };
   }
 
   effectiveFeedback(cycleId: string, scope?: string): Array<FeedbackRow & { tags: string[] }> {
@@ -673,7 +733,7 @@ export class FieldController {
     return this.#withBusyRetry(() => store.transaction(true, () => {
       const cycle = this.#cycleById(store, cycleId);
       if (!cycle) return { added: false, reasons: ["cycle_not_found"] };
-      if (cycle.state === "sealed") return { added: false, reasons: ["cycle_sealed"] };
+      if (cycle.state === "sealed" || cycle.state === "sealing") return { added: false, reasons: [cycle.state === "sealing" ? "cycle_sealing" : "cycle_sealed"] };
       if (cycle.state === "quarantined") return { added: false, reasons: ["cycle_quarantined"] };
       const template = this.#templateOf(cycle);
       if (template.feedback?.enabled !== true && !input.scope.startsWith("daily:")) {
@@ -723,7 +783,7 @@ export class FieldController {
     return this.#withBusyRetry(() => store.transaction(true, () => {
       const cycle = this.#cycleById(store, cycleId);
       if (!cycle) return { undone: false, reasons: ["cycle_not_found"] };
-      if (cycle.state === "sealed") return { undone: false, reasons: ["cycle_sealed"] };
+      if (cycle.state === "sealed" || cycle.state === "sealing") return { undone: false, reasons: [cycle.state === "sealing" ? "cycle_sealing" : "cycle_sealed"] };
       const rows = store.db.prepare("SELECT * FROM feedback WHERE cycle_id = ? AND scope = ? ORDER BY seq").all(cycleId, input.scope) as unknown as FeedbackRow[];
       const superseded = new Set(rows.map(row => row.supersedes).filter((value): value is string => Boolean(value)));
       const active = rows.filter(row => row.revoked === 0 && row.kind !== "revoke" && !superseded.has(row.feedback_id));
@@ -758,7 +818,7 @@ export class FieldController {
     return this.#withBusyRetry(() => store.transaction(true, () => {
       const cycle = this.#cycleById(store, cycleId);
       if (!cycle) return { created: false, reasons: ["cycle_not_found"] };
-      if (cycle.state === "sealed") return { created: false, reasons: ["cycle_sealed"] };
+      if (cycle.state === "sealed" || cycle.state === "sealing") return { created: false, reasons: [cycle.state === "sealing" ? "cycle_sealing" : "cycle_sealed"] };
       const episodeId = `ep:${randomUUID()}`;
       store.db.prepare("INSERT INTO episodes (episode_id, cycle_id, scope, created_at) VALUES (?, ?, ?, ?)")
         .run(episodeId, cycleId, scope, nowIso(now ?? this.#nowDate()));
@@ -771,7 +831,7 @@ export class FieldController {
     return this.#withBusyRetry(() => store.transaction(true, () => {
       const cycle = this.#cycleById(store, cycleId);
       if (!cycle) return { added: false, reasons: ["cycle_not_found"] };
-      if (cycle.state === "sealed") return { added: false, reasons: ["cycle_sealed"] };
+      if (cycle.state === "sealed" || cycle.state === "sealing") return { added: false, reasons: [cycle.state === "sealing" ? "cycle_sealing" : "cycle_sealed"] };
       const ep = store.db.prepare("SELECT episode_id FROM episodes WHERE episode_id = ? AND cycle_id = ?").get(episodeId, cycleId);
       if (!ep) return { added: false, reasons: ["unknown_episode_or_cycle"] };
       const task = store.db.prepare("SELECT study_task_id FROM enrollments WHERE cycle_id = ? AND study_task_id = ?").get(cycleId, studyTaskId);
@@ -795,7 +855,7 @@ export class FieldController {
       if (options.cycleId) row = this.#cycleById(store, options.cycleId);
       else if (options.projectBinding && options.projectRoot) {
         row = store.db.prepare(`SELECT * FROM cycles WHERE project_binding = ? AND root_binding = ?
-          ORDER BY CASE WHEN state IN ('active','draining','prepared','preparing') THEN 0 ELSE 1 END, created_at DESC LIMIT 1`)
+          ORDER BY CASE WHEN state IN ('active','draining','prepared','preparing','sealing','stopped','expired') THEN 0 ELSE 1 END, created_at DESC LIMIT 1`)
           .get(options.projectBinding, canonicalRoot(options.projectRoot)) as unknown as CycleRow | undefined;
       } else {
         row = store.db.prepare("SELECT * FROM cycles ORDER BY created_at DESC LIMIT 1").get() as unknown as CycleRow | undefined;

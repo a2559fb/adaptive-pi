@@ -255,38 +255,58 @@ export class FieldRuntime {
     this.#lastTerminal.set(taskId, status);
   }
 
-  stop(ctxInfo: FieldRuntimeContext, reason = "manual_stop"): Record<string, unknown> {
+  #resolveCycleForLifecycle(ctxInfo: FieldRuntimeContext, explicitCycleId?: string): { controller: FieldController; cycleId: string } | undefined {
     const active = this.#active;
     const controller = active?.controller ?? (this.#lastStudiesRoot ? this.#controller(this.#lastStudiesRoot) : this.#controller(ctxInfo.studiesRoot));
-    const cycleId = active?.cycleId ?? this.#lastCycleId;
-    if (!cycleId) return { stopped: false, reasons: ["no_cycle"] };
+    const direct = explicitCycleId ?? active?.cycleId ?? this.#lastCycleId;
+    if (direct) return { controller, cycleId: direct };
+    const status = controller.status({
+      projectBinding: ctxInfo.projectBinding,
+      projectRoot: ctxInfo.projectRoot,
+      now: this.#now(),
+    });
+    if (status.cycle_id) return { controller, cycleId: status.cycle_id as string };
+    return undefined;
+  }
+
+  stop(ctxInfo: FieldRuntimeContext, reason = "manual_stop", explicitCycleId?: string): Record<string, unknown> {
+    const active = this.#active;
+    const target = this.#resolveCycleForLifecycle(ctxInfo, explicitCycleId);
+    if (!target) return { stopped: false, reasons: ["no_cycle"] };
+    const { controller, cycleId } = target;
+    const matchesActive = active?.cycleId === cycleId;
     const now = this.#now();
     const result = controller.stopCycle(cycleId, {
-      ...(active ? { owner: active.owner, generation: active.generation } : {}),
+      ...(matchesActive && active ? { owner: active.owner, generation: active.generation } : {}),
       reason, now,
     });
-    if (active) {
+    if (matchesActive && active) {
       this.#closeCurrentObserver(active, now);
       delete active.currentTaskId;
       this.#active = undefined;
     }
+    if (result.stopped === true) {
+      this.#lastCycleId = cycleId;
+      this.#lastStudiesRoot = ctxInfo.studiesRoot;
+    }
     return result;
   }
 
-  seal(ctxInfo: FieldRuntimeContext): Record<string, unknown> {
+  seal(ctxInfo: FieldRuntimeContext, explicitCycleId?: string): Record<string, unknown> {
     const active = this.#active;
-    const controller = active?.controller ?? (this.#lastStudiesRoot ? this.#controller(this.#lastStudiesRoot) : this.#controller(ctxInfo.studiesRoot));
-    const cycleId = active?.cycleId ?? this.#lastCycleId;
-    if (!cycleId) return { sealed: false, reasons: ["no_cycle"] };
+    const target = this.#resolveCycleForLifecycle(ctxInfo, explicitCycleId);
+    if (!target) return { sealed: false, reasons: ["no_cycle"] };
+    const { controller, cycleId } = target;
+    const matchesActive = active?.cycleId === cycleId;
     // If there is an open active task, do not silently close/declare it complete.
-    if (active?.currentTaskId) return { sealed: false, reasons: ["open_tasks"], open_tasks: 1 };
+    if (matchesActive && active?.currentTaskId) return { sealed: false, reasons: ["open_tasks"], open_tasks: 1 };
     const now = this.#now();
-    if (active) this.#closeCurrentObserver(active, now);
+    if (matchesActive && active) this.#closeCurrentObserver(active, now);
     const result = controller.sealCycle(cycleId, {
-      ...(active ? { owner: active.owner, generation: active.generation } : {}), now,
+      ...(matchesActive && active ? { owner: active.owner, generation: active.generation } : {}), now,
     });
     if (result.sealed === true) {
-      this.#active = undefined;
+      if (matchesActive) this.#active = undefined;
       this.#lastCycleId = cycleId;
       this.#lastStudiesRoot = ctxInfo.studiesRoot;
     }
