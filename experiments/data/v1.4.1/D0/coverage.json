@@ -1,0 +1,88 @@
+{
+  "manifest_sha256": "b9aa293193453a0dd286f8a350730c8d8b80e9302ce2e47679c249abe022defb",
+  "inputs_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "historical_checks": {
+    "028_R0_tasks": true,
+    "028_R0_io": true,
+    "031_R0_tasks": true,
+    "031_R0_io": true,
+    "031_R0_task_io": true,
+    "045_B2_M2": true,
+    "045_B2_M5": true,
+    "045_B3_eligible_failures_only": true,
+    "045_B3_recovery_totals": true,
+    "045_B3_M0_total": true
+  },
+  "historical_all_pass": true,
+  "historical_coverage": {
+    "028-entry": {
+      "task_totals": "observed",
+      "wall_time": "observed",
+      "per_request_usage": "unavailable",
+      "quiet_boundaries": "unavailable",
+      "workspace_versions": "unavailable",
+      "public_check_boundary": "ambiguous",
+      "external_pass_time": "ambiguous"
+    },
+    "031-unseen-escalation": {
+      "task_totals": "observed",
+      "wall_time": "observed",
+      "per_request_usage": "unavailable",
+      "first_edit_time": "observed",
+      "quiet_boundaries": "unavailable",
+      "workspace_versions": "unavailable",
+      "public_check_boundary": "ambiguous",
+      "external_pass_time": "observed"
+    },
+    "045-B2": {
+      "per_cell_usage": "observed",
+      "cache_split": "observed",
+      "wall_time": "observed",
+      "first_relevant_write": "derived",
+      "quiet_boundaries": "unavailable",
+      "workspace_versions": "ambiguous",
+      "external_pass_time": "unavailable"
+    },
+    "045-B3": {
+      "recovery_episode_usage": "observed",
+      "recovery_wall_time": "observed",
+      "per_request_usage": "unavailable",
+      "quiet_boundaries": "unavailable",
+      "workspace_versions": "unavailable"
+    }
+  },
+  "collection": {
+    "schema": "adaptive-pi-v1.4-d0b-descriptive-v1",
+    "source": "archive",
+    "private_metadata_only": true,
+    "sessions_scanned": 26,
+    "primary_tasks": 0,
+    "queues": {
+      "flash_only": 17,
+      "mixed": 7,
+      "other_effort": 2
+    },
+    "right_censored": 1,
+    "decision_input_ready": false,
+    "hold_reason": "archive_source_not_prospective",
+    "source_limits": [
+      "archive sessions only",
+      "no prospective registration",
+      "no frozen cohort manifest"
+    ],
+    "missing_fields": [
+      "worktree_digest",
+      "checker_version",
+      "public_check_id",
+      "per_request_usage",
+      "quiet_boundary_confirmation"
+    ],
+    "min_primary_tasks_for_decision": 20,
+    "primary_task_shortfall": 20,
+    "description_only": "archive scan cannot authorise selection regardless of primary task count"
+  },
+  "artifacts": {
+    "tasks": 0,
+    "boundaries": 0
+  }
+}

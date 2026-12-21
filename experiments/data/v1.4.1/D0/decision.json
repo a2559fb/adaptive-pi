@@ -1,0 +1,8 @@
+{
+  "decision": "HOLD_DATA",
+  "reason": "archive_source_not_prospective",
+  "anchor": null,
+  "production_default_change": false,
+  "requires_independent_confirmation": false,
+  "reopen": "complete_frozen_prospective_coverage"
+}

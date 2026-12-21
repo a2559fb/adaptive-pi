@@ -1,0 +1,13 @@
+task,condition,request_index,resource,noncached_io,category,action_kinds,started_at,ended_at,missing_usage
+u02-bpluswal-v1,D-A,1,openai-codex/gpt-6.3-astra,3212,verify,verify,1797788856609,1797788856605,False
+u02-bpluswal-v1,D-A,2,openai-codex/gpt-6.3-astra,838,modify,modify,1797788859734,1797788859733,False
+u02-bpluswal-v1,D-A,3,openai-codex/gpt-6.3-astra,1035,delivery,none,1797788877273,1797788877272,False
+u02-bpluswal-v1,D-F,1,USTC/deepseek-flash,9550,verify,verify,1797788951867,1797788951860,False
+u02-bpluswal-v1,D-F,2,USTC/deepseek-flash,1713,delivery,none,1797788958190,1797788958189,False
+u03-datalog-strat-v1,D-A,1,openai-codex/gpt-6.3-astra,3015,verify,verify,1797788386806,1797788386803,False
+u03-datalog-strat-v1,D-A,2,openai-codex/gpt-6.3-astra,1117,modify,modify,1797788394504,1797788394504,False
+u03-datalog-strat-v1,D-A,3,openai-codex/gpt-6.3-astra,1284,delivery,none,1797788418036,1797788418035,False
+u03-datalog-strat-v1,D-F,1,USTC/deepseek-flash,7872,verify,verify,1797788294797,1797788294791,False
+u03-datalog-strat-v1,D-F,2,USTC/deepseek-flash,1378,modify,modify,1797788297846,1797788297846,False
+u03-datalog-strat-v1,D-F,3,USTC/deepseek-flash,382,mixed,"verify,verify_after_change",1797788316375,1797788316374,False
+u03-datalog-strat-v1,D-F,4,USTC/deepseek-flash,367,delivery,none,1797788317781,1797788317780,False

@@ -1,0 +1,135 @@
+{
+  "batch": "v1.4.1",
+  "decision": "HOLD_DATA",
+  "reason": "formal_data_gate_not_ready",
+  "first_gap": "No frozen prospective primary cohort exists; archive sessions alone cannot authorise route selection even if counts look sufficient.",
+  "source": {
+    "v14_baseline": "ee17eba",
+    "v141_plan": "docs/v1.4.1-plan.md",
+    "public_047d_summary_sha256": "5713281c479a578dbe2b6d8128748be3b11d0bbd016919e8adb7da2bf5cc4a5d",
+    "d0_archive_scan": {
+      "schema": "adaptive-pi-v1.4-d0b-descriptive-v1",
+      "source": "archive",
+      "private_metadata_only": true,
+      "sessions_scanned": 26,
+      "primary_tasks": 0,
+      "queues": {
+        "flash_only": 17,
+        "mixed": 7,
+        "other_effort": 2
+      },
+      "right_censored": 1,
+      "decision_input_ready": false,
+      "hold_reason": "archive_source_not_prospective",
+      "source_limits": [
+        "archive sessions only",
+        "no prospective registration",
+        "no frozen cohort manifest"
+      ],
+      "missing_fields": [
+        "worktree_digest",
+        "checker_version",
+        "public_check_id",
+        "per_request_usage",
+        "quiet_boundary_confirmation"
+      ],
+      "min_primary_tasks_for_decision": 20,
+      "primary_task_shortfall": 20,
+      "description_only": "archive scan cannot authorise selection regardless of primary task count"
+    }
+  },
+  "route_checks": {
+    "STOP_INCIDENT": false,
+    "formal_data_gate": "HOLD_DATA",
+    "FINISH": "not_decidable_until_prospective_cohort",
+    "047-D": "existing pilot 2 triggered pairs both cut-artifact passed; no unsolved rescue; HOLD_COVERAGE",
+    "FRONT": "not_decidable_until_prospective_cohort",
+    "046-E": "fallback_not_selected_while_data_gate_holds"
+  },
+  "evidence": {
+    "historical_reconciliation": "all_checks_pass",
+    "synthetic_fixture": "union 37.5%, missing variant [30%,60%]",
+    "047d_audit": {
+      "triggered_pairs": 2,
+      "path_A_strong_io": 46733,
+      "path_F_strong_io": 36232,
+      "path_F_flash_io": 21262,
+      "suffix_pairs": {
+        "u02-bpluswal-v1": {
+          "task": "u02-bpluswal-v1",
+          "triggered": true,
+          "prefix_io": 9549,
+          "prefix_elapsed_ms": 82521,
+          "cut_eval": {
+            "public_ok": true,
+            "hidden_ok": true,
+            "public_error": null,
+            "hidden_error": null,
+            "protected_files_unchanged": true,
+            "artifact_pass": true
+          },
+          "suffix_A_strong_io": 5085,
+          "category_D-A": {
+            "verify": 3212,
+            "modify": 838,
+            "delivery": 1035
+          },
+          "trace_requests_D-A": 3,
+          "suffix_F_flash_io": 11263,
+          "category_D-F": {
+            "verify": 9550,
+            "delivery": 1713
+          },
+          "trace_requests_D-F": 2,
+          "wall_delta_F_minus_A_ms": 1823
+        },
+        "u03-datalog-strat-v1": {
+          "task": "u03-datalog-strat-v1",
+          "triggered": true,
+          "prefix_io": 7227,
+          "prefix_elapsed_ms": 74426,
+          "cut_eval": {
+            "public_ok": true,
+            "hidden_ok": true,
+            "public_error": null,
+            "hidden_error": null,
+            "protected_files_unchanged": true,
+            "artifact_pass": true
+          },
+          "suffix_A_strong_io": 5416,
+          "category_D-A": {
+            "verify": 3015,
+            "modify": 1117,
+            "delivery": 1284
+          },
+          "trace_requests_D-A": 3,
+          "suffix_F_flash_io": 9999,
+          "category_D-F": {
+            "verify": 7872,
+            "modify": 1378,
+            "mixed": 382,
+            "delivery": 367
+          },
+          "trace_requests_D-F": 4,
+          "wall_delta_F_minus_A_ms": -11062
+        }
+      },
+      "workqueue_visible_checks_green": true,
+      "workqueue_artifact_pass": false
+    }
+  },
+  "next_action": "Start one pre-registered prospective observation period with the default-off observer; no online model requests in v1.4.1. Prepare FINISH decision only after a valid cohort yields lower-bound evidence.",
+  "reopen_conditions": [
+    "frozen prospective primary cohort with source/frozen/hash/registry reconciliation and complete event coverage",
+    "first affecting gap fixed before re-running decision",
+    "new separately pre-registered pilot if 047-D is revisited"
+  ],
+  "production_default_change": false,
+  "supersedes": {
+    "derived_archive_reason": "v1.4 D0 decision reason primary_tasks_below_20 is superseded by source/prospective formal gate; original v1.4 files remain unchanged",
+    "affected_paths": [
+      "experiments/data/v1.4/D0/decision.json",
+      "experiments/data/v1.4/D0/coverage.json"
+    ]
+  }
+}

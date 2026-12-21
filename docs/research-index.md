@@ -47,6 +47,10 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 - [D0 离线核账与自然采集](./v1.4-progress.md)：旧档案 `028/031/045-B2/B3` 全部核对通过；合成样例四口径与缺失区间通过。当前自然会话元数据中没有纯 Astra low 主队列任务（26 个会话中 0 个主队列），按预登记规则返回 **`HOLD_DATA`**，不据此选线。
 - [047-D 在线诊断](../experiments/reports/v1.4-047-D.md)：用户在 2026-12-21 明确授权在线额度后执行 6 任务诊断，2 个任务（u03、u02）形成 60–90 秒持久改动切点，两路径均按时通过且切点产物已通过；无挽救、无反向损害，触发配对 2 < 4，裁决 **`HOLD_COVERAGE`**。全路径强模型比例差仅作诊断（22.47%），Flash 非缓存 21,262 单列，不构成发布门槛或默认变更。自然主队列补足仍需按固定周期重开，046/047/048 的规模化确认暂缓。
 
+## v1.4.1 门禁勘误与复盘
+
+- [v1.4.1 报告](../experiments/reports/v1.4.1-047-D-audit.md) 与 [唯一决定](../experiments/data/v1.4.1/decision/decision.json)：归档采集固定 `source=archive`，未就绪/无 coverage/来源未冻结均返回 `HOLD_DATA`；精确阈值、项目区间和缺失派生字段已验证。u03/u02 后缀 A 强 I+O 5,416/5,085、D-F Flash 9,999/11,263；两切点产物原已通过，不构成未完成实现的挽救。`new_multimodule_2` 公开全绿后交付但隐藏 `LeaseError`，记录为公开覆盖不足反例。前瞻主队列仍未就绪，生产默认与 D2 继续冻结。
+
 ## C · 模型能否依据反馈修正选择？
 
 [019–021](../experiments/reports/v0.9-summary-report.md) 显示历史能改变选择，也会放大过时判断。019A 两组对照的测试数分别从 8/16 到 16/16、从 16/16 到 4/16；021B 累积历史组在服务恢复后重新使用 Flash 为 0/4。交接与故障计数以 [022 勘误](../experiments/reports/022-errata-and-reconciliation.md) 为准。这支持保留可追溯观测、可重算统计和可修订假设，不支持把旧策略固化成指令。

@@ -11,13 +11,15 @@ def task(total=100, *, T=0, C=0, E=0, G=0, project="p1", **extra):
     record = {
         "id": extra.pop("id", "t"), "project": project, "family": "daily", "risk": "normal",
         "duration_ms": extra.pop("duration_ms", 1000), "strong_io": total,
-        "outcome": "pass",
+        "outcome": "pass", "source": "prospective",
         "anchors": {
             "T_plus": {"observed": T, "eligible": T},
             "E": {"observed": E, "eligible": E},
             "C": {"observed": C, "eligible": C},
             "G": {"observed": G, "eligible": G},
         },
+        "front": {"edited": False, "prefix_io": 0},
+        "finish": {"eligible": False, "io": 0},
     }
     record.update(extra)
     return record
@@ -214,12 +216,104 @@ class V14Offline(unittest.TestCase):
             for name in ("tasks.jsonl", "boundaries.jsonl", "coverage.json", "decision.json",
                          "metrics.json", "strata.csv"):
                 self.assertTrue((root / "out" / name).is_file(), name)
-            self.assertEqual(result["decision"]["decision"], "046-E")
+            self.assertEqual(result["decision"]["decision"], "HOLD_DATA")
+            self.assertEqual(result["decision"]["reason"], "missing_coverage")
             self.assertEqual(json.loads((root / "out/coverage.json").read_text())["historical_all_pass"], True)
             self.assertEqual(len((root / "out/boundaries.jsonl").read_text().splitlines()), 20)
             first = (root / "out/metrics.json").read_text()
             p.write_artifacts(source, root / "out2")
             self.assertEqual(first, (root / "out2/metrics.json").read_text())
+
+    def ready_coverage(self, tasks=None):
+        return {
+            "decision_input_ready": True, "source": "prospective_registered",
+            "frozen": True, "manifest_sha256": p.file_sha256(p.MANIFEST),
+            "input_sha256": "test-hash", "registry_reconciled": True,
+            "registered_task_ids": [t["id"] for t in (tasks or [])],
+        }
+
+    def test_formal_gate_requires_ready_coverage_and_never_trusts_archives(self):
+        rows = cohort({i: {"front": {"edited": True, "prefix_io": 90}} for i in range(20)})
+        self.assertEqual(p.profile_tasks(rows)["decision"]["reason"], "missing_coverage")
+        self.assertEqual(p.profile_tasks(rows, coverage={"decision_input_ready": False})["decision"]["decision"],
+                         "HOLD_DATA")
+        cov = self.ready_coverage(rows)
+        self.assertEqual(p.profile_tasks(rows, coverage=cov)["decision"]["decision"], "FRONT")
+        for patch in ({"source": "archive"}, {"frozen": False}, {"manifest_sha256": ""},
+                      {"registry_reconciled": False}, {"registered_task_ids": []}):
+            bad = {**cov, **patch}
+            self.assertEqual(p.profile_tasks(rows, coverage=bad)["decision"]["decision"], "HOLD_DATA", patch)
+
+    def test_derived_field_presence_and_interval_project_hold(self):
+        rows = cohort()
+        for r in rows:
+            del r["front"]
+        self.assertEqual(p.decide_routes(rows)["reason"], "missing_front")
+        rows = cohort()
+        for r in rows:
+            r["anchors"]["G"]["observed"] = 50
+            r["anchors"]["C"]["observed"] = 50
+            del r["finish"]
+        self.assertEqual(p.decide_routes(rows)["reason"], "missing_finish")
+        rows = cohort()
+        for i, r in enumerate(rows):
+            r["project"] = "p1" if i < 10 else "p2"
+            r["anchors"]["C"]["observed"] = 50 if i < 10 else 10
+            r["anchors"]["G"]["observed"] = 50 if i < 10 else 10
+            r["finish"] = {"eligible": True, "io": 50 if i < 10 else [0, 10]}
+        self.assertEqual(p.decide_routes(rows)["decision"], "HOLD_DATA")
+        # Fixing the second project edge either falls back or qualifies.
+        for value, want in ((0, "046-E"), (10, "FINISH")):
+            changed = copy.deepcopy(rows)
+            for r in changed[10:]:
+                r["finish"] = {"eligible": True, "io": value}
+            self.assertEqual(p.decide_routes(changed)["decision"], want)
+
+    def test_exact_thresholds_no_display_rounding(self):
+        rows = cohort()
+        for i, r in enumerate(rows):
+            value = 200000 - int(i == 0)
+            r["strong_io"] = 1000000
+            r["front"] = {"edited": True, "prefix_io": 400000}
+            r["anchors"]["C"]["observed"] = value
+            r["anchors"]["G"]["observed"] = value
+            r["finish"] = {"eligible": True, "io": value}
+        self.assertEqual(p.decide_routes(rows)["decision"], "046-E")
+
+    def test_union_upper_strict_exclusion_flag(self):
+        def rows_with_e_rule(eligible):
+            rows = cohort()
+            for i, r in enumerate(rows):
+                r["anchors"] = {
+                    "T_plus": {"observed": 0, "eligible": 0},
+                    "E": {"observed": eligible, "eligible": eligible},
+                    "C": {"observed": 0, "eligible": 0},
+                    "G": {"observed": 0, "eligible": 0},
+                }
+                r["strong_io"] = 1_000_000
+                r["front"] = {"edited": True, "prefix_io": 100_000}
+            return rows
+        below = p.decide_routes(rows_with_e_rule(299900))
+        self.assertEqual(below["decision"], "046-E")
+        self.assertTrue(below["handoff_single_global_excluded"])
+        exact = p.decide_routes(rows_with_e_rule(300000))
+        self.assertFalse(exact["handoff_single_global_excluded"])
+        interval = p.decide_routes(rows_with_e_rule([250000, 450000]))
+        self.assertEqual(interval["decision"], "HOLD_DATA")
+        self.assertFalse(interval["handoff_single_global_excluded"])
+
+    def test_write_artifacts_refuses_overwrite_and_digest_mismatch(self):
+        rows = cohort({i: {"id": f"t{i:02}"} for i in range(20)})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "tasks.jsonl"
+            source.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                p.write_artifacts(source, root)
+            cov = {**self.ready_coverage(rows), "input_sha256": "wrong"}
+            result = p.write_artifacts(source, root / "out", cov)
+            self.assertEqual(result["decision"]["decision"], "HOLD_DATA")
+            self.assertEqual(result["decision"]["reason"], "input_digest_mismatch")
 
 
 if __name__ == "__main__":

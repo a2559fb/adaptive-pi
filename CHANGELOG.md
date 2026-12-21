@@ -7,6 +7,12 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Added
 
+- v1.4.1 decision-gate audit: archive scans can never promote to formal
+  selection; formal profile coverage/hash/registry gates; exact threshold and
+  project-interval handling; `v14_opportunity.py` and `audit_047d.py`.
+- Added v1.4.1 plan/checks, sealed public audit artifacts and report. D0 remains
+  `HOLD_DATA` pending a frozen prospective cohort; 047-D remains
+  `HOLD_COVERAGE`; no online requests or production default changes.
 - v1.4 offline profiling (`tools/v14_profile.py`, `tools/v14_collect.py`):
   historical 028/031/045-B2/B3 reconciliation, bounded opportunity metrics,
   stratification, leave-one-project-out stability, unique route selection and

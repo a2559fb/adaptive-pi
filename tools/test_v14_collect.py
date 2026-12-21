@@ -50,8 +50,11 @@ class V14Collector(unittest.TestCase):
             self.assertNotIn("/secret/private", encoded)
             self.assertTrue(row["id"].startswith("task-"))
             self.assertTrue(row["anchors"]["E"]["eligible"] is not None)
-            self.assertEqual(row["anchors"]["C"]["eligible"], 0)
-            self.assertEqual(row["anchors"]["G"]["eligible"], 0)
+            self.assertIsNone(row["anchors"]["C"]["eligible"])
+            self.assertIsNone(row["anchors"]["G"]["eligible"])
+            self.assertEqual(row["anchors"]["C"]["kind"], "unknown")
+            self.assertEqual(row["anchors"]["G"]["kind"], "unknown")
+            self.assertEqual(row["source"], "archive")
 
 
 if __name__ == "__main__":

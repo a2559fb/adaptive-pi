@@ -137,8 +137,10 @@ def parse_session(path: Path) -> dict | None:
                          "reason": "window_quiet_boundary" if t_val is not None else "no_window_boundary"}
     anchors["E"] = {"observed": e_val, "eligible": [0, e_val] if e_val is not None else None,
                     "reason": "first_persistent_edit_boundary" if e_val is not None else "no_edit_boundary"}
-    anchors["C"] = {"observed": 0, "eligible": 0, "reason": "public_check_boundary_unavailable"}
-    anchors["G"] = {"observed": 0, "eligible": 0, "reason": "declared_public_suite_unavailable"}
+    anchors["C"] = {"kind": "unknown", "reason": "public_check_boundary_unavailable", "evidence_ref": None,
+                    "observed": None, "eligible": None}
+    anchors["G"] = {"kind": "unknown", "reason": "declared_public_suite_unavailable", "evidence_ref": None,
+                    "observed": None, "eligible": None}
     mtime = path.stat().st_mtime
     censored = (time.time() - mtime) < 120
     return {
@@ -152,6 +154,7 @@ def parse_session(path: Path) -> dict | None:
         "known_usage": known_all, "right_censored": censored,
         "outcome": "censored" if censored else "observed_terminal",
         "boundaries": boundaries, "anchors": anchors,
+        "source": "archive",
         "coverage_notes": ["prompt_and_paths_not_exported", "worktree_digest_unavailable",
                            "public_check_id_unavailable", "per_request_timing_reconstructed_from_messages"],
     }
@@ -175,15 +178,23 @@ def main() -> None:
     args = parser.parse_args()
     rows = collect(args.sessions)
     args.out.mkdir(parents=True, exist_ok=True)
+    primary_count = sum(1 for r in rows if r["primary_queue"])
     summary = {
         "schema": "adaptive-pi-v1.4-d0b-descriptive-v1",
+        "source": "archive",
         "private_metadata_only": True,
         "sessions_scanned": len(rows),
-        "primary_tasks": sum(1 for r in rows if r["primary_queue"]),
+        "primary_tasks": primary_count,
         "queues": dict(collections.Counter(r["queue"] for r in rows)),
         "right_censored": sum(1 for r in rows if r["right_censored"]),
         "decision_input_ready": False,
-        "reason": "natural primary queue has fewer than 20 pure-Astra-low tasks; only descriptive metadata collected",
+        "hold_reason": "archive_source_not_prospective",
+        "source_limits": ["archive sessions only", "no prospective registration", "no frozen cohort manifest"],
+        "missing_fields": ["worktree_digest", "checker_version", "public_check_id",
+                           "per_request_usage", "quiet_boundary_confirmation"],
+        "min_primary_tasks_for_decision": 20,
+        "primary_task_shortfall": max(0, 20 - primary_count),
+        "description_only": "archive scan cannot authorise selection regardless of primary task count",
     }
     (args.out / "secondary-tasks.jsonl").write_text(
         "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")

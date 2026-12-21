@@ -1,0 +1,105 @@
+{
+  "task_count": 0,
+  "denominator_interval": null,
+  "denominator_known": false,
+  "anchors": {
+    "T_plus": {
+      "observed": {
+        "lower": null,
+        "upper": null,
+        "lower_raw": null,
+        "upper_raw": null,
+        "value": null,
+        "exact": false,
+        "known": false
+      },
+      "eligible": {
+        "lower": null,
+        "upper": null,
+        "lower_raw": null,
+        "upper_raw": null,
+        "value": null,
+        "exact": false,
+        "known": false
+      },
+      "observed_io": null,
+      "eligible_io": null
+    },
+    "E": {
+      "observed": {
+        "lower": null,
+        "upper": null,
+        "lower_raw": null,
+        "upper_raw": null,
+        "value": null,
+        "exact": false,
+        "known": false
+      },
+      "eligible": {
+        "lower": null,
+        "upper": null,
+        "lower_raw": null,
+        "upper_raw": null,
+        "value": null,
+        "exact": false,
+        "known": false
+      },
+      "observed_io": null,
+      "eligible_io": null
+    },
+    "C": {
+      "observed": {
+        "lower": null,
+        "upper": null,
+        "lower_raw": null,
+        "upper_raw": null,
+        "value": null,
+        "exact": false,
+        "known": false
+      },
+      "eligible": {
+        "lower": null,
+        "upper": null,
+        "lower_raw": null,
+        "upper_raw": null,
+        "value": null,
+        "exact": false,
+        "known": false
+      },
+      "observed_io": null,
+      "eligible_io": null
+    },
+    "G": {
+      "observed": {
+        "lower": null,
+        "upper": null,
+        "lower_raw": null,
+        "upper_raw": null,
+        "value": null,
+        "exact": false,
+        "known": false
+      },
+      "eligible": {
+        "lower": null,
+        "upper": null,
+        "lower_raw": null,
+        "upper_raw": null,
+        "value": null,
+        "exact": false,
+        "known": false
+      },
+      "observed_io": null,
+      "eligible_io": null
+    }
+  },
+  "union_U": {
+    "lower": null,
+    "upper": null,
+    "lower_raw": null,
+    "upper_raw": null,
+    "value": null,
+    "exact": false,
+    "known": false
+  },
+  "union_eligible_io": null
+}

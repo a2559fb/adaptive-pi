@@ -10,7 +10,11 @@ import csv
 import hashlib
 import json
 import math
+import os
+import shutil
 import subprocess
+import tempfile
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -230,12 +234,26 @@ def _sum_intervals(values: list[tuple[float, float] | None]) -> tuple[float, flo
 def _ratio(numerator: tuple[float, float] | None,
            denominator: tuple[float, float] | None) -> dict[str, Any]:
     if numerator is None or denominator is None or denominator[1] <= 0:
-        return {"lower": None, "upper": None, "value": None, "exact": False, "known": False}
+        return {"lower": None, "upper": None, "lower_raw": None, "upper_raw": None,
+                "value": None, "exact": False, "known": False}
     lower = numerator[0] / denominator[1]
     upper = 1.0 if denominator[0] <= 0 else min(1.0, numerator[1] / denominator[0])
     exact = numerator[0] == numerator[1] and denominator[0] == denominator[1] and lower == upper
     return {"lower": round(lower, 6), "upper": round(upper, 6),
+            "lower_raw": lower, "upper_raw": upper,
             "value": round(lower, 6) if exact else None, "exact": exact, "known": True}
+
+
+def _at_least(numerator: tuple[float, float] | None,
+              denominator: tuple[float, float] | None,
+              threshold: float, optimistic: bool) -> bool:
+    if numerator is None or denominator is None:
+        return False
+    num = numerator[1] if optimistic else numerator[0]
+    den = denominator[0] if optimistic else denominator[1]
+    if den <= 0 or num < 0:
+        return False
+    return Fraction(str(float(num))) >= Fraction(str(threshold)) * Fraction(str(float(den)))
 
 
 def _total_interval(task: dict[str, Any]) -> tuple[float, float] | None:
@@ -321,38 +339,26 @@ def synthetic_fixture() -> dict[str, Any]:
     }
 
 
-def _finish_values(tasks: list[dict[str, Any]]) -> tuple[list[tuple[float, float] | None], list[str]]:
+def _finish_values(tasks: list[dict[str, Any]]) -> list[tuple[float, float] | None]:
     values: list[tuple[float, float] | None] = []
-    projects: list[str] = []
     for task in tasks:
         finish = task.get("finish")
-        if not isinstance(finish, dict):
+        if not isinstance(finish, dict) or not finish.get("eligible"):
             values.append((0.0, 0.0))
-            continue
-        eligible = finish.get("eligible", finish.get("no_later_material_change", False))
-        if not eligible:
-            values.append((0.0, 0.0))
-            continue
-        interval = _interval(finish.get("io", finish.get("suffix_io")))
-        values.append(interval)
-        if interval and interval[1] > 0:
-            projects.append(str(task.get("project", "unknown")))
-    return values, projects
+        else:
+            values.append(_interval(finish.get("io", finish.get("suffix_io"))))
+    return values
 
 
-def _front_values(tasks: list[dict[str, Any]]) -> tuple[list[tuple[float, float] | None], list[str]]:
+def _front_values(tasks: list[dict[str, Any]]) -> list[tuple[float, float] | None]:
     values: list[tuple[float, float] | None] = []
-    projects: list[str] = []
     for task in tasks:
         front = task.get("front")
         if not isinstance(front, dict) or front.get("edited") is False:
             values.append((0.0, 0.0))
-            continue
-        interval = _interval(front.get("prefix_io", front.get("io")))
-        values.append(interval)
-        if interval and interval[1] > 0:
-            projects.append(str(task.get("project", "unknown")))
-    return values, projects
+        else:
+            values.append(_interval(front.get("prefix_io", front.get("io"))))
+    return values
 
 
 def _leave_one_project_lower(tasks: list[dict[str, Any]], anchor: str) -> dict[str, Any]:
@@ -361,7 +367,8 @@ def _leave_one_project_lower(tasks: list[dict[str, Any]], anchor: str) -> dict[s
     for project in projects:
         subset = [t for t in tasks if str(t.get("project", "unknown")) != project]
         metrics = compute_metrics(subset)
-        out[project] = metrics["anchors"][anchor]["eligible"]["lower"]
+        ratio = metrics["anchors"][anchor]["eligible"]
+        out[project] = ratio["lower"]
     vals = [v for v in out.values() if isinstance(v, (int, float))]
     return {"by_project": out, "minimum": min(vals) if vals and len(vals) == len(out) else None}
 
@@ -375,29 +382,23 @@ def _scenario_decision(tasks: list[dict[str, Any]], optimistic: bool) -> dict[st
     if len(tasks) < 20:
         return {"route": "HOLD_DATA", "anchor": None, "reason": "primary_tasks_below_20"}
 
-    def share_interval(values: list[tuple[float, float] | None]) -> tuple[float, float] | None:
-        summed = _sum_intervals(values)
-        if summed is None:
-            return None
-        if optimistic:
-            return (0.0 if total[0] <= 0 else min(1.0, summed[0] / total[0]),
-                    min(1.0, summed[1] / total[1]))
-        return (summed[0] / total[1], min(1.0, summed[1] / max(total[0], 1e-12)))
-
-    finish_values, finish_projects = _finish_values(tasks)
-    finish_ratio = _ratio(_sum_intervals(finish_values), total)
-    if finish_ratio["known"]:
-        finish_share = finish_ratio["upper"] if optimistic else finish_ratio["lower"]
-        finish_tasks = sum(1 for v in finish_values if v and (v[1] if optimistic else v[0]) > 0)
-        if finish_share >= 0.20 and finish_tasks >= 3 and len(set(finish_projects)) >= 2:
-            return {"route": "FINISH", "anchor": "G",
-                    "finish_share": finish_share, "finish_tasks": finish_tasks}
+    finish_values = _finish_values(tasks)
+    finish_sum = _sum_intervals(finish_values)
+    finish_positive = [i for i, v in enumerate(finish_values)
+                       if v and (v[1] if optimistic else v[0]) > 0]
+    finish_projects = {str(tasks[i].get("project", "unknown")) for i in finish_positive}
+    if (_at_least(finish_sum, total, 0.20, optimistic) and len(finish_positive) >= 3
+            and len(finish_projects) >= 2):
+        ratio = _ratio(finish_sum, total)
+        return {"route": "FINISH", "anchor": "G",
+                "finish_share": ratio["upper"] if optimistic else ratio["lower"],
+                "finish_share_raw": ratio["upper_raw"] if optimistic else ratio["lower_raw"],
+                "finish_tasks": len(finish_positive)}
 
     for anchor in ANCHOR_ORDER:
-        ratio = metrics["anchors"][anchor]["eligible"]
-        if not ratio["known"]:
+        sums = _sum_intervals([_anchor_value(t, anchor, "eligible") for t in tasks])
+        if not _at_least(sums, total, 0.40, optimistic):
             continue
-        value = ratio["upper"] if optimistic else ratio["lower"]
         positive = 0
         projects = set()
         for task in tasks:
@@ -405,37 +406,63 @@ def _scenario_decision(tasks: list[dict[str, Any]], optimistic: bool) -> dict[st
             if interval and (interval[1] if optimistic else interval[0]) > 0:
                 positive += 1
                 projects.add(str(task.get("project", "unknown")))
-        lopo = _leave_one_project_lower(tasks, anchor)
-        loop_value = None
-        if lopo["by_project"]:
-            if optimistic:
-                # Compute optimistic leave-one-project-out with upper bounds.
-                loop_vals = []
-                for project in sorted({str(t.get("project", "unknown")) for t in tasks}):
-                    subset = [t for t in tasks if str(t.get("project", "unknown")) != project]
-                    sub_total = _sum_intervals([_total_interval(t) for t in subset])
-                    nums = _sum_intervals([_anchor_value(t, anchor, "eligible") for t in subset])
-                    if sub_total is None or sub_total[0] <= 0 or nums is None:
-                        loop_vals = []
-                        break
-                    loop_vals.append(min(1.0, nums[1] / sub_total[0]))
-                loop_value = min(loop_vals) if loop_vals else None
-            else:
-                loop_value = lopo["minimum"]
-        if (value >= 0.40 and positive >= 3 and len(projects) >= 2
-                and isinstance(loop_value, (int, float)) and loop_value >= 0.30):
-            return {"route": "047-D", "anchor": anchor, "U_lower": value,
-                    "positive_tasks": positive, "positive_projects": len(projects),
-                    "leave_one_project_out_U": loop_value}
+        if positive < 3 or len(projects) < 2:
+            continue
+        loop_values = []
+        all_projects = sorted({str(t.get("project", "unknown")) for t in tasks})
+        for project in all_projects:
+            subset = [t for t in tasks if str(t.get("project", "unknown")) != project]
+            sub_total = _sum_intervals([_total_interval(t) for t in subset])
+            nums = _sum_intervals([_anchor_value(t, anchor, "eligible") for t in subset])
+            if not _at_least(nums, sub_total, 0.30, optimistic):
+                loop_values = []
+                break
+            loop_values.append(min(1.0, (nums[1] / sub_total[0]) if optimistic and sub_total[0] > 0
+                                   else (nums[0] / sub_total[1]) if not optimistic and sub_total[1] > 0 else 0.0))
+        if not loop_values or len(loop_values) != len(all_projects):
+            continue
+        loop_value = min(loop_values)
+        ratio = _ratio(sums, total)
+        value = ratio["upper_raw"] if optimistic else ratio["lower_raw"]
+        return {"route": "047-D", "anchor": anchor, "U_lower": ratio["lower"],
+                "U_upper": ratio["upper"], "U_raw": value,
+                "positive_tasks": positive, "positive_projects": len(projects),
+                "leave_one_project_out_U": round(loop_value, 6)}
 
-    front_values, front_projects = _front_values(tasks)
-    front_ratio = _ratio(_sum_intervals(front_values), total)
-    if front_ratio["known"]:
-        front_share = front_ratio["upper"] if optimistic else front_ratio["lower"]
-        if front_share >= 0.50:
-            scope = "cross_project" if len(set(front_projects)) >= 2 else "local_project"
-            return {"route": "FRONT", "anchor": "pre_first_edit", "front_share": front_share, "scope": scope}
+    front_values = _front_values(tasks)
+    front_sum = _sum_intervals(front_values)
+    front_positive = [i for i, v in enumerate(front_values)
+                      if v and (v[1] if optimistic else v[0]) > 0]
+    front_projects = {str(tasks[i].get("project", "unknown")) for i in front_positive}
+    if _at_least(front_sum, total, 0.50, optimistic):
+        ratio = _ratio(front_sum, total)
+        scope = "cross_project" if len(front_projects) >= 2 else "local_project"
+        return {"route": "FRONT", "anchor": "pre_first_edit",
+                "front_share": ratio["upper"] if optimistic else ratio["lower"],
+                "front_share_raw": ratio["upper_raw"] if optimistic else ratio["lower_raw"],
+                "scope": scope}
     return {"route": "046-E", "anchor": None, "fallback": True}
+
+
+def _hold(decision: str, reason: str, **extra: Any) -> dict[str, Any]:
+    return {"decision": decision, "reason": reason, "anchor": None, **extra}
+
+
+def _front_finish_missing(tasks: list[dict[str, Any]]) -> str | None:
+    for task in tasks:
+        front = task.get("front")
+        if not isinstance(front, dict) or "edited" not in front or (
+                "prefix_io" not in front and "io" not in front):
+            return "missing_front"
+        if front.get("edited") is True and _interval(front.get("prefix_io", front.get("io"))) is None:
+            return "missing_front_io"
+        finish = task.get("finish")
+        if not isinstance(finish, dict) or "eligible" not in finish or (
+                "io" not in finish and "suffix_io" not in finish):
+            return "missing_finish"
+        if finish.get("eligible") is True and _interval(finish.get("io", finish.get("suffix_io"))) is None:
+            return "missing_finish_io"
+    return None
 
 
 def decide_routes(tasks: list[dict[str, Any]], incidents: list[str] | None = None) -> dict[str, Any]:
@@ -443,41 +470,44 @@ def decide_routes(tasks: list[dict[str, Any]], incidents: list[str] | None = Non
         return {"decision": "STOP_INCIDENT", "incidents": sorted(set(incidents)), "anchor": None,
                 "reopen": "fix_incident_and_refreeze"}
     metrics = compute_metrics(tasks)
+    union = metrics["union_U"]
+    union_excluded = bool(union["known"] and Fraction(str(union["upper_raw"])) < Fraction("0.30"))
+    flags = {"union_upper": union["upper"], "handoff_single_global_excluded": union_excluded}
     if len(tasks) < 20:
-        return {"decision": "HOLD_DATA", "reason": "primary_tasks_below_20", "task_count": len(tasks),
-                "anchor": None, "reopen": "complete_frozen_cohort_to_20_or_7_days"}
+        return _hold("HOLD_DATA", "primary_tasks_below_20", task_count=len(tasks),
+                     reopen="complete_frozen_cohort_to_20_or_7_days", **flags)
     if not metrics["denominator_known"]:
-        return {"decision": "HOLD_DATA", "reason": "zero_or_unknown_denominator",
-                "anchor": None, "reopen": "repair_critical_metering"}
+        return _hold("HOLD_DATA", "zero_or_unknown_denominator", reopen="repair_critical_metering", **flags)
+    missing = _front_finish_missing(tasks)
+    if missing:
+        return _hold("HOLD_DATA", missing, reopen="complete_derived_fields_before_selection", **flags)
     if any(_anchor_value(t, anchor, "eligible") is None for t in tasks for anchor in ANCHOR_ORDER):
-        return {"decision": "HOLD_DATA", "reason": "critical_anchor_interval_missing",
-                "anchor": None, "reopen": "repair_anchor_coverage"}
+        return _hold("HOLD_DATA", "critical_anchor_interval_missing", reopen="repair_anchor_coverage", **flags)
     lower = _scenario_decision(tasks, optimistic=False)
     upper = _scenario_decision(tasks, optimistic=True)
     if lower["route"] == "HOLD_DATA" or upper["route"] == "HOLD_DATA":
-        return {"decision": "HOLD_DATA", "reason": lower.get("reason") or upper.get("reason"),
-                "anchor": None, "reopen": "repair_missing_or_ambiguous_inputs"}
-    if (lower["route"], lower.get("anchor")) != (upper["route"], upper.get("anchor")):
-        return {"decision": "HOLD_DATA", "reason": "uncertainty_changes_route_or_anchor",
-                "lower": lower, "upper": upper, "anchor": None,
-                "reopen": "bound_first_changing_gap_before_selecting"}
+        return _hold("HOLD_DATA", lower.get("reason") or upper.get("reason"),
+                     reopen="repair_missing_or_ambiguous_inputs", **flags)
+    lower_key = (lower["route"], lower.get("anchor"), lower.get("scope"))
+    upper_key = (upper["route"], upper.get("anchor"), upper.get("scope"))
+    if lower_key != upper_key:
+        return _hold("HOLD_DATA", "uncertainty_changes_route_or_anchor", lower=lower, upper=upper,
+                     reopen="bound_first_changing_gap_before_selecting", **flags)
     route = lower["route"]
     result: dict[str, Any] = {
         "decision": route, "anchor": lower.get("anchor"), "metrics_scope": metrics,
-        "lower": lower, "upper": upper,
+        "lower": lower, "upper": upper, "union_upper": union["upper"],
+        "handoff_single_global_excluded": union_excluded,
         "requires_independent_confirmation": True, "production_default_change": False,
         "reopen": "new_evidence_or_repeated_project_signal_only",
     }
     anchor = lower.get("anchor")
-    union = metrics["union_U"]
     if route == "047-D" and anchor in metrics["anchors"]:
         u = metrics["anchors"][anchor]["eligible"]
         result["observed_U"] = metrics["anchors"][anchor]["observed"]["value"]
         result["eligible_U"] = u["value"]
-        if union["known"] and union["lower"] < 0.30:
-            result["handoff_global_claim"] = "STOP_BELOW_30_UNION_UPPER"
-        elif u["known"] and 0.30 <= u["lower"] < 0.40:
-            result["required_realization_ratio"] = round(0.30 / u["lower"], 4)
+        if u["known"] and Fraction(str(u["lower_raw"])) < Fraction("0.40"):
+            result["required_realization_ratio"] = round(0.30 / u["lower_raw"], 4)
         result["local_only"] = lower.get("positive_projects", 0) < 2
     if route == "FRONT":
         result["scope"] = lower.get("scope", "cross_project")
@@ -562,10 +592,46 @@ def stratify(tasks: list[dict[str, Any]]) -> dict[str, Any]:
     return {"views": views, "independent_views": ["duration_ms", "strong_io", "project", "family", "risk"]}
 
 
+def coverage_hold_reason(tasks: list[dict[str, Any]], coverage: dict[str, Any] | None) -> str | None:
+    if not isinstance(coverage, dict) or not coverage:
+        return "missing_coverage"
+    if coverage.get("decision_input_ready") is not True:
+        return str(coverage.get("hold_reason") or "explicit_not_ready")
+    if coverage.get("source") not in ("prospective", "prospective_registered"):
+        return "untrusted_source"
+    if coverage.get("frozen") is not True:
+        return "not_frozen"
+    if not coverage.get("manifest_sha256") or not coverage.get("input_sha256"):
+        return "missing_frozen_hash"
+    if coverage.get("registry_reconciled") is not True:
+        return "registry_not_reconciled"
+    for task in tasks:
+        source = task.get("source")
+        if not source:
+            return "missing_task_source"
+        if source != "prospective":
+            return "untrusted_task_source"
+    registered = coverage.get("registered_task_ids")
+    if registered is not None:
+        try:
+            if sorted(map(str, registered)) != sorted(str(t.get("id")) for t in tasks):
+                return "registry_mismatch"
+        except TypeError:
+            return "registry_mismatch"
+    return None
+
+
 def profile_tasks(tasks: list[dict[str, Any]], incidents: list[str] | None = None,
                   coverage: dict[str, Any] | None = None) -> dict[str, Any]:
     metrics = compute_metrics(tasks)
-    decision = decide_routes(tasks, incidents)
+    if incidents:
+        decision = decide_routes(tasks, incidents)
+    else:
+        hold_reason = coverage_hold_reason(tasks, coverage)
+        decision = (_hold("HOLD_DATA", hold_reason, production_default_change=False,
+                          requires_independent_confirmation=False,
+                          reopen="complete_frozen_prospective_coverage")
+                    if hold_reason else decide_routes(tasks, incidents))
     anchors = {}
     for anchor in ANCHOR_ORDER:
         anchors[anchor] = {
@@ -585,14 +651,22 @@ def profile_tasks(tasks: list[dict[str, Any]], incidents: list[str] | None = Non
 
 def write_artifacts(tasks_path: Path, out_dir: Path, coverage: dict[str, Any] | None = None,
                     incidents: list[str] | None = None) -> dict[str, Any]:
-    out_dir.mkdir(parents=True, exist_ok=True)
+    if (out_dir / "tasks.jsonl").resolve() == tasks_path.resolve():
+        raise ValueError("refusing to overwrite input tasks file")
     tasks: list[dict[str, Any]] = []
     raw_lines = tasks_path.read_text(encoding="utf-8").splitlines()
     for line in raw_lines:
         if line.strip():
             tasks.append(json.loads(line))
-    result = profile_tasks(tasks, incidents, coverage)
-    (out_dir / "tasks.jsonl").write_text("".join(canonical_json(t) + "\n" for t in tasks), encoding="utf-8")
+    input_hash = file_sha256(tasks_path)
+    manifest_hash = file_sha256(MANIFEST)
+    effective = dict(coverage or {})
+    if effective.get("decision_input_ready") is True:
+        if effective.get("input_sha256") != input_hash:
+            effective.update(decision_input_ready=False, hold_reason="input_digest_mismatch")
+        elif effective.get("manifest_sha256") != manifest_hash:
+            effective.update(decision_input_ready=False, hold_reason="manifest_digest_mismatch")
+    result = profile_tasks(tasks, incidents, effective)
     boundaries = []
     for task in tasks:
         for boundary in task.get("boundaries", []) if isinstance(task.get("boundaries"), list) else []:
@@ -600,31 +674,44 @@ def write_artifacts(tasks_path: Path, out_dir: Path, coverage: dict[str, Any] | 
             if "project" in task:
                 row.setdefault("project", task["project"])
             boundaries.append(row)
-    (out_dir / "boundaries.jsonl").write_text(
-        "".join(canonical_json(row) + "\n" for row in boundaries), encoding="utf-8")
     hist = historical_reconciliation()
     cov = {
-        "manifest_sha256": file_sha256(MANIFEST),
-        "inputs_sha256": file_sha256(tasks_path),
+        "manifest_sha256": manifest_hash,
+        "inputs_sha256": input_hash,
         "historical_checks": hist["checks"], "historical_all_pass": hist["all_checks_pass"],
-        "historical_coverage": hist["coverage"], "collection": coverage or {},
+        "historical_coverage": hist["coverage"], "collection": effective,
         "artifacts": {"tasks": len(tasks), "boundaries": len(boundaries)},
     }
-    (out_dir / "coverage.json").write_text(json.dumps(cov, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    (out_dir / "decision.json").write_text(json.dumps(result["decision"], indent=2, ensure_ascii=False) + "\n",
-                                           encoding="utf-8")
-    (out_dir / "metrics.json").write_text(json.dumps(result["metrics"], indent=2, ensure_ascii=False) + "\n",
-                                          encoding="utf-8")
-    with (out_dir / "strata.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["view", "group", "n", "task_share", "cost_lower", "cost_upper", "cost_share_lower",
-                         "cost_share_upper", "unknown_rate", "insufficient_sample"])
-        for view in result["strata"]["views"].values():
-            for row in view:
-                writer.writerow([row["view"], row["group"], row["n"], row["task_share"],
-                                 (row["cost"] or [None, None])[0], (row["cost"] or [None, None])[1],
-                                 row["cost_share"]["lower"], row["cost_share"]["upper"],
-                                 row["unknown_rate"], row["insufficient_sample"]])
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    temp_dir = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}.tmp-", dir=out_dir.parent))
+    try:
+        (temp_dir / "tasks.jsonl").write_text("".join(canonical_json(t) + "\n" for t in tasks), encoding="utf-8")
+        (temp_dir / "boundaries.jsonl").write_text(
+            "".join(canonical_json(row) + "\n" for row in boundaries), encoding="utf-8")
+        (temp_dir / "coverage.json").write_text(json.dumps(cov, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        (temp_dir / "decision.json").write_text(json.dumps(result["decision"], indent=2, ensure_ascii=False) + "\n",
+                                                 encoding="utf-8")
+        (temp_dir / "metrics.json").write_text(json.dumps(result["metrics"], indent=2, ensure_ascii=False) + "\n",
+                                                encoding="utf-8")
+        with (temp_dir / "strata.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["view", "group", "n", "task_share", "cost_lower", "cost_upper", "cost_share_lower",
+                             "cost_share_upper", "unknown_rate", "insufficient_sample"])
+            for view in result["strata"]["views"].values():
+                for row in view:
+                    writer.writerow([row["view"], row["group"], row["n"], row["task_share"],
+                                     (row["cost"] or [None, None])[0], (row["cost"] or [None, None])[1],
+                                     row["cost_share"]["lower"], row["cost_share"]["upper"],
+                                     row["unknown_rate"], row["insufficient_sample"]])
+        # Verify counts and digest before publishing the directory.
+        written_tasks = (temp_dir / "tasks.jsonl").read_text(encoding="utf-8").splitlines()
+        if len(written_tasks) != len(tasks) or len((temp_dir / "boundaries.jsonl").read_text().splitlines()) != len(boundaries):
+            raise RuntimeError("artifact count verification failed")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name in ("tasks.jsonl", "boundaries.jsonl", "coverage.json", "decision.json", "metrics.json", "strata.csv"):
+            os.replace(temp_dir / name, out_dir / name)
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
     return result
 
 

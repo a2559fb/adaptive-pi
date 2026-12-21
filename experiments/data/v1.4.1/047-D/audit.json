@@ -1,0 +1,236 @@
+{
+  "batch": "047-D",
+  "source": "local_trace_audit",
+  "summary_sha256": "5713281c479a578dbe2b6d8128748be3b11d0bbd016919e8adb7da2bf5cc4a5d",
+  "rows_ok": true,
+  "tasks": 6,
+  "triggered_pairs": 2,
+  "cut_artifact_pass_count": 2,
+  "path_A_strong_io": 46733,
+  "path_F_strong_io": 36232,
+  "path_F_flash_io": 21262,
+  "A_on_time_pass": 5,
+  "F_on_time_pass": 5,
+  "physical_usage": {
+    "requests": 62,
+    "strong_io": 64103,
+    "flash_io": 21262,
+    "cache_read": 271052,
+    "cache_write": 0,
+    "cost_usd_estimate": 1.39117506
+  },
+  "suffix_audit": "unavailable in public mode without local prefix branch split",
+  "path_savings": 0.224702,
+  "decision": "HOLD_COVERAGE",
+  "production_default_change": false,
+  "suffix_pairs": [
+    {
+      "task": "new_contract_or_regression",
+      "triggered": false,
+      "suffix_A_strong_io": 0,
+      "suffix_F_flash_io": 0,
+      "wall_delta_F_minus_A_ms": 0,
+      "prefix_io": null,
+      "category_A": "untriggered_shared_path",
+      "category_F": "untriggered_shared_path"
+    },
+    {
+      "task": "new_multimodule_1",
+      "triggered": false,
+      "suffix_A_strong_io": 0,
+      "suffix_F_flash_io": 0,
+      "wall_delta_F_minus_A_ms": 0,
+      "prefix_io": null,
+      "category_A": "untriggered_shared_path",
+      "category_F": "untriggered_shared_path"
+    },
+    {
+      "task": "new_multimodule_2",
+      "triggered": false,
+      "suffix_A_strong_io": 0,
+      "suffix_F_flash_io": 0,
+      "wall_delta_F_minus_A_ms": 0,
+      "prefix_io": null,
+      "category_A": "untriggered_shared_path",
+      "category_F": "untriggered_shared_path"
+    },
+    {
+      "task": "new_routine",
+      "triggered": false,
+      "suffix_A_strong_io": 0,
+      "suffix_F_flash_io": 0,
+      "wall_delta_F_minus_A_ms": 0,
+      "prefix_io": null,
+      "category_A": "untriggered_shared_path",
+      "category_F": "untriggered_shared_path"
+    },
+    {
+      "task": "u02-bpluswal-v1",
+      "triggered": true,
+      "prefix_io": 9549,
+      "prefix_elapsed_ms": 82521,
+      "cut_eval": {
+        "public_ok": true,
+        "hidden_ok": true,
+        "public_error": null,
+        "hidden_error": null,
+        "protected_files_unchanged": true,
+        "artifact_pass": true
+      },
+      "suffix_A_strong_io": 5085,
+      "category_D-A": {
+        "verify": 3212,
+        "modify": 838,
+        "delivery": 1035
+      },
+      "trace_requests_D-A": 3,
+      "suffix_F_flash_io": 11263,
+      "category_D-F": {
+        "verify": 9550,
+        "delivery": 1713
+      },
+      "trace_requests_D-F": 2,
+      "wall_delta_F_minus_A_ms": 1823
+    },
+    {
+      "task": "u03-datalog-strat-v1",
+      "triggered": true,
+      "prefix_io": 7227,
+      "prefix_elapsed_ms": 74426,
+      "cut_eval": {
+        "public_ok": true,
+        "hidden_ok": true,
+        "public_error": null,
+        "hidden_error": null,
+        "protected_files_unchanged": true,
+        "artifact_pass": true
+      },
+      "suffix_A_strong_io": 5416,
+      "category_D-A": {
+        "verify": 3015,
+        "modify": 1117,
+        "delivery": 1284
+      },
+      "trace_requests_D-A": 3,
+      "suffix_F_flash_io": 9999,
+      "category_D-F": {
+        "verify": 7872,
+        "modify": 1378,
+        "mixed": 382,
+        "delivery": 367
+      },
+      "trace_requests_D-F": 4,
+      "wall_delta_F_minus_A_ms": -11062
+    }
+  ],
+  "coverage": [
+    {
+      "task": "u02-bpluswal-v1",
+      "condition": "D-A",
+      "trace_available": true,
+      "requests": 3,
+      "category_usage": {
+        "verify": 3212,
+        "modify": 838,
+        "delivery": 1035
+      },
+      "categories_sum": 5085
+    },
+    {
+      "task": "u02-bpluswal-v1",
+      "condition": "D-F",
+      "trace_available": true,
+      "requests": 2,
+      "category_usage": {
+        "verify": 9550,
+        "delivery": 1713
+      },
+      "categories_sum": 11263
+    },
+    {
+      "task": "u03-datalog-strat-v1",
+      "condition": "D-A",
+      "trace_available": true,
+      "requests": 3,
+      "category_usage": {
+        "verify": 3015,
+        "modify": 1117,
+        "delivery": 1284
+      },
+      "categories_sum": 5416
+    },
+    {
+      "task": "u03-datalog-strat-v1",
+      "condition": "D-F",
+      "trace_available": true,
+      "requests": 4,
+      "category_usage": {
+        "verify": 7872,
+        "modify": 1378,
+        "mixed": 382,
+        "delivery": 367
+      },
+      "categories_sum": 9999
+    }
+  ],
+  "workqueue": {
+    "task": "new_multimodule_2",
+    "fixture": "m2-workqueue-v1",
+    "normal_delivery": true,
+    "wall_ms": 59565,
+    "strong_io": 8147,
+    "artifact_pass": false,
+    "requests": 8,
+    "request_categories": [
+      {
+        "category": "read_explore",
+        "kinds": "read_explore",
+        "noncached_io": 1409
+      },
+      {
+        "category": "read_explore",
+        "kinds": "read_explore",
+        "noncached_io": 1201
+      },
+      {
+        "category": "modify",
+        "kinds": "modify",
+        "noncached_io": 1975
+      },
+      {
+        "category": "modify",
+        "kinds": "modify",
+        "noncached_io": 392
+      },
+      {
+        "category": "modify",
+        "kinds": "modify",
+        "noncached_io": 932
+      },
+      {
+        "category": "modify",
+        "kinds": "modify",
+        "noncached_io": 1360
+      },
+      {
+        "category": "verify",
+        "kinds": "verify",
+        "noncached_io": 662
+      },
+      {
+        "category": "delivery",
+        "kinds": "none",
+        "noncached_io": 216
+      }
+    ],
+    "public_checks_green": true,
+    "hidden_error_available_private": true,
+    "visible_feedback_failure": false,
+    "requirements_gap_evidence": "public ci_gate passed after edits; final delivery followed; hidden suite raised LeaseError on engine lease validation",
+    "cannot_infer": [
+      "whether the model saw a hidden requirement",
+      "whether an untracked shell change occurred",
+      "whether the public suite covered lease fencing semantics"
+    ]
+  }
+}
