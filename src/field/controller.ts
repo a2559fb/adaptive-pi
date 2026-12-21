@@ -94,6 +94,24 @@ function isBusy(error: unknown): boolean {
   return /locked|busy/i.test(message);
 }
 
+function parseOwnerPid(owner: string | undefined): number | undefined {
+  if (!owner) return undefined;
+  const match = /^owner:(\d+):/.exec(owner);
+  if (!match) return undefined;
+  const pid = Number(match[1]);
+  return Number.isInteger(pid) && pid > 0 ? pid : undefined;
+}
+
+function isPidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    return code === "EPERM";
+  }
+}
+
 function within(parent: string, child: string): boolean {
   const rel = relative(parent, child);
   return rel === "" || (!rel.startsWith("..") && !rel.startsWith(sep) && !isAbsolute(rel));
@@ -174,7 +192,7 @@ export class FieldController {
   }
 
   #templateOf(row: CycleRow): FieldTemplate {
-    return JSON.parse(row.template_json) as FieldTemplate;
+    return parseFieldTemplate(row.template_json);
   }
 
   #verifyOwner(row: CycleRow, owner: string, generation: number): string | null {
@@ -246,7 +264,7 @@ export class FieldController {
           (cycle_id, project_binding, root_binding, template_sha256, template_path, template_json, state,
            generation, max_tasks, max_hours, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, 'prepared', 0, ?, ?, ?, ?)`)
-          .run(cycleId, options.projectBinding, root, templateDigest, resolvedTemplate, raw, maxTasks, maxHours, text, text);
+          .run(cycleId, options.projectBinding, root, templateDigest, resolvedTemplate, JSON.stringify(template), maxTasks, maxHours, text, text);
         return { ok: true };
       }));
       if (!result.ok) return { prepared: false, reasons: result.reasons };
@@ -343,17 +361,40 @@ export class FieldController {
     };
   }
 
-  resumeCycle(cycleId: string, options: { confirmPreviousEnded?: boolean; now?: Date } = {}): Record<string, unknown> {
+  checkPreviousOwnerEnded(cycleId: string): { ended: boolean; reason?: string } {
+    const store = this.#readStore();
+    if (!store) return { ended: false, reason: "cycle_not_found" };
+    const row = this.#cycleById(store, cycleId);
+    if (!row) return { ended: false, reason: "cycle_not_found" };
+    if (!row.owner || row.owner === this.ownerId) return { ended: true };
+    const pid = parseOwnerPid(row.owner);
+    if (pid === undefined) return { ended: false, reason: "confirm_previous_owner_ended_required" };
+    if (pid === process.pid) return { ended: true };
+    return isPidAlive(pid) ? { ended: false, reason: "previous_owner_still_alive" } : { ended: true };
+  }
+
+  resumeCycle(cycleId: string, options: {
+    confirmPreviousEnded?: boolean; projectBinding?: string; projectRoot?: string; now?: Date;
+  } = {}): Record<string, unknown> {
     if (options.confirmPreviousEnded !== true) return { resumed: false, reasons: ["confirm_previous_owner_ended_required"] };
     const store = this.#needStore();
     const now = options.now ?? this.#nowDate();
     const text = nowIso(now);
     return this.#withBusyRetry(() => store.transaction(true, () => {
-      const row = this.#cycleById(store, cycleId);
+      let row = this.#cycleById(store, cycleId);
       if (!row) return { resumed: false, reasons: ["cycle_not_found"] };
-      if (row.state === "sealed" || row.state === "quarantined" || row.state === "prepared" || row.state === "preparing") {
+      row = this.#expireIfDue(store, row, now);
+      if (row.state !== "active" && row.state !== "draining") {
         return { resumed: false, reasons: [`cannot_resume:${row.state}`] };
       }
+      const scopeReasons: string[] = [];
+      if (options.projectBinding && options.projectBinding !== row.project_binding) {
+        scopeReasons.push("project_switch_rejected");
+      }
+      if (options.projectRoot && canonicalRoot(options.projectRoot) !== row.root_binding) {
+        scopeReasons.push("root_mismatch");
+      }
+      if (scopeReasons.length > 0) return { resumed: false, reasons: scopeReasons };
       const generation = row.generation + 1;
       store.db.prepare(`UPDATE cycles SET owner = ?, generation = ?, updated_at = ?, last_seen_at = ? WHERE cycle_id = ?`)
         .run(this.ownerId, generation, text, text, cycleId);

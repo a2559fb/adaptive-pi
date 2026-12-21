@@ -146,9 +146,26 @@ export class FieldRuntime {
     return started;
   }
 
-  resume(ctx: FieldRuntimeContext, cycleId: string): Record<string, unknown> {
+  resume(ctx: FieldRuntimeContext, cycleId: string, options: { confirmPreviousEnded?: boolean } = {}): Record<string, unknown> {
+    if (this.#active) return { resumed: false, reasons: ["collector_already_active_in_process"] };
+    if (process.env.ADAPTIVE_PI_V143_OBSERVER_FILE || process.env.ADAPTIVE_PI_V1432_OBSERVER_DIR) {
+      return { resumed: false, reasons: ["legacy_observer_config_present"] };
+    }
     const controller = this.#controller(ctx.studiesRoot);
-    const resumed = controller.resumeCycle(cycleId, { confirmPreviousEnded: true, now: this.#now() });
+    let confirmPreviousEnded = options.confirmPreviousEnded === true;
+    if (!confirmPreviousEnded) {
+      const ownerCheck = controller.checkPreviousOwnerEnded(cycleId);
+      if (!ownerCheck.ended) {
+        return { resumed: false, reasons: [ownerCheck.reason ?? "confirm_previous_owner_ended_required"] };
+      }
+      confirmPreviousEnded = true;
+    }
+    const resumed = controller.resumeCycle(cycleId, {
+      confirmPreviousEnded,
+      projectBinding: ctx.projectBinding,
+      projectRoot: ctx.projectRoot,
+      now: this.#now(),
+    });
     if (resumed.resumed !== true) return resumed;
     this.#active = {
       studiesRoot: ctx.studiesRoot, controller, cycleId,
@@ -310,11 +327,21 @@ export class FieldRuntime {
 
   // ---- feedback / episodes (scoped to a cycle; daily scope separate) ----
   #cycleForFeedback(ctxInfo: FieldRuntimeContext): { controller: FieldController; cycleId: string; scope: string } | undefined {
-    const cycleId = this.#active?.cycleId ?? this.#lastCycleId;
-    if (!cycleId) return undefined;
     const active = this.#active;
     const controller = active?.controller ?? (this.#lastStudiesRoot ? this.#controller(this.#lastStudiesRoot) : this.#controller(ctxInfo.studiesRoot));
-    return { controller, cycleId, scope: `research:${cycleId}` };
+    const inMemoryId = active?.cycleId ?? this.#lastCycleId;
+    if (inMemoryId) return { controller, cycleId: inMemoryId, scope: `research:${inMemoryId}` };
+    const status = controller.status({
+      projectBinding: ctxInfo.projectBinding,
+      projectRoot: ctxInfo.projectRoot,
+      now: this.#now(),
+    });
+    const state = String(status.state ?? "");
+    if (status.cycle_id && (state === "active" || state === "draining" || state === "stopped" || state === "expired")) {
+      const cycleId = status.cycle_id as string;
+      return { controller, cycleId, scope: `research:${cycleId}` };
+    }
+    return undefined;
   }
 
   feedback(ctxInfo: FieldRuntimeContext, args: string[], sessionKey: string): Record<string, unknown> {

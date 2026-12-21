@@ -2186,9 +2186,12 @@ export default function (pi: ExtensionAPI): void {
           return;
         }
         if (action === "resume") {
-          const cycleId = tokens[2] ?? fieldRuntime.latestCycleDir(fieldCtx)?.cycleId;
+          const rest = tokens.slice(2);
+          const confirmPreviousEnded = rest.includes("--force") || rest.includes("--confirm-previous-ended");
+          const explicitCycleId = rest.find(token => !token.startsWith("--"));
+          const cycleId = explicitCycleId ?? fieldRuntime.latestCycleDir(fieldCtx)?.cycleId;
           if (!cycleId) { ctx.ui.notify("field resume: no cycle found", "warning"); return; }
-          const result = fieldRuntime.resume(fieldCtx, cycleId);
+          const result = fieldRuntime.resume(fieldCtx, cycleId, { confirmPreviousEnded });
           ctx.ui.notify(result.resumed === true
             ? `field resumed cycle=${cycleId} generation=${result.generation} deadline=${result.deadline_at} (quota/deadline preserved)`
             : `field resume refused: ${(result.reasons as string[] | undefined)?.join(",") ?? "unknown"}`,
