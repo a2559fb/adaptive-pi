@@ -1,10 +1,10 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { OpportunityObserver } from "../telemetry/opportunity.ts";
 import { resourceId } from "../resources/registry.ts";
-import { computeWorkspaceIdentity, loadDeclaredProjectChecks } from "../telemetry/verification.ts";
+import { classifyVerificationFailure, computeWorkspaceIdentity, loadDeclaredProjectChecks } from "../telemetry/verification.ts";
 import { isVerificationCommand } from "../runtime/workspace-guard.ts";
 import { normalizeUsage } from "../telemetry/usage.ts";
 
@@ -13,7 +13,8 @@ type ObserverState = {
   projectId: string;
   runtime: {
     getControlState(taskId: string): { controlVersion: number; activeControllerId?: string; inTransition: boolean };
-    envelope?: { snapshot(): { reservedRequests: number } };
+    envelope?: { snapshot(): { reservedRequests?: number } };
+    budget?: { active?: number };
   };
   rootMeter?: { spanId?: string };
   lastAssistant?: { stopReason?: string };
@@ -24,18 +25,41 @@ export interface OpportunityHostOptions {
   getState: (ctx: ExtensionContext) => ObserverState;
   getEffort: (ctx: ExtensionContext) => string | undefined;
   source?: "archive" | "mock" | "replay" | "prospective" | "field_observation";
+  closeReceiptPath?: string;
+  allowedProjects?: string[];
 }
 
-interface PerTask {
+interface AttemptBinding {
+  attemptId: string;
+  inferenceSpanId: string;
+  requestId: string;
+  batchId: string;
+  controlVersion?: number;
+  outcome?: "pending" | "failed" | "completed";
+}
+
+interface TaskState {
+  taskId: string;
   seq: number;
   opened: boolean;
+  terminated: boolean;
+  sessionId: string;
+  projectKey: string;
+  projectAlias: string;
   openTools: Set<string>;
-  currentAttempt?: {
-    attemptId: string;
-    inferenceSpanId: string;
-    requestId: string;
-  };
-  toolState: Map<string, { path?: string; before?: string; command?: string }>;
+  pendingBatchCalls: Set<string>;
+  toolState: Map<string, { path?: string; before?: string; command?: string; parent?: boolean }>;
+  currentAttempt?: AttemptBinding;
+  attemptCounter: number;
+  lastStopReason?: string;
+  childActive: number;
+  lastBatchId?: string;
+}
+
+interface SessionRuntime {
+  activeTask?: TaskState;
+  latestTask?: TaskState;
+  toolBindings: Map<string, AttemptBinding>;
 }
 
 function digest(path: string): string | undefined {
@@ -46,186 +70,359 @@ function digest(path: string): string | undefined {
   }
 }
 
+function sha12(value: string): string {
+  return createHash("sha256").update(value).digest("hex").slice(0, 12);
+}
+
 /** Default-off host adapter. It only records allow-listed metadata through the
  * bounded observer; failures never affect model requests, tools or budgets. */
 export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHostOptions): void {
   const { observer, getState, getEffort } = options;
   const source = options.source ?? "field_observation";
-  const tasks = new Map<string, PerTask>();
+  const runId = `run:${randomUUID()}`;
   const mono = () => Math.round(performance.now() * 1000) / 1000;
-  const sessionId = (ctx: ExtensionContext) => ctx.sessionManager.getSessionId();
-  const taskFor = (ctx: ExtensionContext): PerTask => {
-    const id = sessionId(ctx);
-    let state = tasks.get(id);
+  const sessions = new Map<string, SessionRuntime>();
+  let taskCounter = 0;
+  const sessionKey = (ctx: ExtensionContext) => ctx.sessionManager.getSessionId();
+  const sessionFor = (ctx: ExtensionContext): SessionRuntime => {
+    const key = sessionKey(ctx);
+    let state = sessions.get(key);
     if (!state) {
-      state = { seq: 0, opened: false, openTools: new Set(), toolState: new Map() };
-      tasks.set(id, state);
+      state = { toolBindings: new Map() };
+      sessions.set(key, state);
     }
     return state;
   };
-  const record = (state: PerTask, taskId: string, eventKind: string, extra: Record<string, unknown> = {}) => {
-    state.seq += 1;
+  const currentTask = (ctx: ExtensionContext): TaskState | undefined => {
+    const sess = sessionFor(ctx);
+    return sess.activeTask ?? sess.latestTask;
+  };
+  const record = (task: TaskState, eventKind: string, extra: Record<string, unknown> = {}) => {
+    task.seq += 1;
     try {
       observer.record({
-        schemaVersion: "adaptive-pi-v1.4.2-events-1", runId: "host-run", taskId,
-        branchId: "root", seq: state.seq, clockDomain: "host-monotonic", monotonicMs: mono(),
-        eventKind, sourceRef: `host:${eventKind}`, completeness: "complete", ...extra,
+        schemaVersion: "adaptive-pi-v1.4.3.1-events-1", runId, taskId: task.taskId,
+        parentTaskId: undefined, branchId: "root", seq: task.seq,
+        clockDomain: "host-monotonic", monotonicMs: mono(), eventKind,
+        sourceRef: `host:${eventKind}`, completeness: "complete", ...extra,
       });
     } catch {
       // Observation is passive; never throw into the host loop.
     }
   };
-
-  pi.on("before_agent_start", (event, ctx) => {
-    const current = getState(ctx);
-    const state = taskFor(ctx);
-    if (state.opened || event.messageType !== "user") return;
-    state.opened = true;
+  const projectAllowed = (current: ObserverState): boolean => {
+    if (!options.allowedProjects) return source === "mock" || source === "replay";
+    return options.allowedProjects.includes(current.projectId);
+  };
+  const createTask = (ctx: ExtensionContext, current: ObserverState, sess: SessionRuntime): TaskState => {
+    taskCounter += 1;
+    const projectKey = current.projectId || ctx.cwd;
+    const task: TaskState = {
+      taskId: `task:${randomUUID()}`,
+      seq: 0, opened: false, terminated: false,
+      sessionId: current.sessionId, projectKey,
+      projectAlias: `project:${sha12(projectKey)}`,
+      openTools: new Set(), pendingBatchCalls: new Set(), toolState: new Map(),
+      attemptCounter: 0, childActive: 0,
+    };
     const declared = loadDeclaredProjectChecks(ctx.cwd).map(check => check.id);
     const model = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
-    record(state, current.sessionId, "task_open", {
+    record(task, "task_open", {
       sessionId: current.sessionId,
-      project: "project:" + createHash("sha256").update(current.projectId).digest("hex").slice(0, 12),
+      project: task.projectAlias,
       family: "unknown", risk: "unknown",
       model, effort: getEffort(ctx), declaredChecks: declared,
       authorized: true, source,
     });
+    task.opened = true;
+    sess.activeTask = task;
+    sess.latestTask = task;
+    return task;
+  };
+
+  pi.on("before_agent_start", (event, ctx) => {
+    try {
+      if (event.messageType !== "user") return;
+      const current = getState(ctx);
+      if (!projectAllowed(current)) return;
+      const sess = sessionFor(ctx);
+      if (sess.activeTask && !sess.activeTask.terminated) {
+        // A user message during an active task cannot be proven to be a new
+        // independent intake; preserve the active task and record the ambiguity.
+        record(sess.activeTask, "gap", { gapReason: "ambiguous_intake" });
+        return;
+      }
+      const task = createTask(ctx, current, sess);
+      // Clear stale tool bindings when opening a new independent task.
+      sess.toolBindings.clear();
+      void task;
+    } catch {
+      // Passive observer failures never affect user work.
+    }
   });
 
   pi.on("before_provider_headers", (_event, ctx) => {
-    const current = getState(ctx);
-    const state = taskFor(ctx);
-    const control = current.runtime.getControlState(current.sessionId);
-    const model = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
-    const span = current.rootMeter?.spanId ?? `span:${state.seq + 1}`;
-    const attemptId = `attempt:${span}`;
-    state.currentAttempt = { attemptId, inferenceSpanId: span, requestId: attemptId };
-    record(state, current.sessionId, "dispatch", {
-      attemptId, inferenceSpanId: span, model,
-      provider: ctx.model?.provider, effort: getEffort(ctx), controlVersion: control.controlVersion,
-    });
+    try {
+      const current = getState(ctx);
+      const sess = sessionFor(ctx);
+      const task = sess.activeTask ?? sess.latestTask;
+      if (!task) return;
+      // Runtime control state keeps using the original session/runtime key;
+      // the research taskId is observer-only and never replaces it.
+      const control = current.runtime.getControlState(current.sessionId);
+      const model = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
+      task.attemptCounter += 1;
+      const span = current.rootMeter?.spanId ?? `span:${task.attemptCounter}`;
+      const attemptId = `attempt:${span}:${task.attemptCounter}`;
+      const binding: AttemptBinding = {
+        attemptId, inferenceSpanId: span, requestId: attemptId,
+        batchId: `batch:${attemptId}`, controlVersion: control.controlVersion, outcome: "pending",
+      };
+      task.currentAttempt = binding;
+      record(task, "dispatch", {
+        attemptId, inferenceSpanId: span, requestId: binding.requestId, batchId: binding.batchId,
+        model, provider: ctx.model?.provider, effort: getEffort(ctx),
+        controlVersion: control.controlVersion,
+      });
+    } catch {
+      // ignore
+    }
   });
 
   pi.on("message_end", (event, ctx) => {
-    const msg = event.message as { role?: string; usage?: Parameters<typeof normalizeUsage>[0]; stopReason?: string; durationMs?: number };
-    if (msg.role !== "assistant") return;
-    const current = getState(ctx);
-    const state = taskFor(ctx);
-    const attempt = state.currentAttempt;
-    if (!attempt) return;
-    const raw = normalizeUsage(msg.usage, msg.durationMs);
-    const failed = msg.stopReason === "error" || msg.stopReason === "aborted";
-    const measured = raw.inputTokens !== undefined && raw.outputTokens !== undefined &&
-      (raw.totalTokens === undefined || raw.totalTokens > 0);
-    record(state, current.sessionId, "settle", {
-      attemptId: attempt.attemptId, inferenceSpanId: attempt.inferenceSpanId,
-      usage: failed && !measured ? {} : raw,
-      usageSource: failed && !measured ? "unknown" : "message_end",
-      ...(failed && !measured ? { missingReason: "aborted_or_error_without_receipt" } : {}),
-      status: msg.stopReason,
-    });
-    delete state.currentAttempt;
+    try {
+      const msg = event.message as {
+        role?: string; usage?: Parameters<typeof normalizeUsage>[0]; stopReason?: string;
+        durationMs?: number; content?: unknown[];
+      };
+      if (msg.role !== "assistant") return;
+      const current = getState(ctx);
+      const sess = sessionFor(ctx);
+      const task = sess.activeTask ?? sess.latestTask;
+      if (!task) return;
+      const attempt = task.currentAttempt;
+      if (!attempt) return;
+      task.lastStopReason = msg.stopReason;
+      if (current && typeof current === "object") {
+        current.lastAssistant = current.lastAssistant ?? { stopReason: msg.stopReason };
+      }
+      // Bind every tool call in this assistant message to the producing
+      // request before the in-flight attempt is cleared.
+      const content = Array.isArray(msg.content) ? msg.content : [];
+      for (const rawBlock of content) {
+        if (!rawBlock || typeof rawBlock !== "object") continue;
+        const block = rawBlock as { type?: unknown; id?: unknown; toolCallId?: unknown };
+        if (block.type !== "toolCall" && block.type !== "tool_use") continue;
+        const callId = typeof block.id === "string" ? block.id : typeof block.toolCallId === "string" ? block.toolCallId : undefined;
+        if (!callId) continue;
+        const bound = { ...attempt, outcome: "pending" as const };
+        sess.toolBindings.set(callId, bound);
+        task.pendingBatchCalls.add(callId);
+      }
+      const raw = normalizeUsage(msg.usage, msg.durationMs);
+      const failed = msg.stopReason === "error" || msg.stopReason === "aborted";
+      const measured = raw.inputTokens !== undefined && raw.outputTokens !== undefined &&
+        (raw.totalTokens === undefined || raw.totalTokens > 0);
+      record(task, "settle", {
+        attemptId: attempt.attemptId, inferenceSpanId: attempt.inferenceSpanId,
+        requestId: attempt.requestId, batchId: attempt.batchId,
+        usage: failed && !measured ? {} : raw,
+        usageSource: failed && !measured ? "unknown" : "message_end",
+        ...(failed && !measured ? { missingReason: "aborted_or_error_without_receipt" } : {}),
+        status: msg.stopReason,
+      });
+      attempt.outcome = failed ? "failed" : "completed";
+      delete task.currentAttempt;
+    } catch {
+      // ignore
+    }
   });
 
   pi.on("tool_execution_start", (event, ctx) => {
-    const current = getState(ctx);
-    const state = taskFor(ctx);
-    const tool = event.toolName;
-    state.openTools.add(event.toolCallId);
-    if (tool === "write" || tool === "edit") {
-      const rawPath = (event.args as { path?: unknown } | undefined)?.path;
-      if (typeof rawPath === "string") {
-        const absolute = resolve(ctx.cwd, rawPath);
-        state.toolState.set(event.toolCallId, { path: rawPath, before: digest(absolute) });
+    try {
+      const current = getState(ctx);
+      const sess = sessionFor(ctx);
+      const task = sess.activeTask ?? sess.latestTask;
+      if (!task) return;
+      const tool = event.toolName;
+      task.openTools.add(event.toolCallId);
+      const bound = sess.toolBindings.get(event.toolCallId);
+      if (bound) task.lastBatchId = bound.batchId;
+      const toolArgs = (event as { args?: { path?: unknown; command?: unknown } }).args;
+      const isChild = Boolean((event as { parentToolCallId?: unknown }).parentToolCallId);
+      if (isChild) task.childActive += 1;
+      if (tool === "write" || tool === "edit") {
+        const rawPath = toolArgs?.path;
+        if (typeof rawPath === "string") {
+          const absolute = resolve(ctx.cwd, rawPath);
+          task.toolState.set(event.toolCallId, { path: rawPath, before: digest(absolute), parent: isChild });
+        }
+      } else if (tool === "bash" || tool === "powershell") {
+        const command = toolArgs?.command;
+        if (typeof command === "string") task.toolState.set(event.toolCallId, { command, parent: isChild });
       }
-    } else if (tool === "bash" || tool === "powershell") {
-      const command = (event.args as { command?: unknown } | undefined)?.command;
-      if (typeof command === "string") state.toolState.set(event.toolCallId, { command });
+      record(task, "action_start", {
+        toolCallId: event.toolCallId, tool,
+        ...(bound ? { requestId: bound.requestId, batchId: bound.batchId, attemptId: bound.attemptId } : {}),
+        ...(isChild ? { child: true } : {}),
+      });
+    } catch {
+      // ignore
     }
-    record(state, current.sessionId, "action_start", {
-      toolCallId: event.toolCallId, tool, requestId: state.currentAttempt?.requestId,
-      batchId: state.currentAttempt?.requestId, ...(event.parentToolCallId ? { child: true } : {}),
-    });
   });
 
   pi.on("tool_execution_end", (event, ctx) => {
-    const current = getState(ctx);
-    const state = taskFor(ctx);
-    const tool = event.toolName;
-    state.openTools.delete(event.toolCallId);
-    const meta = state.toolState.get(event.toolCallId);
-    state.toolState.delete(event.toolCallId);
-    let material: boolean | undefined;
-    let after: string | undefined;
-    if (meta?.path) {
-      after = digest(resolve(ctx.cwd, meta.path));
-      material = meta.before !== after;
-    }
-    if (tool === "bash" || tool === "powershell") {
-      record(state, current.sessionId, "action_end", {
-        toolCallId: event.toolCallId, tool, requestId: state.currentAttempt?.requestId,
-        batchId: state.currentAttempt?.requestId, status: event.isError ? "failed" : "completed",
+    try {
+      const current = getState(ctx);
+      const sess = sessionFor(ctx);
+      const task = sess.activeTask ?? sess.latestTask;
+      if (!task) return;
+      const tool = event.toolName;
+      const bound = sess.toolBindings.get(event.toolCallId);
+      task.openTools.delete(event.toolCallId);
+      task.pendingBatchCalls.delete(event.toolCallId);
+      const meta = task.toolState.get(event.toolCallId);
+      task.toolState.delete(event.toolCallId);
+      if (meta?.parent) task.childActive = Math.max(0, task.childActive - 1);
+      let material: boolean | undefined;
+      let after: string | undefined;
+      if (meta?.path) {
+        after = digest(resolve(ctx.cwd, meta.path));
+        material = meta.before !== after;
+      }
+      const common = {
+        toolCallId: event.toolCallId, tool,
+        ...(bound ? { requestId: bound.requestId, batchId: bound.batchId, attemptId: bound.attemptId } : {}),
+        status: event.isError ? "failed" : "completed",
         executed: typeof event.durationMs === "number",
-        untracked: !isVerificationCommand(meta?.command ?? ""),
-      });
-    } else {
-      record(state, current.sessionId, "action_end", {
-        toolCallId: event.toolCallId, tool, requestId: state.currentAttempt?.requestId,
-        batchId: state.currentAttempt?.requestId, status: event.isError ? "failed" : "completed",
-        executed: typeof event.durationMs === "number",
-        ...(meta?.path ? { path: meta.path, beforeDigest: meta.before, afterDigest: after, material: material === true } : {}),
-        ...(event.parentToolCallId ? { child: true } : {}),
-      });
-    }
-    if (state.openTools.size === 0) {
-      const control = current.runtime.getControlState(current.sessionId);
-      const snapshot = current.runtime.envelope?.snapshot();
-      record(state, current.sessionId, "quiet_boundary", {
-        reserved: snapshot?.reservedRequests ?? 0,
-        controlStable: !control.inTransition,
-        pendingWrites: 0,
-        childrenActive: 0,
-        restoreKnown: false,
-        canFork: false,
-        budgetTailKnown: true,
-      });
+      };
+      if (tool === "bash" || tool === "powershell") {
+        record(task, "action_end", {
+          ...common,
+          untracked: !isVerificationCommand(meta?.command ?? ""),
+          ...(meta?.parent ? { child: true } : {}),
+        });
+      } else {
+        record(task, "action_end", {
+          ...common,
+          ...(meta?.path ? { path: meta.path, beforeDigest: meta.before, afterDigest: after, material: material === true } : {}),
+          ...(meta?.parent ? { child: true } : {}),
+        });
+      }
+      // A qualified host boundary is emitted only after the whole tool batch
+      // has closed and all tools are settled. Missing snapshot fields are not
+      // defaulted to zero/true: the boundary is simply not claimed here.
+      if (task.openTools.size === 0 && task.pendingBatchCalls.size === 0
+          && task.currentAttempt === undefined && task.childActive === 0) {
+        const control = current.runtime.getControlState(current.sessionId);
+        const rootMeterKnown = current.rootMeter !== undefined && current.rootMeter.spanId === undefined;
+        const envelope = current.runtime.envelope;
+        let reserved: number | undefined;
+        if (envelope === undefined) reserved = 0;
+        else {
+          try {
+            const snapshot = envelope.snapshot();
+            if (typeof snapshot.reservedRequests === "number" && Number.isFinite(snapshot.reservedRequests)
+                && snapshot.reservedRequests >= 0) reserved = snapshot.reservedRequests;
+          } catch {
+            reserved = undefined;
+          }
+        }
+        const budgetActive = current.runtime.budget?.active;
+        const childrenKnown = typeof budgetActive === "number" && Number.isFinite(budgetActive) && budgetActive >= 0;
+        if (rootMeterKnown && reserved !== undefined && childrenKnown) {
+          record(task, "quiet_boundary", {
+            ...(task.lastBatchId ? { batchId: task.lastBatchId } : {}),
+            reserved,
+            controlStable: !control.inTransition,
+            pendingWrites: 0,
+            childrenActive: budgetActive + task.childActive,
+            restoreKnown: false,
+            canFork: false,
+            budgetTailKnown: true,
+          });
+        }
+      }
+    } catch {
+      // ignore
     }
   });
 
   pi.on("tool_result", (event, ctx) => {
-    const input = event.input as { command?: unknown } | undefined;
-    const command = typeof input?.command === "string" ? input.command : "";
-    const isTool = event.toolName === "bash" || event.toolName === "powershell" || event.toolName === "public_ci";
-    if (!isTool || !isVerificationCommand(command)) return;
-    const current = getState(ctx);
-    const state = taskFor(ctx);
-    const declared = loadDeclaredProjectChecks(ctx.cwd);
-    const match = declared.find(check =>
-      check.commandPattern ? new RegExp(check.commandPattern, "i").test(command) : command.includes(check.id));
-    const identity = computeWorkspaceIdentity(ctx.cwd);
-    const artifactDigest = identity.digestComplete ? identity.worktreeDigest : undefined;
-    const checkerDigest = `tests:${identity.testDigest}|cfg:${identity.configDigest}|lock:${identity.lockfileDigest}`;
-    record(state, current.sessionId, "check", {
-      criterion: match?.id ?? `shell:${createHash("sha256").update(command).digest("hex").slice(0, 8)}`,
-      declaredRequired: Boolean(match), executed: true, complete: identity.digestComplete,
-      outcome: event.isError ? "fail" : "pass",
-      artifactDigest, checkerDigest,
-    });
+    try {
+      const input = event.input as { command?: unknown } | undefined;
+      const toolArgs = (event as { args?: { command?: unknown } }).args;
+      const command = typeof input?.command === "string" ? input.command
+        : typeof toolArgs?.command === "string" ? toolArgs.command : "";
+      const tool = event.toolName;
+      const isTool = tool === "bash" || tool === "powershell" || tool === "public_ci";
+      if (!isTool || !isVerificationCommand(command)) return;
+      const current = getState(ctx);
+      const sess = sessionFor(ctx);
+      const task = sess.activeTask ?? sess.latestTask;
+      if (!task) return;
+      const declared = loadDeclaredProjectChecks(ctx.cwd);
+      const match = declared.find(check =>
+        check.commandPattern ? new RegExp(check.commandPattern, "i").test(command) : command.includes(check.id));
+      const identity = computeWorkspaceIdentity(ctx.cwd);
+      const artifactDigest = identity.digestComplete ? identity.worktreeDigest : undefined;
+      const checkerDigest = `tests:${identity.testDigest}|cfg:${identity.configDigest}|lock:${identity.lockfileDigest}`;
+      const bound = sess.toolBindings.get(event.toolCallId);
+      const rawContent = (event as { content?: unknown }).content;
+      const outputText = Array.isArray(rawContent)
+        ? rawContent
+          .filter((b): b is { type?: string; text?: string } => Boolean(b && typeof b === "object"))
+          .filter(b => b.type === "text" && typeof b.text === "string").map(b => b.text as string).join("\n")
+        : typeof rawContent === "string" ? rawContent : "";
+      const failureKind = event.isError ? classifyVerificationFailure(outputText, command) : undefined;
+      record(task, "check", {
+        ...(bound ? { requestId: bound.requestId, batchId: bound.batchId, attemptId: bound.attemptId } : {}),
+        criterion: match?.id ?? `shell:${createHash("sha256").update(command).digest("hex").slice(0, 8)}`,
+        declaredRequired: Boolean(match), executed: true, complete: identity.digestComplete,
+        outcome: event.isError ? "fail" : "pass",
+        ...(failureKind ? { failureKind } : {}),
+        ...(event.isError ? { feedbackAvailable: outputText.length > 0 } : {}),
+        artifactDigest, checkerDigest,
+      });
+    } catch {
+      // ignore
+    }
   });
 
   pi.on("agent_settled", (event, ctx) => {
-    const current = getState(ctx);
-    const state = taskFor(ctx);
-    if (state.opened) {
-      const stop = current.lastAssistant?.stopReason;
-      record(state, current.sessionId, "task_terminal", {
-        status: event.aborted || stop === "aborted" ? "cancelled" : stop === "error" ? "failed" : "pass",
-      });
+    try {
+      const sess = sessionFor(ctx);
+      const task = sess.activeTask;
+      if (task && task.opened && !task.terminated) {
+        if (task.openTools.size > 0 || task.pendingBatchCalls.size > 0 || task.currentAttempt) {
+          record(task, "gap", { gapReason: "settled_with_pending_work" });
+        }
+        const current = getState(ctx);
+        const stop = task.lastStopReason ?? current.lastAssistant?.stopReason;
+        record(task, "task_terminal", {
+          status: event.aborted || stop === "aborted" ? "cancelled" : stop === "error" ? "failed" : "pass",
+        });
+        task.terminated = true;
+        sess.activeTask = undefined;
+        sess.toolBindings.clear();
+      }
+      observer.flush();
+    } catch {
+      // ignore
     }
-    observer.flush();
   });
 
   pi.on("session_shutdown", () => {
-    observer.flush();
+    try {
+      for (const sess of sessions.values()) {
+        const task = sess.activeTask;
+        if (task && !task.terminated) {
+          record(task, "gap", { gapReason: "observer_shutdown_open_task" });
+        }
+      }
+      observer.close(options.closeReceiptPath);
+    } catch {
+      // ignore
+    }
   });
 }

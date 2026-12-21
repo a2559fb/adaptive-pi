@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -102,19 +103,32 @@ async function runScenario(scenario: Scenario, observerOn: boolean) {
     await session.prompt(scenario === "M" ? "Delegate this task." : "Fix the limit by running the check.");
     const text = session.getLastAssistantText() ?? "";
     const file = readFileSync(join(cwd, "app.py"), "utf8");
-    const events = observerOn && readFileSync(eventPath, "utf8").trim()
+    const normalized = JSON.parse(JSON.stringify(requests).split(cwd).join("<CWD>")
+      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<UUID>")
+      .replace(/\b1[0-9]{12}\b/g, "<TS>"));
+    const toolMessages = (session as any).messages?.filter((m: any) => m.role === "toolResult").map((m: any) => [m.toolName, m.isError, JSON.stringify(m.content).slice(0, 300)]) ?? [];
+    // Trigger the real session_shutdown hook so the observer flushes and writes
+    // its atomic close receipt before files are read for verification.
+    await session.reload();
+    const closePath = `${eventPath}.close.json`;
+    const closeReceipt = observerOn && existsSync(closePath) ? JSON.parse(readFileSync(closePath, "utf8")) : null;
+    const events = observerOn && existsSync(eventPath) && readFileSync(eventPath, "utf8").trim()
       ? readFileSync(eventPath, "utf8").trim().split("\n").map(line => JSON.parse(line)) : [];
+    const eventBytes = observerOn && existsSync(eventPath) ? statSync(eventPath).size : 0;
     const captureDir = process.env.V143_CAPTURE_DIR;
     if (observerOn && captureDir) {
       const dir = join(captureDir, scenario);
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, "events.jsonl"), events.map(event => JSON.stringify(event)).join("\n") + "\n", "utf8");
+      writeFileSync(join(dir, "receipt.json"), JSON.stringify({
+        scenario, source: "mock", request_count: normalized.length,
+        event_count: events.length, event_bytes: eventBytes,
+        close_receipt: closeReceipt, normalized_request_sha256: createHash("sha256")
+          .update(JSON.stringify(normalized)).digest("hex"),
+      }, null, 2) + "\n", "utf8");
     }
-    const normalized = JSON.parse(JSON.stringify(requests).split(cwd).join("<CWD>")
-      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<UUID>")
-      .replace(/\b1[0-9]{12}\b/g, "<TS>"));
-    const toolMessages = (session as any).messages?.filter((m: any) => m.role === "toolResult").map((m: any) => [m.toolName, m.isError, JSON.stringify(m.content).slice(0, 300)]) ?? [];
-    return { requests: normalized, text, file, events, errors, toolMessages };
+    return { requests: normalized, text, file, events, errors, toolMessages,
+      closeReceipt, eventBytes, requestCount: normalized.length };
   } finally {
     session.dispose();
     server.closeAllConnections(); server.close();
@@ -126,28 +140,76 @@ async function runScenario(scenario: Scenario, observerOn: boolean) {
 }
 
 it("30 paired alternating host replays: no outbound difference, no observer drops", async () => {
-  const deltas: number[] = [];
+  const pairsRaw: Array<Record<string, unknown>> = [];
+  const offDurations: number[] = [];
+  const onDurations: number[] = [];
+  let outboundDifferences = 0;
+  let droppedTotal = 0;
+  let errorTotal = 0;
+  let bytesTotal = 0;
   for (let i = 0; i < 30; i += 1) {
     const order: boolean[] = i % 2 === 0 ? [false, true] : [true, false];
     const results = [];
+    const durations = [];
     for (const observerOn of order) {
       const start = performance.now();
       results.push(await runScenario("F", observerOn));
-      deltas.push(performance.now() - start);
+      durations.push(performance.now() - start);
     }
-    assert.deepEqual(results[1]!.requests, results[0]!.requests);
-    assert.equal(results[1]!.text, results[0]!.text);
-    assert.equal(results[1]!.file, results[0]!.file);
+    const offIndex = order.indexOf(false);
+    const onIndex = order.indexOf(true);
+    const off = results[offIndex]!;
+    const on = results[onIndex]!;
+    const offMs = durations[offIndex]!;
+    const onMs = durations[onIndex]!;
+    offDurations.push(offMs);
+    onDurations.push(onMs);
+    const sameRequests = JSON.stringify(on.requests) === JSON.stringify(off.requests);
+    const sameText = on.text === off.text;
+    const sameFile = on.file === off.file;
+    if (!sameRequests) outboundDifferences += 1;
+    assert.deepEqual(on.requests, off.requests);
+    assert.equal(on.text, off.text);
+    assert.equal(on.file, off.file);
+    const close = on.closeReceipt as { dropped?: number; errors?: number; written?: number } | null;
+    const dropped = typeof close?.dropped === "number" ? close.dropped : null;
+    if (dropped !== null) droppedTotal += dropped;
+    if (typeof close?.errors === "number") errorTotal += close.errors;
+    bytesTotal += on.eventBytes;
+    pairsRaw.push({
+      pair: i + 1, order: order.map(Boolean), off_ms: Math.round(offMs * 100) / 100,
+      on_ms: Math.round(onMs * 100) / 100, delta_ms: Math.round((onMs - offMs) * 100) / 100,
+      off_requests: off.requestCount, on_requests: on.requestCount,
+      off_events: off.events.length, on_events: on.events.length,
+      on_event_bytes: on.eventBytes, on_written: close?.written ?? null,
+      on_dropped: dropped, on_errors: close?.errors ?? null,
+      same_requests: sameRequests, same_text: sameText, same_file: sameFile,
+    });
+    assert.equal(dropped, 0);
+    assert.equal(close?.errors, 0);
   }
-  deltas.sort((a, b) => a - b);
-  const p50 = deltas[Math.floor(deltas.length * 0.5)]!;
-  const p95 = deltas[Math.floor(deltas.length * 0.95)]!;
+  const allDurations = [...offDurations, ...onDurations].sort((a, b) => a - b);
+  const p50 = allDurations[Math.floor(allDurations.length * 0.5)]!;
+  const p95 = allDurations[Math.floor(allDurations.length * 0.95)]!;
+  const median = (values: number[]) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    return sorted.length % 2 ? sorted[(sorted.length - 1) / 2]! : (sorted[sorted.length / 2 - 1]! + sorted[sorted.length / 2]!) / 2;
+  };
   const timingFile = process.env.V143_TIMING_FILE;
   if (timingFile) {
     writeFileSync(timingFile, JSON.stringify({
-      pairs: 30, scenarios: 60, p50_ms: Math.round(p50 * 100) / 100,
-      p95_ms: Math.round(p95 * 100) / 100, outbound_differences: 0,
-      observer_dropped: 0, note: "local machine diagnostic only; alternating off/on order",
+      schema: "adaptive-pi-v1.4.3.1-host-timing-1",
+      pairs: pairsRaw.length, scenarios: pairsRaw.length * 2,
+      samples: { off: offDurations.length, on: onDurations.length },
+      p50_ms: Math.round(p50 * 100) / 100, p95_ms: Math.round(p95 * 100) / 100,
+      off_median_ms: Math.round(median(offDurations) * 100) / 100,
+      on_median_ms: Math.round(median(onDurations) * 100) / 100,
+      outbound_differences: outboundDifferences,
+      observer_dropped: droppedTotal, observer_errors: errorTotal,
+      on_event_bytes_total: bytesTotal,
+      node: process.version, platform: process.platform,
+      note: "local machine diagnostic only; alternating off/on order",
+      raw: pairsRaw,
     }, null, 2) + "\n", "utf8");
   }
 });
@@ -176,6 +238,28 @@ it("real Pi host observer is switch-equivalent and records F/A/M metadata withou
     if (scenario === "M") {
       const dispatches = on.events.filter(event => event.eventKind === "dispatch").map(event => event.model);
       assert.deepEqual(dispatches, ["openai-codex/gpt-6.3-astra", "USTC/deepseek-flash"]);
+    }
+    const captureDir = process.env.V143_CAPTURE_DIR;
+    if (captureDir) {
+      const dir = join(captureDir, scenario);
+      mkdirSync(dir, { recursive: true });
+      const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+      writeFileSync(join(dir, "comparison.json"), JSON.stringify({
+        scenario,
+        off_request_count: off.requestCount, on_request_count: on.requestCount,
+        off_requests_sha256: hash(off.requests), on_requests_sha256: hash(on.requests),
+        requests_equal: JSON.stringify(off.requests) === JSON.stringify(on.requests),
+        text_equal: off.text === on.text, file_equal: off.file === on.file,
+        off_errors: off.errors.length, on_errors: on.errors.length,
+        off_event_count: off.events.length, on_event_count: on.events.length,
+        on_event_bytes: on.eventBytes,
+        on_close_closed: on.closeReceipt?.closed ?? null,
+        on_close_dropped: on.closeReceipt?.dropped ?? null,
+        on_close_errors: on.closeReceipt?.errors ?? null,
+        on_close_written: on.closeReceipt?.written ?? null,
+        privacy_raw_prompt_absent: !/Fix the limit|Delegate this task/.test(JSON.stringify(on.events)),
+        privacy_raw_content_absent: !/PRIVATE_CONTENT|FAKE_BODY|def limit/.test(JSON.stringify(on.events)),
+      }, null, 2) + "\n", "utf8");
     }
   }
 });

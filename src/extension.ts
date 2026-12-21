@@ -306,7 +306,17 @@ export default function (pi: ExtensionAPI): void {
   const { auditRequests, upgrade, fixedSize, peerFiles } = study;
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
   const observerFile = process.env.ADAPTIVE_PI_V143_OBSERVER_FILE?.trim();
-  const observer = observerFile ? new OpportunityObserver({ path: observerFile }) : undefined;
+  const observerSourceEnv = process.env.ADAPTIVE_PI_V143_OBSERVER_SOURCE;
+  const observerSource = observerSourceEnv === "archive" || observerSourceEnv === "mock" || observerSourceEnv === "replay"
+      || observerSourceEnv === "prospective" || observerSourceEnv === "field_observation" ? observerSourceEnv : "field_observation";
+  const observerAllowedProjects = (process.env.ADAPTIVE_PI_V1431_ALLOWED_PROJECTS ?? "")
+    .split(",").map(item => item.trim()).filter(Boolean);
+  // Field/prospective observation requires an explicit non-empty project allowlist.
+  // Mock/replay local integration does not touch any real project setting.
+  const observerEnabled = Boolean(observerFile) && (
+    observerSource === "mock" || observerSource === "replay" || observerAllowedProjects.length > 0
+  );
+  const observer = observerEnabled && observerFile ? new OpportunityObserver({ path: observerFile }) : undefined;
   let state: SessionState | undefined;
 
   const closeOpenRoot = (current: SessionState, reason: "retry" | "settled" | "shutdown") => {
@@ -2079,12 +2089,11 @@ export default function (pi: ExtensionAPI): void {
     await disposeState(current);
   });
   if (observer) {
-    const sourceEnv = process.env.ADAPTIVE_PI_V143_OBSERVER_SOURCE;
-    const source = sourceEnv === "archive" || sourceEnv === "mock" || sourceEnv === "replay"
-      || sourceEnv === "prospective" || sourceEnv === "field_observation" ? sourceEnv : "field_observation";
     registerOpportunityHost(pi, {
       observer,
-      source,
+      source: observerSource,
+      closeReceiptPath: `${observerFile}.close.json`,
+      allowedProjects: observerAllowedProjects.length > 0 ? observerAllowedProjects : undefined,
       getState: (ctx) => getState(ctx),
       getEffort: (ctx) => {
         try { return pi.getThinkingLevel(); } catch { return ctx.thinkingLevel; }

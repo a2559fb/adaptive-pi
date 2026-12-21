@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
-  assessFileSlice, assessScopedPublicCheck, type CurrentWorkspace, type FileSliceRecord,
-  type ScopedPublicCheckRecord,
+  assessFileSlice, assessScopedPublicCheck, assessScopedPublicCheckSuite,
+  type CurrentWorkspace, type FileSliceRecord, type ScopedPublicCheckRecord,
 } from "../src/state/research-evidence.ts";
 
 const viewer = { allowed: true, scope: "repo-a" };
@@ -18,7 +18,7 @@ const slice = (overrides: Partial<FileSliceRecord> = {}): FileSliceRecord => ({
 });
 const check = (overrides: Partial<ScopedPublicCheckRecord> = {}): ScopedPublicCheckRecord => ({
   id: "V1", scope: "repo-a", criterion: "unit", executed: true, outcome: "pass",
-  checkerDigest: "c1", dependencyPaths: ["src/a.py"], dependencyDigests: { "src/a.py": "a1" },
+  artifactDigest: "a1", checkerDigest: "c1", dependencyPaths: ["src/a.py"], dependencyDigests: { "src/a.py": "a1" },
   dependencyScopeComplete: true, environmentComplete: true, digestComplete: true, ...overrides,
 });
 
@@ -80,4 +80,32 @@ it("keeps current failing outcome distinct from validity and rejects mid-check m
   assert.equal(failed?.outcome, "fail");
   assert.equal(assessScopedPublicCheck(viewer, check({ artifactMutatedDuringCheck: true }), ws)?.status, "unknown");
   assert.equal(assessFileSlice(viewer, slice({ id: "S5", scope: "repo-b" }), ws), undefined);
+});
+
+it("v1.4.3.1: completed/missing digests/unknown outcome are never current pass", () => {
+  const ws = current({ checkerDigest: "c1" });
+  assert.equal(assessScopedPublicCheck(viewer, check({ outcome: "completed" }), ws)?.status, "unknown");
+  assert.equal(assessScopedPublicCheck(viewer, check({ outcome: "completed" }), ws)?.reason, "outcome_unknown");
+  assert.equal(assessScopedPublicCheck(viewer, check({ artifactDigest: undefined }), ws)?.status, "unknown");
+  assert.equal(assessScopedPublicCheck(viewer, check({ artifactDigest: undefined }), ws)?.reason, "artifact_digest_missing");
+  assert.equal(assessScopedPublicCheck(viewer, check({ checkerDigest: undefined }), ws)?.status, "unknown");
+  assert.equal(assessScopedPublicCheck(viewer, check(), current({ checkerDigest: undefined }))?.status, "unknown");
+  assert.equal(assessScopedPublicCheck(viewer, check({ artifactDigest: "a2" }),
+    current({ checkerDigest: "c1", worktreeDigest: "a1" }))?.status, "changed");
+});
+
+it("v1.4.3.1: declared suite allows distinct legal checker digests and ignores undeclared checks", () => {
+  const ws = current({ checkerDigests: { unit: "c1", lint: "c2" }, worktreeDigest: "a1" });
+  const unit = check({ id: "U", criterion: "unit", checkerDigest: "c1", artifactDigest: "a1" });
+  const lint = check({ id: "L", criterion: "lint", checkerDigest: "c2", artifactDigest: "a1" });
+  const undeclared = check({ id: "X", criterion: "other", checkerDigest: "c9", artifactDigest: "a1" });
+  const suite = assessScopedPublicCheckSuite(viewer, [unit, lint, undeclared], ["unit", "lint"], ws);
+  assert.equal(suite?.status, "current");
+  assert.equal(suite?.reason, undefined);
+  // A later failure in a declared item invalidates the suite.
+  const failed = { ...lint, outcome: "fail" as const };
+  assert.equal(assessScopedPublicCheckSuite(viewer, [unit, failed], ["unit", "lint"], ws)?.status, "changed");
+  // Missing required declaration never passes because of an undeclared pass.
+  assert.equal(assessScopedPublicCheckSuite(viewer, [unit, undeclared], ["unit", "lint"], ws)?.status, "unknown");
+  assert.equal(assessScopedPublicCheckSuite({ ...viewer, allowed: false }, [unit], ["unit"], ws), undefined);
 });
