@@ -1,0 +1,37 @@
+{
+  "batch": "v1.5-field-observation",
+  "schema": "adaptive-pi-v1.5-field-cycle-1",
+  "enabled": false,
+  "started": false,
+  "started_at": null,
+  "allowed_projects": [],
+  "source": "field_observation",
+  "purpose": "descriptive_only",
+  "timezone": "Asia/Shanghai",
+  "stop_on_first": {
+    "days": 7,
+    "all_accepted_tasks": 20
+  },
+  "descriptive_minimum": 10,
+  "allow_any_model": true,
+  "additional_provider_requests": 0,
+  "raw_content": false,
+  "formal_d0": false,
+  "execute_047_cf": false,
+  "production_default_change": false,
+  "observed": {
+    "tasks": 0,
+    "terminals": 0,
+    "right_censored": 0,
+    "unknown_source": 0
+  },
+  "engineering_status": {
+    "daily_runtime_ready": "pass",
+    "field_capture_ready": "pass",
+    "feedback_ready": "pass",
+    "formal_gate_verified": "not_verified",
+    "field_started": "not_started"
+  },
+  "reason": "not started: Phase A evidence passes but no local authorized project allowlist has been explicitly started; field_started remains not_started",
+  "formal_d0_decision": "HOLD_DATA"
+}

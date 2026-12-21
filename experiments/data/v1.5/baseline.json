@@ -1,0 +1,225 @@
+{
+  "status": "provided",
+  "baseline_commit": "4f676248e6e7b68d1fadd48564ab500b8a5ae3cc",
+  "candidate_commit": "54e7666b39923e29d1b8dce47265a7b3268f256d",
+  "valid": true,
+  "result": {
+    "synthetic_only": true,
+    "mode": "baseline",
+    "passed": 34,
+    "total": 34,
+    "sqlite_diagnostic": {
+      "busy_ms": 0,
+      "contended": true,
+      "wait_ms": 0.03,
+      "recovered": true
+    },
+    "results": [
+      {
+        "name": "short.lines",
+        "actual": 4,
+        "expected": 4,
+        "ok": true
+      },
+      {
+        "name": "short.dropped",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "short.sealed",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "short.terminal",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "short.sequence",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "control.lines",
+        "actual": 600,
+        "expected": 600,
+        "ok": true
+      },
+      {
+        "name": "control.dropped",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "control.sealed",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "control.terminal",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "control.sequence",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "long.lines",
+        "actual": 512,
+        "expected": 512,
+        "ok": true
+      },
+      {
+        "name": "long.dropped",
+        "actual": 88,
+        "expected": 88,
+        "ok": true
+      },
+      {
+        "name": "long.sealed",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "long.terminal",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "long.sequence",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "idle.not_broken",
+        "actual": 1,
+        "expected": 1,
+        "ok": true
+      },
+      {
+        "name": "idle.no_tasks",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "name": "host.declared_custom",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.npm test",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "exec.pnpm test",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.yarn test",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.bun test",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.npm run build",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.npm run lint",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.make test",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec../gradlew test",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.mvn test",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.dotnet test",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.echo npm test",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "exec.cat test.py",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "exec.git status",
+        "actual": false,
+        "expected": false,
+        "ok": true
+      },
+      {
+        "name": "digest.contentChanged",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "digest.limitUnknown",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      },
+      {
+        "name": "db.recovered",
+        "actual": true,
+        "expected": true,
+        "ok": true
+      }
+    ]
+  },
+  "error": null
+}

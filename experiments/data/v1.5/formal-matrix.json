@@ -1,0 +1,170 @@
+{
+  "batch": "v1.4.3.1-formal-matrix",
+  "schema": "adaptive-pi-v1.4.3.1-formal-matrix-1",
+  "test_only": true,
+  "online_requests": 0,
+  "production_default_change": false,
+  "cases": {
+    "pure_calculation": {
+      "decision": "FINISH",
+      "strong_total": 2000,
+      "finish_total": 1200
+    },
+    "resource_buckets": {
+      "flash": {
+        "strong_io": 0,
+        "flash_io": 2000,
+        "primary_queue_tasks": 0
+      },
+      "high": {
+        "strong_io": 2000,
+        "flash_io": 0,
+        "primary_queue_tasks": 0
+      },
+      "mixed": {
+        "strong_io": 800,
+        "flash_io": 1200,
+        "primary_queue_tasks": 20
+      }
+    },
+    "self_asserted_direct": {
+      "decision": "HOLD_DATA",
+      "reason": "missing_batch_manifest"
+    },
+    "independent_test_registration": {
+      "test_entry": {
+        "decision": "FINISH",
+        "reason": null,
+        "reason_codes": [],
+        "test_only": true,
+        "verification_level": "test_only_independent_batch"
+      },
+      "production_entry": {
+        "decision": "HOLD_DATA",
+        "reason": "test_batch_rejected_by_production",
+        "reason_codes": [
+          "test_batch_rejected_by_production"
+        ],
+        "test_only": true,
+        "verification_level": null
+      },
+      "cli_production_entry": {
+        "decision": "HOLD_DATA",
+        "reason": "test_batch_rejected_by_production",
+        "matches_direct": true
+      }
+    },
+    "credential_damage": {
+      "no_ledger": {
+        "decision": "HOLD_DATA",
+        "reason": "missing_ledger_id",
+        "reason_codes": [
+          "missing_ledger_id",
+          "registry_ledger_mismatch"
+        ],
+        "test_only": true,
+        "verification_level": null
+      },
+      "bad_manifest": {
+        "decision": "HOLD_DATA",
+        "reason": "manifest_digest_mismatch",
+        "reason_codes": [
+          "manifest_digest_mismatch",
+          "registry_manifest_digest_mismatch"
+        ],
+        "test_only": true,
+        "verification_level": null
+      },
+      "bad_version": {
+        "decision": "HOLD_DATA",
+        "reason": "reducer_version_mismatch",
+        "reason_codes": [
+          "reducer_version_mismatch"
+        ],
+        "test_only": true,
+        "verification_level": null
+      },
+      "bad_schema": {
+        "decision": "HOLD_DATA",
+        "reason": "event_schema_mismatch",
+        "reason_codes": [
+          "event_schema_mismatch"
+        ],
+        "test_only": true,
+        "verification_level": null
+      },
+      "no_events_hash": {
+        "decision": "HOLD_DATA",
+        "reason": "events_digest_mismatch",
+        "reason_codes": [
+          "events_digest_mismatch"
+        ],
+        "test_only": true,
+        "verification_level": null
+      },
+      "test_only_flag_dropped": {
+        "decision": "HOLD_DATA",
+        "reason": "test_mode_requires_test_only_batch",
+        "reason_codes": [
+          "test_mode_requires_test_only_batch"
+        ],
+        "test_only": false,
+        "verification_level": null
+      },
+      "tail_gap": {
+        "decision": "HOLD_DATA",
+        "reason": "gap:missing_tail",
+        "reason_codes": [
+          "gap:missing_tail",
+          "reducer_gaps_present",
+          "row_gaps_present",
+          "sequence_hole"
+        ],
+        "test_only": true,
+        "verification_level": null
+      }
+    },
+    "unsuitable_formal_batches": {
+      "flash": {
+        "decision": "HOLD_DATA",
+        "reason": "non_primary_queue_task",
+        "reason_codes": [
+          "non_primary_queue_task"
+        ],
+        "test_only": true,
+        "verification_level": null
+      },
+      "high": {
+        "decision": "HOLD_DATA",
+        "reason": "non_primary_queue_task",
+        "reason_codes": [
+          "non_primary_queue_task"
+        ],
+        "test_only": true,
+        "verification_level": null
+      },
+      "mixed": {
+        "decision": "HOLD_DATA",
+        "reason": "gap:protocol_deviation",
+        "reason_codes": [
+          "gap:protocol_deviation",
+          "protocol_deviation_present",
+          "reducer_gaps_present",
+          "row_gaps_present"
+        ],
+        "test_only": true,
+        "verification_level": null
+      },
+      "unknown_source": {
+        "decision": "HOLD_DATA",
+        "reason": "registry_untrusted_source",
+        "reason_codes": [
+          "registry_untrusted_source",
+          "untrusted_task_source"
+        ],
+        "test_only": true,
+        "verification_level": null
+      }
+    }
+  }
+}

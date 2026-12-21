@@ -1,0 +1,55 @@
+{
+  "version": "1.5",
+  "schema": "adaptive-pi-v1.5-decision-1",
+  "engineering_status": {
+    "daily_runtime_ready": "pass",
+    "field_capture_ready": "pass",
+    "feedback_ready": "pass",
+    "formal_gate_verified": "not_verified",
+    "field_started": "not_started"
+  },
+  "status_details": {
+    "schema": "adaptive-pi-v1.5-decision-status-1",
+    "daily_runtime_ready": {
+      "status": "pass",
+      "reasons": []
+    },
+    "field_capture_ready": {
+      "status": "pass",
+      "reasons": []
+    },
+    "feedback_ready": {
+      "status": "pass",
+      "reasons": []
+    },
+    "formal_gate_verified": {
+      "status": "not_verified",
+      "reasons": [
+        "formal_acceptance_not_executed_this_round"
+      ]
+    },
+    "field_started": {
+      "status": "not_started",
+      "reasons": [
+        "no_local_start_record"
+      ]
+    },
+    "requirements_schema": "adaptive-pi-v1.5-requirements-1"
+  },
+  "reason_codes": [
+    "formal_acceptance_not_executed_this_round",
+    "no_local_start_record"
+  ],
+  "economic_decision": "HOLD_DATA",
+  "prior_047D": "HOLD_COVERAGE",
+  "prior_047H": "frozen_no_claim",
+  "future_047_CF": {
+    "selected": false,
+    "execute": false
+  },
+  "production_default_change": false,
+  "d2_release": false,
+  "online_requests": 0,
+  "candidate_commit": "54e7666b39923e29d1b8dce47265a7b3268f256d",
+  "next_action": "enable_bounded_descriptive_field_cycle_in_user_selected_project"
+}

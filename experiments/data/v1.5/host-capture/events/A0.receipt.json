@@ -1,0 +1,30 @@
+{
+  "scenario": "A",
+  "source": "mock",
+  "request_count": 5,
+  "event_count": 26,
+  "event_bytes": 14817,
+  "close_receipt": {
+    "schema": "adaptive-pi-v1.4.3.2-close-1",
+    "closed": true,
+    "complete": true,
+    "runId": "run:4a712c5e-52c0-4e12-9999-3921e23cc511",
+    "event_count": 26,
+    "last_seq": 26,
+    "terminal_count": 1,
+    "events_sha256": "f985b081eb4cfb48198e5f0ee6c83d51439e7e3959324b84d791b0d1977b4149",
+    "attempted": 26,
+    "accepted": 26,
+    "rejected": 0,
+    "written": 26,
+    "dropped": 0,
+    "errors": 0,
+    "pending": 0,
+    "parse_failures": 0,
+    "dropped_by_task": {},
+    "revoked_tasks": 0,
+    "revoked_after_write": false,
+    "created_at": "2026-12-21T10:48:16.635Z"
+  },
+  "normalized_request_sha256": "10a4a91c68d5bc84f40966e366eb171ecf673e027862ed5da0acee0013fde1e2"
+}

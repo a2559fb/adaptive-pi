@@ -1,0 +1,29 @@
+{
+  "capture_status": "pass",
+  "scenarios": {
+    "F": {
+      "raw_prompt_absent": true,
+      "raw_content_absent": true,
+      "raw_path_absent": true,
+      "forbidden_keys_absent": true
+    },
+    "A0": {
+      "raw_prompt_absent": true,
+      "raw_content_absent": true,
+      "raw_path_absent": true,
+      "forbidden_keys_absent": true
+    },
+    "M": {
+      "raw_prompt_absent": true,
+      "raw_content_absent": true,
+      "raw_path_absent": true,
+      "forbidden_keys_absent": true
+    },
+    "S": {
+      "raw_prompt_absent": true,
+      "raw_content_absent": true,
+      "raw_path_absent": true,
+      "forbidden_keys_absent": true
+    }
+  }
+}

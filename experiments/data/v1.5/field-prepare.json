@@ -1,0 +1,27 @@
+{
+  "template_validation": {
+    "valid": true,
+    "reasons": [],
+    "template_enabled": false,
+    "project_allowlist": [],
+    "cycle_limits": {
+      "max_accepted_tasks": 20,
+      "max_elapsed_hours": 168,
+      "stop_on_first_limit": true
+    }
+  },
+  "prepare_without_project": {
+    "ready": false,
+    "state": "disabled",
+    "reasons": [
+      "empty_project_allowlist",
+      "missing_project_binding",
+      "root_must_be_absolute"
+    ],
+    "project_binding": null,
+    "project_root": "",
+    "rationale": "explicit local start binds the current root; empty list or mismatch refuses"
+  },
+  "template_sha256": "3f10728b276f2dee0f94b5c1ebf84b0d0dac856dd6262539c8331198f9b750dd",
+  "note": "read-only template remains enabled=false; start requires explicit local project allowlist and root binding"
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "adaptive-pi-v1.5-admission-1",
+  "test_only": true,
+  "cases": {
+    "daily.runtime_paths_external_safe": true,
+    "daily.template_and_refusal": true,
+    "cycle.limits_20_and_expiry": true,
+    "cycle.layered_summary_feedback_idempotent": true,
+    "observer.long_10000": true,
+    "observer.overspeed_fault_visible": true,
+    "workspace.content_and_limit": true,
+    "exec.classifier_matrix": true,
+    "sqlite.busy_timeout_and_recovery": true,
+    "host.authorization_matrix": true,
+    "host.unauthorized_zero_reads": true,
+    "runs.two_processes": true,
+    "runs.crash_unsealed": true
+  },
+  "passed": 13,
+  "total": 13,
+  "diagnostics": {
+    "sqlite": {
+      "busy_ms": 50,
+      "contended": true,
+      "recovered": true
+    },
+    "observer": {
+      "lines": 10000,
+      "closed": true,
+      "dropped": 0,
+      "written": 10000,
+      "high": 160
+    }
+  },
+  "online_requests": 0,
+  "production_default_change": false
+}

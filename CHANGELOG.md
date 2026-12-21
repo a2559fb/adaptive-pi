@@ -7,6 +7,16 @@ release-oriented; detailed experiment evidence lives under `experiments/`.
 
 ### Added
 
+- v1.5 Phase A daily engineering: external XDG runtime paths with safe read-only
+  legacy preflight and doctor/status/report/feedback commands; 4,096-event /
+  8 MiB observer queue with scheduled serial flushing, idle-run classification
+  and 10k-event zero-loss verification; SQLite 50ms busy timeout and bounded
+  passive index queue with lock retries; structured command classifier with
+  frozen declared checks; field template/cycle controller with 20-task/168h
+  limits, layered summary and revoked-feedback view; pure evaluator with
+  admission matrix and demonstrated negative variants. Added v1.5 checks
+  34/34 and sealed artifacts; formal gate remains not_verified, field cycle
+  not started, economic decision HOLD_DATA, zero online requests.
 - v1.4.3.2 acceptance and sealing repair: new pure engineering evaluator and
   receipt-only collector (missing/contradictory evidence blocks or fails,
   missing baseline is `not_run`, version/digest binding, 11 demonstrated

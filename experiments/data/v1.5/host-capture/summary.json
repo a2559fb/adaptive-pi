@@ -1,0 +1,170 @@
+{
+  "batch": "v1.4.3.2-observer-integration",
+  "schema": "adaptive-pi-v1.4.3.2-observer-integration-1",
+  "status": "pass",
+  "reasons": [],
+  "scenarios": {
+    "F": {
+      "present": true,
+      "blocking_reasons": [],
+      "failure_reasons": [],
+      "event_count": 15,
+      "rows": [
+        {
+          "id": "task:71f83fa9-d98e-4c88-a440-31309e01db35",
+          "source": "mock",
+          "primary_queue": false,
+          "strong_io": 0,
+          "flash_io": 36,
+          "outcome": "pass",
+          "finish": {
+            "eligible": true,
+            "io": 0,
+            "reason": "green_then_no_material_change"
+          },
+          "protocol_deviations": [],
+          "gaps": [],
+          "first_failure_observed": "no",
+          "first_failure_before_first_edit": null,
+          "cf_candidate": "no",
+          "cf_recoverable": "no"
+        }
+      ],
+      "privacy": {
+        "raw_prompt_absent": true,
+        "raw_content_absent": true,
+        "raw_path_absent": true,
+        "forbidden_keys_absent": true
+      },
+      "status": "pass"
+    },
+    "A0": {
+      "present": true,
+      "blocking_reasons": [],
+      "failure_reasons": [],
+      "event_count": 26,
+      "rows": [
+        {
+          "id": "task:fb917740-255a-4368-835f-6d9710dcb209",
+          "source": "mock",
+          "primary_queue": true,
+          "strong_io": 60,
+          "flash_io": 0,
+          "outcome": "pass",
+          "finish": {
+            "eligible": true,
+            "io": 12,
+            "reason": "green_then_no_material_change"
+          },
+          "protocol_deviations": [],
+          "gaps": [],
+          "first_failure_observed": "yes",
+          "first_failure_before_first_edit": true,
+          "cf_candidate": "no",
+          "cf_recoverable": "no"
+        }
+      ],
+      "privacy": {
+        "raw_prompt_absent": true,
+        "raw_content_absent": true,
+        "raw_path_absent": true,
+        "forbidden_keys_absent": true
+      },
+      "status": "pass"
+    },
+    "M": {
+      "present": true,
+      "blocking_reasons": [],
+      "failure_reasons": [],
+      "event_count": 9,
+      "rows": [
+        {
+          "id": "task:84267f99-9df5-4697-94c3-905ab98cda5a",
+          "source": "mock",
+          "primary_queue": true,
+          "strong_io": 12,
+          "flash_io": 12,
+          "outcome": "pass",
+          "finish": {
+            "eligible": false,
+            "io": 0,
+            "reason": "no_valid_green"
+          },
+          "protocol_deviations": [
+            "model_deviation:openai-codex/gpt-6.3-astra:USTC/deepseek-flash"
+          ],
+          "gaps": [
+            "protocol_deviation"
+          ],
+          "first_failure_observed": "unknown",
+          "first_failure_before_first_edit": null,
+          "cf_candidate": "unknown",
+          "cf_recoverable": "unknown"
+        }
+      ],
+      "privacy": {
+        "raw_prompt_absent": true,
+        "raw_content_absent": true,
+        "raw_path_absent": true,
+        "forbidden_keys_absent": true
+      },
+      "status": "pass"
+    },
+    "S": {
+      "present": true,
+      "blocking_reasons": [],
+      "failure_reasons": [],
+      "event_count": 19,
+      "rows": [
+        {
+          "id": "task:25ed42e7-5602-4c1b-918e-2a9589afb1ad",
+          "source": "mock",
+          "primary_queue": false,
+          "strong_io": null,
+          "flash_io": null,
+          "outcome": "cancelled",
+          "finish": {
+            "eligible": false,
+            "io": 0,
+            "reason": "verified_no_valid_green"
+          },
+          "protocol_deviations": [],
+          "gaps": [],
+          "first_failure_observed": "unknown",
+          "first_failure_before_first_edit": null,
+          "cf_candidate": "unknown",
+          "cf_recoverable": "unknown"
+        },
+        {
+          "id": "task:5a99058b-7875-47e2-aed3-fc67387b1000",
+          "source": "mock",
+          "primary_queue": false,
+          "strong_io": 0,
+          "flash_io": 36,
+          "outcome": "pass",
+          "finish": {
+            "eligible": true,
+            "io": 0,
+            "reason": "green_then_no_material_change"
+          },
+          "protocol_deviations": [],
+          "gaps": [],
+          "first_failure_observed": "no",
+          "first_failure_before_first_edit": null,
+          "cf_candidate": "no",
+          "cf_recoverable": "no"
+        }
+      ],
+      "privacy": {
+        "raw_prompt_absent": true,
+        "raw_content_absent": true,
+        "raw_path_absent": true,
+        "forbidden_keys_absent": true
+      },
+      "status": "pass"
+    }
+  },
+  "online_requests": 0,
+  "production_default_change": false,
+  "formal_entry_result": "HOLD_DATA"
+}

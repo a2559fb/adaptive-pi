@@ -1,0 +1,79 @@
+{
+  "version": "1.5",
+  "schema": "adaptive-pi-v1.5-summary-1",
+  "engineering_status": {
+    "daily_runtime_ready": "pass",
+    "field_capture_ready": "pass",
+    "feedback_ready": "pass",
+    "formal_gate_verified": "not_verified",
+    "field_started": "not_started"
+  },
+  "reason_codes": [
+    "formal_acceptance_not_executed_this_round",
+    "no_local_start_record"
+  ],
+  "checks": {
+    "valid": true,
+    "passed": 34,
+    "total": 34,
+    "failed_ids": [],
+    "version_status": "match"
+  },
+  "legacy": [
+    {
+      "suite": "v1.4.3.2",
+      "valid": true,
+      "passed": 27,
+      "total": 27,
+      "version_status": "match"
+    },
+    {
+      "suite": "v1.4.3.1",
+      "valid": true,
+      "passed": 44,
+      "total": 44,
+      "version_status": "match"
+    },
+    {
+      "suite": "v1.4.3",
+      "valid": true,
+      "passed": 26,
+      "total": 26,
+      "version_status": "match"
+    },
+    {
+      "suite": "v1.4.2",
+      "valid": true,
+      "passed": 15,
+      "total": 15,
+      "version_status": "match"
+    },
+    {
+      "suite": "v1.4.1",
+      "valid": true,
+      "passed": 14,
+      "total": 14,
+      "version_status": "match"
+    }
+  ],
+  "capture_status": "pass",
+  "timing_status": "pass",
+  "timing_summary": {
+    "pairs": 30,
+    "valid_delta_samples": 30,
+    "delta_median_ms": 3.99,
+    "delta_p95_nearest_rank_ms": 6.78,
+    "note": "on - off delta across all provided pairs; scope limited to the measured local scenario"
+  },
+  "admission": {
+    "status": "present",
+    "passed": 13,
+    "total": 13
+  },
+  "formal_isolation_status": "pass",
+  "baseline_status": "provided",
+  "candidate_commit": "54e7666b39923e29d1b8dce47265a7b3268f256d",
+  "economic_decision": "HOLD_DATA",
+  "online_requests": 0,
+  "production_default_change": false
+}

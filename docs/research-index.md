@@ -81,3 +81,8 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 
 - [修复报告](../experiments/reports/v1.4.3.2-acceptance-repair.md) 与 [decision](../experiments/data/v1.4.3.2/decision.json)：验收改为证据驱动纯函数，缺件 blocked、矛盾/失败 fail、缺基线 `not_run`，11 个负例变体全部按预期拒绝；首检快照与唯一批次边界锁定，后续成功/失败不能改写候选与恢复状态；旧 A 轨迹 quiet boundary 全设 `reserved=1` 后 12 FINISH I+O 归零。
 - 观察器按周期目录独立运行文件与原子回执，旧单文件路径独占防串写；两进程并发/重启汇总幂等/崩溃未封存/撤权隔离通过。宿主所有普通回调统一核验活动任务+项目+根路径+白名单，禁止回退已结束任务，越界路径读取前拒绝。结果：`basic_host_loop=pass`、`field_ready=pass`、`formal_gate_verified=not_verified`、`field_started=not_started`；经济性维持 `HOLD_DATA`。
+
+## v1.5 日常开发、现场观察与研发反馈
+
+- [v1.5 报告](../experiments/reports/v1.5-daily-runtime-field.md) 与 [decision](../experiments/data/v1.5/decision.json)：Phase A 完成外置 XDG 路径/迁移预检、只读诊断命令、4,096/8MiB 观察队列自动刷盘（10,000 事件正常负载零丢失、超速故障可见且不完整）、SQLite busy_timeout 50ms 与被动索引有界重试、结构化检查命令分类、冻结声明检查、工作区成本记录，以及周期模板/20 任务/168 小时/分层汇总/反馈撤回与报表。
+- 验收：v1.5 脚本 34/34（基线复现 34/34），admission 13/13，旧回归 126/126，9 个反例变体全部按预期失败/阻断；30 对 F on/off 回放零差异（中位差值 3.99ms / 最近秩 p95 6.78ms）。当前 `daily_runtime_ready=pass`、`field_capture_ready=pass`、`feedback_ready=pass`、`formal_gate_verified=not_verified`、`field_started=not_started`；经济性维持 `HOLD_DATA`。
