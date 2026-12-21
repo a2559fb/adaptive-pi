@@ -250,9 +250,28 @@ class V142Reducer(unittest.TestCase):
         self.assertNotIn("secret", encoded)
         self.assertTrue(any(g.startswith("revoked_task_suppressed") for g in summary["gaps"]))
 
+    def test_source_is_not_inferred_from_event_validity(self):
+        events = [
+            open_task("unknown"), dispatch("unknown", 2, 10, "a1"),
+            settle("unknown", 3, 20, "a1", 5, 2),
+            ev("unknown", 4, "task_terminal", 30, status="pass"),
+            open_task("archive", source="archive"), dispatch("archive", 2, 10, "b1"),
+            settle("archive", 3, 20, "b1", 5, 2),
+            ev("archive", 4, "task_terminal", 30, status="pass"),
+        ]
+        rows, _, summary = r.reduce_events(events)
+        by = {row["id"]: row for row in rows}
+        self.assertEqual(by["unknown"]["source"], "unknown")
+        self.assertEqual(by["archive"]["source"], "archive")
+        cov = r.formal_coverage(
+            rows, registered_task_ids=["unknown", "archive"], manifest_sha256="m",
+            events=events, gaps=summary["gaps"], frozen=True, registry_reconciled=True,
+            registration_ledger_id="test-ledger")
+        self.assertFalse(cov["decision_input_ready"])
+
     def test_formal_coverage_ready_only_with_valid_registry_and_events(self):
         events = [
-            open_task("t", declaredChecks=[]), dispatch("t", 2, 10, "a1"),
+            open_task("t", declaredChecks=[], source="prospective"), dispatch("t", 2, 10, "a1"),
             settle("t", 3, 20, "a1", 90, 10),
             ev("t", 4, "action_start", 30, toolCallId="e", tool="edit"),
             ev("t", 5, "action_end", 40, toolCallId="e", tool="edit", requestId="a1",
@@ -261,12 +280,20 @@ class V142Reducer(unittest.TestCase):
         ]
         rows, _, summary = r.reduce_events(events, cutoff_ms=22000)
         cov = r.formal_coverage(rows, registered_task_ids=["t"], manifest_sha256="manifest",
-                                events=events)
+                                events=events, frozen=True, registry_reconciled=True,
+                                registration_ledger_id="test-ledger")
         self.assertTrue(cov["decision_input_ready"])
         self.assertEqual(cov["source"], "prospective_registered")
-        bad = r.formal_coverage(rows, registered_task_ids=["other"], manifest_sha256="manifest",
-                                events=events)
-        self.assertFalse(bad["decision_input_ready"])
+        for patch in ({"registered_task_ids": ["other"]},
+                      {"registration_ledger_id": None},
+                      {"frozen": False},
+                      {"registry_reconciled": False},
+                      {"gaps": ["write_failed"]}):
+            args = dict(registered_task_ids=["t"], manifest_sha256="manifest", events=events,
+                        frozen=True, registry_reconciled=True, registration_ledger_id="test-ledger")
+            args.update(patch)
+            bad = r.formal_coverage(rows, **args)
+            self.assertFalse(bad["decision_input_ready"], patch)
 
 
 if __name__ == "__main__":

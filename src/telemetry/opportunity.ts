@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -23,6 +24,41 @@ export interface OpportunityStats {
   maxEvents: number;
 }
 
+function safeFileId(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value) return undefined;
+  return `file:${createHash("sha256").update(value).digest("hex").slice(0, 12)}`;
+}
+
+function safeLabel(value: unknown, max = 80): string | undefined {
+  if (typeof value !== "string" || !value) return undefined;
+  if (/^[A-Za-z0-9_.:-]{1,80}$/.test(value) && !value.includes("..")) return value.slice(0, max);
+  return `hashed:${createHash("sha256").update(value).digest("hex").slice(0, 16)}`;
+}
+
+function safeRefs(value: unknown): Array<Record<string, unknown>> {
+  if (!Array.isArray(value)) return [];
+  const out: Array<Record<string, unknown>> = [];
+  for (const item of value) {
+    if (typeof item === "string") {
+      const label = safeLabel(item);
+      if (label) out.push({ id: label });
+      continue;
+    }
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const ref = item as Record<string, unknown>;
+    const kind = typeof ref.kind === "string" && ["file", "memory", "agent", "control"].includes(ref.kind)
+      ? ref.kind : undefined;
+    const id = typeof ref.id === "string" ? (kind === "file" || ref.id.includes("/") ? safeFileId(ref.id) : safeLabel(ref.id)) : undefined;
+    const clean: Record<string, unknown> = {};
+    if (kind) clean.kind = kind;
+    if (id) clean.id = id;
+    if (typeof ref.revision === "string") clean.revision = safeLabel(ref.revision);
+    if (typeof ref.status === "string") clean.status = safeLabel(ref.status);
+    if (Object.keys(clean).length) out.push(clean);
+  }
+  return out;
+}
+
 const ALLOWED_KEYS = new Set([
   "schemaVersion", "runId", "taskId", "branchId", "seq", "clockDomain", "monotonicMs",
   "eventKind", "sourceRef", "completeness", "requestId", "attemptId", "inferenceSpanId",
@@ -32,8 +68,10 @@ const ALLOWED_KEYS = new Set([
   "declaredRequired", "checkerDigest", "artifactDigest", "outcome", "complete", "restoreKnown",
   "canFork", "budgetTailKnown", "controlStable", "pendingWrites", "childrenActive", "reserved",
   "sessionId", "project", "family", "risk", "declaredChecks", "deadlineMs", "child", "reason",
-  "gapReason", "authorized", "target", "clockOffsetKnown",
+  "gapReason", "authorized", "target", "clockOffsetKnown", "source",
 ]);
+
+const ALLOWED_SOURCES = new Set(["archive", "mock", "replay", "prospective", "field_observation", "unknown"]);
 
 /** Bounded, default-off, metadata-only observer buffer. It never throws into
  * the host loop or accepts raw message bodies, prompts, paths or secrets. */
@@ -68,6 +106,19 @@ export class OpportunityObserver {
       }
       const clean: Record<string, unknown> = {};
       for (const key of ALLOWED_KEYS) if (Object.hasOwn(item, key)) clean[key] = item[key];
+      if (typeof clean.path === "string") clean.path = safeFileId(clean.path);
+      if (typeof clean.source === "string") clean.source = ALLOWED_SOURCES.has(clean.source) ? clean.source : "unknown";
+      else delete clean.source;
+      for (const key of ["sourceRef", "reason", "criterion", "target", "gapReason", "checkId", "toolCallId",
+                         "batchId", "requestId", "attemptId", "inferenceSpanId", "parentAttemptId", "project"]) {
+        if (typeof clean[key] === "string") {
+          const label = key === "project" ? safeLabel(clean[key], 64) : safeLabel(clean[key]);
+          if (label === undefined) delete clean[key];
+          else clean[key] = label;
+        }
+      }
+      if (Object.hasOwn(clean, "writes")) clean.writes = safeRefs(clean.writes);
+      if (Object.hasOwn(clean, "reads")) clean.reads = safeRefs(clean.reads);
       if (clean.usage && typeof clean.usage === "object" && !Array.isArray(clean.usage)) {
         const usage = clean.usage as Record<string, unknown>;
         clean.usage = Object.fromEntries(Object.entries(usage).filter(([key]) =>

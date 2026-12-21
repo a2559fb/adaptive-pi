@@ -11,7 +11,8 @@ def task(total=100, *, T=0, C=0, E=0, G=0, project="p1", **extra):
     record = {
         "id": extra.pop("id", "t"), "project": project, "family": "daily", "risk": "normal",
         "duration_ms": extra.pop("duration_ms", 1000), "strong_io": total,
-        "outcome": "pass", "source": "prospective",
+        "outcome": "pass", "source": "prospective", "primary_queue": True,
+        "actual_resources": ["openai-codex/gpt-6.3-astra"], "protocol_deviations": [],
         "anchors": {
             "T_plus": {"observed": T, "eligible": T},
             "E": {"observed": E, "eligible": E},

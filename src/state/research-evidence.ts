@@ -92,12 +92,15 @@ export function assessScopedPublicCheck(
       reason: record.artifactMutatedDuringCheck ? "artifact_mutated_during_check" : "incomplete_digest",
       coverage: "unknown" };
   }
-  if (!record.environmentComplete || !record.dependencyScopeComplete || !record.checkerDigest) {
+  if (!record.environmentComplete || !record.dependencyScopeComplete) {
     return { status: "unknown", kind: "public_check", id: record.id, outcome: record.outcome,
       reason: "incomplete_dependency_scope", coverage: "unknown" };
   }
-  if (record.checkerDigest === undefined || record.dependencyPaths === undefined ||
-      record.dependencyDigests === undefined) {
+  if (!record.checkerDigest || !current.checkerDigest) {
+    return { status: "unknown", kind: "public_check", id: record.id, outcome: record.outcome,
+      reason: "checker_digest_missing", coverage: "unknown" };
+  }
+  if (record.dependencyPaths === undefined || record.dependencyDigests === undefined) {
     return { status: "unknown", kind: "public_check", id: record.id, outcome: record.outcome,
       reason: "scope_unavailable", coverage: "unknown" };
   }
@@ -111,7 +114,7 @@ export function assessScopedPublicCheck(
         reason: "dependency_changed", coverage: "complete" };
     }
   }
-  if (record.checkerDigest !== current.checkerDigest && current.checkerDigest !== undefined) {
+  if (record.checkerDigest !== current.checkerDigest) {
     return { status: "changed", kind: "public_check", id: record.id, outcome: record.outcome,
       reason: "checker_changed", coverage: "complete" };
   }

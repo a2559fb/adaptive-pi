@@ -726,6 +726,10 @@ def coverage_hold_reason(tasks: list[dict[str, Any]], coverage: dict[str, Any] |
             return "missing_task_source"
         if source != "prospective":
             return "untrusted_task_source"
+        if task.get("primary_queue") is not True:
+            return "non_primary_queue_task"
+        if task.get("protocol_deviations"):
+            return "protocol_deviation_present"
     registered = coverage.get("registered_task_ids")
     try:
         if sorted(map(str, registered)) != sorted(str(t.get("id")) for t in tasks):
