@@ -35,6 +35,11 @@ export interface WorkspaceIdentity {
   omittedFiles: number;
   unreadableFiles: number;
   metadataFallbackFiles: number;
+  scanMs?: number;
+  filesSeen?: number;
+  bytesRead?: number;
+  fallbackCount?: number;
+  cacheHit?: boolean;
 }
 
 export interface ComputeWorkspaceIdentityOptions {
@@ -147,6 +152,7 @@ interface HashedFileList {
   digest: string;
   metadataFallbackFiles: number;
   unreadableFiles: number;
+  bytesRead: number;
 }
 
 function hashFileList(
@@ -154,11 +160,12 @@ function hashFileList(
   files: readonly string[],
   maxSingleFileBytes = MAX_SINGLE_FILE_BYTES,
 ): HashedFileList {
-  if (files.length === 0) return { digest: "none", metadataFallbackFiles: 0, unreadableFiles: 0 };
+  if (files.length === 0) return { digest: "none", metadataFallbackFiles: 0, unreadableFiles: 0, bytesRead: 0 };
   const h = createHash("sha256");
   let hashedAny = false;
   let metadataFallbackFiles = 0;
   let unreadableFiles = 0;
+  let bytesRead = 0;
   for (const absPath of files) {
     try {
       const st = statSync(absPath);
@@ -172,7 +179,9 @@ function hashFileList(
       const rel = relative(rootDir, absPath).replace(/\\/g, "/");
       h.update(rel);
       h.update("\0");
-      h.update(readFileSync(absPath));
+      const content = readFileSync(absPath);
+      bytesRead += content.length;
+      h.update(content);
       h.update("\0");
       hashedAny = true;
     } catch {
@@ -183,6 +192,7 @@ function hashFileList(
     digest: unreadableFiles > 0 ? "unknown" : hashedAny ? h.digest("hex") : "unknown",
     metadataFallbackFiles,
     unreadableFiles,
+    bytesRead,
   };
 }
 
@@ -201,6 +211,7 @@ export function computeWorkspaceIdentity(
 ): WorkspaceIdentity {
   const maxFiles = options?.maxFiles ?? MAX_FILES_HASHED;
   const maxSingleFileBytes = options?.maxSingleFileBytes ?? MAX_SINGLE_FILE_BYTES;
+  const scanStarted = performance.now();
   const git = getGitRepoInfo(cwd);
   const gitRevision = git?.revision ?? "unknown";
   let collected: CollectedWorkspaceFiles;
@@ -221,6 +232,8 @@ export function computeWorkspaceIdentity(
       omittedFiles: 0,
       unreadableFiles: 1,
       metadataFallbackFiles: 0,
+      scanMs: Math.round((performance.now() - scanStarted) * 100) / 100,
+      filesSeen: 0, bytesRead: 0, fallbackCount: 0, cacheHit: false,
     };
   }
 
@@ -245,7 +258,7 @@ export function computeWorkspaceIdentity(
   const worktreeHashed =
     files.length > 0
       ? hashFileList(cwd, files, maxSingleFileBytes)
-      : { digest: "empty", metadataFallbackFiles: 0, unreadableFiles: 0 };
+      : { digest: "empty", metadataFallbackFiles: 0, unreadableFiles: 0, bytesRead: 0 };
   const worktreeDigest = worktreeHashed.digest;
   const shortWorktreeDigest =
     worktreeDigest === "unknown" || worktreeDigest === "empty" ? worktreeDigest : worktreeDigest.slice(0, 8);
@@ -277,6 +290,11 @@ export function computeWorkspaceIdentity(
     omittedFiles,
     unreadableFiles,
     metadataFallbackFiles,
+    scanMs: Math.round((performance.now() - scanStarted) * 100) / 100,
+    filesSeen: files.length + omittedFiles,
+    bytesRead: worktreeHashed.bytesRead,
+    fallbackCount: metadataFallbackFiles,
+    cacheHit: false,
   };
 }
 

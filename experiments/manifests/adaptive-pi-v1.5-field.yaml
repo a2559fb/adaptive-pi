@@ -1,0 +1,79 @@
+# Adaptive Pi v1.5 现场模板 R1。提案接口，4f67624 尚无对应加载器。
+# 作为只读模板导入；不要在仓库内保存激活后的清单、实际路径或反馈。
+schema: adaptive-pi-field-template-v1.5-1
+enabled: false
+purpose: descriptive_only
+source: field_observation
+scope:
+  project_allowlist: []
+  require_local_root_binding: true
+  follow_project_switch: false
+  allow_external_roots: false
+  single_active_collector: true
+cycle:
+  cycle_id: null
+  started_at: null
+  timezone: Asia/Shanghai
+  max_elapsed_hours: 168
+  max_accepted_tasks: 20
+  stop_on_first_limit: true
+  min_tasks_for_patterns: 10
+  count_cancelled: true
+  count_censored: true
+  re_enroll_skipped: false
+runtime:
+  storage: user_external
+  auto_migrate_legacy: false
+  auto_prune_worktrees: false
+  model_selection: inherit
+  compute_exposure: inherit
+  memory_mode: inherit
+  budget: inherit
+  root_policy: explicit_scope
+observer:
+  queue_max_events: 4096
+  queue_max_bytes: 8388608
+  flush_events: 64
+  flush_bytes: 262144
+  flush_interval_ms: 2000
+  flush_on_task_end: true
+  atomic_close_receipt: true
+  trace_roll_bytes: 33554432
+  destructive_retention: false
+memory:
+  busy_timeout_ms: 50
+  passive_batch_limit: 32
+  passive_queue_max: 1024
+  passive_retry_ms: [50, 150, 450]
+  retry_explicit_mutations_automatically: false
+verification:
+  freeze_declared_checks: true
+  shared_post_identity: true
+  auto_run_baseline: false
+  allow_inferred_pass: false
+  missing_evidence: unknown
+privacy:
+  raw_content_in_research: false
+  export_raw_runtime_trace: false
+  export_join_keys: false
+  direct_personal_identifiers: false
+  exclude_revoked: true
+  upload: false
+feedback:
+  enabled: false
+  prompt_after_each_task: false
+  local_only: true
+  free_text: false
+  inject_into_model: false
+  write_to_memory: false
+  auto_route: false
+analysis:
+  verified_only_primary: true
+  separate_partial: true
+  include_unknown_counts: true
+  separate_episode_view: true
+  extra_provider_requests: 0
+  formal_d0: false
+  execute_047_cf: false
+  production_default_change: false
+  d2_release: false

@@ -29,6 +29,11 @@ export interface OpportunityStats {
   revoked: number;
   written: number;
   maxEvents: number;
+  maxBytes: number;
+  bufferedBytes: number;
+  rejected: number;
+  highWaterEvents: number;
+  highWaterBytes: number;
   droppedByTask: Record<string, number>;
 }
 
@@ -78,6 +83,11 @@ const ALLOWED_KEYS = new Set([
 
 export interface OpportunityObserverOptions {
   maxEvents?: number;
+  maxBytes?: number;
+  flushEvents?: number;
+  flushBytes?: number;
+  flushIntervalMs?: number;
+  autoFlush?: boolean;
   path?: string;
   cycleDir?: string;
   cycleId?: string;
@@ -88,6 +98,11 @@ export interface OpportunityObserverOptions {
  * the host loop and never accepts raw message bodies, prompts, paths or secrets. */
 export class OpportunityObserver {
   readonly #maxEvents: number;
+  readonly #maxBytes: number;
+  readonly #flushEvents: number;
+  readonly #flushBytes: number;
+  readonly #flushIntervalMs: number;
+  readonly #autoFlush: boolean;
   readonly #path?: string;
   readonly #defaultReceiptPath?: string;
   readonly #cycleDir?: string;
@@ -101,9 +116,15 @@ export class OpportunityObserver {
   #closed = false;
   #closedReceipt?: string;
   #buffer: OpportunityEvent[] = [];
+  #bufferBytes = 0;
+  #timer?: ReturnType<typeof setTimeout>;
+  #timerImmediate = false;
   #attempted = 0;
   #accepted = 0;
+  #rejected = 0;
   #dropped = 0;
+  #highWaterEvents = 0;
+  #highWaterBytes = 0;
   #errors = 0;
   #unknownFields = 0;
   #written = 0;
@@ -118,7 +139,12 @@ export class OpportunityObserver {
   #revokedAfterFlush = false;
 
   constructor(options: OpportunityObserverOptions = {}) {
-    this.#maxEvents = Math.max(1, options.maxEvents ?? 512);
+    this.#maxEvents = Math.max(1, options.maxEvents ?? 4096);
+    this.#maxBytes = Math.max(1, options.maxBytes ?? 8 * 1024 * 1024);
+    this.#flushEvents = Math.max(1, options.flushEvents ?? 64);
+    this.#flushBytes = Math.max(1, options.flushBytes ?? 256 * 1024);
+    this.#flushIntervalMs = Math.max(1, options.flushIntervalMs ?? 2000);
+    this.#autoFlush = options.autoFlush !== false;
     if (options.runId) this.#runId = options.runId;
     if (options.path && options.cycleDir) {
       this.#configError = true;
@@ -271,6 +297,43 @@ export class OpportunityObserver {
     return out;
   }
 
+  #clearTimer(): void {
+    if (this.#timer !== undefined) {
+      clearTimeout(this.#timer);
+      this.#timer = undefined;
+      this.#timerImmediate = false;
+    }
+  }
+
+  #scheduleFlush(): void {
+    if (!this.#autoFlush || !this.#path || this.#configError || this.#closed || this.#pathConflict) return;
+    if (this.#buffer.length === 0) return;
+    const immediate = this.#buffer.length >= this.#flushEvents || this.#bufferBytes >= this.#flushBytes;
+    if (this.#timer !== undefined) {
+      if (!immediate || this.#timerImmediate) return;
+      this.#clearTimer();
+    }
+    const timer = setTimeout(() => {
+      this.#timer = undefined;
+      this.#timerImmediate = false;
+      if (this.#closed || this.#pathConflict || this.#configError) return;
+      try { this.flush(); } catch { this.#errors += 1; }
+    }, immediate ? 0 : this.#flushIntervalMs);
+    timer.unref?.();
+    this.#timer = timer;
+    this.#timerImmediate = immediate;
+  }
+
+  async flushAsync(): Promise<boolean> {
+    this.#clearTimer();
+    return Promise.resolve().then(() => this.flush());
+  }
+
+  async closeAsync(receiptPath?: string): Promise<boolean> {
+    this.#clearTimer();
+    return Promise.resolve().then(() => this.close(receiptPath));
+  }
+
   record(raw: unknown): void {
     this.#attempted += 1;
     try {
@@ -401,8 +464,23 @@ export class OpportunityObserver {
       event.runId = this.#runId;
       event.branchId = String(clean.branchId ?? "root");
       event.seq = typeof clean.seq === "number" ? clean.seq : this.#seq;
+      const approximateBytes = Buffer.byteLength(JSON.stringify(event), "utf8") + 1;
+      if (approximateBytes > this.#maxBytes) {
+        this.#rejected += 1;
+        this.#errors += 1;
+        return;
+      }
+      if (this.#bufferBytes + approximateBytes > this.#maxBytes) {
+        this.#dropped += 1;
+        this.#droppedByTask.set(taskKey, (this.#droppedByTask.get(taskKey) ?? 0) + 1);
+        return;
+      }
       this.#buffer.push(event);
+      this.#bufferBytes += approximateBytes;
       this.#accepted += 1;
+      this.#highWaterEvents = Math.max(this.#highWaterEvents, this.#buffer.length);
+      this.#highWaterBytes = Math.max(this.#highWaterBytes, this.#bufferBytes);
+      this.#scheduleFlush();
     } catch {
       this.#errors += 1;
     }
@@ -413,30 +491,37 @@ export class OpportunityObserver {
     this.#revokedTasks.add(taskId);
     if (this.#writtenTaskIds.has(taskId)) this.#revokedAfterFlush = true;
     this.#buffer = this.#buffer.filter(event => event.taskId !== taskId);
+    this.#bufferBytes = this.#buffer.reduce((sum, event) => sum + Buffer.byteLength(JSON.stringify(event), "utf8") + 1, 0);
+    if (this.#buffer.length === 0) this.#clearTimer();
   }
 
   drain(): OpportunityEvent[] {
+    this.#clearTimer();
     const out = this.#buffer;
     this.#buffer = [];
+    this.#bufferBytes = 0;
     return out;
   }
 
   flush(): boolean {
+    this.#clearTimer();
     if (this.#configError) return false;
     if (!this.#path) return this.#buffer.length === 0;
     if (this.#pathConflict || !this.#ensurePath()) return false;
     if (this.#buffer.length === 0) return true;
     try {
-      const lines = this.#buffer.map(event => `${JSON.stringify(event)}\n`).join("");
+      const batch = this.#buffer;
+      const lines = batch.map(event => `${JSON.stringify(event)}\n`).join("");
       appendFileSync(this.#path, lines, { encoding: "utf8", mode: 0o600 });
-      this.#written += this.#buffer.length;
-      for (const event of this.#buffer) {
+      this.#written += batch.length;
+      for (const event of batch) {
         if (typeof event.seq === "number" && event.seq > this.#lastSeq) this.#lastSeq = event.seq;
         if (event.eventKind === "task_terminal") this.#terminalWritten += 1;
         this.#writtenTaskIds.add(event.taskId);
       }
-      if (!this.#runId) this.#runId = this.#buffer[0]?.runId;
+      if (!this.#runId) this.#runId = batch[0]?.runId;
       this.#buffer = [];
+      this.#bufferBytes = 0;
       return true;
     } catch {
       this.#errors += 1;
@@ -450,6 +535,7 @@ export class OpportunityObserver {
    * separately describe whether the run itself is complete. */
   close(receiptPath?: string): boolean {
     try {
+      this.#clearTimer();
       if (this.#configError || this.#pathConflict) return false;
       if (!this.flush()) return false;
       const target = receiptPath ?? this.#defaultReceiptPath;
@@ -484,10 +570,14 @@ export class OpportunityObserver {
           }
         }
       }
-      const complete = this.#dropped === 0 && this.#errors === 0 && this.#buffer.length === 0
-        && parseFailures === 0 && this.#attempted === this.#accepted
+      const idle = this.#attempted === 0 && this.#accepted === 0 && this.#written === 0
+        && actualCount === 0 && this.#dropped === 0 && this.#errors === 0
+        && this.#buffer.length === 0 && !this.#revokedAfterFlush;
+      const complete = idle || (this.#dropped === 0 && this.#errors === 0 && this.#buffer.length === 0
+        && parseFailures === 0 && this.#rejected === 0
+        && this.#attempted === this.#accepted
         && this.#accepted === this.#written && this.#written === actualCount
-        && this.#written > 0 && !this.#revokedAfterFlush;
+        && this.#written > 0 && !this.#revokedAfterFlush);
       const payload = {
         schema: "adaptive-pi-v1.4.3.2-close-1",
         closed: complete,
@@ -500,6 +590,7 @@ export class OpportunityObserver {
         events_sha256: eventsSha,
         attempted: this.#attempted,
         accepted: this.#accepted,
+        rejected: this.#rejected,
         written: this.#written,
         dropped: this.#dropped,
         errors: this.#errors,
@@ -542,10 +633,12 @@ export class OpportunityObserver {
   stats(): OpportunityStats {
     return {
       buffered: this.#buffer.length, pending: this.#buffer.length,
-      attempted: this.#attempted, accepted: this.#accepted,
+      attempted: this.#attempted, accepted: this.#accepted, rejected: this.#rejected,
       dropped: this.#dropped, errors: this.#errors,
       unknownFields: this.#unknownFields, revoked: this.#revokedTasks.size,
-      written: this.#written, maxEvents: this.#maxEvents,
+      written: this.#written, maxEvents: this.#maxEvents, maxBytes: this.#maxBytes,
+      bufferedBytes: this.#bufferBytes, highWaterEvents: this.#highWaterEvents,
+      highWaterBytes: this.#highWaterBytes,
       droppedByTask: Object.fromEntries(this.#droppedByTask),
     };
   }

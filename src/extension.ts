@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { appendFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext, SessionBoundaryDraft } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
@@ -64,6 +65,7 @@ import {
 } from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
+import { ensurePrivateDirectory, migrationPreflight, resolveRuntimePaths } from "./runtime/paths.ts";
 import { OpportunityObserver } from "./telemetry/opportunity.ts";
 import { JsonlTraceRecorder } from "./telemetry/trace.ts";
 import { normalizeUsage } from "./telemetry/usage.ts";
@@ -305,6 +307,9 @@ export default function (pi: ExtensionAPI): void {
   const study = loadStudyProfile(features);
   const { auditRequests, upgrade, fixedSize, peerFiles } = study;
   const workspaceGuardEnabled = process.env.ADAPTIVE_PI_WORKSPACE_GUARD === "1";
+  const runtimeRunId = process.env.ADAPTIVE_PI_RUN_ID?.trim() || `run:${randomUUID()}`;
+  const v15DailyMode = (process.env.ADAPTIVE_PI_MODE ?? process.env.ADAPTIVE_PI_RUNTIME_MODE) === "daily"
+    || process.env.ADAPTIVE_PI_ENABLE_V15_COMMANDS === "1";
   const observerFile = process.env.ADAPTIVE_PI_V143_OBSERVER_FILE?.trim();
   const observerDir = process.env.ADAPTIVE_PI_V1432_OBSERVER_DIR?.trim();
   const observerSourceEnv = process.env.ADAPTIVE_PI_V143_OBSERVER_SOURCE;
@@ -319,7 +324,7 @@ export default function (pi: ExtensionAPI): void {
     || observerAllowedProjects.length > 0;
   const observerEnabled = !observerConfigConflict && (Boolean(observerFile) || Boolean(observerDir))
     && observerSourceAllowed;
-  const observerRunId = `run:${randomUUID()}`;
+  const observerRunId = runtimeRunId;
   const observer = observerEnabled
     ? (observerDir
       ? new OpportunityObserver({
@@ -359,6 +364,7 @@ export default function (pi: ExtensionAPI): void {
     closeOpenRoot(current, "shutdown");
     flushActions(current);
     await current.runtime.dispose();
+    try { await current.indexer.drainPassive(); } catch { /* passive only */ }
     current.memoryStore.close();
   };
 
@@ -372,21 +378,42 @@ export default function (pi: ExtensionAPI): void {
 
     const studyRestore = readStudyRestoreState(sessionId);
     const restoreResumeAt = envPositiveNumber("ADAPTIVE_PI_RESTORE_RESUME_EPOCH_MS");
-    const projectId = deriveProjectId(ctx.cwd);
-    const tracePath = resolve(
-      ctx.cwd,
-      process.env.ADAPTIVE_PI_TRACE ?? join(".adaptive-pi", "traces.jsonl"),
-    );
-    const dbPath =
-      process.env.ADAPTIVE_PI_MEMORY_DB === ":memory:"
-        ? ":memory:"
-        : resolve(ctx.cwd, process.env.ADAPTIVE_PI_MEMORY_DB ?? join(".adaptive-pi", "memory.sqlite"));
-    const artifactsDir = resolve(ctx.cwd, join(".adaptive-pi", "artifacts"));
+    const runtimePaths = resolveRuntimePaths({ cwd: ctx.cwd, env: process.env, runId: runtimeRunId });
+    const projectId = runtimePaths.projectId || deriveProjectId(ctx.cwd);
+    let tracePath = runtimePaths.paths.tracePath;
+    let dbPath = runtimePaths.paths.memoryDbPath;
+    let artifactsDir = runtimePaths.paths.artifactsDir;
+    if (runtimePaths.mode === "daily") {
+      if (runtimePaths.safe) {
+        for (const dir of [
+          runtimePaths.paths.projectData, runtimePaths.paths.projectState, runtimePaths.paths.runDir,
+          runtimePaths.paths.studiesRoot, runtimePaths.paths.worktreesRoot, runtimePaths.paths.cacheRoot,
+          artifactsDir, resolve(tracePath, ".."),
+          ...(dbPath === ":memory:" ? [] : [resolve(dbPath, "..")]),
+        ]) {
+          const created = ensurePrivateDirectory(dir);
+          if (!created.ok) {
+            runtimePaths.warnings.push(`daily_directory_unavailable:${created.reason ?? "unknown"}`);
+            runtimePaths.safe = false;
+          }
+        }
+      }
+      if (!runtimePaths.safe) {
+        // Daily mode never silently writes runtime products into the business repo.
+        dbPath = ":memory:";
+        const degraded = resolve(runtimePaths.paths.cacheRoot, "degraded");
+        tracePath = resolve(degraded, "trace.jsonl");
+        artifactsDir = resolve(degraded, "artifacts");
+      }
+    }
 
     const peerSnapshot = peerFiles ? new PeerSnapshot(ctx.cwd, peerFiles) : undefined;
     const memoryStore = new MemoryStore(dbPath);
     const journalCapture = new SessionJournalCapture(memoryStore.journal, features.memory.journal);
-    const indexer = new DeterministicIndexer({ store: memoryStore, projectId, tracePath });
+    const indexer = new DeterministicIndexer({
+      store: memoryStore, projectId, tracePath,
+      ...(v15DailyMode ? { asyncPassive: true } : {}),
+    });
     const retrieval = new MemoryRetrieval(memoryStore, Date.now, undefined, features.memory.snippetMaxChars);
     const aggregation = new MemoryAggregation(memoryStore);
     const recall = new MemoryRecall(retrieval);
@@ -402,6 +429,7 @@ export default function (pi: ExtensionAPI): void {
       allowedResources: envAllowedResources(),
       peerSnapshot,
       artifacts,
+      ...(runtimePaths.mode === "daily" ? { worktreesBaseDir: runtimePaths.paths.worktreesRoot } : {}),
     });
     const metadataOverrides = parseJsonObjectEnv<ResourceMetadataOverride>("ADAPTIVE_PI_RESOURCE_METADATA");
     const resources = applyResourceMetadataOverrides(rawResources, metadataOverrides);
@@ -2100,6 +2128,98 @@ export default function (pi: ExtensionAPI): void {
     state = undefined;
     await disposeState(current);
   });
+  if (v15DailyMode) {
+  pi.registerCommand("adaptive", {
+    description: "Local diagnostics and study controls (does not call models or modify workspace)",
+    handler: async (args, ctx) => {
+      const sub = (args.trim().split(/\s+/)[0] || "status").toLowerCase();
+      const resolved = resolveRuntimePaths({ cwd: ctx.cwd, env: process.env, runId: runtimeRunId });
+      if (sub === "doctor") {
+        const migration = migrationPreflight(resolved);
+        const observationState = observer
+          ? (observer.configError ? "path_conflict"
+            : (observer.pathConflict ? "path_conflict"
+              : (observerAllowedProjects.length === 0 && observerSource !== "mock" && observerSource !== "replay"
+                ? "no_allowlist"
+                : (observerAllowedProjects.length > 0 && !observerAllowedProjects.includes(resolved.projectId)
+                  ? "project_mismatch" : "active"))))
+          : "disabled";
+        ctx.ui.notify([
+          "adaptive doctor (read-only)",
+          `mode=${resolved.mode} safe=${resolved.safe} projectId(local)=${resolved.projectId}`,
+          `root=${resolved.projectRoot}`,
+          `paths: trace=${resolved.paths.tracePath} memory=${resolved.paths.memoryDbPath} artifacts=${resolved.paths.artifactsDir}`,
+          `state=${resolved.paths.stateRoot} studies=${resolved.paths.studiesRoot} worktrees=${resolved.paths.worktreesRoot}`,
+          `sources=${JSON.stringify(resolved.sources)}`,
+          `observation=${observationState} source=${observerSource} allowed=${observerAllowedProjects.length}`,
+          `legacy_found=${resolved.legacy.found} migration_safe=${migration.safeToMigrate}`,
+          `warnings=${resolved.warnings.length ? resolved.warnings.join(",") : "none"} conflicts=${resolved.conflicts.length ? resolved.conflicts.join(",") : "none"}`,
+          "formal_gate=not_verified economic=HOLD_DATA field_started=not_started",
+        ].join("\n"), resolved.safe ? "info" : "warning");
+        return;
+      }
+      if (sub === "report") {
+        ctx.ui.notify([
+          "adaptive report (local summary)",
+          `mode=${resolved.mode} observation=${observer ? "enabled" : "disabled"}`,
+          "field_started=not_started; no active cycle report is available in this session",
+          "Only verified sealed runs can enter the primary view; partial/unsealed runs are reported separately.",
+        ].join("\n"), "info");
+        return;
+      }
+      // status / default
+      ctx.ui.notify([
+        "adaptive status",
+        `mode=${resolved.mode} safe=${resolved.safe} observation=${observer ? "configured" : "disabled"}`,
+        `runId=${resolved.runId} memory=${resolved.paths.memoryDbPath}`,
+        `field_started=not_started queue≈${observer ? "4096/8MiB" : "off"} dropped=${observer ? "see close receipt" : "n/a"}`,
+        "formal_d0=HOLD_DATA formal_gate=not_verified",
+      ].join("\n"), "info");
+    },
+  });
+
+  pi.registerCommand("feedback", {
+    description: "Record optional local structured feedback (never injected into model or memory)",
+    handler: async (args, ctx) => {
+      if (process.env.ADAPTIVE_PI_FEEDBACK_ENABLED !== "1") {
+        ctx.ui.notify("feedback is disabled (set local config ADAPTIVE_PI_FEEDBACK_ENABLED=1 explicitly)", "info");
+        return;
+      }
+      const tokens = args.trim().split(/\s+/).filter(Boolean);
+      if (tokens.length === 0) {
+        ctx.ui.notify("usage: /feedback good|partial|failed [tag <tag>] | episode new|add <episode-id> <task-id> | undo", "info");
+        return;
+      }
+      const verdicts = ["good", "partial", "failed"];
+      const resolved = resolveRuntimePaths({ cwd: ctx.cwd, env: process.env, runId: runtimeRunId });
+      const feedbackDir = resolve(resolved.paths.studiesRoot, "feedback");
+      const created = ensurePrivateDirectory(feedbackDir);
+      if (!created.ok) {
+        ctx.ui.notify(`feedback local store unavailable: ${created.reason ?? "unknown"}`, "warning");
+        return;
+      }
+      const entry: Record<string, unknown> = {
+        feedbackId: `fb:${randomUUID()}`,
+        recordedAt: new Date().toISOString(),
+        targetType: "session",
+        targetId: resolved.runId,
+        family: "unknown",
+        risk: "unknown",
+        verdict: verdicts.includes(tokens[0] ?? "") ? tokens[0] : "unknown",
+        tags: tokens[0] === "tag" ? tokens.slice(1) : tokens.filter(token => !verdicts.includes(token)),
+        supersedes: tokens[0] === "undo" ? "previous" : undefined,
+        revoked: tokens[0] === "undo", mode: resolved.mode,
+      };
+      try {
+        appendFileSync(resolve(feedbackDir, "feedback.jsonl"), JSON.stringify(entry) + "\n", { encoding: "utf8", mode: 0o600 });
+        ctx.ui.notify("feedback recorded locally (not visible to model, memory, or routing)", "info");
+      } catch {
+        ctx.ui.notify("feedback write failed; no model or user task was changed", "warning");
+      }
+    },
+  });
+  }
+
   if (observer) {
     registerOpportunityHost(pi, {
       observer,

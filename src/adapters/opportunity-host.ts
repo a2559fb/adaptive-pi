@@ -4,7 +4,7 @@ import { relative, resolve, sep } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { OpportunityObserver } from "../telemetry/opportunity.ts";
 import { resourceId } from "../resources/registry.ts";
-import { classifyVerificationFailure, computeWorkspaceIdentity, loadDeclaredProjectChecks } from "../telemetry/verification.ts";
+import { classifyVerificationFailure, computeWorkspaceIdentity, loadDeclaredProjectChecks, type DeclaredProjectCheck } from "../telemetry/verification.ts";
 import { isVerificationCommand } from "../runtime/workspace-guard.ts";
 import { normalizeUsage } from "../telemetry/usage.ts";
 
@@ -54,6 +54,7 @@ interface TaskState {
   projectKey: string;
   projectAlias: string;
   root: string;
+  declaredChecks: DeclaredProjectCheck[];
   openTools: Set<string>;
   pendingBatchCalls: Set<string>;
   toolState: Map<string, { path?: string; before?: SafeDigest; command?: string; parent?: boolean; denied?: boolean }>;
@@ -186,15 +187,17 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
   const createTask = (ctx: ExtensionContext, current: ObserverState, sess: SessionRuntime): TaskState => {
     const projectKey = current.projectId || ctx.cwd;
     const root = canonicalRoot(ctx.cwd);
+    const declaredChecks = loadDeclaredProjectChecks(ctx.cwd).map(check => ({ ...check }));
     const task: TaskState = {
       taskId: `task:${randomUUID()}`,
       seq: 0, opened: false, terminated: false, quarantined: false,
       sessionId: current.sessionId, projectKey, root,
       projectAlias: `project:${sha12(projectKey)}`,
+      declaredChecks,
       openTools: new Set(), pendingBatchCalls: new Set(), toolState: new Map(),
       attemptCounter: 0, childActive: 0,
     };
-    const declared = loadDeclaredProjectChecks(ctx.cwd).map(check => check.id);
+    const declared = declaredChecks.map(check => check.id);
     const model = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
     record(task, "task_open", {
       sessionId: current.sessionId,
@@ -450,11 +453,16 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
         : typeof toolArgs?.command === "string" ? toolArgs.command : "";
       const tool = event.toolName;
       const isTool = tool === "bash" || tool === "powershell" || tool === "public_ci";
-      if (!isTool || !isVerificationCommand(command)) return;
+      if (!isTool) return;
+      const matches = task.declaredChecks.filter(check => {
+        if (!check.commandPattern) return command.includes(check.id);
+        try { return new RegExp(check.commandPattern, "i").test(command); }
+        catch { return false; }
+      });
+      const match = matches.length === 1 ? matches[0] : undefined;
+      const classified = isVerificationCommand(command);
+      if (!classified && !match) return;
       const sess = sessionFor(ctx);
-      const declared = loadDeclaredProjectChecks(ctx.cwd);
-      const match = declared.find(check =>
-        check.commandPattern ? new RegExp(check.commandPattern, "i").test(command) : command.includes(check.id));
       const identity = computeWorkspaceIdentity(ctx.cwd);
       const artifactDigest = identity.digestComplete ? identity.worktreeDigest : undefined;
       const checkerDigest = `tests:${identity.testDigest}|cfg:${identity.configDigest}|lock:${identity.lockfileDigest}`;
@@ -468,7 +476,9 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
       const failureKind = event.isError ? classifyVerificationFailure(outputText, command) : undefined;
       record(task, "check", {
         ...(bound ? { requestId: bound.requestId, batchId: bound.batchId, attemptId: bound.attemptId } : {}),
-        criterion: match?.id ?? `shell:${createHash("sha256").update(command).digest("hex").slice(0, 8)}`,
+        criterion: match?.id ?? (matches.length > 1
+          ? `ambiguous:${createHash("sha256").update(command).digest("hex").slice(0, 8)}`
+          : `shell:${createHash("sha256").update(command).digest("hex").slice(0, 8)}`),
         declaredRequired: Boolean(match), executed: true, complete: identity.digestComplete,
         outcome: event.isError ? "fail" : "pass",
         ...(failureKind ? { failureKind } : {}),

@@ -44,9 +44,9 @@ def summarize_cycle(cycle_dir: Path | str, *, cutoff_ms: int | None = None) -> d
         events_path = run_dir / "events.jsonl"
         close_path = run_dir / "close.json"
         errors: list[str] = []
+        raw: bytes | None = None
         if not events_path.is_file():
             errors.append("events_missing")
-            raw = b""
             events: list[dict[str, Any]] = []
             parse_errors = ["events_missing"]
         else:
@@ -73,7 +73,7 @@ def summarize_cycle(cycle_dir: Path | str, *, cutoff_ms: int | None = None) -> d
                 errors.append("close_run_id_mismatch")
             if close.get("event_count") != len(events):
                 errors.append("close_event_count_mismatch")
-            if close.get("events_sha256") != (hashlib.sha256(raw).hexdigest() if raw else ""):
+            if raw is None or close.get("events_sha256") != hashlib.sha256(raw).hexdigest():
                 errors.append("close_digest_mismatch")
             for key in ("attempted", "accepted", "written", "pending", "dropped", "errors"):
                 if not isinstance(close.get(key), int) or isinstance(close.get(key), bool):

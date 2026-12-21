@@ -128,6 +128,7 @@ export class PiExecutor implements ComputeExecutor {
   readonly #artifacts?: ArtifactStore;
   readonly #modelRuntime?: unknown;
   readonly #peerSnapshot?: PeerSnapshot;
+  readonly #worktreesBaseDir?: string;
 
   constructor(options: {
     modelRegistry: ModelRegistry;
@@ -137,6 +138,7 @@ export class PiExecutor implements ComputeExecutor {
     artifacts?: ArtifactStore;
     modelRuntime?: unknown;
     peerSnapshot?: PeerSnapshot;
+    worktreesBaseDir?: string;
   }) {
     this.#peerSnapshot = options.peerSnapshot;
     this.#registry = options.modelRegistry;
@@ -233,7 +235,7 @@ export class PiExecutor implements ComputeExecutor {
       effectiveCwd = snapshotDir;
     }
     if (input.workspace === "isolated") {
-      worktree = createIsolatedWorktree(this.#cwd, input.agentId);
+      worktree = createIsolatedWorktree(this.#cwd, input.agentId, this.#worktreesBaseDir);
       effectiveCwd = worktree.worktreePath;
     }
 
@@ -592,7 +594,7 @@ export class PiExecutor implements ComputeExecutor {
 
 export function runtimeExecutorFromContext(
   ctx: ExtensionContext,
-  options?: { allowedResources?: readonly string[]; artifacts?: ArtifactStore; peerSnapshot?: PeerSnapshot },
+  options?: { allowedResources?: readonly string[]; artifacts?: ArtifactStore; peerSnapshot?: PeerSnapshot; worktreesBaseDir?: string },
 ): {
   executor: PiExecutor;
   models: Model<any>[];
@@ -617,6 +619,7 @@ export function runtimeExecutorFromContext(
       models: filteredModels,
       cwd: ctx.cwd,
       peerSnapshot: options?.peerSnapshot,
+      ...(options?.worktreesBaseDir === undefined ? {} : { worktreesBaseDir: options.worktreesBaseDir }),
       ...(options?.artifacts === undefined ? {} : { artifacts: options.artifacts }),
     }),
     models: filteredModels,

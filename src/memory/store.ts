@@ -140,6 +140,9 @@ export class MemoryStore {
       mkdirSync(dirname(dbPath), { recursive: true });
     }
     this.db = new DatabaseSync(dbPath);
+    // Short local wait before reporting contention; bounded work is scheduled
+    // outside transaction bodies and never stretched to multi-second blocking.
+    this.db.exec("PRAGMA busy_timeout = 50;");
     this.#initSchema();
     migrateMemoryStoreSchema(this.db, dbPath, this.#now);
     this.journal = new SessionJournalStore(this.db, {
