@@ -26,6 +26,7 @@ export interface CurrentWorkspace {
   digestFailure?: string;
   worktreeDigest?: string;
   checkerDigest?: string;
+  checkerDigests?: Record<string, string>;
 }
 
 export interface ScopedPublicCheckRecord {
@@ -33,7 +34,7 @@ export interface ScopedPublicCheckRecord {
   scope: string;
   criterion: string;
   executed: boolean;
-  outcome: "pass" | "fail" | "partial" | "unknown";
+  outcome: "pass" | "fail" | "partial" | "unknown" | "completed";
   artifactDigest?: string;
   checkerDigest?: string;
   dependencyPaths?: string[];
@@ -92,6 +93,14 @@ export function assessScopedPublicCheck(
       reason: record.artifactMutatedDuringCheck ? "artifact_mutated_during_check" : "incomplete_digest",
       coverage: "unknown" };
   }
+  if (record.outcome !== "pass" && record.outcome !== "fail" && record.outcome !== "partial") {
+    return { status: "unknown", kind: "public_check", id: record.id, outcome: record.outcome,
+      reason: "outcome_unknown", coverage: "unknown" };
+  }
+  if (typeof record.artifactDigest !== "string" || !record.artifactDigest) {
+    return { status: "unknown", kind: "public_check", id: record.id, outcome: record.outcome,
+      reason: "artifact_digest_missing", coverage: "unknown" };
+  }
   if (!record.environmentComplete || !record.dependencyScopeComplete) {
     return { status: "unknown", kind: "public_check", id: record.id, outcome: record.outcome,
       reason: "incomplete_dependency_scope", coverage: "unknown" };
@@ -114,10 +123,91 @@ export function assessScopedPublicCheck(
         reason: "dependency_changed", coverage: "complete" };
     }
   }
-  if (record.checkerDigest !== current.checkerDigest) {
+  if (current.worktreeDigest !== undefined && record.artifactDigest !== current.worktreeDigest) {
+    return { status: "changed", kind: "public_check", id: record.id, outcome: record.outcome,
+      reason: "artifact_changed", coverage: "complete" };
+  }
+  const expectedChecker = current.checkerDigests?.[record.criterion] ?? current.checkerDigest;
+  if (!expectedChecker) {
+    return { status: "unknown", kind: "public_check", id: record.id, outcome: record.outcome,
+      reason: "checker_digest_missing", coverage: "unknown" };
+  }
+  if (record.checkerDigest !== expectedChecker) {
     return { status: "changed", kind: "public_check", id: record.id, outcome: record.outcome,
       reason: "checker_changed", coverage: "complete" };
   }
   return { status: "current", kind: "public_check", id: record.id, outcome: record.outcome,
     coverage: "complete" };
+}
+
+export interface PublicCheckSuiteResult {
+  status: "current" | "changed" | "unknown";
+  results: Record<string, ResearchEvidenceResult | undefined>;
+  reason?: string;
+  required: string[];
+}
+
+/** Evaluate a frozen declared check suite. Different required criteria may
+ * legitimately carry different checker digests; membership is authoritative
+ * and undeclared checks cannot activate or invalidate the suite. */
+export function assessScopedPublicCheckSuite(
+  viewer: ResearchViewer,
+  records: ScopedPublicCheckRecord[],
+  required: string[],
+  current: CurrentWorkspace,
+): PublicCheckSuiteResult | undefined {
+  if (!viewer.allowed) return undefined;
+  if (current.scope !== viewer.scope) return undefined;
+  const normalized = [...new Set(required)];
+  if (normalized.length === 0) {
+    return { status: "unknown", results: {}, reason: "empty_declared_suite", required: [] };
+  }
+  const results: Record<string, ResearchEvidenceResult | undefined> = {};
+  let worst: PublicCheckSuiteResult["status"] = "current";
+  let reason: string | undefined;
+  const artifacts = new Set<string>();
+  for (const criterion of normalized) {
+    const record = records.find(item => item.criterion === criterion && item.scope === viewer.scope);
+    if (!record) {
+      results[criterion] = undefined;
+      worst = "unknown";
+      reason = reason ?? "required_check_missing";
+      continue;
+    }
+    const scopedCurrent: CurrentWorkspace = {
+      ...current,
+      checkerDigest: current.checkerDigests?.[criterion] ?? current.checkerDigest,
+    };
+    const result = assessScopedPublicCheck(viewer, record, scopedCurrent);
+    results[criterion] = result;
+    if (!result) {
+      worst = "unknown";
+      reason = reason ?? "unauthorized_scope";
+      continue;
+    }
+    if (result.outcome === "fail" || result.outcome === "partial") {
+      worst = "changed";
+      reason = reason ?? "check_failed";
+    } else if (result.outcome === "pass" && result.status === "current" && record.artifactDigest) {
+      artifacts.add(record.artifactDigest);
+    }
+    if (result.status !== "current" && worst === "current") {
+      worst = result.status;
+      reason = reason ?? result.reason;
+    }
+    if (result.status === "unknown" || result.outcome !== "pass") {
+      if (worst === "current" && result.status === "unknown") worst = "unknown";
+      reason = reason ?? result.reason ?? "check_not_passing";
+      if (result.status === "unknown") worst = "unknown";
+    }
+  }
+  if (worst === "current" && artifacts.size !== 1) {
+    return { status: "unknown", results, required: normalized, reason: "artifact_digest_mismatch" };
+  }
+  guard_undeclared(records, normalized);
+  return { status: worst, results, required: normalized, ...(reason ? { reason } : {}) };
+}
+
+function guard_undeclared(_records: ScopedPublicCheckRecord[], _required: string[]): void {
+  // Undeclared records are intentionally ignored by the suite assessment.
 }

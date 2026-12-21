@@ -239,11 +239,129 @@ class V14Offline(unittest.TestCase):
         self.assertEqual(p.profile_tasks(rows, coverage={"decision_input_ready": False})["decision"]["decision"],
                          "HOLD_DATA")
         cov = self.ready_coverage(rows)
-        self.assertEqual(p.profile_tasks(rows, coverage=cov)["decision"]["decision"], "FRONT")
+        # A self-asserted coverage dict is material only, never authorization.
+        self.assertEqual(p.profile_tasks(rows, coverage=cov)["decision"]["decision"], "HOLD_DATA")
+        self.assertTrue(p.profile_tasks(rows, coverage=cov)["decision"]["reason"])
         for patch in ({"source": "archive"}, {"frozen": False}, {"manifest_sha256": ""},
-                      {"registry_reconciled": False}, {"registered_task_ids": []}):
+                      {"registry_reconciled": False}, {"registered_task_ids": []},
+                      {"registration_ledger_id": None}, {"events_sha256": None},
+                      {"reducer_version": "unknown"}, {"gaps": ["missing_tail"]}):
             bad = {**cov, **patch}
             self.assertEqual(p.profile_tasks(rows, coverage=bad)["decision"]["decision"], "HOLD_DATA", patch)
+
+
+    def _make_batch(self, root, *, test_only=True, events=None, registry=None, close=None,
+                    batch_patch=None):
+        import hashlib
+        import adaptive_pi_v143_checks as checks
+        import v142_reduce as reducer
+        root.mkdir(parents=True, exist_ok=True)
+        if events is None:
+            events = []
+            for i in range(20):
+                task_events = copy.deepcopy(checks.trace(i, "control"))
+                for event in task_events:
+                    if event.get("eventKind") == "task_open":
+                        event["source"] = "prospective"
+                events.extend(task_events)
+        (root / "events.jsonl").write_text(
+            "".join(json.dumps(event, sort_keys=True) + "\n" for event in events), encoding="utf-8")
+        if registry is None:
+            registry = []
+            for i in range(20):
+                task = f"t{i:02}"
+                registry.append({
+                    "ledger_id": "test-ledger-1", "task_id": task, "batch_id": "test-batch-1",
+                    "source": "prospective", "initial_resource": "openai-codex/gpt-6.3-astra",
+                    "initial_effort": "low", "project": f"p{i%2}", "queue": "primary",
+                    "registered_at": "2026-12-21T00:00:00Z",
+                    "manifest_sha256": p.file_sha256(p.MANIFEST),
+                })
+        (root / "registry.jsonl").write_text(
+            "".join(json.dumps(row, sort_keys=True) + "\n" for row in registry), encoding="utf-8")
+        events_sha = hashlib.sha256((root / "events.jsonl").read_bytes()).hexdigest()
+        if close is None:
+            close = {"closed": True, "event_count": len(events), "dropped": 0, "errors": 0,
+                     "events_sha256": events_sha, "cutoff_ms": 5000}
+        (root / "close.json").write_text(json.dumps(close, sort_keys=True) + "\n", encoding="utf-8")
+        digest = lambda name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+        batch = {
+            "schema": "adaptive-pi-v1.4.3.1-batch-1", "batch_id": "test-batch-1",
+            "manifest_sha256": p.file_sha256(p.MANIFEST),
+            "allowed_projects": ["p0", "p1"], "allowed_resources": ["openai-codex/gpt-6.3-astra", "USTC/deepseek-flash"],
+            "event_schema": "adaptive-pi-v1.4.2-events-1", "reducer_version": reducer.REDUCER_VERSION,
+            "test_only": test_only, "registration_ledger_id": "test-ledger-1",
+            "registry_sha256": digest("registry.jsonl"), "events_sha256": digest("events.jsonl"),
+            "close_sha256": digest("close.json"), "started_at": "2026-12-21T00:00:00Z",
+            "ended_at": "2026-12-21T01:00:00Z",
+        }
+        if batch_patch:
+            batch.update(batch_patch)
+        (root / "batch.json").write_text(json.dumps(batch, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        return root
+
+    def test_independent_test_registration_positive_and_damage_matrix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            batch = self._make_batch(root / "good")
+            # Pure computation still works.
+            result_test = p.verify_formal_batch(batch, mode="test")
+            self.assertEqual(result_test["decision"]["decision"], "FINISH")
+            self.assertEqual(result_test["decision"]["anchor"], "G")
+            self.assertTrue(result_test["decision"]["test_only"])
+            # Production entry refuses the test batch.
+            result_prod = p.verify_formal_batch(batch, mode="production")
+            self.assertEqual(result_prod["decision"]["decision"], "HOLD_DATA")
+            self.assertIn("test_batch_rejected_by_production", result_prod["reasons"])
+            # Test output artifacts are labelled and production CLI refuses them.
+            out = root / "out-test"
+            written = p.write_formal_artifacts(batch, out, test_only=True)
+            self.assertEqual(written["decision"]["decision"], "FINISH")
+            self.assertTrue(json.loads((out / "decision.json").read_text())["test_only"])
+            self.assertTrue(json.loads((out / "coverage.json").read_text())["test_only"])
+            self.assertEqual(p.write_formal_artifacts(batch, root / "out-prod")["decision"]["decision"],
+                             "HOLD_DATA")
+            # Remove/alter one credential at a time.
+            cases = {
+                "no_ledger": {"registration_ledger_id": None},
+                "bad_manifest": {"manifest_sha256": "x"},
+                "bad_version": {"reducer_version": "unknown"},
+                "bad_schema": {"event_schema": "unknown"},
+                "no_events_hash": {"events_sha256": None},
+                "not_test_flag": {"test_only": False},
+            }
+            for name, patch in cases.items():
+                mutated = self._make_batch(root / name, test_only=True, batch_patch=patch)
+                got = p.verify_formal_batch(mutated, mode="test")
+                self.assertEqual(got["decision"]["decision"], "HOLD_DATA", name)
+            events = []
+            for i in range(20):
+                task_events = copy.deepcopy(copy.deepcopy(__import__("adaptive_pi_v143_checks").trace(i, "control")))
+                for event in task_events:
+                    if event.get("eventKind") == "task_open":
+                        event["source"] = "prospective"
+                events.extend(task_events)
+            events.append({"schemaVersion": "adaptive-pi-v1.4.2-events-1", "runId": "toy",
+                           "taskId": "t00", "branchId": "root", "seq": 99, "clockDomain": "mock",
+                           "monotonicMs": 99999, "eventKind": "gap", "gapReason": "missing_tail"})
+            gap_batch = self._make_batch(root / "tail_gap", events=events)
+            self.assertEqual(p.verify_formal_batch(gap_batch, mode="test")["decision"]["decision"], "HOLD_DATA")
+            duplicate_registry = [
+                {"ledger_id": "test-ledger-1", "task_id": "t00", "batch_id": "test-batch-1",
+                 "source": "prospective", "initial_resource": "openai-codex/gpt-6.3-astra",
+                 "initial_effort": "low", "project": "p0", "queue": "primary",
+                 "registered_at": "2026-12-21T00:00:00Z"}] * 20
+            dup_batch = self._make_batch(root / "duplicate", registry=duplicate_registry)
+            self.assertEqual(p.verify_formal_batch(dup_batch, mode="test")["decision"]["decision"], "HOLD_DATA")
+            # CLI parity: production CLI holds a test batch; test CLI yields FINISH.
+            import subprocess, sys
+            cmd = [sys.executable, "-B", str(Path(p.__file__)), "profile", "--batch-dir", str(batch)]
+            out_prod = root / "cli-prod"
+            subprocess.run(cmd + ["--out", str(out_prod)], check=True, capture_output=True, text=True)
+            self.assertEqual(json.loads((out_prod / "decision.json").read_text())["decision"], "HOLD_DATA")
+            out_test = root / "cli-test"
+            subprocess.run(cmd + ["--out", str(out_test), "--test-only"], check=True, capture_output=True, text=True)
+            self.assertEqual(json.loads((out_test / "decision.json").read_text())["decision"], "FINISH")
 
     def test_derived_field_presence_and_interval_project_hold(self):
         rows = cohort()

@@ -276,7 +276,9 @@ class V142Reducer(unittest.TestCase):
             ev("t", 4, "action_start", 30, toolCallId="e", tool="edit"),
             ev("t", 5, "action_end", 40, toolCallId="e", tool="edit", requestId="a1",
                material=True, path="a.py", beforeDigest="a", afterDigest="b"),
-            ev("t", 6, "task_terminal", 22000, status="pass"),
+            ev("t", 6, "quiet_boundary", 50, reserved=0, controlStable=True,
+               pendingWrites=0, childrenActive=0),
+            ev("t", 7, "task_terminal", 22000, status="pass"),
         ]
         rows, _, summary = r.reduce_events(events, cutoff_ms=22000)
         cov = r.formal_coverage(rows, registered_task_ids=["t"], manifest_sha256="manifest",

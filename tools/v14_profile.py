@@ -703,6 +703,250 @@ def stratify(tasks: list[dict[str, Any]]) -> dict[str, Any]:
     return {"views": views, "independent_views": ["duration_ms", "strong_io", "project", "family", "risk"]}
 
 
+_VERIFIED_TOKEN = object()
+
+
+class VerifiedRegistration:
+    """Opaque receipt produced only by verify_formal_batch()."""
+
+    def __init__(self, token: object, *, tasks_sha256: str, manifest_sha256: str,
+                 batch_manifest_sha256: str, events_sha256: str, registration_ledger_id: str,
+                 test_only: bool, verification_level: str) -> None:
+        if token is not _VERIFIED_TOKEN:
+            raise ValueError("VerifiedRegistration must be created by verify_formal_batch")
+        self._token = token
+        self.tasks_sha256 = tasks_sha256
+        self.manifest_sha256 = manifest_sha256
+        self.batch_manifest_sha256 = batch_manifest_sha256
+        self.events_sha256 = events_sha256
+        self.registration_ledger_id = registration_ledger_id
+        self.test_only = test_only
+        self.verification_level = verification_level
+
+    def valid(self) -> bool:
+        return self._token is _VERIFIED_TOKEN
+
+
+def _read_json(path: Path) -> tuple[Any, str | None]:
+    try:
+        raw = path.read_bytes()
+        return json.loads(raw.decode("utf-8")), None
+    except Exception as error:  # noqa: BLE001
+        return None, f"bad_json:{type(error).__name__}"
+
+
+def _read_jsonl(path: Path) -> tuple[list[dict[str, Any]], str | None]:
+    try:
+        rows = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            value = json.loads(line)
+            if not isinstance(value, dict):
+                return [], "jsonl_not_object"
+            rows.append(value)
+        return rows, None
+    except Exception as error:  # noqa: BLE001
+        return [], f"bad_jsonl:{type(error).__name__}"
+
+
+def verify_formal_batch(batch_dir: Path | str, *, mode: str = "production",
+                        manifest_path: Path | None = None) -> dict[str, Any]:
+    """Verify a frozen batch directory independently and return a decision.
+
+    Directory files: batch.json, registry.jsonl, events.jsonl, close.json.
+    Test-only batches are rejected unless mode == "test"; test outputs are
+    labelled test_only=true and remain isolated from the production entry.
+    """
+    import v142_reduce as reducer  # local import avoids a module cycle at import time
+
+    root = Path(batch_dir)
+    manifest_file = manifest_path or MANIFEST
+    reasons: list[str] = []
+    batch_raw = b""
+    batch: dict[str, Any] = {}
+    batch_manifest_sha = ""
+    try:
+        batch_raw = (root / "batch.json").read_bytes()
+        batch_manifest_sha = hashlib.sha256(batch_raw).hexdigest()
+        loaded = json.loads(batch_raw.decode("utf-8"))
+        if isinstance(loaded, dict):
+            batch = loaded
+        else:
+            reasons.append("batch_manifest_invalid")
+    except Exception as error:  # noqa: BLE001
+        reasons.append(f"batch_manifest_missing_or_invalid:{type(error).__name__}")
+    if batch:
+        if batch.get("schema") != "adaptive-pi-v1.4.3.1-batch-1":
+            reasons.append("batch_schema_mismatch")
+        if batch.get("reducer_version") != reducer.REDUCER_VERSION:
+            reasons.append("reducer_version_mismatch")
+        if batch.get("event_schema") not in reducer.SUPPORTED_EVENT_SCHEMAS:
+            reasons.append("event_schema_mismatch")
+        is_test = batch.get("test_only") is True
+        if mode == "production" and is_test:
+            reasons.append("test_batch_rejected_by_production")
+        if mode == "test" and not is_test:
+            reasons.append("test_mode_requires_test_only_batch")
+        ledger_id = batch.get("registration_ledger_id")
+        if not isinstance(ledger_id, str) or not ledger_id.strip():
+            reasons.append("missing_ledger_id")
+            ledger_id = ""
+        manifest_sha = file_sha256(manifest_file) if manifest_file.exists() else ""
+        if batch.get("manifest_sha256") != manifest_sha:
+            reasons.append("manifest_digest_mismatch")
+        manifest = batch.get("manifest_sha256")
+        if not isinstance(manifest, str) or not manifest:
+            reasons.append("missing_frozen_hash")
+        events_path = root / "events.jsonl"
+        registry_path = root / "registry.jsonl"
+        close_path = root / "close.json"
+        events_sha = file_sha256(events_path) if events_path.is_file() else ""
+        registry_sha = file_sha256(registry_path) if registry_path.is_file() else ""
+        close_sha = file_sha256(close_path) if close_path.is_file() else ""
+        if not events_sha or batch.get("events_sha256") != events_sha:
+            reasons.append("events_digest_mismatch")
+        if not registry_sha or batch.get("registry_sha256") != registry_sha:
+            reasons.append("registry_digest_mismatch")
+        if not close_sha or batch.get("close_sha256") != close_sha:
+            reasons.append("close_receipt_mismatch")
+        events, parse_errors = reducer.load_events(events_path) if events_path.is_file() else ([], ["missing_events"])
+        close, close_error = _read_json(close_path)
+        if close_error:
+            reasons.append(close_error)
+        close = close if isinstance(close, dict) else {}
+        if close.get("closed") is not True:
+            reasons.append("batch_not_closed")
+        if int(close.get("dropped") or 0) != 0:
+            reasons.append("observer_dropped_events")
+        if int(close.get("errors") or 0) != 0:
+            reasons.append("observer_errors")
+        if close.get("event_count") != len(events):
+            reasons.append("event_count_mismatch")
+        if close.get("events_sha256") not in (None, events_sha):
+            reasons.append("close_events_digest_mismatch")
+        if parse_errors:
+            reasons.extend(f"parse_error:{e}" for e in parse_errors[:3])
+        closure = reducer.closure_stats(events, parse_gaps=parse_errors, close_proof=close)
+        if closure["sequence_holes"]:
+            reasons.append("sequence_hole")
+        if not closure["closed"] or not closure["event_count_ok"]:
+            reasons.append("closure_incomplete")
+        # Recompute rows from the raw events; never trust precomputed rows.
+        allowed_projects = batch.get("allowed_projects")
+        if not isinstance(allowed_projects, list) or not allowed_projects:
+            reasons.append("missing_allowed_projects")
+            allowed_projects = None
+        rows, _reports, summary = reducer.reduce_events(
+            events, cutoff_ms=close.get("cutoff_ms"), parse_gaps=parse_errors,
+            allowed_projects=allowed_projects)
+        if summary["incidents"]:
+            return {"decision": {"decision": "STOP_INCIDENT", "incidents": summary["incidents"],
+                                  "reason_codes": ["incident_present"], "test_only": is_test,
+                                  "production_default_change": False, "requires_independent_confirmation": False},
+                    "test_only": is_test, "reasons": reasons, "rows": rows,
+                    "batch_manifest_sha256": batch_manifest_sha, "manifest_sha256": manifest,
+                    "events_sha256": events_sha, "reducer_version": reducer.REDUCER_VERSION}
+        if summary["gaps"]:
+            reasons.append("reducer_gaps_present")
+            reasons.extend(f"gap:{g}" for g in sorted(set(summary["gaps"]))[:10])
+        registry, registry_error = _read_jsonl(registry_path)
+        if registry_error:
+            reasons.append(registry_error)
+        registry_by_id: dict[str, dict[str, Any]] = {}
+        for entry in registry:
+            tid = entry.get("task_id")
+            if not isinstance(tid, str) or not tid:
+                reasons.append("registry_missing_task_id")
+                continue
+            if tid in registry_by_id:
+                reasons.append("registry_duplicate_task_id")
+                continue
+            registry_by_id[tid] = entry
+            if not entry.get("ledger_id") or entry.get("ledger_id") != ledger_id:
+                reasons.append("registry_ledger_mismatch")
+            if entry.get("batch_manifest_sha256") not in (None, batch_manifest_sha):
+                # The registry is frozen independently; it may bind the batch id
+                # rather than its own digest, but never a different explicit digest.
+                if entry.get("batch_manifest_sha256"):
+                    reasons.append("registry_batch_digest_mismatch")
+            if entry.get("source") != "prospective":
+                reasons.append("registry_untrusted_source")
+            if not isinstance(entry.get("registered_at"), str) or not entry.get("registered_at"):
+                reasons.append("registry_missing_registered_at")
+            if entry.get("batch_id") is not None and entry.get("batch_id") != batch.get("batch_id"):
+                reasons.append("registry_batch_id_mismatch")
+            if entry.get("manifest_sha256") not in (None, manifest):
+                reasons.append("registry_manifest_digest_mismatch")
+        row_ids = [row["id"] for row in rows]
+        if len(row_ids) != len(set(row_ids)):
+            reasons.append("duplicate_task_id")
+        if not registry_by_id or sorted(registry_by_id) != sorted(row_ids):
+            reasons.append("registry_row_set_mismatch")
+        for row in rows:
+            entry = registry_by_id.get(row["id"], {})
+            if entry:
+                if entry.get("project") != row.get("project"):
+                    reasons.append("registry_project_mismatch")
+                if entry.get("initial_resource") != row.get("model"):
+                    reasons.append("registry_resource_mismatch")
+                if entry.get("initial_effort") != row.get("effort"):
+                    reasons.append("registry_effort_mismatch")
+                if entry.get("source") != row.get("source"):
+                    reasons.append("registry_source_mismatch")
+            if row.get("source") != "prospective":
+                reasons.append("untrusted_task_source")
+            if row.get("primary_queue") is not True or entry.get("queue") not in (None, "primary"):
+                reasons.append("non_primary_queue_task")
+            if row.get("protocol_deviations"):
+                reasons.append("protocol_deviation_present")
+            if row.get("gaps"):
+                reasons.append("row_gaps_present")
+            if row.get("incidents"):
+                reasons.append("row_incident_present")
+        # Validate every material field against a second recomputation.
+        rows_again, _, _ = reducer.reduce_events(
+            events, cutoff_ms=close.get("cutoff_ms"), parse_gaps=parse_errors,
+            allowed_projects=allowed_projects)
+        if canonical_tasks_sha256(rows_again) != canonical_tasks_sha256(rows):
+            reasons.append("recompute_mismatch")
+        dedup_reasons = sorted(set(reasons))
+        if dedup_reasons:
+            decision = _hold("HOLD_DATA", dedup_reasons[0], reason_codes=dedup_reasons,
+                             test_only=is_test, production_default_change=False,
+                             requires_independent_confirmation=False,
+                             reopen="repair_frozen_batch_and_rerun_verification")
+            decision["test_only"] = is_test
+            return {"decision": decision, "test_only": is_test, "reasons": dedup_reasons,
+                    "rows": rows, "summary": summary, "closure": closure,
+                    "batch_manifest_sha256": batch_manifest_sha, "manifest_sha256": manifest,
+                    "events_sha256": events_sha, "reducer_version": reducer.REDUCER_VERSION}
+        verification_level = "test_only_independent_batch" if is_test else "production_independent_batch"
+        receipt = VerifiedRegistration(
+            _VERIFIED_TOKEN, tasks_sha256=canonical_tasks_sha256(rows),
+            manifest_sha256=manifest, batch_manifest_sha256=batch_manifest_sha,
+            events_sha256=events_sha, registration_ledger_id=ledger_id,
+            test_only=is_test, verification_level=verification_level)
+        result = profile_tasks(rows, verified_registration=receipt, test_only=is_test)
+        decision = dict(result["decision"])
+        decision["test_only"] = is_test
+        decision["production_default_change"] = False
+        decision.setdefault("requires_independent_confirmation", not is_test)
+        decision["verification"] = {
+            "verification_level": verification_level,
+            "manifest_sha256": manifest, "batch_manifest_sha256": batch_manifest_sha,
+            "events_sha256": events_sha,
+            "registration_ledger_id": ledger_id,
+            "reducer_version": reducer.REDUCER_VERSION,
+            "reasons": [],
+        }
+        return {"decision": decision, "rows": rows, "summary": summary, "closure": closure,
+                "test_only": is_test, "reasons": [],
+                "batch_manifest_sha256": batch_manifest_sha, "manifest_sha256": manifest,
+                "events_sha256": events_sha, "reducer_version": reducer.REDUCER_VERSION,
+                "verification_level": verification_level}
+
+
 def coverage_hold_reason(tasks: list[dict[str, Any]], coverage: dict[str, Any] | None) -> str | None:
     if not isinstance(coverage, dict) or not coverage:
         return "missing_coverage"
@@ -712,14 +956,34 @@ def coverage_hold_reason(tasks: list[dict[str, Any]], coverage: dict[str, Any] |
         return "untrusted_source"
     if coverage.get("frozen") is not True:
         return "not_frozen"
-    if not coverage.get("manifest_sha256") or not coverage.get("input_sha256"):
+    if not coverage.get("manifest_sha256"):
         return "missing_frozen_hash"
+    if coverage.get("manifest_sha256") != file_sha256(MANIFEST):
+        return "manifest_digest_mismatch"
+    if not coverage.get("batch_manifest_sha256"):
+        return "missing_batch_manifest"
+    if not coverage.get("events_sha256"):
+        return "missing_events_hash"
+    if not coverage.get("registration_ledger_id") or not isinstance(coverage.get("registration_ledger_id"), str):
+        return "missing_ledger_id"
+    if coverage.get("reducer_version") != "v1431-reducer-1":
+        return "reducer_version_mismatch"
     if coverage.get("registry_reconciled") is not True:
         return "registry_not_reconciled"
+    if coverage.get("gaps"):
+        return "coverage_gaps_present"
     if "registered_task_ids" not in coverage or not isinstance(coverage.get("registered_task_ids"), list):
         return "registry_required"
     if coverage.get("input_sha256") != canonical_tasks_sha256(tasks):
         return "input_digest_mismatch"
+    registered = [str(x) for x in coverage.get("registered_task_ids", [])]
+    if len(registered) != len(set(registered)):
+        return "registry_duplicate_id"
+    task_ids = [str(t.get("id")) for t in tasks]
+    if len(task_ids) != len(set(task_ids)):
+        return "duplicate_task_id"
+    if sorted(registered) != sorted(task_ids):
+        return "registry_mismatch"
     for task in tasks:
         source = task.get("source")
         if not source:
@@ -730,26 +994,72 @@ def coverage_hold_reason(tasks: list[dict[str, Any]], coverage: dict[str, Any] |
             return "non_primary_queue_task"
         if task.get("protocol_deviations"):
             return "protocol_deviation_present"
-    registered = coverage.get("registered_task_ids")
-    try:
-        if sorted(map(str, registered)) != sorted(str(t.get("id")) for t in tasks):
-            return "registry_mismatch"
-    except TypeError:
-        return "registry_mismatch"
+        if task.get("incidents"):
+            return "row_incident_present"
+        if task.get("gaps"):
+            return "row_gaps_present"
     return None
 
 
 def profile_tasks(tasks: list[dict[str, Any]], incidents: list[str] | None = None,
-                  coverage: dict[str, Any] | None = None) -> dict[str, Any]:
+                  coverage: dict[str, Any] | None = None,
+                  verified_registration: VerifiedRegistration | None = None,
+                  test_only: bool = False) -> dict[str, Any]:
     metrics = compute_metrics(tasks)
-    if incidents:
-        decision = decide_routes(tasks, incidents)
-    else:
-        hold_reason = coverage_hold_reason(tasks, coverage)
-        decision = (_hold("HOLD_DATA", hold_reason, production_default_change=False,
+    all_incidents = set(incidents or [])
+    for task in tasks:
+        if isinstance(task.get("incidents"), list):
+            all_incidents.update(str(x) for x in task["incidents"] if x)
+    if all_incidents:
+        decision = decide_routes(tasks, sorted(all_incidents))
+        decision["reason_codes"] = ["incident_present"]
+        decision["incident_count"] = len(all_incidents)
+    elif verified_registration is not None:
+        valid = (isinstance(verified_registration, VerifiedRegistration)
+                 and verified_registration.valid()
+                 and verified_registration.tasks_sha256 == canonical_tasks_sha256(tasks))
+        hold_reason = None if valid else "independent_registration_invalid"
+        if hold_reason is None:
+            # Defense in depth: even a verified receipt must still satisfy the
+            # task-level queue/source/deviation/gap constraints.
+            for task in tasks:
+                if task.get("source") != "prospective":
+                    hold_reason = "untrusted_task_source"; break
+                if task.get("primary_queue") is not True:
+                    hold_reason = "non_primary_queue_task"; break
+                if task.get("protocol_deviations"):
+                    hold_reason = "protocol_deviation_present"; break
+                if task.get("gaps"):
+                    hold_reason = "row_gaps_present"; break
+                if task.get("incidents"):
+                    hold_reason = "row_incident_present"; break
+        decision = (_hold("HOLD_DATA", hold_reason or "independent_registration_invalid",
+                          reason_codes=[hold_reason or "independent_registration_invalid"],
+                          test_only=test_only, production_default_change=False,
                           requires_independent_confirmation=False,
-                          reopen="complete_frozen_prospective_coverage")
-                    if hold_reason else decide_routes(tasks, incidents))
+                          reopen="complete_independent_registration_and_refreeze")
+                    if hold_reason else decide_routes(tasks, []))
+        if hold_reason is None:
+            decision["reason_codes"] = []
+            decision["test_only"] = bool(test_only or verified_registration.test_only)
+            decision["verification_level"] = verified_registration.verification_level
+    else:
+        if not isinstance(coverage, dict) or not coverage:
+            hold_reason = "missing_coverage"
+        elif coverage.get("hold_reason") and coverage.get("decision_input_ready") is not True:
+            hold_reason = str(coverage.get("hold_reason"))
+        elif coverage.get("decision_input_ready") is not True:
+            hold_reason = str(coverage.get("hold_reason") or "explicit_not_ready")
+        else:
+            # A coverage dict is material summary only; booleans inside it do
+            # not authorize selection. Production/test entries must verify a
+            # frozen batch directory instead.
+            hold_reason = coverage_hold_reason(tasks, coverage) or "independent_registration_required"
+        reason_codes = [hold_reason]
+        decision = _hold("HOLD_DATA", hold_reason, reason_codes=reason_codes,
+                         test_only=test_only, production_default_change=False,
+                         requires_independent_confirmation=False,
+                         reopen="complete_frozen_prospective_coverage")
     anchors = {}
     for anchor in ANCHOR_ORDER:
         anchors[anchor] = {
@@ -835,12 +1145,54 @@ def write_artifacts(tasks_path: Path, out_dir: Path, coverage: dict[str, Any] | 
     return result
 
 
+def write_formal_artifacts(batch_dir: Path, out_dir: Path, *, test_only: bool = False,
+                           manifest_path: Path | None = None) -> dict[str, Any]:
+    result = verify_formal_batch(batch_dir, mode="test" if test_only else "production",
+                                 manifest_path=manifest_path)
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    temp_dir = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}.tmp-", dir=out_dir.parent))
+    try:
+        tasks = result.get("rows", [])
+        (temp_dir / "tasks.jsonl").write_text(
+            "".join(canonical_json(t) + "\n" for t in tasks), encoding="utf-8")
+        (temp_dir / "decision.json").write_text(
+            json.dumps(result["decision"], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        coverage = {
+            "test_only": bool(test_only or result.get("test_only")),
+            "verification_level": result.get("verification_level"),
+            "manifest_sha256": result.get("manifest_sha256"),
+            "batch_manifest_sha256": result.get("batch_manifest_sha256"),
+            "events_sha256": result.get("events_sha256"),
+            "reducer_version": result.get("reducer_version"),
+            "reasons": result.get("reasons", []),
+            "closure": result.get("closure", {}),
+            "decision_input_ready": bool(result.get("decision", {}).get("verification")),
+        }
+        (temp_dir / "coverage.json").write_text(
+            json.dumps(coverage, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if tasks:
+            metrics = compute_metrics(tasks)
+            (temp_dir / "metrics.json").write_text(
+                json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name in ("tasks.jsonl", "decision.json", "coverage.json", "metrics.json"):
+            src = temp_dir / name
+            if src.exists():
+                os.replace(src, out_dir / name)
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["history", "synthetic", "profile", "manifest"])
     parser.add_argument("--tasks", type=Path)
+    parser.add_argument("--batch-dir", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--coverage", type=Path)
+    parser.add_argument("--test-only", action="store_true")
+    parser.add_argument("--manifest", type=Path, default=None)
     args = parser.parse_args()
     if args.command == "history":
         payload = historical_reconciliation()
@@ -848,9 +1200,14 @@ def main() -> None:
         payload = synthetic_fixture()
     elif args.command == "manifest":
         payload = load_manifest()
+    elif args.batch_dir:
+        if not args.out:
+            parser.error("profile --batch-dir requires --out")
+        payload = write_formal_artifacts(
+            args.batch_dir, args.out, test_only=args.test_only, manifest_path=args.manifest)
     else:
         if not args.tasks or not args.out:
-            parser.error("profile requires --tasks and --out")
+            parser.error("profile requires --tasks and --out, or --batch-dir and --out")
         coverage = json.loads(args.coverage.read_text(encoding="utf-8")) if args.coverage else {}
         payload = write_artifacts(args.tasks, args.out, coverage)
     print(json.dumps(payload, indent=2, ensure_ascii=False))

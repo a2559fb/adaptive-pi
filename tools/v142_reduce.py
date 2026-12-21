@@ -1,4 +1,4 @@
-"""v1.4.2 passive event reducer.
+"""v1.4.2/v1.4.3.1 passive event reducer.
 
 Consumes an allow-listed local event stream and derives task opportunity
 views. No provider calls, no checks, no workspace copies, no raw content output.
@@ -11,7 +11,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-REDUCER_VERSION = "v143-reducer-1"
+REDUCER_VERSION = "v1431-reducer-1"
+SUPPORTED_EVENT_SCHEMAS = {
+    "adaptive-pi-v1.4.2-events-1",
+    "adaptive-pi-v1.4.3.1-events-1",
+}
 ASTRA = "openai-codex/gpt-6.3-astra"
 FLASH = "USTC/deepseek-flash"
 ALLOWED_EVENT_KEYS = {
@@ -25,7 +29,10 @@ ALLOWED_EVENT_KEYS = {
     "budgetTailKnown", "controlStable", "pendingWrites", "childrenActive", "reserved",
     "sessionId", "project", "family", "risk", "declaredChecks", "deadlineMs",
     "child", "reason", "gapReason", "session", "authorized", "target", "clockOffsetKnown",
-    "source",
+    "source", "parentTaskId", "failureKind", "failureClass", "feedbackAvailable",
+    "environmentComplete", "dependencyScopeComplete", "artifactMutatedDuringCheck",
+    "firstFailureObserved", "cfCandidate", "cfRecoverable", "baselineFailed",
+    "attempted", "accepted", "written", "dropped", "closeProof", "closed",
 }
 
 
@@ -78,7 +85,7 @@ def _valid_usage(usage: Any) -> tuple[bool, dict[str, int] | None]:
         values[key] = int(value)
     total = usage.get("totalTokens")
     if total is not None:
-        if not isinstance(total, (int, float)) or total < 0:
+        if not isinstance(total, (int, float)) or isinstance(total, bool) or total < 0:
             return False, None
         if int(total) != values["inputTokens"] + values["outputTokens"] + values["cacheReadTokens"] + values["cacheWriteTokens"]:
             return False, None
@@ -89,8 +96,14 @@ def _valid_usage(usage: Any) -> tuple[bool, dict[str, int] | None]:
 def _new_task(event: dict[str, Any]) -> dict[str, Any]:
     initial_model = event.get("model")
     initial_effort = event.get("effort")
+    declared = event.get("declaredChecks")
+    if not isinstance(declared, list):
+        declared = []
+    clean_declared = sorted({str(x) for x in declared if isinstance(x, str) and x})
     return {
         "id": str(event.get("taskId")), "sessionId": event.get("sessionId"),
+        "runId": str(event.get("runId") or "unknown"),
+        "parentTaskId": event.get("parentTaskId"),
         "source": event.get("source") if event.get("source") in {
             "archive", "mock", "replay", "prospective", "field_observation"
         } else "unknown",
@@ -99,62 +112,132 @@ def _new_task(event: dict[str, Any]) -> dict[str, Any]:
         "project": event.get("project") or "unknown",
         "family": event.get("family") or "unknown", "risk": event.get("risk") or "unknown",
         "initial_config": {"model": event.get("model"), "effort": event.get("effort")},
-        "declared_checks": sorted(set(event.get("declaredChecks") or [])),
+        "declared_checks": clean_declared,
         "deadline_ms": event.get("deadlineMs"), "open_ms": event.get("monotonicMs"),
-        "terminal_ms": None, "outcome": "open", "protocol_deviations": [],
+        "terminal_ms": None, "terminal_seq": None, "outcome": "open",
+        "protocol_deviations": [],
         "clock_domains": set(), "attempts": {}, "dispatch_order": [], "current_dispatch": None,
         "open_tools": set(), "open_batches": set(), "active_children": 0,
         "control_version": event.get("controlVersion", 1), "control_stable": True,
         "reserved": 0, "pending_writes": 0,
         "files": {}, "baseline_files": {}, "material": False,
         "first_material_request": None, "first_material_seq": None,
-        "checks": {}, "check_completed_seq": None, "suite_green_seq": None,
-        "suite_invalidated_seq": None, "boundaries": [], "events": [],
-        "gaps": [], "incidents": [], "authorized": event.get("authorized", True),
+        "last_material_seq": None, "material_actions": [],
+        "seen_version_keys": set(),
+        "checks": {}, "undeclared_checks": {},
+        "first_check_seq": None, "first_check_outcome": None,
+        "check_completed_seq": None, "suite_green_seq": None,
+        "suite_invalidated_seq": None, "current_green": False,
+        "first_green_seq": None, "green_invalidated_seq": None,
+        "green_invalidated_reason": None,
+        "boundaries": [], "inferred_boundaries": [], "explicit_quiet_seen": False,
+        "events": [], "seen_seqs": set(), "gaps": [], "incidents": [],
+        "authorized": event.get("authorized", True),
+        "untracked": False,
+        "first_failure_observed": event.get("firstFailureObserved"),
+        "cf_candidate": event.get("cfCandidate"),
+        "cf_recoverable": event.get("cfRecoverable"),
     }
 
 
-def _prefix_usage(task: dict[str, Any], seq: int | None = None) -> tuple[bool, int | None]:
-    total, known = 0, True
-    for attempt_id in task["dispatch_order"]:
-        attempt = task["attempts"][attempt_id]
-        if seq is not None and attempt.get("dispatch_seq", 0) > seq:
-            continue
-        if not attempt.get("settled"):
-            known = False
-            continue
-        if attempt.get("usage") is None:
-            known = False
-            continue
-        total += int(attempt["usage"]["noncached"])
-    return known, total if known else None
+def _record_gap(task: dict[str, Any], gap: str) -> None:
+    if gap and gap not in task["gaps"]:
+        task["gaps"].append(gap)
 
 
-def _record_boundary(task: dict[str, Any], event: dict[str, Any], reason: str) -> None:
-    task["boundaries"].append({
-        "seq": event.get("seq"), "monotonicMs": event.get("monotonicMs"),
-        "clockDomain": event.get("clockDomain"), "reason": reason,
-        "material": bool(task["material"]),
-        "check_completed": task["check_completed_seq"] is not None and
-        (event.get("seq") or 0) >= task["check_completed_seq"],
-        "suite_green": task["suite_green_seq"] is not None and
-        (event.get("seq") or 0) >= task["suite_green_seq"] and
-        (task["suite_invalidated_seq"] is None or task["suite_invalidated_seq"] < task["suite_green_seq"]),
-        "restore_known": event.get("restoreKnown"),
-        "canFork": event.get("canFork"),
-        "budget_tail_known": event.get("budgetTailKnown"),
-        "control_stable": task["control_stable"],
-        "untracked_side_effect": any(
-            "untracked_side_effect" in (a.get("gaps") or []) for a in task["events"] if a.get("eventKind") == "action_end"),
+def _event_seq(event: dict[str, Any]) -> int:
+    value = event.get("seq")
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
+
+
+def _effective_material(event: dict[str, Any]) -> bool:
+    before = event.get("beforeDigest")
+    after = event.get("afterDigest")
+    flag = event.get("material")
+    if flag is False:
+        return False
+    if isinstance(before, str) and isinstance(after, str):
+        return before != after
+    if flag is True:
+        return True
+    if event.get("path") and after is not None and before is None:
+        return True
+    return False
+
+
+def _recompute_green(task: dict[str, Any]) -> bool:
+    required = task["declared_checks"]
+    if not required:
+        task["current_green"] = False
+        return False
+    artifacts: set[Any] = set()
+    ok = True
+    for criterion in required:
+        rec = task["checks"].get(criterion)
+        if not rec:
+            ok = False
+            break
+        if (rec.get("outcome") != "pass" or rec.get("executed") is not True
+                or rec.get("complete") is not True or rec.get("valid") is not True
+                or not rec.get("artifactDigest") or not rec.get("checkerDigest")):
+            ok = False
+            break
+        seq = rec.get("seq")
+        last_material = task.get("last_material_seq")
+        if not isinstance(seq, int) or (isinstance(last_material, int) and seq <= last_material):
+            ok = False
+            break
+        artifacts.add(rec.get("artifactDigest"))
+    if ok and len(artifacts) != 1:
+        ok = False
+    task["current_green"] = ok
+    if ok:
+        if task["first_green_seq"] is None:
+            task["first_green_seq"] = _event_seq(next(
+                (e for e in reversed(task["events"]) if e.get("eventKind") == "check"), {}))
+    return ok
+
+
+def _apply_version_update(task: dict[str, Any], event: dict[str, Any]) -> bool:
+    path = event.get("path")
+    before = event.get("beforeDigest")
+    after = event.get("afterDigest")
+    tool_call = event.get("toolCallId")
+    key = (tool_call, path, before, after, event.get("eventKind"))
+    if tool_call and key in task["seen_version_keys"]:
+        return False
+    if tool_call:
+        task["seen_version_keys"].add(key)
+    differs = _effective_material(event)
+    if not differs:
+        # Identical content write-back is not a substantive version change.
+        if path and isinstance(after, str):
+            task["files"][str(path)] = after
+        return False
+    seq = _event_seq(event)
+    if path:
+        task["files"][str(path)] = after
+    task["material"] = True
+    if task["first_material_seq"] is None or seq < task["first_material_seq"]:
+        task["first_material_seq"] = seq
+        task["first_material_request"] = event.get("requestId")
+    if task["last_material_seq"] is None or seq > task["last_material_seq"]:
+        task["last_material_seq"] = seq
+    task["material_actions"].append({
+        "seq": seq, "path": path, "beforeDigest": before, "afterDigest": after,
+        "toolCallId": tool_call, "eventKind": event.get("eventKind"),
+        "requestId": event.get("requestId"),
     })
-
-
-def _resource_bucket(model: str | None) -> str:
-    if model == ASTRA:
-        return "strong"
-    if model == FLASH:
-        return "flash"
-    return "other"
+    if task["first_green_seq"] is not None and seq > task["first_green_seq"]:
+        if task["green_invalidated_seq"] is None or seq < task["green_invalidated_seq"]:
+            task["green_invalidated_seq"] = seq
+            task["green_invalidated_reason"] = "material_change"
+        task["suite_invalidated_seq"] = seq
+    _recompute_green(task)
+    if not task["current_green"] and task["first_green_seq"] is not None and task["green_invalidated_seq"] is None:
+        task["green_invalidated_seq"] = seq
+        task["green_invalidated_reason"] = "green_invalidated_after_material_change"
+    return True
 
 
 def _usage_snapshot(task: dict[str, Any], seq: int | None = None) -> tuple[bool, dict[str, int]]:
@@ -169,6 +252,411 @@ def _usage_snapshot(task: dict[str, Any], seq: int | None = None) -> tuple[bool,
             continue
         totals[_resource_bucket(attempt.get("model"))] += int(attempt["usage"]["noncached"])
     return known, totals
+
+
+def _resource_bucket(model: str | None) -> str:
+    if model == ASTRA:
+        return "strong"
+    if model == FLASH:
+        return "flash"
+    return "other"
+
+
+def _boundary_snapshot(task: dict[str, Any], event: dict[str, Any], reason: str,
+                       *, qualified: bool) -> dict[str, Any]:
+    seq = _event_seq(event)
+    check_completed = task["first_check_seq"] is not None and seq >= task["first_check_seq"]
+    return {
+        "seq": event.get("seq"), "monotonicMs": event.get("monotonicMs"),
+        "clockDomain": event.get("clockDomain"), "reason": reason,
+        "batchId": event.get("batchId"),
+        "qualified": qualified,
+        "material": bool(task["material"]),
+        "check_completed": check_completed,
+        "suite_green": bool(task["current_green"]),
+        "restore_known": event.get("restoreKnown"),
+        "canFork": event.get("canFork"),
+        "budget_tail_known": event.get("budgetTailKnown"),
+        "control_stable": bool(task["control_stable"]),
+        "untracked_side_effect": bool(task["untracked"]),
+        "untracked": bool(task["untracked"]),
+        "green_invalidated_reason": task.get("green_invalidated_reason"),
+    }
+
+
+def _record_boundary(task: dict[str, Any], event: dict[str, Any], reason: str,
+                     *, qualified: bool) -> None:
+    task["boundaries"].append(_boundary_snapshot(task, event, reason, qualified=qualified))
+
+
+def _process_check(task: dict[str, Any], event: dict[str, Any]) -> None:
+    criterion = str(event.get("criterion") or "")
+    raw_outcome = str(event.get("outcome") or "").lower()
+    if raw_outcome in ("pass", "passed"):
+        outcome = "pass"
+    elif raw_outcome in ("fail", "failed"):
+        outcome = "fail"
+    elif raw_outcome in ("partial",):
+        outcome = "partial"
+    else:
+        outcome = "unknown"
+    artifact = event.get("artifactDigest")
+    checker = event.get("checkerDigest")
+    executed = event.get("executed") is True
+    complete = event.get("complete") is True
+    environment_complete = event.get("environmentComplete") is not False
+    dep_complete = event.get("dependencyScopeComplete") is not False
+    mutated = event.get("artifactMutatedDuringCheck") is True
+    valid = bool(executed and complete and environment_complete and dep_complete and not mutated
+                 and artifact and checker and outcome in ("pass", "fail", "partial"))
+    record = {
+        "outcome": outcome, "checkerDigest": checker, "artifactDigest": artifact,
+        "seq": event.get("seq"), "executed": executed, "complete": complete,
+        "valid": valid, "declared": criterion in task["declared_checks"],
+        "rawStatus": event.get("status"),
+        "failureKind": event.get("failureKind"),
+        "feedbackAvailable": event.get("feedbackAvailable"),
+    }
+    if criterion not in task["declared_checks"]:
+        # Frozen declaration membership is authoritative; a forged
+        # declaredRequired flag cannot activate C/G or shadow a declared check.
+        task["undeclared_checks"][criterion] = record
+        return
+    task["checks"][criterion] = record
+    seq = event.get("seq")
+    if executed:
+        if task["first_check_seq"] is None:
+            task["first_check_seq"] = seq
+            task["first_check_outcome"] = outcome
+        if task["check_completed_seq"] is None:
+            task["check_completed_seq"] = seq
+    was_green = task["current_green"]
+    now_green = _recompute_green(task)
+    if was_green and not now_green and task["first_green_seq"] is not None:
+        if task["green_invalidated_seq"] is None:
+            task["green_invalidated_seq"] = seq
+            task["green_invalidated_reason"] = (
+                "check_failed" if outcome == "fail" else "green_invalidated")
+    if now_green:
+        task["suite_green_seq"] = task["first_green_seq"]
+    elif task["first_green_seq"] is not None and not was_green:
+        task["suite_invalidated_seq"] = seq
+
+
+def _process_action_end(task: dict[str, Any], event: dict[str, Any]) -> None:
+    tool_call = str(event.get("toolCallId") or "")
+    task["open_tools"].discard(tool_call)
+    if event.get("tool") in ("edit", "write"):
+        task["pending_writes"] = max(0, task["pending_writes"] - 1)
+    if event.get("child"):
+        task["active_children"] = max(0, task["active_children"] - 1)
+    if event.get("untracked") and event.get("material") is not False:
+        _record_gap(task, "untracked_side_effect")
+        task["untracked"] = True
+    if _apply_version_update(task, event):
+        pass
+    # Legacy descriptive boundary: only used when no explicit quiet boundary
+    # exists in the stream. Never treated as a qualified formal host boundary.
+    if (not task["open_tools"] and task["current_dispatch"] is None and task["active_children"] == 0
+            and task["pending_writes"] == 0):
+        task["inferred_boundaries"].append(
+            _boundary_snapshot(task, event, "tool_batch_settled_inferred", qualified=False))
+
+
+def reduce_events(events: list[dict[str, Any]], *, cutoff_ms: int | None = None,
+                  parse_gaps: list[str] | None = None,
+                  allowed_projects: list[str] | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    tasks: dict[str, dict[str, Any]] = {}
+    gaps = list(parse_gaps or [])
+    incidents: list[str] = []
+    seq_seen: dict[tuple, set[int]] = {}
+    last_input_seq: dict[tuple, int] = {}
+    for raw in events:
+        tid = str(raw.get("taskId", ""))
+        dom = str(raw.get("clockDomain") or "default")
+        seq = raw.get("seq")
+        if isinstance(seq, int):
+            key = (tid, dom)
+            if key in last_input_seq and seq < last_input_seq[key]:
+                gaps.append("event_out_of_order_input")
+            last_input_seq[key] = seq
+    ordered = sorted(enumerate(events), key=lambda pair: (
+        str(pair[1].get("taskId", "")), pair[1].get("clockDomain", "default"),
+        pair[1].get("seq", pair[0]), pair[0]))
+    for _, raw in ordered:
+        event = _safe_event(raw)
+        task_id = str(event.get("taskId", ""))
+        if not task_id:
+            gaps.append("event_missing_taskId")
+            continue
+        schema = event.get("schemaVersion")
+        if schema is not None and schema not in SUPPORTED_EVENT_SCHEMAS:
+            gaps.append(f"unsupported_event_schema:{schema}")
+        if event.get("authorized") is False:
+            gaps.append(f"unauthorized_event_skipped:{task_id}")
+            continue
+        if allowed_projects is not None and event.get("project") is not None and event.get("project") not in allowed_projects:
+            gaps.append(f"project_not_allowed:{event.get('project')}")
+            continue
+        kind = event.get("eventKind")
+        if kind == "gap":
+            gap = str(event.get("gapReason") or event.get("reason") or "observer_gap")
+            gaps.append(gap)
+            if task_id in tasks:
+                _record_gap(tasks[task_id], gap)
+            continue
+        if kind == "incident":
+            incident = str(event.get("reason") or "incident")
+            incidents.append(incident)
+            if task_id in tasks:
+                if incident not in tasks[task_id]["incidents"]:
+                    tasks[task_id]["incidents"].append(incident)
+            continue
+        if kind == "observer_restart":
+            gaps.append("observer_restart")
+            if task_id in tasks:
+                _record_gap(tasks[task_id], "observer_restart")
+            continue
+        if kind == "message_sensitive":
+            if task_id in tasks:
+                tasks[task_id]["events"].append({"eventKind": "redaction", "seq": event.get("seq")})
+            continue
+        task = tasks.get(task_id)
+        if kind == "task_open":
+            if task is not None:
+                gaps.append(f"duplicate_task_open:{task_id}")
+                continue
+            task = _new_task(event)
+            tasks[task_id] = task
+        elif task is None:
+            gaps.append(f"event_before_task_open:{task_id}:{kind}")
+            continue
+        domain = str(event.get("clockDomain") or "default")
+        task["clock_domains"].add(domain)
+        seq = event.get("seq")
+        if isinstance(seq, int):
+            key = (task_id, domain)
+            seen = seq_seen.setdefault(key, set())
+            if seq in seen:
+                _record_gap(task, "duplicate_seq")
+            elif seen and seq < max(seen):
+                _record_gap(task, "event_out_of_order")
+            seen.add(seq)
+            task["seen_seqs"].add(seq)
+        task["events"].append(event)
+        if kind == "task_terminal":
+            status = str(event.get("status") or "terminal")
+            if task["terminal_ms"] is None:
+                task["terminal_ms"] = event.get("monotonicMs")
+                task["terminal_seq"] = event.get("seq")
+                task["outcome"] = status
+            elif status != task["outcome"]:
+                _record_gap(task, "conflicting_task_terminal")
+        elif kind == "dispatch":
+            attempt_id = str(event.get("attemptId") or event.get("inferenceSpanId") or "")
+            if not attempt_id:
+                _record_gap(task, "dispatch_missing_attemptId")
+                continue
+            if attempt_id in task["attempts"]:
+                _record_gap(task, "duplicate_attempt_id")
+                continue
+            model = event.get("model")
+            if task["initial_config"]["model"] and model and model != task["initial_config"]["model"]:
+                deviation = f"model_deviation:{task['initial_config']['model']}:{model}"
+                if deviation not in task["protocol_deviations"]:
+                    task["protocol_deviations"].append(deviation)
+                _record_gap(task, "protocol_deviation")
+            initial_effort = task["initial_config"]["effort"]
+            dispatch_effort = event.get("effort")
+            if initial_effort and dispatch_effort and dispatch_effort != initial_effort:
+                deviation = f"effort_deviation:{initial_effort}:{dispatch_effort}"
+                if deviation not in task["protocol_deviations"]:
+                    task["protocol_deviations"].append(deviation)
+                _record_gap(task, "protocol_deviation")
+            if model:
+                task["actual_resources"].add(model)
+            task["attempts"][attempt_id] = {
+                "attemptId": attempt_id, "inferenceSpanId": event.get("inferenceSpanId"),
+                "dispatch_seq": event.get("seq"), "model": model, "effort": event.get("effort"),
+                "control_version": task["control_version"], "settled": False, "usage": None,
+            }
+            task["dispatch_order"].append(attempt_id)
+            task["current_dispatch"] = attempt_id
+        elif kind == "settle":
+            key_id = str(event.get("attemptId") or event.get("inferenceSpanId") or "")
+            attempt = task["attempts"].get(key_id)
+            if attempt is None:
+                attempt = next((a for a in task["attempts"].values()
+                                if event.get("inferenceSpanId") and a.get("inferenceSpanId") == event.get("inferenceSpanId")), None)
+            if attempt is None:
+                _record_gap(task, "settle_without_dispatch")
+                continue
+            if attempt.get("settled"):
+                _record_gap(task, "duplicate_settle_ignored")
+                continue
+            attempt["settled"] = True
+            ok, usage = _valid_usage(event.get("usage"))
+            if event.get("status") in ("failed", "cancelled", "timeout") and usage is None:
+                ok, usage = False, None
+            attempt["usage"] = usage if ok else None
+            attempt["usage_source"] = event.get("usageSource")
+            attempt["missing_reason"] = event.get("missingReason") or (None if ok else "missing_or_invalid_usage")
+            if task["current_dispatch"] == attempt["attemptId"]:
+                task["current_dispatch"] = None
+        elif kind == "action_start":
+            tool_call = str(event.get("toolCallId") or "")
+            if tool_call:
+                task["open_tools"].add(tool_call)
+            task["pending_writes"] += 1 if event.get("tool") in ("edit", "write") else 0
+            if event.get("child"):
+                task["active_children"] += 1
+            if event.get("reserved") is not None:
+                task["reserved"] = int(event.get("reserved") or 0)
+            if event.get("controlStable") is not None:
+                task["control_stable"] = bool(event.get("controlStable"))
+        elif kind == "action_end":
+            _process_action_end(task, event)
+        elif kind == "quiet_boundary":
+            task["explicit_quiet_seen"] = True
+            required_fields = ("reserved", "controlStable", "pendingWrites", "childrenActive")
+            missing = any(field not in event for field in required_fields)
+            reserved_raw = event.get("reserved")
+            control_raw = event.get("controlStable")
+            pending_raw = event.get("pendingWrites")
+            children_raw = event.get("childrenActive")
+            type_bad = (
+                not isinstance(reserved_raw, int) or isinstance(reserved_raw, bool)
+                or not isinstance(control_raw, bool)
+                or not isinstance(pending_raw, int) or isinstance(pending_raw, bool)
+                or not isinstance(children_raw, int) or isinstance(children_raw, bool)
+            )
+            reserved = int(reserved_raw) if isinstance(reserved_raw, int) and not isinstance(reserved_raw, bool) else 0
+            control_stable = bool(control_raw) if isinstance(control_raw, bool) else False
+            pending_writes = int(pending_raw) if isinstance(pending_raw, int) and not isinstance(pending_raw, bool) else 0
+            children_active = int(children_raw) if isinstance(children_raw, int) and not isinstance(children_raw, bool) else 0
+            if (missing or type_bad or reserved > 0 or not control_stable or pending_writes > 0 or children_active > 0):
+                _record_gap(task, "host_boundary_unqualified")
+                task["control_stable"] = control_stable
+                task["reserved"] = reserved
+                task["pending_writes"] = pending_writes
+            elif (not task["open_tools"] and task["current_dispatch"] is None
+                  and task["active_children"] == 0 and task["pending_writes"] == 0
+                  and task["reserved"] == 0 and task["control_stable"]):
+                _record_boundary(task, event, str(event.get("reason") or "explicit_quiet"), qualified=True)
+            else:
+                _record_gap(task, "host_boundary_unqualified")
+        elif kind == "artifact_change":
+            _apply_version_update(task, event)
+        elif kind == "check":
+            _process_check(task, event)
+        elif kind == "revoke":
+            task["authorized"] = False
+            _record_gap(task, "authorization_revoked")
+    rows, reports = [], []
+    for task in tasks.values():
+        # A quiet boundary carrying a batchId cannot be trusted if later
+        # behavior proves the same assistant batch still had pending work.
+        for boundary in task["boundaries"]:
+            bid = boundary.get("batchId")
+            if not bid or not boundary.get("qualified"):
+                continue
+            bseq = boundary.get("seq") or 0
+            later = any(
+                e.get("batchId") == bid and _event_seq(e) > bseq
+                and e.get("eventKind") in ("action_start", "action_end", "check", "artifact_change")
+                for e in task["events"]
+            )
+            if later:
+                boundary["qualified"] = False
+                boundary["suite_green"] = False
+                boundary["invalidated_reason"] = "batch_unknown"
+                _record_gap(task, "batch_unknown")
+        task["cross_clock"] = len(task["clock_domains"]) > 1
+        if task["cross_clock"]:
+            _record_gap(task, "cross_clock_domain_without_offset")
+        ints = sorted(task["seen_seqs"])
+        if ints:
+            if ints[0] != 1:
+                _record_gap(task, "sequence_start_not_one")
+            for prev, cur in zip(ints, ints[1:]):
+                if cur > prev + 1:
+                    _record_gap(task, "sequence_hole")
+                    break
+        if cutoff_ms is not None and task["terminal_ms"] is None:
+            task["outcome"] = "censored"
+        elif task["terminal_ms"] is None:
+            task["outcome"] = "open"
+        if not task["explicit_quiet_seen"] and task["inferred_boundaries"]:
+            task["boundaries"].extend(task["inferred_boundaries"])
+        row, report = _derive(task, [])
+        if not task["explicit_quiet_seen"] and task["inferred_boundaries"]:
+            # Descriptive legacy replay is allowed, but inferred boundaries can
+            # never authorize a formal route or FINISH.
+            _record_gap(task, "inferred_boundary_unqualified")
+        gaps.extend(task["gaps"])
+        incidents.extend(task["incidents"])
+        if task.get("authorized") is False:
+            gaps.append("revoked_task_suppressed")
+            continue
+        rows.append(row)
+        reports.append(report)
+    return rows, reports, {"gaps": sorted(set(gaps)), "incidents": sorted(set(incidents)),
+                           "reducer_version": REDUCER_VERSION, "task_count": len(rows)}
+
+
+def _cf_fields(task: dict[str, Any]) -> dict[str, Any]:
+    """Tri-state CF preconditions from frozen observations (no branch creation)."""
+    declared = task.get("declared_checks") or []
+    first = task["checks"].get(declared[0]) if declared else None
+    if not declared or task.get("first_check_seq") is None:
+        first_observed = "unknown"
+    elif task.get("first_check_outcome") == "fail":
+        first_observed = "yes"
+    else:
+        first_observed = "no"
+    first_failure_seq = task.get("first_check_seq") if first_observed == "yes" else None
+    before_first_edit = None
+    if first_failure_seq is not None and task.get("first_material_seq") is not None:
+        before_first_edit = first_failure_seq < task["first_material_seq"]
+    elif first_failure_seq is not None and task.get("material") is False:
+        before_first_edit = True
+    feedback = None
+    if first_observed == "yes":
+        feedback = bool(first and first.get("feedbackAvailable"))
+    candidate = "unknown"
+    if first_observed == "no":
+        candidate = "no"
+    elif first_observed == "yes":
+        kinds = [rec.get("failureKind") for rec in task["checks"].values()]
+        kind = kinds[0] if kinds else None
+        if before_first_edit is True:
+            candidate = "no"
+        elif kind == "environment_failure" or kind == "test_script_error":
+            candidate = "no"
+        elif task.get("authorized") is False:
+            candidate = "no"
+        elif before_first_edit is False and kind == "implementation_failure" and feedback is True:
+            candidate = "yes"
+        elif before_first_edit is False and kind in ("implementation_failure", "unlocalized"):
+            candidate = "unknown"
+        else:
+            candidate = "no" if kind is not None and kind != "implementation_failure" else "unknown"
+    recoverable = "unknown"
+    if candidate == "no":
+        recoverable = "no"
+    # Explicit child/fixture can prove recoverability; real host leaves unknown
+    # unless a qualified boundary has positive restore/fork evidence.
+    for boundary in task.get("boundaries", []):
+        if (boundary.get("qualified") and boundary.get("restore_known") is True
+                and boundary.get("canFork") is True and boundary.get("budget_tail_known") is True):
+            recoverable = "yes" if candidate == "yes" else recoverable
+            break
+    return {
+        "first_failure_observed": first_observed,
+        "first_failure_before_first_edit": before_first_edit,
+        "cf_candidate": candidate,
+        "cf_recoverable": recoverable,
+    }
 
 
 def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -236,8 +724,9 @@ def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str
     duration = (task["terminal_ms"] - task["open_ms"]) if (terminal_known and task["open_ms"] is not None
                                                     and not task["cross_clock"]) else None
     complete_events = not task["gaps"] and terminal_known
-    untracked = any("untracked_side_effect" in (a.get("gaps") or [])
-                    for a in task["events"] if a.get("eventKind") == "action_end")
+    untracked = bool(task.get("untracked")) or any(
+        "untracked_side_effect" in (a.get("gaps") or [])
+        for a in task["events"] if a.get("eventKind") == "action_end")
     anchors = {
         "T": projection(window), "T_plus": projection(window_plus),
         "E": projection(editable[0] if editable else None),
@@ -259,7 +748,18 @@ def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str
     if untracked and not editable:
         anchors["E"] = {"kind": "unknown", "observed": None, "eligible": None,
                         "reason": "untracked_side_effect", "evidence_ref": None}
-    # FRONT uses strong usage through the request producing first material edit.
+    if green_boundary is None and task["first_check_seq"] is not None and complete_events:
+        # A declared check ran but no qualified green boundary exists yet.
+        if task["current_green"]:
+            anchors["G"] = {"kind": "unknown", "observed": None, "eligible": None,
+                            "reason": "missing_qualified_green_boundary", "evidence_ref": None}
+        elif task["first_green_seq"] is not None:
+            anchors["G"] = {"kind": "observed", "observed": 0, "eligible": [0, 0],
+                            "reason": task.get("green_invalidated_reason") or "green_invalidated",
+                            "evidence_ref": f"check:{task['first_green_seq']}"}
+        else:
+            anchors["G"] = {"kind": "observed", "observed": 0, "eligible": [0, 0],
+                            "reason": "no_valid_green", "evidence_ref": f"check:{task['first_check_seq']}"}
     if task["first_material_seq"] is not None:
         known, prefix_resources = _usage_snapshot(task, task["first_material_seq"])
         if known:
@@ -270,15 +770,24 @@ def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str
         front = {"edited": False, "prefix_io": 0}
     else:
         front = None
-    # FINISH uses post-G strong usage only and requires terminal state.
     if not terminal_known:
         finish = {"eligible": False, "io": 0, "reason": "not_terminal"}
     elif green_boundary is not None:
         if not green_boundary.get("material"):
             finish = {"eligible": False, "io": 0, "reason": "green_before_material"}
-        elif any(e.get("eventKind") in ("artifact_change", "action_end") and e.get("material")
-                 and (e.get("seq") or 0) > (green_boundary.get("seq") or 0) for e in task["events"]):
+        elif any(e.get("eventKind") in ("artifact_change", "action_end") and _effective_material(e)
+                 and _event_seq(e) > (green_boundary.get("seq") or 0) for e in task["events"]):
             finish = {"eligible": False, "io": 0, "reason": "material_change_after_green"}
+        elif not green_boundary.get("qualified", True):
+            finish = {"eligible": False, "io": 0, "reason": "inferred_boundary_not_formal"}
+        elif (task["green_invalidated_seq"] is not None
+              and task["green_invalidated_seq"] > (green_boundary.get("seq") or 0)):
+            finish = {"eligible": False, "io": 0, "reason": "green_invalidated_after_boundary"}
+        elif task["current_green"] is not True:
+            finish = {"eligible": False, "io": 0, "reason": "green_invalidated_after_boundary"}
+        elif any(e.get("eventKind") == "action_end" and e.get("untracked") is True
+                 and _event_seq(e) > (green_boundary.get("seq") or 0) for e in task["events"]):
+            finish = {"eligible": False, "io": 0, "reason": "unknown_side_effect_after_green"}
         else:
             known, prefix_resources = _usage_snapshot(task, green_boundary.get("seq"))
             strong_prefix = prefix_resources["strong"]
@@ -288,15 +797,18 @@ def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str
             else:
                 remaining = max(0, resource_totals["strong"] - strong_prefix)
                 finish = {"eligible": True, "io": remaining, "reason": "green_then_no_material_change"}
-    elif complete_events and (not task["declared_checks"] or task["suite_invalidated_seq"] is None):
+    elif complete_events and (not task["declared_checks"] or task["first_green_seq"] is None):
         finish = {"eligible": False, "io": 0, "reason": "verified_no_valid_green"}
     else:
         finish = {"eligible": False, "io": 0, "reason": "no_valid_green"}
     row = {
-        "id": task["id"], "source": task["source"], "primary_queue": bool(task["primary_queue"]),
+        "id": task["id"], "sessionId": task["sessionId"], "runId": task["runId"],
+        "parentTaskId": task.get("parentTaskId"),
+        "source": task["source"], "primary_queue": bool(task["primary_queue"]),
         "project": task["project"], "family": task["family"], "risk": task["risk"],
         "model": task["initial_config"]["model"], "effort": task["initial_config"]["effort"],
         "actual_resources": sorted(task["actual_resources"]),
+        "declared_checks": list(task["declared_checks"]),
         "duration_ms": duration,
         "strong_io": resource_totals["strong"] if total_known else None,
         "flash_io": resource_totals["flash"] if total_known else None,
@@ -312,281 +824,78 @@ def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str
         "protocol_deviations": task["protocol_deviations"],
         "gaps": task["gaps"], "incidents": task["incidents"],
         "event_count": len(task["events"]),
+        **_cf_fields(task),
     }
     report = {"taskId": task["id"], "boundaries": task["boundaries"],
-              "unknown_attempts": unknown_attempts, "gaps": task["gaps"], "incidents": task["incidents"]}
+              "unknown_attempts": unknown_attempts, "gaps": task["gaps"], "incidents": task["incidents"],
+              "material_actions": task.get("material_actions", [])}
     return row, report
-
-def reduce_events(events: list[dict[str, Any]], *, cutoff_ms: int | None = None,
-                  parse_gaps: list[str] | None = None,
-                  allowed_projects: list[str] | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
-    tasks: dict[str, dict[str, Any]] = {}
-    gaps = list(parse_gaps or [])
-    incidents: list[str] = []
-    seq_seen: dict[tuple, set[int]] = {}
-    domains: dict[str, set[str]] = {}
-    last_input_seq: dict[tuple, int] = {}
-    for raw in events:
-        tid = str(raw.get("taskId", ""))
-        dom = str(raw.get("clockDomain") or "default")
-        seq = raw.get("seq")
-        if isinstance(seq, int):
-            key = (tid, dom)
-            if key in last_input_seq and seq < last_input_seq[key]:
-                gaps.append("event_out_of_order_input")
-                if tid in tasks:
-                    tasks[tid]["gaps"].append("event_out_of_order_input")
-            last_input_seq[key] = seq
-    ordered = sorted(enumerate(events), key=lambda pair: (
-        str(pair[1].get("taskId", "")), pair[1].get("clockDomain", "default"),
-        pair[1].get("seq", pair[0]), pair[0]))
-    for _, raw in ordered:
-        event = _safe_event(raw)
-        task_id = str(event.get("taskId", ""))
-        if not task_id:
-            gaps.append("event_missing_taskId")
-            continue
-        if event.get("authorized") is False:
-            gaps.append(f"unauthorized_event_skipped:{task_id}")
-            continue
-        if allowed_projects is not None and event.get("project") is not None and event.get("project") not in allowed_projects:
-            gaps.append(f"project_not_allowed:{event.get('project')}")
-            continue
-        kind = event.get("eventKind")
-        if kind == "gap":
-            gaps.append(str(event.get("gapReason") or event.get("reason") or "observer_gap"))
-            if task_id in tasks:
-                tasks[task_id]["gaps"].append(str(event.get("gapReason") or "observer_gap"))
-            continue
-        if kind == "incident":
-            incident = str(event.get("reason") or "incident")
-            incidents.append(incident)
-            if task_id in tasks:
-                tasks[task_id]["incidents"].append(incident)
-            continue
-        if kind == "observer_restart":
-            gaps.append("observer_restart")
-            if task_id in tasks:
-                tasks[task_id]["gaps"].append("observer_restart")
-            continue
-        if kind == "message_sensitive":
-            # Redaction-only event: never copy body or secret identifiers.
-            if task_id in tasks:
-                tasks[task_id]["events"].append({"eventKind": "redaction", "seq": event.get("seq")})
-            continue
-        task = tasks.get(task_id)
-        if kind == "task_open":
-            if task is not None:
-                gaps.append(f"duplicate_task_open:{task_id}")
-                continue
-            task = _new_task(event)
-            tasks[task_id] = task
-        elif task is None:
-            # Late events after restart can still open a censored/partial record.
-            gaps.append(f"event_before_task_open:{task_id}:{kind}")
-            continue
-        domain = str(event.get("clockDomain") or "default")
-        task["clock_domains"].add(domain)
-        seq = event.get("seq")
-        if isinstance(seq, int):
-            key = (task_id, domain)
-            seen = seq_seen.setdefault(key, set())
-            if seq in seen:
-                task["gaps"].append("duplicate_seq")
-            elif seen and seq < max(seen):
-                task["gaps"].append("event_out_of_order")
-            seen.add(seq)
-        task["events"].append(event)
-        if kind == "task_terminal":
-            task["terminal_ms"] = event.get("monotonicMs")
-            task["outcome"] = str(event.get("status") or "terminal")
-        elif kind == "dispatch":
-            attempt_id = str(event.get("attemptId") or event.get("inferenceSpanId") or "")
-            if not attempt_id:
-                task["gaps"].append("dispatch_missing_attemptId")
-                continue
-            if attempt_id in task["attempts"]:
-                # A retry must have a new attemptId; duplicate parent delivery is ignored.
-                task["gaps"].append("duplicate_attempt_id")
-                continue
-            model = event.get("model")
-            if task["initial_config"]["model"] and model and model != task["initial_config"]["model"]:
-                deviation = f"model_deviation:{task['initial_config']['model']}:{model}"
-                if deviation not in task["protocol_deviations"]:
-                    task["protocol_deviations"].append(deviation)
-                if "protocol_deviation" not in task["gaps"]:
-                    task["gaps"].append("protocol_deviation")
-            if model:
-                task["actual_resources"].add(model)
-            task["attempts"][attempt_id] = {
-                "attemptId": attempt_id, "inferenceSpanId": event.get("inferenceSpanId"),
-                "dispatch_seq": event.get("seq"), "model": model, "effort": event.get("effort"),
-                "control_version": task["control_version"], "settled": False, "usage": None,
-            }
-            task["dispatch_order"].append(attempt_id)
-            task["current_dispatch"] = attempt_id
-        elif kind == "settle":
-            key_id = str(event.get("attemptId") or event.get("inferenceSpanId") or "")
-            attempt = task["attempts"].get(key_id)
-            if attempt is None:
-                # Resolve by spanId for compatibility.
-                attempt = next((a for a in task["attempts"].values()
-                                if event.get("inferenceSpanId") and a.get("inferenceSpanId") == event.get("inferenceSpanId")), None)
-            if attempt is None:
-                task["gaps"].append("settle_without_dispatch")
-                continue
-            if attempt.get("settled"):
-                task["gaps"].append("duplicate_settle_ignored")
-                continue
-            attempt["settled"] = True
-            ok, usage = _valid_usage(event.get("usage"))
-            if event.get("status") in ("failed", "cancelled", "timeout") and usage is None:
-                ok, usage = False, None
-            attempt["usage"] = usage if ok else None
-            attempt["usage_source"] = event.get("usageSource")
-            attempt["missing_reason"] = event.get("missingReason") or (None if ok else "missing_or_invalid_usage")
-            if task["current_dispatch"] == attempt["attemptId"]:
-                task["current_dispatch"] = None
-        elif kind == "action_start":
-            tool_call = str(event.get("toolCallId") or "")
-            if tool_call:
-                task["open_tools"].add(tool_call)
-            task["pending_writes"] += 1 if event.get("tool") in ("edit", "write") else 0
-            if event.get("child"):
-                task["active_children"] += 1
-            if event.get("reserved") is not None:
-                task["reserved"] = int(event.get("reserved") or 0)
-            if event.get("controlStable") is not None:
-                task["control_stable"] = bool(event.get("controlStable"))
-        elif kind == "action_end":
-            tool_call = str(event.get("toolCallId") or "")
-            task["open_tools"].discard(tool_call)
-            if event.get("tool") in ("edit", "write"):
-                task["pending_writes"] = max(0, task["pending_writes"] - 1)
-            if event.get("child"):
-                task["active_children"] = max(0, task["active_children"] - 1)
-            if event.get("untracked") and event.get("material") is not False:
-                task["gaps"].append("untracked_side_effect")
-                task["events"][-1]["gaps"] = ["untracked_side_effect"]
-            if event.get("material") is True and event.get("path"):
-                task["files"][event["path"]] = event.get("afterDigest")
-                if task["first_material_seq"] is None:
-                    task["first_material_request"] = event.get("requestId")
-                    task["first_material_seq"] = event.get("seq")
-                task["material"] = True
-            # Quiet boundary: batch finished, no in-flight dispatch/child/pending write.
-            if (not task["open_tools"] and task["current_dispatch"] is None and task["active_children"] == 0
-                    and task["pending_writes"] == 0 and task["reserved"] == 0 and task["control_stable"]):
-                _record_boundary(task, event, "tool_batch_settled")
-        elif kind == "quiet_boundary":
-            reserved = int(event.get("reserved") if event.get("reserved") is not None else task["reserved"])
-            control_stable = bool(event.get("controlStable") if event.get("controlStable") is not None else task["control_stable"])
-            pending_writes = int(event.get("pendingWrites") if event.get("pendingWrites") is not None else task["pending_writes"])
-            children_active = int(event.get("childrenActive") if event.get("childrenActive") is not None else task["active_children"])
-            if reserved > 0 or not control_stable or pending_writes > 0 or children_active > 0:
-                task["gaps"].append("host_boundary_unqualified")
-            elif (not task["open_tools"] and task["current_dispatch"] is None and task["active_children"] == 0
-                    and task["pending_writes"] == 0 and task["reserved"] == 0 and task["control_stable"]):
-                _record_boundary(task, event, str(event.get("reason") or "explicit_quiet"))
-            else:
-                task["gaps"].append("not_quiet_boundary")
-        elif kind == "artifact_change":
-            if event.get("material") is True and event.get("path"):
-                task["files"][event["path"]] = event.get("afterDigest")
-                task["material"] = True
-                if task["first_material_seq"] is None:
-                    task["first_material_request"] = event.get("requestId")
-                    task["first_material_seq"] = event.get("seq")
-                if task["suite_green_seq"] is not None and (event.get("seq") or 0) > task["suite_green_seq"]:
-                    task["suite_invalidated_seq"] = event.get("seq")
-            elif event.get("path") and event.get("afterDigest") == event.get("beforeDigest"):
-                # successful edit with no content change is not material
-                pass
-        elif kind == "check":
-            criterion = str(event.get("criterion") or "")
-            raw_outcome = str(event.get("outcome") or "").lower()
-            if raw_outcome in ("pass", "passed"):
-                outcome = "pass"
-            elif raw_outcome in ("fail", "failed"):
-                outcome = "fail"
-            elif raw_outcome in ("partial",):
-                outcome = "partial"
-            else:
-                outcome = "unknown"
-            artifact = event.get("artifactDigest")
-            checker = event.get("checkerDigest")
-            executed = event.get("executed") is True
-            complete = event.get("complete") is True
-            valid = bool(executed and complete and artifact and checker and outcome in ("pass", "fail", "partial"))
-            task["checks"][criterion] = {
-                "outcome": outcome, "checkerDigest": checker, "artifactDigest": artifact,
-                "seq": event.get("seq"), "executed": executed, "complete": complete,
-                "valid": valid, "declared": bool(event.get("declaredRequired")),
-                "rawStatus": event.get("status"),
-            }
-            if event.get("declaredRequired") or criterion in task["declared_checks"]:
-                task["check_completed_seq"] = event.get("seq") if task["check_completed_seq"] is None else task["check_completed_seq"]
-            required = set(task["declared_checks"])
-            if required:
-                latest = task["checks"]
-                green = True
-                artifacts = set()
-                for item in required:
-                    rec = latest.get(item)
-                    if (not rec or rec.get("outcome") != "pass" or rec.get("executed") is not True
-                            or rec.get("complete") is not True or not rec.get("artifactDigest")
-                            or not rec.get("checkerDigest")):
-                        green = False
-                        break
-                    artifacts.add(rec.get("artifactDigest"))
-                if green and len(artifacts) == 1:
-                    task["suite_green_seq"] = event.get("seq") if task["suite_green_seq"] is None else task["suite_green_seq"]
-        elif kind == "revoke":
-            task["authorized"] = False
-            task["gaps"].append("authorization_revoked")
-    rows, reports = [], []
-    for task in tasks.values():
-        task["cross_clock"] = len(task["clock_domains"]) > 1
-        if task["cross_clock"]:
-            task["gaps"].append("cross_clock_domain_without_offset")
-        if cutoff_ms is not None and task["terminal_ms"] is None:
-            task["outcome"] = "censored"
-        elif task["terminal_ms"] is None:
-            task["outcome"] = "open"
-        row, report = _derive(task, [])
-        # Revoked tasks are not disclosed in public output.
-        if task.get("authorized") is False:
-            gaps.append("revoked_task_suppressed")
-            continue
-        rows.append(row)
-        reports.append(report)
-    return rows, reports, {"gaps": sorted(set(gaps)), "incidents": sorted(set(incidents)),
-                           "reducer_version": REDUCER_VERSION, "task_count": len(rows)}
 
 
 def formal_coverage(rows: list[dict[str, Any]], *, registered_task_ids: list[str],
                     manifest_sha256: str, events: list[dict[str, Any]],
                     frozen: bool = False, registry_reconciled: bool = False,
                     registration_ledger_id: str | None = None,
-                    gaps: list[str] | None = None) -> dict[str, Any]:
+                    gaps: list[str] | None = None,
+                    batch_manifest_sha256: str | None = None) -> dict[str, Any]:
     tasks_digest = canonical_sha256(rows)
+    row_ids = [str(r.get("id")) for r in rows]
+    registered = [str(x) for x in registered_task_ids]
     ready = bool(frozen is True and registry_reconciled is True
                  and isinstance(registration_ledger_id, str) and bool(registration_ledger_id.strip())
-                 and sorted(map(str, registered_task_ids)) == sorted(str(r.get("id")) for r in rows)
+                 and sorted(registered) == sorted(row_ids)
+                 and len(registered) == len(set(registered)) and len(row_ids) == len(set(row_ids))
                  and not (gaps or [])
                  and all(r.get("source") == "prospective" for r in rows)
                  and all(r.get("primary_queue") is True for r in rows)
-                 and not any(r.get("protocol_deviations") for r in rows))
+                 and not any(r.get("protocol_deviations") for r in rows)
+                 and not any(r.get("incidents") or r.get("gaps") for r in rows))
     return {
-        "schema": "adaptive-pi-v1.4.2-formal-coverage",
+        "schema": "adaptive-pi-v1.4.3.1-formal-materials",
         "source": "prospective_registered" if ready else "prospective_unready",
         "decision_input_ready": ready,
         "frozen": frozen, "registry_reconciled": registry_reconciled,
-        "registered_task_ids": list(registered_task_ids),
+        "registered_task_ids": list(registered),
         "manifest_sha256": manifest_sha256,
+        "batch_manifest_sha256": batch_manifest_sha256,
         "input_sha256": tasks_digest,
         "events_sha256": canonical_sha256(events),
         "registration_ledger_id": registration_ledger_id,
         "reducer_version": REDUCER_VERSION,
         "gaps": list(gaps or []),
+    }
+
+
+def closure_stats(events: list[dict[str, Any]], *, parse_gaps: list[str] | None = None,
+                  close_proof: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Read-only closure accounting shared by integration and formal entry."""
+    by_task: dict[str, dict[str, Any]] = {}
+    for event in events:
+        task_id = str(event.get("taskId") or "")
+        if not task_id:
+            continue
+        item = by_task.setdefault(task_id, {"seqs": set(), "terminal": False})
+        seq = event.get("seq")
+        if isinstance(seq, int) and not isinstance(seq, bool):
+            item["seqs"].add(seq)
+        if event.get("eventKind") == "task_terminal":
+            item["terminal"] = True
+    holes = []
+    for task_id, item in sorted(by_task.items()):
+        seqs = sorted(item["seqs"])
+        if seqs and seqs[0] != 1:
+            holes.append(f"{task_id}:start")
+        for prev, cur in zip(seqs, seqs[1:]):
+            if cur != prev + 1:
+                holes.append(f"{task_id}:{prev}->{cur}")
+    proof = close_proof if isinstance(close_proof, dict) else None
+    closed = bool(proof and proof.get("closed") is True
+                  and int(proof.get("dropped") or 0) == 0
+                  and int(proof.get("errors") or 0) == 0)
+    event_count_ok = bool(proof and proof.get("event_count") == len(events))
+    return {
+        "tasks": len(by_task), "terminals": sum(1 for i in by_task.values() if i["terminal"]),
+        "sequence_holes": holes, "parse_errors": list(parse_gaps or []),
+        "closed": closed, "event_count_ok": event_count_ok,
+        "close_proof": proof,
     }
