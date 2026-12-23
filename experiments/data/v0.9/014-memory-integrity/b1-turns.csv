@@ -1,0 +1,14 @@
+group,turn,stop,actions,input,cacheRead,output,totalTokens
+G1_search,1,toolUse,bash+bash,4059,0,132,4191
+G1_search,2,toolUse,memory_search+memory_search+bash,533,4160,309,5002
+G1_search,3,toolUse,write,4065,4992,1662,10719
+G1_search,4,toolUse,bash,48,10688,873,11609
+G1_search,5,stop,,41,11584,212,11837
+G2_recall_sys,1,toolUse,bash+read+read,4238,704,126,5068
+G2_recall_sys,2,toolUse,write,509,5056,1298,6863
+G2_recall_sys,3,toolUse,bash,32,6848,759,7639
+G2_recall_sys,4,stop,,39,7616,226,7881
+G3_recall_msg,1,toolUse,bash+read+read,4238,704,134,5076
+G3_recall_msg,2,toolUse,write,518,5056,1816,7390
+G3_recall_msg,3,toolUse,bash,47,7360,903,8310
+G3_recall_msg,4,stop,,71,8256,347,8674

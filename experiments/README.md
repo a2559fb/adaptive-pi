@@ -1,6 +1,6 @@
 # Adaptive Pi Experimental Archive (Sanitized)
 
-This directory contains the curated, sanitized experimental manifests, summary reports, and structured CSV/JSON datasets for **Adaptive Pi v0.9 → v1.0 → v1.0.1 → v1.1 → v1.2 → v1.3 (offline draft; 044 uses GPT-6.3 Astra after maintainer override)**.
+This directory contains the curated, sanitized experimental manifests, summary reports, and structured CSV/JSON datasets for **Adaptive Pi v0.1–v0.9 (Rounds 001–022) → v1.0 → v1.0.1 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 → v1.5.1** (offline draft; 044 uses GPT-6.3 Astra after maintainer override). Unexecuted/frozen study IDs (`029`, `033–035`, `038–040`) have no run data because those studies were never started.
 
 ## Sanitization & Privacy Policy
 
@@ -28,14 +28,19 @@ cd experiments && sha256sum -c SHA256SUMS
   - [`adaptive-pi-v1.1-pilot-r2.yaml`](./manifests/adaptive-pi-v1.1-pilot-r2.yaml) — current draft-3, K1, `032-A/B/C/W` → `033–035`, **execute: false**. The unsuffixed draft-2 is historical only. Current online studies are restricted to `USTC/deepseek-flash` and proxied `Proxy/Kimi-K3.1-Pro@low` (both provider quotas `unlimited`, no amount cap). Astra is outside the current resource whitelist; historical results remain attributed to the original models.
   - `pilot_readiness.json` — sanitized preflight & static tool-schema overhead readiness snapshot.
 - [`reports/`](./reports/)
-  - [`v0.9-summary-report.md`](./reports/v0.9-summary-report.md) — Rounds `001–021` summary across compute routing, memory ablation, goal sensitivity, causal history, and long-term adaptation.
+  - **Rounds `001–021` individual reports**:
+    - [001-intervals](./reports/001-intervals.md) · [002-repairs](./reports/002-repairs.md) · [003-discovery](./reports/003-discovery.md) · [004](./reports/004-report.md) · [005](./reports/005-report.md) · [006](./reports/006-report.md) · [007](./reports/007-report.md) · [008](./reports/008-report.md) · [008b](./reports/008b-report.md) · [009](./reports/009-report.md) · [009b](./reports/009b-report.md)
+    - [010](./reports/010-report.md) · [011](./reports/011-report.md) · [012](./reports/012-report.md) · [013](./reports/013-report.md) · [014](./reports/014-report.md) · [015](./reports/015-report.md) · [016](./reports/016-report.md)
+    - [017a-completion-audit](./reports/017a-completion-audit.md) · [017b-memory-discovery](./reports/017b-memory-discovery.md) · [018](./reports/018-report.md) · [019](./reports/019-report.md) · [020](./reports/020-report.md) · [021](./reports/021-report.md)
+  - [`v0.9-summary-report.md`](./reports/v0.9-summary-report.md) — Rounds `017A–021B` summary across completion auditing, memory discovery, goal sensitivity, causal history, compute combination, and long-term adaptation.
+  - [`v0.9-complete-report.md`](./reports/v0.9-complete-report.md) — Full technical and experimental report for Rounds `017A–021B`.
   - [`022-errata-and-reconciliation.md`](./reports/022-errata-and-reconciliation.md) — Round `022` offline reconciliation of v0.9 archives (`017A–021B`), independent 56/56 verification (`disagreements = 0`), and Round `021` 43-handoff / 503 root-cause errata.
   - [`v1.0-pilot-report.md`](./reports/v1.0-pilot-report.md) — Review-reconciled v1.0 live pilot report (Batches `023–028`, 93 live runs, hidden-evaluator isolated).
   - [`v1.0-independent-review.md`](./reports/v1.0-independent-review.md) — Independent v1.0 review (Rounds `022–028`, runtime `bbe919e`, with offline reproducers).
   - [`v1.0.1-review-followup.md`](./reports/v1.0.1-review-followup.md) — Post-review fixes (`2acfa2d`) and follow-up live experiments (`030-flash-k2`, `030-handoff-takeover`, `031-unseen-escalation`, 29 live runs).
   - [v1.1 R2](./reports/adaptive-pi-v1.1-supplement-r2.md) supersedes the [historical supplement](./reports/v1.1-supplement.md).
   - [032-A offline report](./reports/032-A.md) and [sanitized audit + pilot preview](./data/v1.1/032-A/summary.json).
-  - [032-W calibration and pilot freeze](./reports/032-preflight.md) — private execution copy authorized for the first 16 Flash cells only. Calibration is outside the matrix.
+  - [032-W calibration and pilot freeze](./reports/032-preflight.md) and [032-cal-01 calibration summary](./data/v1.1/032-cal-01/summary.json) — private execution copy authorized for the first 16 Flash cells only. Calibration is outside the matrix.
   - [032-W pilot review](./reports/032-W-pilot-01.md) and [16 cells](./data/v1.1/032-W-pilot-01/summary.json): 16 on time, six incomplete usage totals, no continuation or F2 selection.
   - [Independent memory study](./reports/adaptive-pi-v1.1-memory-supplement.md) · [036–040 plan](./manifests/adaptive-pi-v1.1-memory-pilot.yaml) · [offline cases](./manifests/adaptive-pi-v1.1-memory-cases.yaml) · [036 review](./reports/036.md) and [assertion results](./data/v1.1/036/summary.json). Online execution disabled.
   - [037 memory pilot review](./reports/037.md) and [24 cells](./data/v1.1/037/summary.json): 24 completed, stable silent, one provider-error/missing-usage cell, pilot gate hold — 038 not started.
@@ -65,7 +70,7 @@ cd experiments && sha256sum -c SHA256SUMS
   - [v1.4 D0](./reports/v1.4-D0.md) and [D0 artifacts](./data/v1.4/D0/): historical 028/031/045-B2/B3 checks pass; passive natural metadata has 0 pure-Astra-low primary sessions so D0-C is `HOLD_DATA`; [047-D diagnostic](./reports/v1.4-047-D.md) and [summary](./data/v1.4/047-D/summary.json) records 2 triggered pairs, no rescue/reverse harm and `HOLD_COVERAGE`, no default change.
   - [045 real-session transfer](./reports/045.md) and [16 cells](./data/v1.3/045/summary.json): 8 real Astra prefixes (all valid, actual memory_read + 4–6 post-read tool interactions) × M0/M2, one mother revision cloned per task; M2 8/8 vs M0 5/8 (changed M2 6/6 vs M0 3/6, net +3, stable both 2/2, stable false rewrite 0, first-request stable histories equal); all usage known, no retry, physical 108 requests / 32,660 I+O / $0.546; quality pass but cost ratio 1.2738 (+27.38% > +20%) → QUALITY_PASS_COST_FAIL / manual_experimental_only, no cross-model replication proposal, defaults unchanged.
 - [`data/v0.9/`](./data/v0.9/)
-  - Summary CSV tables from Rounds `003–017a` plus `022-reconciliation/` (`reconciliation.json`, `independent_verification.json`, `round021_handoff_table.csv`).
+  - Full sanitized coverage for Rounds `001–022`: `001-intervals/` (`summary.json`, `turns.csv`), `002-repairs/` (`summary.json`, `turns.csv`), summary CSV tables for Rounds `003–010b`, `011-v05-verification/` (`011a`, `011b`, `011c`), `012-harness-tax.csv` + `012-static-summary.json`, `013-memory-acquisition.csv`, `014-memory-integrity/` (deterministic audit + live B1/B2 summaries and turns), `015-compute-awareness.csv` + `015-screening/`, `016-compute-adaptation.csv`, `017a-completion-summary.csv`, `017b-memory-discovery/`, `018-goal-sensitivity/`, `019-causal-history/`, `020-compute-combination/`, `021-long-term-adaptation/`, and `022-reconciliation/` (`reconciliation.json`, `independent_verification.json`, `round021_handoff_table.csv`).
 - [`data/v1.0-pilot/`](./data/v1.0-pilot/)
   - `astra_quota_ledger.json` — complete cell-by-cell scarce (`openai-codex/gpt-6.3-astra`) and abundant (`USTC/deepseek-flash`) token & list-price USD ledger across 122 live runs (`USD 26.8921` cumulative Astra list-price proxy).
   - Per-batch `summary.json` and `results.csv` for all 9 completed batches:

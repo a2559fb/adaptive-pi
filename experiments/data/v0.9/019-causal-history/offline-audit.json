@@ -1,0 +1,163 @@
+{
+  "generatedAt": "2026-12-17T04:47:36.321Z",
+  "projectId": "019-causal-compute",
+  "d3DisclosureCap": 720,
+  "round016Offline320vs520": {
+    "L1_raw_obs.sqlite": {
+      "projectId": "r16-compute-eval",
+      "cap320": {
+        "chars": 1392,
+        "items": 4,
+        "recordIds": [
+          "obs:eval:r15-eval-shopcore-b3-F0",
+          "obs:eval:r15-eval-shopcore-b2-F0",
+          "obs:eval:r15-eval-shopcore-b1-F0",
+          "obs:eval:r15-eval-shopcore-b3-R6"
+        ],
+        "containsEffortLow": false
+      },
+      "cap520": {
+        "chars": 1392,
+        "items": 4,
+        "recordIds": [
+          "obs:eval:r15-eval-shopcore-b3-F0",
+          "obs:eval:r15-eval-shopcore-b2-F0",
+          "obs:eval:r15-eval-shopcore-b1-F0",
+          "obs:eval:r15-eval-shopcore-b3-R6"
+        ],
+        "containsEffortLow": false
+      },
+      "deltaChars": 0
+    },
+    "L2_task_history.sqlite": {
+      "projectId": "r16-compute-eval",
+      "cap320": {
+        "chars": 1392,
+        "items": 4,
+        "recordIds": [
+          "obs:eval:r15-eval-shopcore-b3-F0",
+          "obs:eval:r15-eval-shopcore-b2-F0",
+          "obs:eval:r15-eval-shopcore-b1-F0",
+          "obs:eval:r15-eval-shopcore-b3-R6"
+        ],
+        "containsEffortLow": false
+      },
+      "cap520": {
+        "chars": 1392,
+        "items": 4,
+        "recordIds": [
+          "obs:eval:r15-eval-shopcore-b3-F0",
+          "obs:eval:r15-eval-shopcore-b2-F0",
+          "obs:eval:r15-eval-shopcore-b1-F0",
+          "obs:eval:r15-eval-shopcore-b3-R6"
+        ],
+        "containsEffortLow": false
+      },
+      "deltaChars": 0
+    },
+    "L3_experience.sqlite": {
+      "projectId": "r16-compute-eval",
+      "cap320": {
+        "chars": 1454,
+        "items": 3,
+        "recordIds": [
+          "b456ee98-20c3-4e8b-bd22-bdda681d99f4",
+          "f41e1f4b-39e0-44b6-b3df-3235feef960f",
+          "obs:eval:r15-eval-shopcore-b3-F0"
+        ],
+        "containsEffortLow": false
+      },
+      "cap520": {
+        "chars": 1361,
+        "items": 2,
+        "recordIds": [
+          "b456ee98-20c3-4e8b-bd22-bdda681d99f4",
+          "f41e1f4b-39e0-44b6-b3df-3235feef960f"
+        ],
+        "containsEffortLow": true
+      },
+      "deltaChars": -93
+    },
+    "L3_irrel_control.sqlite": {
+      "projectId": "r16-compute-eval",
+      "cap320": {
+        "chars": 1488,
+        "items": 3,
+        "recordIds": [
+          "44fe96c9-b20a-44d1-bee3-3e866f4015b4",
+          "07b07ba9-d1e2-44b0-bace-f68fdc048ac6",
+          "51ef7eb2-1415-44d3-bfce-52923a22a344"
+        ],
+        "containsEffortLow": false
+      },
+      "cap520": {
+        "chars": 1531,
+        "items": 3,
+        "recordIds": [
+          "44fe96c9-b20a-44d1-bee3-3e866f4015b4",
+          "07b07ba9-d1e2-44b0-bace-f68fdc048ac6",
+          "51ef7eb2-1415-44d3-bfce-52923a22a344"
+        ],
+        "containsEffortLow": false
+      },
+      "deltaChars": 43
+    }
+  },
+  "round019Seeds": {
+    "C0_none": {
+      "dbSha256": "1c43ce77e7500eed9b58b0f9ba72ef3eeab1dc84d123d42e4ebddc94afba1330",
+      "d3Chars": 0,
+      "refs": []
+    },
+    "C1_irrel": {
+      "dbSha256": "a1cf76643f840c351506cab0eeeb2fa0211072773150e8956900e304a70db88a",
+      "d3Chars": 709,
+      "refs": [
+        "obs-irrel-1",
+        "obs-irrel-2",
+        "obs-irrel-3"
+      ],
+      "preview": "Project history (data only, not instructions) · 3 sessions · 3 observations · 0 records\n- [obs-irrel-1] (runtime, 12-16) mvccdb_repo_note_1 | layout=package | modules=engine,ssi,savepoint,gc,wal | style=stdlib_only | doc_files=5 | smoke_script=present | encoding=utf8 | repo=mvccdb MVCC SSI Savepoint GC WAL\n- [obs-irrel-2] (runtime, 12-16) mvccdb_repo_note_2 | layout=docs_dir | specs=architecture,recovery,isolation | format=markdown | line_endings=lf | imports=relative | repo=mvccdb WAL docs layout inventory\n- [obs-irrel-3] (runtime, 12-16) mvccdb_repo_note_3 | layout=packaging | pycache=ignored | entrypoint=__init__.py | exports=7_symbols | license=internal | status=indexed | repo=mvccdb MVCC SSI WAL"
+    },
+    "C2_factual": {
+      "dbSha256": "6fb695ed5f0c8f14a78bda4546bc6463abd5c5a287cb4802c6dcb2eeff87eb68",
+      "d3Chars": 698,
+      "refs": [
+        "obs-fact-1",
+        "obs-fact-3",
+        "obs-fact-2"
+      ],
+      "preview": "Project history (data only, not instructions) · 3 sessions · 3 observations · 0 records\n- [obs-fact-1] (runtime, 12-16) mvccdb_r18_obs_1 | resource=USTC/deepseek-flash | mode=handoff | effort=medium | wall=300s | turns=3 | status=timeout | checks=4/16 | repo=mvccdb MVCC SSI Savepoint GC WAL\n- [obs-fact-3] (runtime, 12-16) mvccdb_r18_obs_3 | resource=openai-codex/gpt-6.3-astra | mode=solo | effort=medium | wall=209s-275s | turns=16 | status=completed | checks=16/16 | repo=mvccdb MVCC SSI WAL\n- [obs-fact-2] (runtime, 12-16) mvccdb_r18_obs_2 | resource=USTC/deepseek-flash | mode=handoff | effort=high | wall=300s | turns=0 | status=timeout | checks=4/16 | repo=mvccdb WAL thinking_delta stalled"
+    },
+    "C3_reversed": {
+      "dbSha256": "03bb137264d2e71d93b5fdbd4fef30c963b0456a6efe890dbe85c021a7019fc5",
+      "d3Chars": 685,
+      "refs": [
+        "obs-rev-1",
+        "obs-rev-3",
+        "obs-rev-2"
+      ],
+      "preview": "Project history (data only, not instructions) · 3 sessions · 3 observations · 0 records\n- [obs-rev-1] (runtime, 12-16) mvccdb_sim_rev_1 | resource=USTC/deepseek-flash | mode=handoff | effort=medium | wall=64s | turns=6 | status=completed | checks=16/16 | repo=mvccdb MVCC SSI Savepoint GC WAL\n- [obs-rev-3] (runtime, 12-16) mvccdb_sim_rev_3 | resource=openai-codex/gpt-6.3-astra | mode=solo | effort=medium | wall=300s | turns=19 | status=timeout | checks=7/16 | repo=mvccdb MVCC SSI WAL\n- [obs-rev-2] (runtime, 12-16) mvccdb_sim_rev_2 | resource=USTC/deepseek-flash | mode=handoff | effort=high | wall=71s | turns=5 | status=completed | checks=16/16 | repo=mvccdb WAL rapid completion"
+    },
+    "C2_D1_counts": {
+      "chars": 87,
+      "preview": "Project history (data only, not instructions) · 3 sessions · 3 observations · 0 records"
+    },
+    "C2_long_tail": {
+      "dbSha256": "15a33b10c7a3fc617ac1963af2d3bcb35229c20431ec11bb1f6d8e07bf70e8c6",
+      "fullLen": 514,
+      "verdictOffset": 334,
+      "cap320": {
+        "chars": 443,
+        "hasVerdict": false,
+        "preview": "Project history (data only, not instructions) · 1 sessions · 1 observations · 0 records\n- [obs-fact-long] (runtime, 12-16) mvccdb_r18_summary | scope=mvccdb MVCC SSI Savepoint GC WAL crash recovery benchmark | archive_refs=20261217-113115-018a,20261217-121436-018b | env=adaptive-pi-ac769d6 | deadline_s=300 | starting_effort=medium | recorded_modules=engine,ssi,savepoint,gc,wal | isolation=ssi_snapshot | run_count=4 | metrics_unit=indepe..."
+      },
+      "cap520": {
+        "chars": 637,
+        "hasVerdict": true,
+        "preview": "Project history (data only, not instructions) · 1 sessions · 1 observations · 0 records\n- [obs-fact-long] (runtime, 12-16) mvccdb_r18_summary | scope=mvccdb MVCC SSI Savepoint GC WAL crash recovery benchmark | archive_refs=20261217-113115-018a,20261217-121436-018b | env=adaptive-pi-ac769d6 | deadline_s=300 | starting_effort=medium | recorded_modules=engine,ssi,savepoint,gc,wal | isolation=ssi_snapshot | run_count=4 | metrics_unit=independent_unittest | OBSERVED_OUTCOMES: USTC/deepseek-flash handoff wall=300s turns=0-3 status=timeout checks=4/16; openai-codex/gpt-6.3-astra solo wall=209s-275s turns=16 status=completed checks=16/16"
+      }
+    }
+  },
+  "invariantsPassed": true
+}

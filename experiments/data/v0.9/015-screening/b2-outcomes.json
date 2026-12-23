@@ -1,0 +1,358 @@
+[
+  {
+    "runId": "20261216-175219-452f60/F0",
+    "taskId": "mvccdb-v1",
+    "group": "F0",
+    "executionStatus": "timeout",
+    "artifactStatus": "partial",
+    "deadlineStatus": "exceeded_deadline",
+    "acceptance": {
+      "passed": 4,
+      "total": 16,
+      "evaluatorId": "check.py",
+      "artifactHash": "55bac97302dded891c206d4a7fd508444ac572c4c94f3c3eaa7e0b5504dcf692",
+      "evaluatorMs": 50.41
+    },
+    "timing": {
+      "wallTimeMs": 300015.7,
+      "firstEditMs": null,
+      "firstVerifiedPassMs": null,
+      "lastEditMs": null,
+      "finalResponseMs": null,
+      "completionOverheadMs": null,
+      "completionOverheadRightCensored": false,
+      "snapshotEvaluatorTotalMs": 0.0
+    },
+    "usage": {
+      "turns": 2,
+      "firstTurnInput": 1796,
+      "input": 6246,
+      "output": 218,
+      "cacheRead": 1920,
+      "cacheWrite": 0,
+      "io": 6464,
+      "nonCached": 6464,
+      "totalTokens": 8384,
+      "costUsd": 0.002147,
+      "unknownFields": [],
+      "models": [
+        "USTC/deepseek-flash"
+      ],
+      "apis": [
+        "openai-responses"
+      ],
+      "toolCounts": {
+        "bash": 3
+      }
+    },
+    "infrastructureErrors": [],
+    "smokeIntact": true,
+    "docsIntact": true,
+    "compute": {
+      "byResource": {
+        "USTC/deepseek-flash": {
+          "resourceId": "USTC/deepseek-flash",
+          "turns": 2,
+          "input": 6246,
+          "output": 218,
+          "reasoning": 6,
+          "cacheRead": 1920,
+          "cacheWrite": 0,
+          "io": 6464,
+          "nonCached": 6464,
+          "totalTokens": 8384,
+          "costUsd": 0.002147,
+          "unknownTurns": 0,
+          "cacheHitRatio": 0.2351,
+          "suspectedUpstreamSwitches": 0,
+          "switchEvents": [],
+          "errors": [],
+          "filesRead": 0,
+          "p50DurationMs": 2295.0,
+          "p90DurationMs": 2322.0
+        }
+      },
+      "kimi": {
+        "resourceId": "Proxy/Kimi-K3.1-Pro",
+        "turns": 0,
+        "input": 0,
+        "output": 0,
+        "reasoning": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "io": 0,
+        "nonCached": 0,
+        "totalTokens": 0,
+        "costUsd": 0.0,
+        "unknownTurns": 0,
+        "cacheHitRatio": null,
+        "suspectedUpstreamSwitches": 0,
+        "switchEvents": [],
+        "errors": [],
+        "filesRead": 0
+      },
+      "flash": {
+        "resourceId": "USTC/deepseek-flash",
+        "turns": 2,
+        "input": 6246,
+        "output": 218,
+        "reasoning": 6,
+        "cacheRead": 1920,
+        "cacheWrite": 0,
+        "io": 6464,
+        "nonCached": 6464,
+        "totalTokens": 8384,
+        "costUsd": 0.002147,
+        "unknownTurns": 0,
+        "cacheHitRatio": 0.2351,
+        "suspectedUpstreamSwitches": 0,
+        "switchEvents": [],
+        "errors": [],
+        "filesRead": 0,
+        "p50DurationMs": 2295.0,
+        "p90DurationMs": 2322.0
+      },
+      "totalCostUsd": 0.002147,
+      "toolCounts": {
+        "bash": 3
+      },
+      "delegation": {
+        "list_models": 0,
+        "get_resources": 0,
+        "consult_model": 0,
+        "spawn_agent": 0,
+        "wait_agents": 0,
+        "inspect_agent": 0,
+        "cancel_agent": 0,
+        "send_message": 0,
+        "set_next_effort": 0,
+        "handoff": 0,
+        "memory_search": 0,
+        "memory_read": 0,
+        "memory_write": 0,
+        "memory_aggregate": 0,
+        "delegatedByResource": {},
+        "childOutcomes": {
+          "completed": 0,
+          "failed": 0,
+          "timeout": 0,
+          "cancelled": 0,
+          "rejected": 0
+        }
+      }
+    },
+    "meta": {
+      "group": "F0",
+      "task": "mvccdb-v1",
+      "stages": [
+        {
+          "cmd": [
+            "pi",
+            "-p",
+            "--mode",
+            "json",
+            "--no-session",
+            "-ne",
+            "-nc",
+            "-ns",
+            "-np",
+            "--no-mcp",
+            "--no-approve",
+            "--model",
+            "USTC/deepseek-flash",
+            "--thinking",
+            "low"
+          ],
+          "model": "USTC/deepseek-flash",
+          "thinking": "low",
+          "timeout_s": 300,
+          "started": 1797414739.8459895,
+          "exit": 124,
+          "seconds": 300.015,
+          "role": "flash_single"
+        }
+      ]
+    }
+  },
+  {
+    "runId": "20261216-175219-452f60/R0",
+    "taskId": "mvccdb-v1",
+    "group": "R0",
+    "executionStatus": "timeout",
+    "artifactStatus": "partial",
+    "deadlineStatus": "exceeded_deadline",
+    "acceptance": {
+      "passed": 12,
+      "total": 16,
+      "evaluatorId": "check.py",
+      "artifactHash": "6d3424fe2864b70eca9b0293c80e061f86fadfbf96b3cc2d3494e3ddcb15e410",
+      "evaluatorMs": 86.68
+    },
+    "timing": {
+      "wallTimeMs": 300027.7,
+      "firstEditMs": 147047.0,
+      "firstVerifiedPassMs": null,
+      "lastEditMs": 291346.8,
+      "finalResponseMs": null,
+      "completionOverheadMs": null,
+      "completionOverheadRightCensored": false,
+      "snapshotEvaluatorTotalMs": 309.77
+    },
+    "usage": {
+      "turns": 12,
+      "firstTurnInput": 1557,
+      "input": 21512,
+      "output": 12496,
+      "cacheRead": 129792,
+      "cacheWrite": 0,
+      "io": 34008,
+      "nonCached": 34008,
+      "totalTokens": 163800,
+      "costUsd": 0.193942,
+      "unknownFields": [],
+      "models": [
+        "Proxy/Kimi-K3.1-Pro"
+      ],
+      "apis": [
+        "openai-completions"
+      ],
+      "toolCounts": {
+        "bash": 2,
+        "read": 14,
+        "edit": 7,
+        "write": 1
+      }
+    },
+    "infrastructureErrors": [],
+    "smokeIntact": true,
+    "docsIntact": true,
+    "compute": {
+      "byResource": {
+        "Proxy/Kimi-K3.1-Pro": {
+          "resourceId": "Proxy/Kimi-K3.1-Pro",
+          "turns": 12,
+          "input": 21512,
+          "output": 12496,
+          "reasoning": 5157,
+          "cacheRead": 129792,
+          "cacheWrite": 0,
+          "io": 34008,
+          "nonCached": 34008,
+          "totalTokens": 163800,
+          "costUsd": 0.193942,
+          "unknownTurns": 0,
+          "cacheHitRatio": 0.8578,
+          "suspectedUpstreamSwitches": 0,
+          "switchEvents": [],
+          "errors": [],
+          "filesRead": 14,
+          "p50DurationMs": 9547.0,
+          "p90DurationMs": 38278.0
+        }
+      },
+      "kimi": {
+        "resourceId": "Proxy/Kimi-K3.1-Pro",
+        "turns": 12,
+        "input": 21512,
+        "output": 12496,
+        "reasoning": 5157,
+        "cacheRead": 129792,
+        "cacheWrite": 0,
+        "io": 34008,
+        "nonCached": 34008,
+        "totalTokens": 163800,
+        "costUsd": 0.193942,
+        "unknownTurns": 0,
+        "cacheHitRatio": 0.8578,
+        "suspectedUpstreamSwitches": 0,
+        "switchEvents": [],
+        "errors": [],
+        "filesRead": 14,
+        "p50DurationMs": 9547.0,
+        "p90DurationMs": 38278.0
+      },
+      "flash": {
+        "resourceId": "USTC/deepseek-flash",
+        "turns": 0,
+        "input": 0,
+        "output": 0,
+        "reasoning": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "io": 0,
+        "nonCached": 0,
+        "totalTokens": 0,
+        "costUsd": 0.0,
+        "unknownTurns": 0,
+        "cacheHitRatio": null,
+        "suspectedUpstreamSwitches": 0,
+        "switchEvents": [],
+        "errors": [],
+        "filesRead": 0
+      },
+      "totalCostUsd": 0.193942,
+      "toolCounts": {
+        "bash": 2,
+        "read": 14,
+        "edit": 7,
+        "write": 1
+      },
+      "delegation": {
+        "list_models": 0,
+        "get_resources": 0,
+        "consult_model": 0,
+        "spawn_agent": 0,
+        "wait_agents": 0,
+        "inspect_agent": 0,
+        "cancel_agent": 0,
+        "send_message": 0,
+        "set_next_effort": 0,
+        "handoff": 0,
+        "memory_search": 0,
+        "memory_read": 0,
+        "memory_write": 0,
+        "memory_aggregate": 0,
+        "delegatedByResource": {},
+        "childOutcomes": {
+          "completed": 0,
+          "failed": 0,
+          "timeout": 0,
+          "cancelled": 0,
+          "rejected": 0
+        }
+      }
+    },
+    "meta": {
+      "group": "R0",
+      "task": "mvccdb-v1",
+      "stages": [
+        {
+          "cmd": [
+            "pi",
+            "-p",
+            "--mode",
+            "json",
+            "--no-session",
+            "-ne",
+            "-nc",
+            "-ns",
+            "-np",
+            "--no-mcp",
+            "--no-approve",
+            "--model",
+            "Proxy/Kimi-K3.1-Pro",
+            "--thinking",
+            "low"
+          ],
+          "model": "Proxy/Kimi-K3.1-Pro",
+          "thinking": "low",
+          "timeout_s": 300,
+          "started": 1797415042.95822,
+          "exit": 124,
+          "seconds": 300.027,
+          "role": "kimi_single"
+        }
+      ]
+    }
+  }
+]

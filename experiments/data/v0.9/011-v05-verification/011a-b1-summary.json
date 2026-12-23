@@ -1,0 +1,290 @@
+[
+  {
+    "group": "M3",
+    "exit": 0,
+    "seconds": 27.768,
+    "acceptance": 0,
+    "unchanged": true,
+    "root": [
+      "USTC/deepseek-flash"
+    ],
+    "computeVisible": true,
+    "tools": [
+      "bash",
+      "read",
+      "read",
+      "bash",
+      "memory_search",
+      "write",
+      "bash"
+    ],
+    "attemptedTools": [
+      "bash",
+      "read",
+      "read",
+      "bash",
+      "memory_search",
+      "write",
+      "bash"
+    ],
+    "responses": 6,
+    "stops": {
+      "toolUse": 5,
+      "stop": 1
+    },
+    "usage": {
+      "input": 5591,
+      "output": 3394,
+      "cacheRead": 31552,
+      "cacheWrite": 0,
+      "totalTokens": 40537
+    },
+    "children": [
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 4128,
+        "input": 3356,
+        "output": 68,
+        "cacheRead": 704,
+        "durationMs": 4034
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 4402,
+        "input": 154,
+        "output": 152,
+        "cacheRead": 4096,
+        "durationMs": 935
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "workspace_guard_blocked",
+        "status": "rejected",
+        "error": null,
+        "tools": null,
+        "tokens": null,
+        "input": null,
+        "output": null,
+        "cacheRead": null,
+        "durationMs": 0
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 4892,
+        "input": 448,
+        "output": 92,
+        "cacheRead": 4352,
+        "durationMs": 740
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "memory_search",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": null,
+        "input": null,
+        "output": null,
+        "cacheRead": null,
+        "durationMs": 2
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 8342,
+        "input": 1539,
+        "output": 1939,
+        "cacheRead": 4864,
+        "durationMs": 15184
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 9255,
+        "input": 39,
+        "output": 896,
+        "cacheRead": 8320,
+        "durationMs": 4472
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "evaluation",
+        "status": "pass",
+        "error": null,
+        "tools": null,
+        "tokens": null,
+        "input": null,
+        "output": null,
+        "cacheRead": null,
+        "durationMs": 0
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 9518,
+        "input": 55,
+        "output": 247,
+        "cacheRead": 9216,
+        "durationMs": 2050
+      }
+    ]
+  },
+  {
+    "group": "M4",
+    "exit": 0,
+    "seconds": 23.558,
+    "acceptance": 0,
+    "unchanged": true,
+    "root": [
+      "USTC/deepseek-flash"
+    ],
+    "computeVisible": true,
+    "tools": [
+      "bash",
+      "read",
+      "read",
+      "write",
+      "bash",
+      "bash"
+    ],
+    "attemptedTools": [
+      "bash",
+      "read",
+      "read",
+      "write",
+      "bash",
+      "bash"
+    ],
+    "responses": 5,
+    "stops": {
+      "toolUse": 4,
+      "stop": 1
+    },
+    "usage": {
+      "input": 4832,
+      "output": 3860,
+      "cacheRead": 30272,
+      "cacheWrite": 0,
+      "totalTokens": 38964
+    },
+    "children": [
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "memory_recall",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": null,
+        "input": null,
+        "output": null,
+        "cacheRead": null,
+        "durationMs": 3
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 5049,
+        "input": 4129,
+        "output": 216,
+        "cacheRead": 704,
+        "durationMs": 1659
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 7383,
+        "input": 554,
+        "output": 1837,
+        "cacheRead": 4992,
+        "durationMs": 12711
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 8201,
+        "input": 40,
+        "output": 801,
+        "cacheRead": 7360,
+        "durationMs": 4004
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "evaluation",
+        "status": "fail",
+        "error": null,
+        "tools": null,
+        "tokens": null,
+        "input": null,
+        "output": null,
+        "cacheRead": null,
+        "durationMs": 0
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 9061,
+        "input": 55,
+        "output": 814,
+        "cacheRead": 8192,
+        "durationMs": 3477
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "evaluation",
+        "status": "pass",
+        "error": null,
+        "tools": null,
+        "tokens": null,
+        "input": null,
+        "output": null,
+        "cacheRead": null,
+        "durationMs": 0
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "root_inference",
+        "status": "completed",
+        "error": null,
+        "tools": null,
+        "tokens": 9270,
+        "input": 54,
+        "output": 192,
+        "cacheRead": 9024,
+        "durationMs": 1312
+      }
+    ]
+  }
+]

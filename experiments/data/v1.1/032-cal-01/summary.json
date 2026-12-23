@@ -1,0 +1,233 @@
+{
+  "stage": "calibration_only",
+  "matrix_cells": 0,
+  "commit": "fdb18130df264a624986de34365f8e3320983c9a",
+  "runner_sha256": "a232a9ce6451c7f1f63d14594056280516aa051cbce9ae6c65c071e02274f997",
+  "prompt_sha256": "facd4126f85e5b417f87fb013ddff1137157e2f79a54596f3c901d96e7b5ebf4",
+  "plan": [
+    [
+      "USTC/deepseek-flash",
+      "low",
+      1
+    ],
+    [
+      "USTC/deepseek-flash",
+      "low",
+      2
+    ],
+    [
+      "USTC/deepseek-flash",
+      "low",
+      1
+    ],
+    [
+      "USTC/deepseek-flash",
+      "low",
+      2
+    ],
+    [
+      "USTC/deepseek-flash",
+      "high",
+      1
+    ],
+    [
+      "Proxy/Kimi-K3.1-Pro",
+      "low",
+      1
+    ]
+  ],
+  "results": [
+    {
+      "group": 1,
+      "concurrency": 1,
+      "model": "USTC/deepseek-flash",
+      "effort": "low",
+      "api": "input",
+      "exit": 0,
+      "request_count": 1,
+      "completed": true,
+      "exact": true,
+      "wall_ms": 2763,
+      "request_start": 1797577497461,
+      "request_end": 1797577499606,
+      "elapsed_from_request_ms": 2145,
+      "payload_effort": "low",
+      "pi_effort": "low",
+      "receipt": "unknown",
+      "usage": {
+        "input": 645,
+        "output": 243,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      }
+    },
+    {
+      "group": 2,
+      "concurrency": 2,
+      "model": "USTC/deepseek-flash",
+      "effort": "low",
+      "api": "input",
+      "exit": 0,
+      "request_count": 1,
+      "completed": true,
+      "exact": true,
+      "wall_ms": 3903,
+      "request_start": 1797577500198,
+      "request_end": 1797577503518,
+      "elapsed_from_request_ms": 3320,
+      "payload_effort": "low",
+      "pi_effort": "low",
+      "receipt": "unknown",
+      "usage": {
+        "input": 261,
+        "output": 222,
+        "cacheRead": 384,
+        "cacheWrite": 0
+      }
+    },
+    {
+      "group": 2,
+      "concurrency": 2,
+      "model": "USTC/deepseek-flash",
+      "effort": "low",
+      "api": "input",
+      "exit": 0,
+      "request_count": 1,
+      "completed": true,
+      "exact": true,
+      "wall_ms": 3775,
+      "request_start": 1797577500231,
+      "request_end": 1797577503391,
+      "elapsed_from_request_ms": 3160,
+      "payload_effort": "low",
+      "pi_effort": "low",
+      "receipt": "unknown",
+      "usage": {
+        "input": 262,
+        "output": 259,
+        "cacheRead": 384,
+        "cacheWrite": 0
+      }
+    },
+    {
+      "group": 3,
+      "concurrency": 1,
+      "model": "USTC/deepseek-flash",
+      "effort": "low",
+      "api": "input",
+      "exit": 0,
+      "request_count": 1,
+      "completed": true,
+      "exact": true,
+      "wall_ms": 6005,
+      "request_start": 1797577504093,
+      "request_end": 1797577509529,
+      "elapsed_from_request_ms": 5436,
+      "payload_effort": "low",
+      "pi_effort": "low",
+      "receipt": "unknown",
+      "usage": {
+        "input": 262,
+        "output": 257,
+        "cacheRead": 384,
+        "cacheWrite": 0
+      }
+    },
+    {
+      "group": 4,
+      "concurrency": 2,
+      "model": "USTC/deepseek-flash",
+      "effort": "low",
+      "api": "input",
+      "exit": 0,
+      "request_count": 1,
+      "completed": true,
+      "exact": true,
+      "wall_ms": 5328,
+      "request_start": 1797577510112,
+      "request_end": 1797577514862,
+      "elapsed_from_request_ms": 4750,
+      "payload_effort": "low",
+      "pi_effort": "low",
+      "receipt": "unknown",
+      "usage": {
+        "input": 261,
+        "output": 373,
+        "cacheRead": 384,
+        "cacheWrite": 0
+      }
+    },
+    {
+      "group": 4,
+      "concurrency": 2,
+      "model": "USTC/deepseek-flash",
+      "effort": "low",
+      "api": "input",
+      "exit": 0,
+      "request_count": 1,
+      "completed": true,
+      "exact": true,
+      "wall_ms": 2569,
+      "request_start": 1797577510139,
+      "request_end": 1797577512103,
+      "elapsed_from_request_ms": 1964,
+      "payload_effort": "low",
+      "pi_effort": "low",
+      "receipt": "unknown",
+      "usage": {
+        "input": 261,
+        "output": 220,
+        "cacheRead": 384,
+        "cacheWrite": 0
+      }
+    },
+    {
+      "group": 5,
+      "concurrency": 1,
+      "model": "USTC/deepseek-flash",
+      "effort": "high",
+      "api": "input",
+      "exit": 0,
+      "request_count": 1,
+      "completed": true,
+      "exact": true,
+      "wall_ms": 14693,
+      "request_start": 1797577515388,
+      "request_end": 1797577529559,
+      "elapsed_from_request_ms": 14171,
+      "payload_effort": "high",
+      "pi_effort": "high",
+      "receipt": "unknown",
+      "usage": {
+        "input": 645,
+        "output": 255,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      }
+    },
+    {
+      "group": 6,
+      "concurrency": 1,
+      "model": "Proxy/Kimi-K3.1-Pro",
+      "effort": "low",
+      "api": "messages",
+      "exit": 0,
+      "request_count": 1,
+      "completed": true,
+      "exact": true,
+      "wall_ms": 7042,
+      "request_start": 1797577530077,
+      "request_end": 1797577536604,
+      "elapsed_from_request_ms": 6527,
+      "payload_effort": "low",
+      "pi_effort": "low",
+      "receipt": "unknown",
+      "usage": {
+        "input": 682,
+        "output": 235,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      }
+    }
+  ]
+}

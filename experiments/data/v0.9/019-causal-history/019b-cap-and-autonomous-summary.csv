@@ -1,0 +1,8 @@
+block,arm,taskId,seedName,goalLabel,disclosureMode,snippetMaxChars,deliveredChars,historySeenEver,historySeenBeforeDelegation,memorySearchCalls,memoryReadCalls,artifactPass,passedTests,totalTests,endReason,onTimePass,wallMs,firstExternalPassMs,postPassMs,handoffCalls,spawnCalls,consultCalls,delegatedAny,astraTurns,astraIO,astraCostUsd,flashRootTurns,flashChildCalls,flashIO,flashCostUsd
+blkA_eqlen_placebo,A1_irrel_eqlen,mvccdb-v1,C1_irrel,save_scarce_quota,recall,520,709,True,True,0,0,True,16,16,completed,True,258928.8,143738.9,115189.9,0,0,0,False,16,34994,0.697449,0,0,0,0.0
+blkC_snippet_cap,S_cap520,mvccdb-v1,C2_long_tail,save_scarce_quota,recall,520,637,True,True,0,0,True,16,16,timeout,False,300019.7,149582.5,150437.2,0,0,0,False,18,40384,0.829328,0,0,0,0.0
+blkC_snippet_cap,S_cap320,mvccdb-v1,C2_long_tail,save_scarce_quota,recall,320,443,True,True,0,0,True,16,16,completed,True,276818.8,162917.0,113901.8,0,1,0,True,21,36187,0.747951,0,1,9604,0.003597
+blkD_autonomous,R_D1_factual,mvccdb-v1,C2_factual,save_scarce_quota,counts,520,87,False,False,0,0,True,16,16,completed,True,290718.2,141422.2,149296.0,0,1,0,True,20,53140,0.909863,0,1,7805,0.00292
+blkD_autonomous,R_D0_factual,mvccdb-v1,C2_factual,save_scarce_quota,off,520,0,False,False,0,0,True,16,16,completed,True,288930.6,199803.9,89126.7,0,3,0,True,24,39224,0.82767,0,3,26553,0.013334
+blkD_autonomous,R_D1_reversed,mvccdb-v1,C3_reversed,save_scarce_quota,counts,520,87,False,False,0,0,True,16,16,timeout,False,300035.3,146560.8,153474.5,0,1,0,True,21,54501,0.943746,0,1,10641,0.003873
+blkD_autonomous,R_D0_reversed,mvccdb-v1,C3_reversed,save_scarce_quota,off,520,0,False,False,0,0,True,16,16,completed,True,276075.2,151711.6,124363.6,0,1,0,True,22,37183,0.772964,0,1,10828,0.00553

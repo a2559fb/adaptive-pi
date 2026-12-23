@@ -1,0 +1,7 @@
+block,taskId,taskTier,arm,exitCode,executionStatus,artifactPass,onTimePass,passedChecks,totalChecks,wallMs,firstExternalPassMs,postPassMs,postPassRightCensored,scarceTurns,scarceIo,scarceNonCached,scarceTotalTokens,scarceCostUsd,abundantTurns,abundantChildCalls,abundantIo,abundantNonCached,abundantTotalTokens,abundantCostUsd,totalIo,totalNonCached,totalTokens,nominalCostUsd,escalated,gatePassed,contextPackChars,spawnCalls,consultCalls,handoffCalls,effortCalls,infraErrors
+repairs-v1,repairs-v1,ordinary,S0_flash_solo,124,timeout,True,False,13,13,300023.3,117062.8,182960.5,True,0,0,0,0,0.0,3,0,8252,8252,11964,0.001557,8252,8252,11964,0.001557,,,,0,0,0,0,
+inventory-v1,inventory-v1,ordinary,S0_flash_solo,124,timeout,False,False,0,10,300016.7,,,False,0,0,0,0,0.0,2,0,2878,2878,5246,0.000264,2878,2878,5246,0.000264,,,,0,0,0,0,
+shopcore-v2,shopcore-v2,complex_seen,S0_flash_solo,124,timeout,False,False,2,22,300028.7,,,False,0,0,0,0,0.0,4,0,19616,19616,33824,0.001412,19616,19616,33824,0.001412,,,,0,0,0,0,
+mvccdb-v1,mvccdb-v1,complex_seen,S0_flash_solo,124,timeout,False,False,4,16,300038.1,,,False,0,0,0,0,0.0,5,0,9605,9605,23493,0.00082,9605,9605,23493,0.00082,,,,0,0,0,0,
+raftlog-v1,raftlog-v1,complex_unseen,S0_flash_solo,124,timeout,False,False,5,16,300055.0,,,False,0,0,0,0,0.0,6,0,11242,11242,35946,0.000968,11242,11242,35946,0.000968,,,,0,0,0,0,
+crdtfs-v1,crdtfs-v1,complex_unseen,S0_flash_solo,124,timeout,False,False,5,16,300039.9,,,False,0,0,0,0,0.0,3,0,3544,3544,9304,0.000297,3544,3544,9304,0.000297,,,,0,0,0,0,

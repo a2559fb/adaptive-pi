@@ -1,0 +1,83 @@
+{
+  "groups": {
+    "H0": {
+      "exit": 0,
+      "seconds": 3.928,
+      "firstTurnInput": 981,
+      "cacheRead": 512,
+      "output": 3,
+      "totalTokens": 1496,
+      "recallChars": 0,
+      "toolCount": 0,
+      "schemaChars": 0,
+      "schemaHash": "none",
+      "initMs": 0
+    },
+    "H1": {
+      "exit": 0,
+      "seconds": 0.682,
+      "firstTurnInput": 980,
+      "cacheRead": 512,
+      "output": 3,
+      "totalTokens": 1495,
+      "recallChars": 0,
+      "toolCount": 0,
+      "schemaChars": 2,
+      "schemaHash": "4f53cda18c2baa0c",
+      "initMs": 22.84
+    },
+    "H2": {
+      "exit": 0,
+      "seconds": 0.751,
+      "firstTurnInput": 2204,
+      "cacheRead": 640,
+      "output": 3,
+      "totalTokens": 2847,
+      "recallChars": 0,
+      "toolCount": 10,
+      "schemaChars": 3945,
+      "schemaHash": "e9fdcc38cf14c9b6",
+      "initMs": 6
+    },
+    "H3": {
+      "exit": 0,
+      "seconds": 1.176,
+      "firstTurnInput": 2309,
+      "cacheRead": 640,
+      "output": 3,
+      "totalTokens": 2952,
+      "recallChars": 0,
+      "toolCount": 10,
+      "schemaChars": 3945,
+      "schemaHash": "e9fdcc38cf14c9b6",
+      "initMs": 5.5
+    },
+    "H4": {
+      "exit": 0,
+      "seconds": 0.848,
+      "firstTurnInput": 3058,
+      "cacheRead": 704,
+      "output": 3,
+      "totalTokens": 3765,
+      "recallChars": 0,
+      "toolCount": 15,
+      "schemaChars": 6316,
+      "schemaHash": "c2fa144c9b3a6f49",
+      "initMs": 5.66
+    },
+    "H5": {
+      "exit": 0,
+      "seconds": 0.707,
+      "firstTurnInput": 3059,
+      "cacheRead": 704,
+      "output": 3,
+      "totalTokens": 3766,
+      "recallChars": 0,
+      "toolCount": 15,
+      "schemaChars": 6316,
+      "schemaHash": "c2fa144c9b3a6f49",
+      "initMs": 6.95
+    }
+  },
+  "sqlite10WritesMs": 3.87
+}

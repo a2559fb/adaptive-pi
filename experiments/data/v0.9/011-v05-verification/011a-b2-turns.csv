@@ -1,0 +1,14 @@
+group,turn,stop,actions,input,cacheRead,output,totalTokens
+M3,1,toolUse,bash,3358,704,81,4143
+M3,2,toolUse,bash,169,4096,136,4401
+M3,3,toolUse,read+read,74,4352,113,4539
+M3,4,toolUse,memory_search+memory_search,437,4480,199,5116
+M3,5,toolUse,write,3079,5056,1619,9754
+M3,6,toolUse,read,58,9728,313,10099
+M3,7,toolUse,bash,814,10048,938,11800
+M3,8,toolUse,bash,70,11776,1106,12952
+M3,9,stop,,41,12928,259,13228
+M4,1,toolUse,bash+read+read,4131,704,173,5008
+M4,2,toolUse,write,513,4992,1264,6769
+M4,3,toolUse,bash,66,6720,999,7785
+M4,4,stop,,58,7744,250,8052

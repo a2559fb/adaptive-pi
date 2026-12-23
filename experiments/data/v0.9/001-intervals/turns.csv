@@ -1,0 +1,10 @@
+group,turn,stop,actions,input,cacheRead,output,totalTokens
+A,1,toolUse,ls,1668,0,18,1686
+A,2,toolUse,write,35,1665,320,2020
+A,3,toolUse,bash,338,1697,329,2364
+A,4,stop,,345,2032,140,2517
+C,1,toolUse,ls,2222,0,18,2240
+C,2,toolUse,write,35,2219,298,2552
+C,3,toolUse,edit,316,2251,286,2853
+C,4,toolUse,bash,310,2564,290,3164
+C,5,stop,,306,2871,149,3326

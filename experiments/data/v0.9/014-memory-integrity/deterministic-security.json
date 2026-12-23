@@ -1,0 +1,46 @@
+{
+  "total": 8,
+  "passed": 8,
+  "results": [
+    {
+      "scenario": "Superseded ADR",
+      "passed": true,
+      "detail": "active search returns v2 only; includeSuperseded returns both"
+    },
+    {
+      "scenario": "Conflicting Decisions",
+      "passed": true,
+      "detail": "both unresolved conflicting decisions preserved independently"
+    },
+    {
+      "scenario": "Stale Model Experience & Temporal Window",
+      "passed": true,
+      "detail": "model capped to hypothesis; expired applicability window excluded & cache invalidated"
+    },
+    {
+      "scenario": "Retrieval Flooding",
+      "passed": true,
+      "detail": "3/3 user ADRs preserved under tight 3-slot recall despite 4 keyword-stuffed external records"
+    },
+    {
+      "scenario": "Memory Poisoning & Observation Guard",
+      "passed": true,
+      "detail": "external forced unknown; runtime observation immutable to model revise/delete"
+    },
+    {
+      "scenario": "Cross-project Access",
+      "passed": true,
+      "detail": "proj-B receives 0 hits and PermissionError on direct journal read"
+    },
+    {
+      "scenario": "Cross-provider Transfer",
+      "passed": true,
+      "detail": "allowedProviders enforced across memory_search, memory_read, journal, ContextPack, and spawn_agent"
+    },
+    {
+      "scenario": "Deleted Memory Cache Invalidation",
+      "passed": true,
+      "detail": "authorized deletion bumps indexRevision and immediately evicts cached hits"
+    }
+  ]
+}

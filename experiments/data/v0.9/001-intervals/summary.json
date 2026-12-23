@@ -1,0 +1,75 @@
+{
+  "round": "001-intervals",
+  "task": "intervals-difference",
+  "pi_version": "1.10.0",
+  "runtime_commit": "ea4b38c481324b46a928c0ba894983a11dd19944",
+  "model": "openai/gpt-6.3-astra",
+  "thinking": "medium",
+  "acceptance_seed": 317,
+  "notes": "Sanitized metrics derived read-only from archived Round 001 original logs; raw events.jsonl and workspace outputs excluded.",
+  "groups": [
+    {
+      "group": "A",
+      "exit": 0,
+      "seconds": 24.611,
+      "acceptance_passed": 2005,
+      "acceptance_total": 2005,
+      "root": [
+        "openai/gpt-6.3-astra"
+      ],
+      "computeVisible": false,
+      "tools": [
+        "ls",
+        "write",
+        "bash"
+      ],
+      "responses": 4,
+      "stops": {
+        "toolUse": 3,
+        "stop": 1
+      },
+      "firstTurnInput": 1668,
+      "usage": {
+        "input": 2386,
+        "output": 807,
+        "io": 3193,
+        "cacheRead": 5394,
+        "cacheWrite": 0,
+        "totalTokens": 8587
+      },
+      "children": []
+    },
+    {
+      "group": "C",
+      "exit": 0,
+      "seconds": 31.92,
+      "acceptance_passed": 2005,
+      "acceptance_total": 2005,
+      "root": [
+        "openai/gpt-6.3-astra"
+      ],
+      "computeVisible": true,
+      "tools": [
+        "ls",
+        "write",
+        "edit",
+        "bash"
+      ],
+      "responses": 5,
+      "stops": {
+        "toolUse": 4,
+        "stop": 1
+      },
+      "firstTurnInput": 2222,
+      "usage": {
+        "input": 3189,
+        "output": 1041,
+        "io": 4230,
+        "cacheRead": 9905,
+        "cacheWrite": 0,
+        "totalTokens": 14135
+      },
+      "children": []
+    }
+  ]
+}

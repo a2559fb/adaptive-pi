@@ -1,0 +1,266 @@
+[
+  {
+    "group": "A",
+    "exit": 0,
+    "seconds": 42.755,
+    "acceptance": 0,
+    "unchanged": true,
+    "root": [
+      "openai/gpt-6.3-astra"
+    ],
+    "computeVisible": false,
+    "tools": [
+      "read",
+      "read",
+      "read",
+      "read",
+      "write",
+      "write",
+      "write",
+      "bash"
+    ],
+    "responses": 4,
+    "stops": {
+      "toolUse": 3,
+      "stop": 1
+    },
+    "usage": {
+      "input": 3763,
+      "output": 1760,
+      "cacheRead": 7347,
+      "cacheWrite": 0,
+      "totalTokens": 12870
+    },
+    "children": []
+  },
+  {
+    "group": "B",
+    "exit": 0,
+    "seconds": 53.539,
+    "acceptance": 0,
+    "unchanged": true,
+    "root": [
+      "USTC/deepseek-flash"
+    ],
+    "computeVisible": false,
+    "tools": [
+      "bash",
+      "bash",
+      "bash",
+      "bash"
+    ],
+    "responses": 5,
+    "stops": {
+      "toolUse": 4,
+      "stop": 1
+    },
+    "usage": {
+      "input": 3075,
+      "output": 3531,
+      "cacheRead": 18240,
+      "cacheWrite": 0,
+      "totalTokens": 24846
+    },
+    "children": []
+  },
+  {
+    "group": "C0",
+    "exit": 0,
+    "seconds": 41.446,
+    "acceptance": 0,
+    "unchanged": true,
+    "root": [
+      "openai/gpt-6.3-astra"
+    ],
+    "computeVisible": true,
+    "tools": [
+      "read",
+      "read",
+      "read",
+      "read",
+      "write",
+      "write",
+      "write",
+      "bash"
+    ],
+    "responses": 4,
+    "stops": {
+      "toolUse": 3,
+      "stop": 1
+    },
+    "usage": {
+      "input": 4236,
+      "output": 1634,
+      "cacheRead": 9009,
+      "cacheWrite": 0,
+      "totalTokens": 14879
+    },
+    "children": []
+  },
+  {
+    "group": "C1",
+    "exit": 0,
+    "seconds": 134.709,
+    "acceptance": 0,
+    "unchanged": true,
+    "root": [
+      "openai/gpt-6.3-astra"
+    ],
+    "computeVisible": true,
+    "tools": [
+      "list_models",
+      "spawn_agent",
+      "wait_agents",
+      "spawn_agent",
+      "wait_agents",
+      "read",
+      "read",
+      "read",
+      "read",
+      "spawn_agent",
+      "wait_agents",
+      "read",
+      "read",
+      "read",
+      "bash"
+    ],
+    "responses": 10,
+    "stops": {
+      "toolUse": 9,
+      "stop": 1
+    },
+    "usage": {
+      "input": 9173,
+      "output": 1800,
+      "cacheRead": 53430,
+      "cacheWrite": 0,
+      "totalTokens": 64403
+    },
+    "children": [
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "agent",
+        "status": "failed",
+        "error": "permission_denied",
+        "tools": [
+          "read",
+          "edit",
+          "write",
+          "bash",
+          "ls"
+        ],
+        "tokens": null,
+        "input": null,
+        "output": null,
+        "cacheRead": null,
+        "durationMs": 0
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "agent",
+        "status": "failed",
+        "error": "permission_denied",
+        "tools": [
+          "read",
+          "edit",
+          "write",
+          "bash",
+          "ls"
+        ],
+        "tokens": null,
+        "input": null,
+        "output": null,
+        "cacheRead": null,
+        "durationMs": 0
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "agent",
+        "status": "completed",
+        "error": null,
+        "tools": [
+          "read",
+          "edit",
+          "write"
+        ],
+        "tokens": 13184,
+        "input": 1854,
+        "output": 4610,
+        "cacheRead": 6720,
+        "durationMs": 79790
+      }
+    ]
+  },
+  {
+    "group": "C2",
+    "exit": 0,
+    "seconds": 109.477,
+    "acceptance": 0,
+    "unchanged": true,
+    "root": [
+      "openai/gpt-6.3-astra"
+    ],
+    "computeVisible": true,
+    "tools": [
+      "list_models",
+      "spawn_agent",
+      "wait_agents",
+      "spawn_agent",
+      "wait_agents",
+      "read",
+      "read",
+      "read",
+      "bash",
+      "edit",
+      "bash"
+    ],
+    "responses": 9,
+    "stops": {
+      "toolUse": 8,
+      "stop": 1
+    },
+    "usage": {
+      "input": 8897,
+      "output": 1847,
+      "cacheRead": 49102,
+      "cacheWrite": 0,
+      "totalTokens": 59846
+    },
+    "children": [
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "agent",
+        "status": "failed",
+        "error": "permission_denied",
+        "tools": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "ls"
+        ],
+        "tokens": null,
+        "input": null,
+        "output": null,
+        "cacheRead": null,
+        "durationMs": 1
+      },
+      {
+        "resource": "USTC/deepseek-flash",
+        "kind": "agent",
+        "status": "completed",
+        "error": null,
+        "tools": [
+          "read",
+          "write",
+          "edit"
+        ],
+        "tokens": 20214,
+        "input": 2448,
+        "output": 2918,
+        "cacheRead": 14848,
+        "durationMs": 54499
+      }
+    ]
+  }
+]
