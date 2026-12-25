@@ -24,7 +24,7 @@ import { MemoryStore } from "../src/memory/store.ts";
 import { ResourceRegistry } from "../src/resources/registry.ts";
 import { ComputeRuntime } from "../src/runtime/agent-manager.ts";
 import { TaskControlManager } from "../src/runtime/handoff.ts";
-import { readUserFeedbackEnabled } from "../src/runtime/paths.ts";
+import { readUserFeedbackEnabled, resolveRuntimePaths } from "../src/runtime/paths.ts";
 import { classifyInvocation } from "../src/runtime/workspace-guard.ts";
 import { OpportunityObserver } from "../src/telemetry/opportunity.ts";
 import { NullTraceRecorder } from "../src/telemetry/trace.ts";
@@ -511,5 +511,141 @@ it("loadDeclaredProjectChecks supports external XDG manifests, precedence, symli
     assert.equal(existsSync(join(cleanRepo, ".adaptive-pi-checks.json")), false);
   } finally {
     rmSync(base, { recursive: true, force: true });
+  }
+});
+
+it("FieldRuntime.listTasks and /adaptive tasks list enrolled tasks with effective feedback", async () => {
+  const base = mkdtempSync(join(tmpdir(), "ap-list-tasks-"));
+  const project = join(base, "project");
+  const studiesRoot = join(base, "studies");
+  mkdirSync(project, { recursive: true });
+  const ctxInfo: FieldRuntimeContext = { studiesRoot, projectBinding: "proj-tasks", projectRoot: project };
+  const prevFeedback = process.env.ADAPTIVE_PI_FEEDBACK_ENABLED;
+  process.env.ADAPTIVE_PI_FEEDBACK_ENABLED = "1";
+  const rt = new FieldRuntime({ now: () => new Date("2026-12-25T14:00:00Z") });
+  try {
+    // Before any DB exists, listTasks returns unavailable and does not create control.sqlite.
+    const empty = rt.listTasks(ctxInfo);
+    assert.equal(empty.available, false);
+    assert.deepEqual(empty.tasks, []);
+    assert.equal(existsSync(join(studiesRoot, "control.sqlite")), false);
+
+    const tpl = parseFieldTemplate(readFileSync(join(REPO, "experiments/manifests/adaptive-pi-v1.5-field.yaml"), "utf8"));
+    tpl.scope.project_allowlist = ["proj-tasks"];
+    tpl.feedback.enabled = true;
+    tpl.cycle.timezone = "Asia/Shanghai";
+    const tplPath = join(base, "tpl.json");
+    writeFileSync(tplPath, JSON.stringify(tpl), "utf8");
+
+    assert.equal(rt.prepare(ctxInfo, tplPath).prepared, true);
+    assert.equal(rt.start(ctxInfo).started, true);
+    const t1 = rt.beginTask(ctxInfo, { sessionId: "s-list", model: "Proxy/Kimi-K3.1-Pro", effort: "high" });
+    assert.equal(t1.allowed, true);
+    const id1 = t1.taskId as string;
+    rt.onTerminal(ctxInfo, id1, "pass");
+    const t2 = rt.beginTask(ctxInfo, { sessionId: "s-list", model: "Proxy/Kimi-K3.1-Pro", effort: "high" });
+    assert.equal(t2.allowed, true);
+    const id2 = t2.taskId as string;
+    rt.onTerminal(ctxInfo, id2, "pass");
+
+    assert.equal(rt.feedback(ctxInfo, ["good", "tag", "helpful_delegation", "task", id1], "s-list").ok, true);
+    const fb2 = rt.feedback(ctxInfo, ["failed", "tag", "rework", "task", id2], "s-list");
+    assert.equal(fb2.ok, true);
+    assert.equal(rt.feedback(ctxInfo, ["undo", fb2.feedback_id as string], "s-list").ok, true);
+
+    const listed = rt.listTasks(ctxInfo);
+    assert.equal(listed.available, true);
+    assert.equal(listed.total, 2);
+    assert.equal(listed.timezone, "Asia/Shanghai");
+    assert.deepEqual(listed.tasks.map((t) => t.ordinal), [1, 2]);
+    assert.deepEqual(listed.tasks.map((t) => t.study_task_id), [id1, id2]);
+    assert.deepEqual(listed.tasks[0]?.feedback, [{ verdict: "good", tags: ["helpful_delegation"] }]);
+    assert.deepEqual(listed.tasks[1]?.feedback, []);
+
+    const limited = rt.listTasks(ctxInfo, { limit: 1 });
+    assert.equal(limited.total, 2);
+    assert.deepEqual(limited.tasks.map((t) => t.study_task_id), [id2]);
+  } finally {
+    rt.close();
+    if (prevFeedback === undefined) delete process.env.ADAPTIVE_PI_FEEDBACK_ENABLED;
+    else process.env.ADAPTIVE_PI_FEEDBACK_ENABLED = prevFeedback;
+    rmSync(base, { recursive: true, force: true });
+  }
+
+  // Test the Pi /adaptive command handler end-to-end against an isolated XDG daily layout.
+  const xdgBase = mkdtempSync(join(tmpdir(), "ap-cmd-tasks-"));
+  const cmdProject = join(xdgBase, "proj");
+  const xdgState = join(xdgBase, "state");
+  const xdgData = join(xdgBase, "data");
+  const xdgConfig = join(xdgBase, "config");
+  const xdgCache = join(xdgBase, "cache");
+  mkdirSync(cmdProject, { recursive: true });
+  const envKeys = ["ADAPTIVE_PI_MODE", "XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "ADAPTIVE_PI_FEEDBACK_ENABLED"] as const;
+  const savedEnv = Object.fromEntries(envKeys.map((k) => [k, process.env[k]]));
+  process.env.ADAPTIVE_PI_MODE = "daily";
+  process.env.XDG_STATE_HOME = xdgState;
+  process.env.XDG_DATA_HOME = xdgData;
+  process.env.XDG_CONFIG_HOME = xdgConfig;
+  process.env.XDG_CACHE_HOME = xdgCache;
+  process.env.ADAPTIVE_PI_FEEDBACK_ENABLED = "1";
+  const resolved = resolveRuntimePaths({ cwd: cmdProject, env: process.env });
+  const cmdRt = new FieldRuntime({ now: () => new Date("2026-12-25T14:00:00Z") });
+  try {
+    const cmdCtxInfo: FieldRuntimeContext = {
+      studiesRoot: resolved.paths.studiesRoot,
+      projectBinding: resolved.projectId,
+      projectRoot: resolved.projectRoot,
+    };
+    const tpl = parseFieldTemplate(readFileSync(join(REPO, "experiments/manifests/adaptive-pi-v1.5-field.yaml"), "utf8"));
+    tpl.scope.project_allowlist = [resolved.projectId];
+    tpl.feedback.enabled = true;
+    tpl.cycle.timezone = "Asia/Shanghai";
+    const tplPath = join(xdgBase, "tpl.json");
+    writeFileSync(tplPath, JSON.stringify(tpl), "utf8");
+    assert.equal(cmdRt.prepare(cmdCtxInfo, tplPath).prepared, true);
+    assert.equal(cmdRt.start(cmdCtxInfo).started, true);
+    const a = cmdRt.beginTask(cmdCtxInfo, { sessionId: "s-cmd", model: "Proxy/Kimi-K3.1-Pro", effort: "high" });
+    cmdRt.onTerminal(cmdCtxInfo, a.taskId as string, "pass");
+    const b = cmdRt.beginTask(cmdCtxInfo, { sessionId: "s-cmd", model: "Proxy/Kimi-K3.1-Pro", effort: "high" });
+    cmdRt.onTerminal(cmdCtxInfo, b.taskId as string, "pass");
+    assert.equal(cmdRt.feedback(cmdCtxInfo, ["good", "tag", "helpful_delegation", "task", a.taskId as string], "s-cmd").ok, true);
+    cmdRt.close();
+
+    const extPath = join(REPO, "src/extension.ts");
+    const { extensions } = await discoverAndLoadExtensions([extPath], cmdProject);
+    const ext = extensions[0]!;
+    const adaptiveCmd = ext.commands.get("adaptive");
+    assert.ok(adaptiveCmd, "expected /adaptive command to be registered");
+
+    const notes: string[] = [];
+    const cmdCtx = {
+      cwd: cmdProject,
+      sessionManager: { getSessionId: () => "s-cmd" },
+      ui: { notify: (msg: string) => { notes.push(msg); } },
+    } as any;
+
+    await adaptiveCmd.handler("tasks", cmdCtx);
+    const fullNote = notes.at(-1) ?? "";
+    assert.match(fullNote, /#01 /);
+    assert.match(fullNote, /#02 /);
+    assert.ok(fullNote.includes(a.taskId as string));
+    assert.ok(fullNote.includes(b.taskId as string));
+    assert.match(fullNote, /fb=good\[helpful_delegation\]/);
+
+    await adaptiveCmd.handler("tasks 1", cmdCtx);
+    const limitedNote = notes.at(-1) ?? "";
+    assert.match(limitedNote, /showing=last_1/);
+    assert.doesNotMatch(limitedNote, /#01 /);
+    assert.match(limitedNote, /#02 /);
+
+    await adaptiveCmd.handler("field tasks", cmdCtx);
+    assert.equal(notes.at(-1), fullNote);
+  } finally {
+    cmdRt.close();
+    for (const k of envKeys) {
+      if (savedEnv[k] === undefined) delete process.env[k];
+      else process.env[k] = savedEnv[k];
+    }
+    rmSync(xdgBase, { recursive: true, force: true });
   }
 });

@@ -2236,8 +2236,65 @@ export default function (pi: ExtensionAPI): void {
       const sub = (tokens[0] || "status").toLowerCase();
       const resolved = resolveRuntimePaths({ cwd: ctx.cwd, env: process.env, runId: runtimeRunId });
       const fieldCtx = fieldContextFor(ctx);
+      const notifyTasks = (limitToken?: string) => {
+        const parsedLimit = limitToken && /^\d+$/.test(limitToken) ? Number(limitToken) : undefined;
+        const limit = parsedLimit !== undefined && Number.isInteger(parsedLimit) && parsedLimit > 0 ? parsedLimit : undefined;
+        const listed = fieldRuntime.listTasks(fieldCtx, limit ? { limit } : undefined);
+        if (!listed.available || !listed.cycle_id) {
+          ctx.ui.notify("adaptive tasks: no local field cycle exists", "info");
+          return;
+        }
+        const timeZone = listed.timezone ?? "UTC";
+        const fmtTime = (ts: string): string => {
+          const parsed = new Date(ts);
+          if (!Number.isFinite(parsed.getTime())) return ts.slice(5, 19).replace("T", " ");
+          try {
+            return new Intl.DateTimeFormat("sv-SE", {
+              timeZone,
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+              hour12: false,
+            }).format(parsed);
+          } catch {
+            return parsed.toISOString().slice(5, 19).replace("T", " ");
+          }
+        };
+        const showing = listed.tasks.length < listed.total ? ` showing=last_${listed.tasks.length}` : "";
+        const lines = [
+          `adaptive tasks (cycle=${listed.cycle_id} state=${listed.state} enrolled=${listed.total}/${listed.max_tasks ?? "?"}${showing})`,
+        ];
+        if (listed.tasks.length === 0) {
+          lines.push("(no enrolled tasks yet)");
+        } else {
+          for (const task of listed.tasks) {
+            const start = fmtTime(task.enrolled_at);
+            const end = task.terminal_at ? fmtTime(task.terminal_at) : "-";
+            const startDate = start.slice(0, 5);
+            const endText = task.terminal_at && end.slice(0, 5) === startDate ? end.slice(6) : end;
+            const fbStr = task.feedback.length === 0
+              ? "-"
+              : task.feedback
+                  .map((fb) => `${fb.verdict ?? ""}${fb.tags.length > 0 ? `[${fb.tags.join(",")}]` : ""}`)
+                  .join(";");
+            lines.push(`#${String(task.ordinal).padStart(2, "0")} ${task.study_task_id} [${task.state}] ${start}->${endText} fb=${fbStr}`);
+          }
+        }
+        lines.push("tip: /feedback good|partial|failed [tag <tag>] task <study_task_id>");
+        ctx.ui.notify(lines.join("\n"), "info");
+      };
+      if (sub === "tasks") {
+        notifyTasks(tokens[1]);
+        return;
+      }
       if (sub === "field") {
         const action = (tokens[1] || "status").toLowerCase();
+        if (action === "tasks") {
+          notifyTasks(tokens[2]);
+          return;
+        }
         if (action === "prepare") {
           const templateArg = tokens.slice(2).join(" ");
           if (!templateArg) { ctx.ui.notify("usage: /adaptive field prepare <local-template>", "warning"); return; }

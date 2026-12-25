@@ -73,6 +73,27 @@ export const FEEDBACK_TAGS = new Set([
   "rework", "wrong_context", "stale_evidence", "handoff_failed", "slow",
   "helpful_memory", "helpful_delegation",
 ]);
+
+export interface FieldTaskSummary {
+  ordinal: number;
+  study_task_id: string;
+  state: string;
+  enrolled_at: string;
+  terminal_at: string | null;
+  session_key: string | null;
+  feedback: Array<{ verdict?: string; tags: string[] }>;
+}
+
+export interface FieldTaskListResult {
+  available: boolean;
+  cycle_id?: string;
+  state: string;
+  max_tasks?: number;
+  timezone?: string;
+  total: number;
+  tasks: FieldTaskSummary[];
+  reason?: string;
+}
 export const FEEDBACK_VERDICTS = new Set(["good", "partial", "failed"]);
 
 function nowIso(date: Date): string {
@@ -974,6 +995,71 @@ export class FieldController {
       };
     } catch (error) {
       return { available: false, state: "unavailable", reason: error instanceof Error ? error.name : "store_error", collector_busy: false };
+    }
+  }
+
+  listTasks(options: { cycleId?: string; projectBinding?: string; projectRoot?: string; limit?: number } = {}): FieldTaskListResult {
+    const store = this.#readStore();
+    if (!store) return { available: false, state: "not_started", reason: "control_db_missing", total: 0, tasks: [] };
+    try {
+      let row: CycleRow | undefined;
+      if (options.cycleId) row = this.#cycleById(store, options.cycleId);
+      else if (options.projectBinding && options.projectRoot) {
+        row = store.db.prepare(`SELECT * FROM cycles WHERE project_binding = ? AND root_binding = ?
+          ORDER BY CASE WHEN state IN ('active','draining','prepared','preparing','sealing','stopped','expired') THEN 0 ELSE 1 END, created_at DESC LIMIT 1`)
+          .get(options.projectBinding, canonicalRoot(options.projectRoot)) as unknown as CycleRow | undefined;
+      } else {
+        row = store.db.prepare("SELECT * FROM cycles ORDER BY created_at DESC LIMIT 1").get() as unknown as CycleRow | undefined;
+      }
+      if (!row) return { available: true, state: "not_started", total: 0, tasks: [] };
+      const enrollmentRows = store.db.prepare(
+        "SELECT ordinal, study_task_id, state, enrolled_at, terminal_at, session_key FROM enrollments WHERE cycle_id = ? ORDER BY ordinal ASC",
+      ).all(row.cycle_id) as unknown as Array<{
+        ordinal: number;
+        study_task_id: string;
+        state: string;
+        enrolled_at: string;
+        terminal_at: string | null;
+        session_key: string | null;
+      }>;
+      const fbByTask = new Map<string, Array<{ verdict?: string; tags: string[] }>>();
+      for (const fb of this.effectiveFeedback(row.cycle_id)) {
+        if (fb.target_type === "task" && fb.target_id) {
+          const list = fbByTask.get(fb.target_id) ?? [];
+          list.push({ ...(fb.verdict !== undefined ? { verdict: fb.verdict } : {}), tags: fb.tags });
+          fbByTask.set(fb.target_id, list);
+        }
+      }
+      const allTasks: FieldTaskSummary[] = enrollmentRows.map(item => ({
+        ordinal: Number(item.ordinal),
+        study_task_id: item.study_task_id,
+        state: item.state,
+        enrolled_at: item.enrolled_at,
+        terminal_at: item.terminal_at ?? null,
+        session_key: item.session_key ?? null,
+        feedback: fbByTask.get(item.study_task_id) ?? [],
+      }));
+      const tasks = options.limit !== undefined && Number.isInteger(options.limit) && options.limit > 0
+        ? allTasks.slice(-options.limit)
+        : allTasks;
+      const timezone = this.#templateOf(row).cycle?.timezone ?? "UTC";
+      return {
+        available: true,
+        cycle_id: row.cycle_id,
+        state: row.state,
+        max_tasks: row.max_tasks,
+        timezone,
+        total: allTasks.length,
+        tasks,
+      };
+    } catch (error) {
+      return {
+        available: false,
+        state: "unavailable",
+        reason: error instanceof Error ? error.name : "store_error",
+        total: 0,
+        tasks: [],
+      };
     }
   }
 }

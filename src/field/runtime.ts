@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { OpportunityObserver, type OpportunityEventSink, type OpportunityEvent, type OpportunityStats } from "../telemetry/opportunity.ts";
 import { readUserFeedbackEnabled } from "../runtime/paths.ts";
-import { FieldController } from "./controller.ts";
+import { FieldController, type FieldTaskListResult } from "./controller.ts";
 import { canonicalRoot, ensurePrivateDirectory } from "./store.ts";
 
 export interface FieldRuntimeContext {
@@ -341,6 +341,17 @@ export class FieldRuntime {
       this_process_collector: Boolean(this.#active),
       queue: this.#active?.currentObserver ? this.#active.currentObserver.stats() : null,
     };
+  }
+
+  listTasks(ctxInfo: FieldRuntimeContext, options?: { cycleId?: string; limit?: number }): FieldTaskListResult {
+    const studiesRoot = this.#active?.studiesRoot ?? this.#lastStudiesRoot ?? ctxInfo.studiesRoot;
+    const controller = this.#controller(studiesRoot);
+    return controller.listTasks({
+      cycleId: options?.cycleId ?? this.#active?.cycleId ?? this.#lastCycleId,
+      projectBinding: ctxInfo.projectBinding,
+      projectRoot: ctxInfo.projectRoot,
+      ...(options?.limit !== undefined ? { limit: options.limit } : {}),
+    });
   }
 
   latestCycleDir(ctxInfo: FieldRuntimeContext): { cycleId: string; cycleDir: string } | undefined {
