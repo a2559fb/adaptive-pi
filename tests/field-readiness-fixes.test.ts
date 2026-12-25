@@ -28,7 +28,7 @@ import { readUserFeedbackEnabled, resolveRuntimePaths } from "../src/runtime/pat
 import { classifyInvocation } from "../src/runtime/workspace-guard.ts";
 import { OpportunityObserver } from "../src/telemetry/opportunity.ts";
 import { NullTraceRecorder } from "../src/telemetry/trace.ts";
-import { loadDeclaredProjectChecks, matchDeclaredProjectCheck } from "../src/telemetry/verification.ts";
+import { computeWorkspaceIdentity, loadDeclaredProjectChecks, matchDeclaredProjectCheck } from "../src/telemetry/verification.ts";
 
 const REPO = resolve(import.meta.dirname, "..");
 
@@ -647,5 +647,47 @@ it("FieldRuntime.listTasks and /adaptive tasks list enrolled tasks with effectiv
       else process.env[k] = savedEnv[k];
     }
     rmSync(xdgBase, { recursive: true, force: true });
+  }
+});
+
+it("computeWorkspaceIdentity ignores Rust target/ and tracks Cargo.toml and Rust test files", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ap-rust-digest-"));
+  try {
+    mkdirSync(join(dir, "crates", "app", "src"), { recursive: true });
+    mkdirSync(join(dir, "crates", "app", "tests"), { recursive: true });
+    mkdirSync(join(dir, "target", "debug"), { recursive: true });
+    writeFileSync(join(dir, "Cargo.toml"), '[workspace]\nmembers = ["crates/app"]\n', "utf8");
+    writeFileSync(join(dir, "Cargo.lock"), "version = 4\n", "utf8");
+    writeFileSync(join(dir, "crates", "app", "src", "lib.rs"), "pub fn answer() -> i32 { 42 }\n", "utf8");
+    writeFileSync(join(dir, "crates", "app", "tests", "smoke.rs"), "#[test] fn ok() {}\n", "utf8");
+    // Binary artifact > 2 MB MAX_SINGLE_FILE_BYTES inside target/ must be ignored.
+    const binPath = join(dir, "target", "debug", "app-bin");
+    writeFileSync(binPath, Buffer.alloc(3 * 1024 * 1024, 1));
+
+    const id1 = computeWorkspaceIdentity(dir);
+    assert.equal(id1.digestComplete, true);
+    assert.equal(id1.metadataFallbackFiles, 0);
+    assert.equal(id1.truncated, false);
+    assert.notEqual(id1.worktreeDigest, "unknown");
+    assert.notEqual(id1.configDigest, "none");
+    assert.notEqual(id1.testDigest, "none");
+    assert.notEqual(id1.lockfileDigest, "none");
+
+    // Mutating build artifact in target/ must not change worktreeDigest.
+    writeFileSync(binPath, Buffer.alloc(3 * 1024 * 1024, 2));
+    const id2 = computeWorkspaceIdentity(dir);
+    assert.equal(id2.worktreeDigest, id1.worktreeDigest);
+
+    // Mutating Cargo.toml changes configDigest.
+    writeFileSync(join(dir, "Cargo.toml"), '[workspace]\nresolver = "3"\nmembers = ["crates/app"]\n', "utf8");
+    const id3 = computeWorkspaceIdentity(dir);
+    assert.notEqual(id3.configDigest, id1.configDigest);
+
+    // Mutating Rust test file changes testDigest.
+    writeFileSync(join(dir, "crates", "app", "tests", "smoke.rs"), "#[test] fn ok() { assert_eq!(1, 1); }\n", "utf8");
+    const id4 = computeWorkspaceIdentity(dir);
+    assert.notEqual(id4.testDigest, id3.testDigest);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

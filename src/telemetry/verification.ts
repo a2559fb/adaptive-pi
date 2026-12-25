@@ -89,6 +89,7 @@ const IGNORED_DIRS = new Set([
   ".git",
   ".adaptive-pi",
   "node_modules",
+  "target",
   "__pycache__",
   ".pytest_cache",
   ".mypy_cache",
@@ -99,8 +100,8 @@ const IGNORED_DIRS = new Set([
   ".pi-agent",
 ]);
 
-const TEST_FILE_RE = /(?:^|\/)(?:test_[^/]+\.py|[^/]+_test\.py|smoke\.py|ci_gate\.py|[^/]+\.(?:test|spec)\.[cm]?[jt]sx?)$/i;
-const CONFIG_FILE_RE = /^(?:package\.json|tsconfig\.json|pyproject\.toml|pytest\.ini|setup\.cfg|setup\.py|Makefile|adaptive-pi-checks\.json|\.adaptive-pi-checks\.json)$/i;
+const TEST_FILE_RE = /(?:^|\/)(?:test_[^/]+\.py|[^/]+_test\.py|smoke\.py|ci_gate\.py|[^/]+\.(?:test|spec)\.[cm]?[jt]sx?|[^/]+_test\.rs|tests\/[^/]+\.rs)$/i;
+const CONFIG_FILE_RE = /^(?:package\.json|tsconfig\.json|pyproject\.toml|pytest\.ini|setup\.cfg|setup\.py|Makefile|Cargo\.toml|adaptive-pi-checks\.json|\.adaptive-pi-checks\.json)$/i;
 const LOCKFILE_RE = /^(?:package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|requirements[^/]*\.txt|Cargo\.lock|go\.sum)$/i;
 
 const MAX_FILES_HASHED = 2000;
