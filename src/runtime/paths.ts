@@ -190,6 +190,59 @@ export function readUserFeedbackEnabled(env: NodeJS.ProcessEnv = process.env): b
   }
 }
 
+export interface ExternalChecksPathOptions {
+  cwd?: string;
+  projectId?: string;
+  configRoot?: string;
+  env?: NodeJS.ProcessEnv;
+}
+
+/**
+ * Resolves the external per-project declared checks manifest path under
+ * `<XDG_CONFIG_HOME>/adaptive-pi/projects/<projectId>/checks.json` (or explicit
+ * absolute `ADAPTIVE_PI_CHECKS_FILE`), keeping observed workspaces free of
+ * harness files. Returns `undefined` under `NODE_TEST_CONTEXT` unless callers
+ * explicitly supply `env`, `configRoot`, or `ADAPTIVE_PI_CHECKS_FILE`.
+ */
+export function resolveExternalChecksPath(options?: ExternalChecksPathOptions): string | undefined {
+  const env = options?.env ?? process.env;
+  const explicit = env.ADAPTIVE_PI_CHECKS_FILE?.trim();
+  if (
+    Boolean(env.NODE_TEST_CONTEXT) &&
+    options?.env === undefined &&
+    options?.configRoot === undefined &&
+    !explicit
+  ) {
+    return undefined;
+  }
+  if (explicit) {
+    return isAbsolute(explicit) ? resolve(explicit) : undefined;
+  }
+  let projectId = options?.projectId?.trim();
+  if (!projectId && options?.cwd) {
+    const absCwd = resolve(options.cwd);
+    const git = getGitRepoInfo(absCwd);
+    const root = canonical(git?.repoRoot ?? absCwd);
+    projectId = localProjectId(root, env);
+  }
+  if (!projectId || projectId === "." || projectId === ".." || /[/\\]/.test(projectId)) {
+    return undefined;
+  }
+  let configBase: string;
+  if (options?.configRoot) {
+    configBase = resolve(options.configRoot);
+  } else {
+    const home = env.HOME?.trim() || homedir() || tmpdir();
+    const warnings: string[] = [];
+    const xdg = xdgRoot(env, "XDG_CONFIG_HOME", join(home, ".config"), warnings);
+    configBase = join(xdg, "adaptive-pi");
+  }
+  const projectsDir = join(configBase, "projects");
+  const candidate = join(projectsDir, projectId, "checks.json");
+  if (!within(projectsDir, candidate)) return undefined;
+  return candidate;
+}
+
 export function resolveRuntimePaths(request: RuntimePathRequest, config: RuntimePathConfig = {}): ResolvedRuntimePaths {
   const env = request.env ?? process.env;
   const platform = request.platform ?? process.platform;

@@ -46,6 +46,7 @@ export interface OpportunityHostOptions {
   source?: "archive" | "mock" | "replay" | "prospective" | "field_observation";
   closeReceiptPath?: string;
   allowedProjects?: string[];
+  configRoot?: string;
   runId?: string;
 }
 
@@ -228,7 +229,10 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
                       taskIdOverride?: string): TaskState => {
     const projectKey = current.projectId || ctx.cwd;
     const root = canonicalRoot(ctx.cwd);
-    const declaredChecks = loadDeclaredProjectChecks(ctx.cwd).map(check => ({ ...check }));
+    const declaredChecks = loadDeclaredProjectChecks(ctx.cwd, {
+      projectId: current.projectId,
+      ...(options.configRoot ? { configRoot: options.configRoot } : {}),
+    }).map(check => ({ ...check }));
     const task: TaskState = {
       taskId: taskIdOverride ?? `task:${randomUUID()}`,
       seq: 0, opened: false, terminated: false, quarantined: false,

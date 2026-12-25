@@ -1995,8 +1995,7 @@ export default function (pi: ExtensionAPI): void {
         const cmd = typeof (event.input as Record<string, unknown> | undefined)?.command === "string"
           ? String((event.input as Record<string, unknown>).command)
           : "";
-        if (isVerificationCommand(cmd) || Boolean(matchDeclaredProjectCheck(cmd, loadDeclaredProjectChecks(ctx.cwd)))) {
-          const current = getState(ctx);
+        if (isVerificationCommand(cmd) || Boolean(matchDeclaredProjectCheck(cmd, loadDeclaredProjectChecks(ctx.cwd, { projectId: current.projectId })))) {
           current.pendingPreVerifyIdentity.set(event.toolCallId, computeWorkspaceIdentity(ctx.cwd));
         }
       }
@@ -2099,7 +2098,7 @@ export default function (pi: ExtensionAPI): void {
       current.verificationLedger.listAll().length > 0
     ) {
       const postEditIdentity = computeWorkspaceIdentity(ctx.cwd);
-      const declared = loadDeclaredProjectChecks(ctx.cwd);
+      const declared = loadDeclaredProjectChecks(ctx.cwd, { projectId: current.projectId });
       const summary = current.verificationLedger.formatFactualSummary(postEditIdentity, declared);
       const withSummary = [...(event.content ?? []), { type: "text" as const, text: `\n${summary}` }];
       return appendPeerMessages(withSummary) ?? { content: withSummary };
@@ -2109,7 +2108,7 @@ export default function (pi: ExtensionAPI): void {
     if (event.toolName !== "bash" && event.toolName !== "powershell" &&
         !(auditRequests && event.toolName === "public_ci")) return appendPeerMessages(event.content);
     const cmd = typeof event.input?.command === "string" ? event.input.command : "";
-    const declared = loadDeclaredProjectChecks(ctx.cwd);
+    const declared = loadDeclaredProjectChecks(ctx.cwd, { projectId: current.projectId });
     if (!isVerificationCommand(cmd) && !matchDeclaredProjectCheck(cmd, declared)) return appendPeerMessages(event.content);
 
     const preIdentity = current.pendingPreVerifyIdentity.get(event.toolCallId);

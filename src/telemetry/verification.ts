@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { redactSensitiveText } from "../memory/provenance.ts";
+import { resolveExternalChecksPath } from "../runtime/paths.ts";
 import { getGitRepoInfo } from "../runtime/worktree.ts";
 import type { EvaluationOutcome } from "./evaluation.ts";
 
@@ -298,35 +299,73 @@ export function computeWorkspaceIdentity(
   };
 }
 
-/**
- * Loads explicitly declared public checks from the workspace if present.
- * Never reads outside `cwd` and never infers hidden evaluator coverage.
- */
-export function loadDeclaredProjectChecks(cwd: string): DeclaredProjectCheck[] {
-  for (const manifestName of [".adaptive-pi-checks.json", "adaptive-pi-checks.json"]) {
-    const manifestPath = join(cwd, manifestName);
-    if (!existsSync(manifestPath)) continue;
+export interface LoadDeclaredChecksOptions {
+  projectId?: string;
+  configRoot?: string;
+  env?: NodeJS.ProcessEnv;
+}
+
+function readDeclaredChecksManifest(
+  manifestPath: string,
+  options?: { rejectSymlink?: boolean },
+): DeclaredProjectCheck[] | undefined {
+  if (!existsSync(manifestPath)) return undefined;
+  if (options?.rejectSymlink) {
     try {
-      const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as unknown;
-      if (parsed && typeof parsed === "object" && Array.isArray((parsed as { checks?: unknown }).checks)) {
-        const out: DeclaredProjectCheck[] = [];
-        for (const item of (parsed as { checks: unknown[] }).checks) {
-          if (item && typeof item === "object") {
-            const rec = item as Record<string, unknown>;
-            if (typeof rec.id === "string" && rec.id.trim()) {
-              out.push({
-                id: rec.id.trim(),
-                label: typeof rec.label === "string" && rec.label.trim() ? rec.label.trim() : rec.id.trim(),
-                ...(typeof rec.commandPattern === "string" ? { commandPattern: rec.commandPattern } : {}),
-              });
-            }
+      const stat = lstatSync(manifestPath);
+      if (stat.isSymbolicLink() || !stat.isFile()) return undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  try {
+    const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as unknown;
+    if (parsed && typeof parsed === "object" && Array.isArray((parsed as { checks?: unknown }).checks)) {
+      const out: DeclaredProjectCheck[] = [];
+      for (const item of (parsed as { checks: unknown[] }).checks) {
+        if (item && typeof item === "object") {
+          const rec = item as Record<string, unknown>;
+          if (typeof rec.id === "string" && rec.id.trim()) {
+            out.push({
+              id: rec.id.trim(),
+              label: typeof rec.label === "string" && rec.label.trim() ? rec.label.trim() : rec.id.trim(),
+              ...(typeof rec.commandPattern === "string" ? { commandPattern: rec.commandPattern } : {}),
+            });
           }
         }
-        return out;
       }
-    } catch {
-      return [];
+      return out;
     }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Loads explicitly declared public checks, preferring the external per-project
+ * manifest under `<XDG_CONFIG_HOME>/adaptive-pi/projects/<projectId>/checks.json`
+ * (or `ADAPTIVE_PI_CHECKS_FILE`), and falling back to repo-local
+ * `.adaptive-pi-checks.json` / `adaptive-pi-checks.json`.
+ * Never infers hidden evaluator coverage.
+ */
+export function loadDeclaredProjectChecks(
+  cwd: string,
+  options?: LoadDeclaredChecksOptions,
+): DeclaredProjectCheck[] {
+  const externalPath = resolveExternalChecksPath({
+    cwd,
+    ...(options?.projectId ? { projectId: options.projectId } : {}),
+    ...(options?.configRoot ? { configRoot: options.configRoot } : {}),
+    ...(options?.env ? { env: options.env } : {}),
+  });
+  if (externalPath) {
+    const externalChecks = readDeclaredChecksManifest(externalPath, { rejectSymlink: true });
+    if (externalChecks !== undefined) return externalChecks;
+  }
+  for (const manifestName of [".adaptive-pi-checks.json", "adaptive-pi-checks.json"]) {
+    const localChecks = readDeclaredChecksManifest(join(cwd, manifestName));
+    if (localChecks !== undefined) return localChecks;
   }
   return [];
 }

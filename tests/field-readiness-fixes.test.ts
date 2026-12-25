@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -28,7 +28,7 @@ import { readUserFeedbackEnabled } from "../src/runtime/paths.ts";
 import { classifyInvocation } from "../src/runtime/workspace-guard.ts";
 import { OpportunityObserver } from "../src/telemetry/opportunity.ts";
 import { NullTraceRecorder } from "../src/telemetry/trace.ts";
-import { matchDeclaredProjectCheck } from "../src/telemetry/verification.ts";
+import { loadDeclaredProjectChecks, matchDeclaredProjectCheck } from "../src/telemetry/verification.ts";
 
 const REPO = resolve(import.meta.dirname, "..");
 
@@ -355,5 +355,161 @@ it("readUserFeedbackEnabled respects env overrides and config.json feedback.enab
     assert.equal(readUserFeedbackEnabled({ HOME: home, NODE_TEST_CONTEXT: "child", ADAPTIVE_PI_FEEDBACK_ENABLED: "1" } as NodeJS.ProcessEnv), true);
   } finally {
     rmSync(home, { recursive: true, force: true });
+  }
+});
+
+it("loadDeclaredProjectChecks supports external XDG manifests, precedence, symlink/traversal guards, and NODE_TEST_CONTEXT isolation", () => {
+  const base = mkdtempSync(join(tmpdir(), "ap-ext-checks-"));
+  const repo = join(base, "repo");
+  const home = join(base, "home");
+  const xdg = join(base, "xdg");
+  const configRoot = join(xdg, "adaptive-pi");
+  const projectId = "repo-123456789abc";
+  const extDir = join(configRoot, "projects", projectId);
+  const extChecks = join(extDir, "checks.json");
+  const explicitFile = join(base, "explicit-checks.json");
+  const secretTarget = join(base, "secret.json");
+  try {
+    mkdirSync(repo, { recursive: true });
+    mkdirSync(extDir, { recursive: true });
+    writeFileSync(
+      extChecks,
+      JSON.stringify({
+        checks: [{ id: "workspace_gate", label: "External Gate", commandPattern: "cargo\\s+test\\b" }],
+      }),
+      "utf8",
+    );
+    writeFileSync(
+      explicitFile,
+      JSON.stringify({
+        checks: [{ id: "explicit_gate", label: "Explicit Gate", commandPattern: "explicit\\.sh" }],
+      }),
+      "utf8",
+    );
+    writeFileSync(
+      secretTarget,
+      JSON.stringify({
+        checks: [{ id: "leaked", label: "Leaked" }],
+      }),
+      "utf8",
+    );
+
+    // (a) Loads external checks via { env: { HOME, XDG_CONFIG_HOME }, projectId }, { configRoot, projectId }, and ADAPTIVE_PI_CHECKS_FILE.
+    assert.deepEqual(
+      loadDeclaredProjectChecks(repo, { env: { HOME: home, XDG_CONFIG_HOME: xdg } as NodeJS.ProcessEnv, projectId }),
+      [{ id: "workspace_gate", label: "External Gate", commandPattern: "cargo\\s+test\\b" }],
+    );
+    assert.deepEqual(
+      loadDeclaredProjectChecks(repo, { configRoot, projectId }),
+      [{ id: "workspace_gate", label: "External Gate", commandPattern: "cargo\\s+test\\b" }],
+    );
+    assert.deepEqual(
+      loadDeclaredProjectChecks(repo, { env: { ADAPTIVE_PI_CHECKS_FILE: explicitFile } as NodeJS.ProcessEnv }),
+      [{ id: "explicit_gate", label: "Explicit Gate", commandPattern: "explicit\\.sh" }],
+    );
+    assert.deepEqual(
+      loadDeclaredProjectChecks(repo, { env: { ADAPTIVE_PI_CHECKS_FILE: "relative-checks.json" } as NodeJS.ProcessEnv }),
+      [],
+    );
+
+    // (b) External takes precedence over repo-local; repo-local works as fallback when external is absent.
+    writeFileSync(
+      join(repo, ".adaptive-pi-checks.json"),
+      JSON.stringify({
+        checks: [{ id: "local_gate", label: "Local Gate", commandPattern: "local\\.sh" }],
+      }),
+      "utf8",
+    );
+    assert.deepEqual(
+      loadDeclaredProjectChecks(repo, { configRoot, projectId }).map((c) => c.id),
+      ["workspace_gate"],
+    );
+    assert.deepEqual(
+      loadDeclaredProjectChecks(repo, { configRoot, projectId: "missing-proj" }).map((c) => c.id),
+      ["local_gate"],
+    );
+
+    // (c) Symlinked external checks.json and traversal projectId are rejected without leaking external files.
+    const symlinkDir = join(configRoot, "projects", "sym-proj");
+    mkdirSync(symlinkDir, { recursive: true });
+    symlinkSync(secretTarget, join(symlinkDir, "checks.json"));
+    assert.deepEqual(
+      loadDeclaredProjectChecks(repo, { configRoot, projectId: "sym-proj" }).map((c) => c.id),
+      ["local_gate"],
+    );
+    const escapedChecks = join(configRoot, "escape", "checks.json");
+    mkdirSync(join(configRoot, "escape"), { recursive: true });
+    writeFileSync(escapedChecks, JSON.stringify({ checks: [{ id: "escaped", label: "Escaped" }] }), "utf8");
+    assert.deepEqual(
+      loadDeclaredProjectChecks(repo, { configRoot, projectId: "../escape" }).map((c) => c.id),
+      ["local_gate"],
+    );
+
+    // (d) Under NODE_TEST_CONTEXT with default options, external host config is not read.
+    const cleanRepo = join(base, "clean-repo");
+    mkdirSync(cleanRepo, { recursive: true });
+    const prevXdg = process.env.XDG_CONFIG_HOME;
+    const prevFile = process.env.ADAPTIVE_PI_CHECKS_FILE;
+    const prevCtx = process.env.NODE_TEST_CONTEXT;
+    try {
+      process.env.XDG_CONFIG_HOME = xdg;
+      delete process.env.ADAPTIVE_PI_CHECKS_FILE;
+      process.env.NODE_TEST_CONTEXT = "child";
+      assert.deepEqual(loadDeclaredProjectChecks(cleanRepo, { projectId }), []);
+    } finally {
+      if (prevXdg === undefined) delete process.env.XDG_CONFIG_HOME;
+      else process.env.XDG_CONFIG_HOME = prevXdg;
+      if (prevFile === undefined) delete process.env.ADAPTIVE_PI_CHECKS_FILE;
+      else process.env.ADAPTIVE_PI_CHECKS_FILE = prevFile;
+      if (prevCtx === undefined) delete process.env.NODE_TEST_CONTEXT;
+      else process.env.NODE_TEST_CONTEXT = prevCtx;
+    }
+
+    // (e) registerOpportunityHost with configRoot loads external checks into task_open and matches check events.
+    const observer = new OpportunityObserver({ autoFlush: false });
+    const handlers = new Map<string, Array<(...args: any[]) => any>>();
+    const pi = {
+      on(name: string, fn: (...args: any[]) => any) {
+        const arr = handlers.get(name) ?? [];
+        arr.push(fn);
+        handlers.set(name, arr);
+      },
+    } as any;
+    const ctx = {
+      cwd: cleanRepo,
+      model: { provider: "Proxy", id: "Kimi-K3.1-Pro" },
+      sessionManager: { getSessionId: () => "s-ext-checks" },
+      thinkingLevel: "high",
+    } as any;
+    const state = {
+      sessionId: "s-ext-checks",
+      projectId,
+      runtime: { getControlState: () => ({ controlVersion: 1, activeControllerId: "Proxy/Kimi-K3.1-Pro", inTransition: false }) },
+      rootMeter: {},
+    };
+    registerOpportunityHost(pi, {
+      observer,
+      source: "mock",
+      configRoot,
+      getState: () => state,
+      getEffort: () => "high",
+    });
+    for (const h of handlers.get("before_agent_start") ?? []) h({ messageType: "user", prompt: "run tests" }, ctx);
+    for (const h of handlers.get("tool_result") ?? []) {
+      h({ toolCallId: "tc-ext-1", toolName: "bash", input: { command: "cargo test --workspace" }, isError: false, content: [] }, ctx);
+    }
+    const events = observer.drain();
+    const openEvt = events.find((e) => e.eventKind === "task_open");
+    const checkEvt = events.find((e) => e.eventKind === "check");
+    assert.ok(openEvt);
+    const declaredAliases = openEvt.declaredChecks as string[];
+    assert.equal(declaredAliases.length, 1);
+    assert.match(declaredAliases[0]!, /^check:[0-9a-f]{16}$/);
+    assert.ok(checkEvt);
+    assert.equal(checkEvt.criterion, declaredAliases[0]);
+    assert.equal(checkEvt.declaredRequired, true);
+    assert.equal(existsSync(join(cleanRepo, ".adaptive-pi-checks.json")), false);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
 });
