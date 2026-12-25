@@ -257,6 +257,41 @@ export class TaskControlManager {
     return structuredClone(state);
   }
 
+  /**
+   * Synchronizes controller state after an external (user-initiated) host model
+   * selection outside a transactional handoff. Never interferes with an active
+   * handoff transition; clears stale pending automatic returns and bumps controlVersion.
+   */
+  syncExternalController(
+    taskId: string,
+    resourceId: string,
+  ): { changed: boolean; previousControllerId?: string; state: TaskControlState } {
+    const existing = this.#tasks.get(taskId);
+    if (existing?.inTransition) {
+      return { changed: false, state: structuredClone(existing) };
+    }
+    if (existing && existing.activeControllerId === resourceId && !existing.pendingReturn) {
+      return { changed: false, state: structuredClone(existing) };
+    }
+    const next: TaskControlState = {
+      taskId,
+      activeControllerId: resourceId,
+      controlVersion: existing ? existing.controlVersion + 1 : 1,
+      inTransition: false,
+      returnPolicy: "explicit",
+      recoveryCount: existing?.recoveryCount ?? 0,
+      recoveryLimit: existing?.recoveryLimit ?? this.#defaultRecoveryLimit,
+      ...(existing?.lastCheckpointId === undefined ? {} : { lastCheckpointId: existing.lastCheckpointId }),
+      updatedAt: this.#now(),
+    };
+    this.#tasks.set(taskId, next);
+    return {
+      changed: true,
+      ...(existing?.activeControllerId === undefined ? {} : { previousControllerId: existing.activeControllerId }),
+      state: structuredClone(next),
+    };
+  }
+
   assertActiveController(taskId: string, expectedVersion: number, expectedResourceId?: string): void {
     const state = this.#tasks.get(taskId);
     if (!state) return;

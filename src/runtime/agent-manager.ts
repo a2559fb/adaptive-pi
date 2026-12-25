@@ -61,6 +61,8 @@ export interface ConsultResult {
   resourceId: string;
   summary: string;
   usage: UsageRecord;
+  truncatedInReasoning?: boolean;
+  warning?: string;
 }
 
 export interface SpawnRequest {
@@ -819,11 +821,14 @@ export class ComputeRuntime {
     if (classified) this.#registry.recordFailure(resource.id, classified);
     else this.#registry.recordSuccess(resource.id, settlement.durationMs ?? Math.max(0, endedAt - startedAt));
     try { request.onReceipt?.(structuredClone(receipt)); } catch { /* Passive observer. */ }
+    const truncatedInReasoning =
+      !classified && result !== undefined && result.summary.trim().length === 0 && (result.usage.reasoningTokens ?? 0) > 0;
     this.#emitTrace({
       ...baseEvent, status, endedAt,
       ...(result?.usage && { usage: result.usage }),
       metadata: {
         ...configMetadata,
+        ...(truncatedInReasoning ? { truncatedInReasoning: true } : {}),
         ...(classified && { failureCategory: receipt.failureCategory, ...errorMetadata(error) }),
         ...(receipt.statusCode !== undefined && { statusCode: receipt.statusCode }),
       },
@@ -832,7 +837,16 @@ export class ComputeRuntime {
       try { this.#onChildUsage?.(resource, result.usage, "consult"); } catch { /* Already settled. */ }
     }
     if (classified || !result) throw error;
-    return { traceId, spanId, resourceId: resource.id, summary: result.summary, usage: result.usage };
+    return {
+      traceId,
+      spanId,
+      resourceId: resource.id,
+      summary: result.summary,
+      usage: result.usage,
+      ...(truncatedInReasoning
+        ? { truncatedInReasoning: true, warning: "empty_text_output_exhausted_in_reasoning" }
+        : {}),
+    };
   }
 
   spawn(request: SpawnRequest): AgentView {
@@ -1356,7 +1370,8 @@ export class ComputeRuntime {
     if (requested !== undefined && (!Number.isFinite(requested) || requested <= 0)) {
       throw new RuntimeError("invalid_argument", "timeoutMs must be positive");
     }
-    const base = Math.min(requested ?? this.budget.constraints.defaultTimeoutMs, this.budget.constraints.defaultTimeoutMs);
+    const ceiling = this.budget.constraints.maxTimeoutMs ?? this.budget.constraints.defaultTimeoutMs;
+    const base = Math.min(requested ?? this.budget.constraints.defaultTimeoutMs, ceiling);
     return this.envelope ? this.envelope.capTimeoutMs(base) : base;
   }
 }

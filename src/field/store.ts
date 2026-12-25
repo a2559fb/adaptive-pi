@@ -34,7 +34,11 @@ export interface FieldTemplate {
   verification: Record<string, unknown>;
   privacy: Record<string, unknown>;
   feedback: { enabled: boolean; [key: string]: unknown };
-  analysis: Record<string, unknown>;
+  analysis: {
+    strong_resources?: string[];
+    cheap_resources?: string[];
+    [key: string]: unknown;
+  };
   [key: string]: unknown;
 }
 
@@ -101,6 +105,17 @@ export function validateFieldTemplate(template: Record<string, unknown>): { vali
     if (getPath(template, key) !== wanted) reasons.push(`policy_violation:${key}`);
   }
   if (getPath(template, "analysis.extra_provider_requests") !== 0) reasons.push("extra_provider_requests_nonzero");
+  for (const [key, code] of [
+    ["analysis.strong_resources", "invalid_analysis_strong_resources"],
+    ["analysis.cheap_resources", "invalid_analysis_cheap_resources"],
+  ] as const) {
+    const value = getPath(template, key);
+    if (value !== undefined) {
+      if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || !item.trim())) {
+        reasons.push(code);
+      }
+    }
+  }
   const maxTasks = getPath(template, "cycle.max_accepted_tasks");
   const maxHours = getPath(template, "cycle.max_elapsed_hours");
   const minPatterns = getPath(template, "cycle.min_tasks_for_patterns");

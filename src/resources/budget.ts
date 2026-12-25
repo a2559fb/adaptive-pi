@@ -14,6 +14,8 @@ export interface RuntimeConstraints {
   tokenBudgetBasis?: TokenBudgetBasis;
   maxCostUsd?: number;
   defaultTimeoutMs: number;
+  /** Optional ceiling for caller-requested timeoutMs. Defaults to defaultTimeoutMs when omitted. */
+  maxTimeoutMs?: number;
 }
 
 export const DEFAULT_CONSTRAINTS: RuntimeConstraints = {
@@ -98,6 +100,12 @@ export class RuntimeBudget {
     }
     if (constraints.maxTokens !== undefined && constraints.maxTokens <= 0) throw new Error("maxTokens must be positive");
     if (constraints.maxCostUsd !== undefined && constraints.maxCostUsd <= 0) throw new Error("maxCostUsd must be positive");
+    if (
+      constraints.maxTimeoutMs !== undefined &&
+      (!Number.isInteger(constraints.maxTimeoutMs) || constraints.maxTimeoutMs < constraints.defaultTimeoutMs)
+    ) {
+      throw new Error(`Invalid runtime constraint maxTimeoutMs: ${constraints.maxTimeoutMs}`);
+    }
     this.constraints = { ...constraints };
     this.#tokenBasis = constraints.tokenBudgetBasis ?? "total";
   }

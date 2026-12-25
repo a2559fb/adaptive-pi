@@ -344,7 +344,14 @@ export class FieldController {
     const cycleDir = join(this.studiesRoot, "cycles", cycleId);
     ensurePrivateDirectory(cycleDir);
     ensurePrivateDirectory(join(cycleDir, "runs"));
-    const manifest = {
+    const parsedTpl = this.#templateOf(row);
+    const strongResources = Array.isArray(parsedTpl.analysis?.strong_resources)
+      ? parsedTpl.analysis.strong_resources.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+      : [];
+    const cheapResources = Array.isArray(parsedTpl.analysis?.cheap_resources)
+      ? parsedTpl.analysis.cheap_resources.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+      : [];
+    const manifest: Record<string, unknown> = {
       schema: "adaptive-pi-v1.5.1-manifest-1",
       cycle_id: cycleId,
       enabled: true,
@@ -356,14 +363,22 @@ export class FieldController {
       cycle: {
         cycle_id: cycleId,
         started_at: nowIso(started), deadline_at: nowIso(deadline),
-        timezone: this.#templateOf(row).cycle.timezone,
+        timezone: parsedTpl.cycle.timezone,
         max_accepted_tasks: row.max_tasks, max_elapsed_hours: row.max_hours,
         stop_on_first_limit: true,
-        min_tasks_for_patterns: this.#templateOf(row).cycle.min_tasks_for_patterns,
+        min_tasks_for_patterns: parsedTpl.cycle.min_tasks_for_patterns,
       },
-      privacy: this.#templateOf(row).privacy,
-      observer: this.#templateOf(row).observer,
-      feedback_enabled: this.#templateOf(row).feedback?.enabled === true,
+      privacy: parsedTpl.privacy,
+      observer: parsedTpl.observer,
+      feedback_enabled: parsedTpl.feedback?.enabled === true,
+      ...(strongResources.length > 0 || cheapResources.length > 0
+        ? {
+            analysis: {
+              ...(strongResources.length > 0 ? { strong_resources: strongResources } : {}),
+              ...(cheapResources.length > 0 ? { cheap_resources: cheapResources } : {}),
+            },
+          }
+        : {}),
     };
     let digest: string;
     try {

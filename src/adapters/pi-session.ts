@@ -2,6 +2,7 @@ import {
   createAgentSession,
   DefaultResourceLoader,
   getAgentDir,
+  ModelRuntime,
   SessionManager,
   SettingsManager,
   type AgentSession,
@@ -12,6 +13,7 @@ import {
 import type { Model } from "@earendil-works/pi-ai";
 import { Type } from "typebox";
 import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { PeerSnapshot, peerPathAllowed } from "../runtime/peer-snapshot.ts";
 import type { ArtifactStore } from "../context/context-pack.ts";
 import {
@@ -472,6 +474,24 @@ export class PiExecutor implements ComputeExecutor {
       await resourceLoader.reload();
       if (input.signal.aborted) throw new CancelledError();
 
+      let childModelRuntime = this.#modelRuntime as ModelRuntime | undefined;
+      if (!childModelRuntime) {
+        const nativeProvider = this.#registry.getRegisteredNativeProvider?.(model.provider);
+        const providerConfig = !nativeProvider
+          ? this.#registry.getRegisteredProviderConfig?.(model.provider)
+          : undefined;
+        if (nativeProvider || providerConfig) {
+          childModelRuntime = await ModelRuntime.create({
+            authPath: join(this.#agentDir, "auth.json"),
+            modelsPath: join(this.#agentDir, "models.json"),
+            refreshOnCreate: false,
+            allowModelNetwork: false,
+          });
+          if (nativeProvider) childModelRuntime.registerNativeProvider(nativeProvider);
+          else if (providerConfig) childModelRuntime.registerProvider(model.provider, providerConfig);
+        }
+      }
+
       const created = await createAgentSession({
         cwd: effectiveCwd,
         agentDir: this.#agentDir,
@@ -479,7 +499,7 @@ export class PiExecutor implements ComputeExecutor {
         ...(input.effort === undefined ? {} : { thinkingLevel: input.effort }),
         tools: [...requestedTools, ...peerToolNames],
         resourceLoader,
-        ...(this.#modelRuntime ? { modelRuntime: this.#modelRuntime as any } : {}),
+        ...(childModelRuntime ? { modelRuntime: childModelRuntime as any } : {}),
         sessionManager: SessionManager.inMemory(),
         settingsManager: SettingsManager.inMemory(),
       });

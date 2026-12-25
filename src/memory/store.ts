@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { ArtifactRef } from "../context/context-pack.ts";
@@ -139,12 +139,23 @@ export class MemoryStore {
     if (dbPath !== ":memory:") {
       mkdirSync(dirname(dbPath), { recursive: true });
     }
+    const existedBeforeOpen = dbPath !== ":memory:" && existsSync(dbPath);
     this.db = new DatabaseSync(dbPath);
     // Short local wait before reporting contention; bounded work is scheduled
     // outside transaction bodies and never stretched to multi-second blocking.
     this.db.exec("PRAGMA busy_timeout = 50;");
+    let isLegacyV05 = false;
+    if (existedBeforeOpen) {
+      const hasRecords = Boolean(
+        this.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'memory_records'").get(),
+      );
+      const hasMigrations = Boolean(
+        this.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations'").get(),
+      );
+      isLegacyV05 = hasRecords && !hasMigrations;
+    }
     this.#initSchema();
-    migrateMemoryStoreSchema(this.db, dbPath, this.#now);
+    migrateMemoryStoreSchema(this.db, dbPath, this.#now, { isLegacyV05 });
     this.journal = new SessionJournalStore(this.db, {
       now: this.#now,
       onMutate: () => {

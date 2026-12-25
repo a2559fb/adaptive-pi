@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { OpportunityObserver, type OpportunityEventSink, type OpportunityEvent, type OpportunityStats } from "../telemetry/opportunity.ts";
+import { readUserFeedbackEnabled } from "../runtime/paths.ts";
 import { FieldController } from "./controller.ts";
 import { canonicalRoot, ensurePrivateDirectory } from "./store.ts";
 
@@ -351,6 +352,26 @@ export class FieldRuntime {
     return undefined;
   }
 
+  staleCycleHint(ctxInfo: FieldRuntimeContext): { cycleId: string; state: string; enrolled: number; maxTasks: number } | undefined {
+    if (this.#active) return undefined;
+    const controller = this.#controller(ctxInfo.studiesRoot);
+    const status = controller.status({
+      projectBinding: ctxInfo.projectBinding,
+      projectRoot: ctxInfo.projectRoot,
+      now: this.#now(),
+    });
+    const state = String(status.state ?? "");
+    if (!status.cycle_id || (state !== "active" && state !== "draining")) return undefined;
+    const cycleId = String(status.cycle_id);
+    if (!controller.checkPreviousOwnerEnded(cycleId).ended) return undefined;
+    return {
+      cycleId,
+      state,
+      enrolled: Number(status.enrolled ?? 0),
+      maxTasks: Number(status.max_tasks ?? 20),
+    };
+  }
+
   // ---- feedback / episodes (scoped to a cycle; daily scope separate) ----
   #cycleForFeedback(ctxInfo: FieldRuntimeContext): { controller: FieldController; cycleId: string; scope: string } | undefined {
     const active = this.#active;
@@ -371,7 +392,7 @@ export class FieldRuntime {
   }
 
   feedback(ctxInfo: FieldRuntimeContext, args: string[], sessionKey: string): Record<string, unknown> {
-    if (process.env.ADAPTIVE_PI_FEEDBACK_ENABLED !== "1") return { ok: false, reasons: ["feedback_local_disabled"] };
+    if (!readUserFeedbackEnabled(process.env)) return { ok: false, reasons: ["feedback_local_disabled"] };
     const target = this.#cycleForFeedback(ctxInfo);
     if (!target) return { ok: false, reasons: ["no_research_cycle"] };
     const { controller, cycleId, scope } = target;

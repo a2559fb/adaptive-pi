@@ -331,6 +331,26 @@ export function loadDeclaredProjectChecks(cwd: string): DeclaredProjectCheck[] {
   return [];
 }
 
+/**
+ * Matches a shell command against explicitly declared project checks.
+ * Returns the unique matched check, or undefined if zero or multiple checks match.
+ */
+export function matchDeclaredProjectCheck(
+  command: string,
+  declared: readonly DeclaredProjectCheck[],
+): DeclaredProjectCheck | undefined {
+  if (!command || declared.length === 0) return undefined;
+  const matches = declared.filter((check) => {
+    if (!check.commandPattern) return command.includes(check.id);
+    try {
+      return new RegExp(check.commandPattern, "i").test(command);
+    } catch {
+      return false;
+    }
+  });
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export function classifyVerificationSource(command: string, cwd?: string): VerificationCheckSource {
   const trimmed = command.trim();
   if (!trimmed) return "unknown";

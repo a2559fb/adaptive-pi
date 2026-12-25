@@ -163,6 +163,33 @@ function readUserConfigMode(configRoot: string, warnings: string[]): RuntimeMode
   return undefined;
 }
 
+/**
+ * Resolves whether local `/feedback` capture is enabled.
+ * Explicit `ADAPTIVE_PI_FEEDBACK_ENABLED` ("1"/"0") takes precedence; otherwise
+ * falls back to `<XDG_CONFIG_HOME>/adaptive-pi/config.json` (`feedback.enabled === true`),
+ * except under `NODE_TEST_CONTEXT` to preserve test isolation.
+ */
+export function readUserFeedbackEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const raw = env.ADAPTIVE_PI_FEEDBACK_ENABLED?.trim();
+  if (raw === "1") return true;
+  if (raw === "0") return false;
+  if (env.NODE_TEST_CONTEXT) return false;
+  const home = env.HOME?.trim() || homedir() || tmpdir();
+  const warnings: string[] = [];
+  const configRoot = xdgRoot(env, "XDG_CONFIG_HOME", join(home, ".config"), warnings);
+  const path = join(configRoot, "adaptive-pi", "config.json");
+  if (!existsSync(path)) return false;
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+    const feedback = (parsed as Record<string, unknown>).feedback;
+    if (!feedback || typeof feedback !== "object" || Array.isArray(feedback)) return false;
+    return (feedback as Record<string, unknown>).enabled === true;
+  } catch {
+    return false;
+  }
+}
+
 export function resolveRuntimePaths(request: RuntimePathRequest, config: RuntimePathConfig = {}): ResolvedRuntimePaths {
   const env = request.env ?? process.env;
   const platform = request.platform ?? process.platform;

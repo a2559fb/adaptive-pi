@@ -248,6 +248,7 @@ function classifySegment(tokens: string[]): ClassifiedInvocation {
   }
   if (base === "cargo") {
     if (rest[0] === "test" || rest[0] === "check" || rest[0] === "clippy") return yes("cargo_check");
+    if (rest[0] === "fmt" && rest.includes("--check")) return yes("cargo_fmt_check");
     return no("cargo_non_verification");
   }
   if (base === "go") {
@@ -347,9 +348,11 @@ export function classifyInvocation(command: string): ClassifiedInvocation {
   for (const part of parts) segments.push(tokenizeShell(part).tokens);
   let sawVerification = false;
   let sawNonVerification = false;
+  const segResults: Array<{ seg: string[]; result: ClassifiedInvocation }> = [];
   for (const seg of segments) {
     if (seg.length === 0) continue;
     const result = classifySegment(seg);
+    segResults.push({ seg, result });
     if (result.classification === "verification") sawVerification = true;
     else if (result.classification === "non_verification") sawNonVerification = true;
     if (result.classification === "unknown") {
@@ -360,6 +363,16 @@ export function classifyInvocation(command: string): ClassifiedInvocation {
     return { classification: "verification", executesVerification: true, reason: "compound_all_verification", command: trimmed };
   }
   if (sawVerification) {
+    const allAnd = tokenized.operators.length > 0 && tokenized.operators.every((op) => op === "&&");
+    if (allAnd && segResults.length >= 2) {
+      let idx = 0;
+      while (idx < segResults.length && segResults[idx]!.result.executable === "cd") {
+        idx += 1;
+      }
+      if (idx > 0 && idx < segResults.length && segResults.slice(idx).every((item) => item.result.classification === "verification")) {
+        return { classification: "verification", executesVerification: true, reason: "compound_cd_verification", command: trimmed };
+      }
+    }
     return { classification: "unknown", executesVerification: "unknown", reason: "compound_shell_ambiguous", command: trimmed };
   }
   return { classification: "non_verification", executesVerification: false, reason: "compound_non_verification", command: trimmed };

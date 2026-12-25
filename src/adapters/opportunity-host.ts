@@ -4,9 +4,9 @@ import { relative, resolve, sep } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { OpportunityEventSink } from "../telemetry/opportunity.ts";
 import { resourceId } from "../resources/registry.ts";
-import { classifyVerificationFailure, loadDeclaredProjectChecks, type DeclaredProjectCheck } from "../telemetry/verification.ts";
+import { classifyVerificationFailure, loadDeclaredProjectChecks, matchDeclaredProjectCheck, type DeclaredProjectCheck } from "../telemetry/verification.ts";
 import { isVerificationCommand } from "../runtime/workspace-guard.ts";
-import { normalizeUsage } from "../telemetry/usage.ts";
+import { normalizeUsage, type UsageRecord } from "../telemetry/usage.ts";
 
 type ObserverState = {
   sessionId: string;
@@ -137,9 +137,18 @@ function sha12(value: string): string {
   return createHash("sha256").update(value).digest("hex").slice(0, 12);
 }
 
+export interface OpportunityHostHandle {
+  recordChildUsage(
+    ctx: ExtensionContext,
+    resource: { id: string; provider: string },
+    usage: UsageRecord,
+    kind: "consult" | "spawn",
+  ): void;
+}
+
 /** Default-off host adapter. It only records allow-listed metadata through the
  * bounded observer; failures never affect model requests, tools or budgets. */
-export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHostOptions): void {
+export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHostOptions): OpportunityHostHandle {
   const { observer, getState, getEffort } = options;
   const source = options.source ?? "field_observation";
   const fixedRunId = options.runId;
@@ -285,6 +294,20 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
       const sess = sessionFor(ctx);
       const control = current.runtime.getControlState(current.sessionId);
       const model = ctx.model ? resourceId(ctx.model.provider, ctx.model.id) : undefined;
+      if (task.currentAttempt) {
+        // Close a superseded in-flight attempt when Pi auto-retries without message_end.
+        record(task, "settle", {
+          attemptId: task.currentAttempt.attemptId,
+          inferenceSpanId: task.currentAttempt.inferenceSpanId,
+          requestId: task.currentAttempt.requestId,
+          batchId: task.currentAttempt.batchId,
+          usage: {},
+          usageSource: "unknown",
+          missingReason: "superseded_by_retry",
+          status: "retry_interrupted",
+        });
+        delete task.currentAttempt;
+      }
       task.attemptCounter += 1;
       const span = current.rootMeter?.spanId ?? `span:${task.attemptCounter}`;
       const attemptId = `attempt:${span}:${task.attemptCounter}`;
@@ -496,12 +519,12 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
       const tool = event.toolName;
       const isTool = tool === "bash" || tool === "powershell" || tool === "public_ci";
       if (!isTool) return;
-      const matches = task.declaredChecks.filter(check => {
+      const match = matchDeclaredProjectCheck(command, task.declaredChecks);
+      const matches = match ? [match] : task.declaredChecks.filter(check => {
         if (!check.commandPattern) return command.includes(check.id);
         try { return new RegExp(check.commandPattern, "i").test(command); }
         catch { return false; }
       });
-      const match = matches.length === 1 ? matches[0] : undefined;
       const classified = isVerificationCommand(command);
       if (!classified && !match) return;
       const sess = sessionFor(ctx);
@@ -572,4 +595,43 @@ export function registerOpportunityHost(pi: ExtensionAPI, options: OpportunityHo
       // ignore
     }
   });
+
+  return {
+    recordChildUsage(
+      ctx: ExtensionContext,
+      resource: { id: string; provider: string },
+      usage: UsageRecord,
+      kind: "consult" | "spawn",
+    ): void {
+      try {
+        const current = getState(ctx);
+        const task = activeForObservation(ctx, current);
+        if (!task) return;
+        const childAttemptId = `child:${kind}:${randomUUID()}`;
+        const branchId = `child:${kind}`;
+        record(task, "dispatch", {
+          attemptId: childAttemptId,
+          inferenceSpanId: childAttemptId,
+          requestId: childAttemptId,
+          branchId,
+          model: resource.id,
+          provider: resource.provider,
+          child: true,
+          reason: kind,
+        });
+        record(task, "settle", {
+          attemptId: childAttemptId,
+          inferenceSpanId: childAttemptId,
+          requestId: childAttemptId,
+          branchId,
+          child: true,
+          usage,
+          usageSource: "child_usage",
+          status: "completed",
+        });
+      } catch {
+        // Passive observer failures never affect user work.
+      }
+    },
+  };
 }

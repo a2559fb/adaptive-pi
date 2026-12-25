@@ -9,7 +9,7 @@ import {
   fixedTeamReports, launchFixedTeam, loadStudyProfile, registerStudyProfileHooks, validateStudyUpgrade,
 } from "./adapters/study-profile.ts";
 import { SessionJournalCapture, type JournalSessionContext } from "./adapters/session-journal.ts";
-import { registerOpportunityHost, type FieldGate } from "./adapters/opportunity-host.ts";
+import { registerOpportunityHost, type FieldGate, type OpportunityHostHandle } from "./adapters/opportunity-host.ts";
 import {
   publishStudyState,
   readStudyRestoreState,
@@ -66,7 +66,7 @@ import {
 } from "./runtime/task-envelope.ts";
 import { evaluateWorkspaceGuard, isVerificationCommand } from "./runtime/workspace-guard.ts";
 import { getGitRepoInfo } from "./runtime/worktree.ts";
-import { ensurePrivateDirectory, migrationPreflight, resolveRuntimePaths } from "./runtime/paths.ts";
+import { ensurePrivateDirectory, migrationPreflight, readUserFeedbackEnabled, resolveRuntimePaths } from "./runtime/paths.ts";
 import { OpportunityObserver } from "./telemetry/opportunity.ts";
 import { JsonlTraceRecorder, NullTraceRecorder, type TraceRecorder } from "./telemetry/trace.ts";
 import { normalizeUsage } from "./telemetry/usage.ts";
@@ -76,6 +76,7 @@ import {
   computeWorkspaceIdentity,
   extractExitCode,
   loadDeclaredProjectChecks,
+  matchDeclaredProjectCheck,
   parseVerificationCounts,
   sanitizeVerificationCommand,
   VerificationLedger,
@@ -166,12 +167,22 @@ function envTokenBudgetBasis(): "total" | "non_cached" {
 function constraintsFromEnv(): RuntimeConstraints {
   const maxTokens = envPositiveNumber("ADAPTIVE_PI_MAX_TOKENS");
   const maxCostUsd = envPositiveNumber("ADAPTIVE_PI_MAX_COST_USD");
+  const defaultTimeoutMs = envInteger("ADAPTIVE_PI_TIMEOUT_MS", 120_000, 1);
+  const maxTimeoutRaw = process.env.ADAPTIVE_PI_MAX_TIMEOUT_MS;
+  const maxTimeoutMs =
+    maxTimeoutRaw !== undefined && maxTimeoutRaw !== ""
+      ? envInteger("ADAPTIVE_PI_MAX_TIMEOUT_MS", Math.max(defaultTimeoutMs, 600_000), 1)
+      : Math.max(defaultTimeoutMs, 600_000);
+  if (maxTimeoutMs < defaultTimeoutMs) {
+    throw new RuntimeError("invalid_config", "ADAPTIVE_PI_MAX_TIMEOUT_MS must be >= ADAPTIVE_PI_TIMEOUT_MS");
+  }
   return {
     maxConcurrency: envInteger("ADAPTIVE_PI_MAX_CONCURRENCY", 4, 1),
     maxRequests: envInteger("ADAPTIVE_PI_MAX_REQUESTS", 64, 1),
     maxAgents: envInteger("ADAPTIVE_PI_MAX_AGENTS", 16, 1),
     maxRecursion: 0,
-    defaultTimeoutMs: envInteger("ADAPTIVE_PI_TIMEOUT_MS", 120_000, 1),
+    defaultTimeoutMs,
+    maxTimeoutMs,
     tokenBudgetBasis: envTokenBudgetBasis(),
     ...(maxTokens === undefined ? {} : { maxTokens }),
     ...(maxCostUsd === undefined ? {} : { maxCostUsd }),
@@ -346,6 +357,7 @@ export default function (pi: ExtensionAPI): void {
       : new OpportunityObserver({ path: observerFile as string, runId: observerRunId }))
     : undefined;
   let state: SessionState | undefined;
+  let opportunityHandle: OpportunityHostHandle | undefined;
 
   const closeOpenRoot = (current: SessionState, reason: "retry" | "settled" | "shutdown") => {
     const event = current.rootMeter.interrupt(current.sessionId, reason);
@@ -654,6 +666,13 @@ export default function (pi: ExtensionAPI): void {
           });
         } catch {
           // Ignore when runner actions are not bound (e.g. direct unit tests).
+        }
+        try {
+          if (state && opportunityHandle) {
+            opportunityHandle.recordChildUsage(state.latestCtx, resource, usage, kind);
+          }
+        } catch {
+          // Passive observer failure never affects child settlement.
         }
       },
     });
@@ -1884,6 +1903,43 @@ export default function (pi: ExtensionAPI): void {
     );
   });
 
+  pi.on("model_select", (event, ctx) => {
+    if (!state || state.sessionId !== ctx.sessionManager.getSessionId()) return;
+    const nextId = resourceId(event.model.provider, event.model.id);
+    const synced = state.runtime.control.syncExternalController(state.sessionId, nextId);
+    if (!synced.changed) return;
+    state.activeControllerTransition = undefined;
+    state.pendingRecovery = undefined;
+    state.deliveredTransitionVersion = undefined;
+    if (state.lastAssistant && state.lastAssistant.resourceId !== nextId) {
+      state.lastAssistant = undefined;
+    }
+    if (state.runtime.peerMailbox) {
+      state.runtime.peerMailbox.advanceControlVersion(state.sessionId, synced.state.controlVersion, {
+        rootResourceId: nextId,
+        rootProvider: event.model.provider,
+      });
+    }
+    if (features.telemetry.enabled) {
+      const now = Date.now();
+      state.runtime.recordExternalEvent({
+        taskId: state.sessionId,
+        resourceId: nextId,
+        type: "manual_model_switch",
+        startedAt: now,
+        endedAt: now,
+        status: "completed",
+        metadata: {
+          ...(synced.previousControllerId === undefined ? {} : { fromResourceId: synced.previousControllerId }),
+          toResourceId: nextId,
+          controlVersion: synced.state.controlVersion,
+          source: event.source,
+          sessionId: state.sessionId,
+        },
+      });
+    }
+  });
+
   // Revalidate the active control before any tool runs. A mixed batch or a
   // stale turn cannot mutate the workspace as the old controller. This handler
   // is always present so disabled telemetry cannot weaken the control boundary.
@@ -1939,7 +1995,7 @@ export default function (pi: ExtensionAPI): void {
         const cmd = typeof (event.input as Record<string, unknown> | undefined)?.command === "string"
           ? String((event.input as Record<string, unknown>).command)
           : "";
-        if (isVerificationCommand(cmd)) {
+        if (isVerificationCommand(cmd) || Boolean(matchDeclaredProjectCheck(cmd, loadDeclaredProjectChecks(ctx.cwd)))) {
           const current = getState(ctx);
           current.pendingPreVerifyIdentity.set(event.toolCallId, computeWorkspaceIdentity(ctx.cwd));
         }
@@ -2053,7 +2109,8 @@ export default function (pi: ExtensionAPI): void {
     if (event.toolName !== "bash" && event.toolName !== "powershell" &&
         !(auditRequests && event.toolName === "public_ci")) return appendPeerMessages(event.content);
     const cmd = typeof event.input?.command === "string" ? event.input.command : "";
-    if (!isVerificationCommand(cmd)) return appendPeerMessages(event.content);
+    const declared = loadDeclaredProjectChecks(ctx.cwd);
+    if (!isVerificationCommand(cmd) && !matchDeclaredProjectCheck(cmd, declared)) return appendPeerMessages(event.content);
 
     const preIdentity = current.pendingPreVerifyIdentity.get(event.toolCallId);
     current.pendingPreVerifyIdentity.delete(event.toolCallId);
@@ -2069,7 +2126,6 @@ export default function (pi: ExtensionAPI): void {
     const exitCode = extractExitCode(outputText, event.isError);
     const counts = parseVerificationCounts(outputText);
     const failureKind = event.isError ? classifyVerificationFailure(outputText, cmd) : undefined;
-    const declared = loadDeclaredProjectChecks(ctx.cwd);
     const coverageScope =
       declared.length > 0
         ? `declared:${declared.map((d) => d.id).join(",")}`
@@ -2158,6 +2214,22 @@ export default function (pi: ExtensionAPI): void {
     await disposeState(current);
   });
   if (v15DailyMode) {
+  let staleHintShownForSession: string | undefined;
+  pi.on("session_start", (_event, ctx) => {
+    try {
+      const sid = ctx.sessionManager.getSessionId();
+      if (staleHintShownForSession === sid) return;
+      const hint = fieldRuntime.staleCycleHint(fieldContextFor(ctx));
+      if (!hint) return;
+      staleHintShownForSession = sid;
+      ctx.ui?.notify?.(
+        `adaptive field cycle ${hint.cycleId} (${hint.state}, ${hint.enrolled}/${hint.maxTasks}) has no active collector; run '/adaptive field resume' to continue or '/adaptive field stop' to end it.`,
+        "info",
+      );
+    } catch {
+      // Passive hint never blocks session start.
+    }
+  });
   pi.registerCommand("adaptive", {
     description: "Local diagnostics and study controls (does not call models or modify workspace)",
     handler: async (args, ctx) => {
@@ -2304,7 +2376,8 @@ export default function (pi: ExtensionAPI): void {
         return;
       }
       const reasons = (result.reasons as string[] | undefined) ?? [];
-      if (reasons.includes("no_research_cycle") && process.env.ADAPTIVE_PI_FEEDBACK_ENABLED === "1") {
+      const feedbackEnabled = readUserFeedbackEnabled(process.env);
+      if (reasons.includes("no_research_cycle") && feedbackEnabled) {
         const resolved = resolveRuntimePaths({ cwd: ctx.cwd, env: process.env, runId: runtimeRunId });
         const feedbackDir = resolve(resolved.paths.studiesRoot, "daily-feedback");
         const created = ensurePrivateDirectory(feedbackDir);
@@ -2326,7 +2399,7 @@ export default function (pi: ExtensionAPI): void {
         }
         return;
       }
-      if (reasons.includes("no_research_cycle") && process.env.ADAPTIVE_PI_FEEDBACK_ENABLED !== "1") {
+      if (reasons.includes("no_research_cycle") && !feedbackEnabled) {
         ctx.ui.notify("feedback is disabled (explicit local enablement required)", "info");
         return;
       }
@@ -2336,7 +2409,7 @@ export default function (pi: ExtensionAPI): void {
   }
 
   if (observer) {
-    registerOpportunityHost(pi, {
+    opportunityHandle = registerOpportunityHost(pi, {
       observer,
       source: observerSource,
       runId: observer.runId,
@@ -2374,7 +2447,7 @@ export default function (pi: ExtensionAPI): void {
         fieldRuntime.onTerminal(fc, taskId, status);
       },
     };
-    registerOpportunityHost(pi, {
+    opportunityHandle = registerOpportunityHost(pi, {
       observer: fieldRuntime.sink,
       source: "field_observation",
       fieldGate,

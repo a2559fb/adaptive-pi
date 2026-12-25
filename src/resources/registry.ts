@@ -189,7 +189,19 @@ export class ResourceRegistry {
 
   get(id: string): ComputeResource {
     const resource = this.#resources.get(id);
-    if (!resource) throw new UnknownResourceError(id);
+    if (!resource) {
+      let hint: string | undefined;
+      if (!id.includes("/")) {
+        const lower = id.toLowerCase();
+        const matches = [...this.#resources.values()]
+          .filter((r) => r.model === id || r.model.toLowerCase() === lower)
+          .map((r) => `'${r.id}'`);
+        if (matches.length > 0) {
+          hint = `did you mean ${matches.join(" or ")}?`;
+        }
+      }
+      throw new UnknownResourceError(id, hint);
+    }
     return this.#project(resource);
   }
 

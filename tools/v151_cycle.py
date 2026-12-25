@@ -93,7 +93,12 @@ def _effective_feedback(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
     }
 
 
-def reconcile_cycle(cycle_dir: Path | str) -> dict[str, Any]:
+def reconcile_cycle(
+    cycle_dir: Path | str,
+    *,
+    strong_resources: list[str] | set[str] | tuple[str, ...] | None = None,
+    cheap_resources: list[str] | set[str] | tuple[str, ...] | None = None,
+) -> dict[str, Any]:
     root = Path(cycle_dir)
     manifest_path = root / "manifest.json"
     snapshot_path = root / "snapshot.json"
@@ -163,6 +168,12 @@ def reconcile_cycle(cycle_dir: Path | str) -> dict[str, Any]:
     if len(enrollments) > int(cycle.get("max_tasks") or 20):
         raise ReportError("enrollment_exceeds_limit", exit_code=1)
 
+    analysis_cfg = manifest.get("analysis") if isinstance(manifest.get("analysis"), dict) else {}
+    raw_strong = strong_resources if strong_resources is not None else analysis_cfg.get("strong_resources")
+    raw_cheap = cheap_resources if cheap_resources is not None else analysis_cfg.get("cheap_resources")
+    strong_set = reducer._normalize_model_set(raw_strong, {ASTRA})
+    flash_set = reducer._normalize_model_set(raw_cheap, {FLASH})
+
     # Reduce events per run locally to retain duration/outcome fields while
     # still using v1432_cycle for sealing/receipt integrity.
     run_rows: dict[str, dict[str, list[dict[str, Any]]]] = {}
@@ -175,7 +186,12 @@ def reconcile_cycle(cycle_dir: Path | str) -> dict[str, Any]:
             continue
         events, errors = reducer.load_events(events_path)
         run_parse_errors[rid] = errors
-        rows, _reports, _summary = reducer.reduce_events(events, cutoff_ms=None)
+        rows, _reports, _summary = reducer.reduce_events(
+            events,
+            cutoff_ms=None,
+            strong_resources=strong_set,
+            flash_resources=flash_set,
+        )
         mapped: dict[str, list[dict[str, Any]]] = {}
         for row in rows:
             mapped.setdefault(str(row["id"]), []).append(row)
@@ -347,10 +363,12 @@ def reconcile_cycle(cycle_dir: Path | str) -> dict[str, Any]:
 
     # Resource and duration views.
     def resource_group(initial: Any) -> str:
-        if initial == ASTRA:
-            return "strong"
-        if initial == FLASH:
-            return "flash"
+        if isinstance(initial, str):
+            low = initial.lower()
+            if low in strong_set:
+                return "strong"
+            if low in flash_set:
+                return "flash"
         return "other_or_unknown"
 
     resource_views: dict[str, dict[str, Any]] = {}
@@ -400,11 +418,14 @@ def reconcile_cycle(cycle_dir: Path | str) -> dict[str, Any]:
     if team_complete and totals["team_io"] != totals["strong_io"] + totals["flash_io"] + totals["other_io"]:
         blocked_reasons.append("resource_team_sum_mismatch")
     pure_flash = n_verified > 0 and all(
-        row.get("initial_resource") == FLASH and set(row.get("actual_resources") or []) <= {FLASH}
+        isinstance(row.get("initial_resource"), str)
+        and row["initial_resource"].lower() in flash_set
+        and {str(x).lower() for x in (row.get("actual_resources") or [])} <= flash_set
         for row in verified_rows
     )
     if not verified_rows:
         pure_flash = False
+    is_astra_strong = strong_set == {ASTRA.lower()}
 
     # Observable behavior / research opportunity facts (unknown where absent).
     first_failure_yes = sum(1 for r in verified_rows if r.get("first_failure_observed") == "yes")
@@ -455,9 +476,10 @@ def reconcile_cycle(cycle_dir: Path | str) -> dict[str, Any]:
         "resources": {
             "totals": {**totals, "team_sum_complete": team_complete},
             "by_initial_resource": resource_views,
+            "resource_mapping": {"strong": sorted(strong_set), "cheap": sorted(flash_set)},
             "mixed_actual_resource_tasks": actual_resources_mixed,
             "pure_flash_cycle": pure_flash,
-            "astra_savings_ratio": "N/A" if pure_flash or not verified_rows else None,
+            "astra_savings_ratio": "N/A" if pure_flash or not verified_rows or not is_astra_strong else None,
             "note": "missing usage fields remain unknown; pure Flash cannot be interpreted as Astra savings",
         },
         "durations": durations,
@@ -533,9 +555,15 @@ def main() -> int:
     parser.add_argument("--cycle-dir", type=Path, required=True)
     parser.add_argument("--out-json", type=Path)
     parser.add_argument("--out-markdown", type=Path)
+    parser.add_argument("--strong-resource", action="append", default=None)
+    parser.add_argument("--cheap-resource", action="append", default=None)
     args = parser.parse_args()
     try:
-        report = reconcile_cycle(args.cycle_dir)
+        report = reconcile_cycle(
+            args.cycle_dir,
+            strong_resources=args.strong_resource,
+            cheap_resources=args.cheap_resource,
+        )
         code = 0
     except ReportError as error:
         payload = {

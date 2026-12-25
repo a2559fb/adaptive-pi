@@ -100,7 +100,14 @@ def python_cases() -> dict[str, bool]:
         duplicate = v15_cycle.enroll_task(cycle, study_task_id="t00", project_binding="p",
                                           initial_resource="USTC/deepseek-flash", initial_effort="low")
         manifest = json.loads((cycle / "manifest.json").read_text())
-        expired = v15_cycle.cycle_state(manifest, now=__import__("datetime").datetime(2027, 1, 1, tzinfo=__import__("datetime").timezone.utc), accepted_tasks=1)["state"] == "expired"
+        from datetime import datetime, timedelta, timezone
+        deadline_raw = str(manifest.get("cycle", {}).get("deadline_at") or manifest.get("deadline_at") or "")
+        after_deadline = (
+            datetime.fromisoformat(deadline_raw.replace("Z", "+00:00")) + timedelta(hours=1)
+            if deadline_raw
+            else datetime.now(timezone.utc) + timedelta(days=365)
+        )
+        expired = v15_cycle.cycle_state(manifest, now=after_deadline, accepted_tasks=1)["state"] == "expired"
         # Layered summary with sealed, idle, crash and missing enrollment.
         (cycle / "enrollment.jsonl").write_text("\n".join([
             json.dumps({"study_task_id": "tsealed"}), json.dumps({"study_task_id": "tcrash"}),

@@ -243,7 +243,19 @@ def _apply_version_update(task: dict[str, Any], event: dict[str, Any]) -> bool:
     return True
 
 
-def _usage_snapshot(task: dict[str, Any], seq: int | None = None) -> tuple[bool, dict[str, int]]:
+def _normalize_model_set(items: list[str] | set[str] | tuple[str, ...] | None, default: set[str]) -> set[str]:
+    if items is None:
+        return {x.lower() for x in default if isinstance(x, str) and x.strip()}
+    return {x.strip().lower() for x in items if isinstance(x, str) and x.strip()}
+
+
+def _usage_snapshot(
+    task: dict[str, Any],
+    seq: int | None = None,
+    *,
+    strong_resources: set[str] | None = None,
+    flash_resources: set[str] | None = None,
+) -> tuple[bool, dict[str, int]]:
     known = True
     totals = {"strong": 0, "flash": 0, "other": 0}
     for attempt_id in task["dispatch_order"]:
@@ -253,14 +265,24 @@ def _usage_snapshot(task: dict[str, Any], seq: int | None = None) -> tuple[bool,
         if not attempt.get("settled") or attempt.get("usage") is None:
             known = False
             continue
-        totals[_resource_bucket(attempt.get("model"))] += int(attempt["usage"]["noncached"])
+        totals[_resource_bucket(attempt.get("model"), strong_resources=strong_resources, flash_resources=flash_resources)] += int(attempt["usage"]["noncached"])
     return known, totals
 
 
-def _resource_bucket(model: str | None) -> str:
-    if model == ASTRA:
+def _resource_bucket(
+    model: str | None,
+    *,
+    strong_resources: set[str] | None = None,
+    flash_resources: set[str] | None = None,
+) -> str:
+    if not isinstance(model, str) or not model:
+        return "other"
+    low = model.lower()
+    strong_set = strong_resources if strong_resources is not None else {ASTRA.lower()}
+    flash_set = flash_resources if flash_resources is not None else {FLASH.lower()}
+    if low in strong_set:
         return "strong"
-    if model == FLASH:
+    if low in flash_set:
         return "flash"
     return "other"
 
@@ -422,7 +444,11 @@ def _process_action_end(task: dict[str, Any], event: dict[str, Any]) -> None:
 
 def reduce_events(events: list[dict[str, Any]], *, cutoff_ms: int | None = None,
                   parse_gaps: list[str] | None = None,
-                  allowed_projects: list[str] | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+                  allowed_projects: list[str] | None = None,
+                  strong_resources: list[str] | set[str] | tuple[str, ...] | None = None,
+                  flash_resources: list[str] | set[str] | tuple[str, ...] | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    strong_set = _normalize_model_set(strong_resources, {ASTRA})
+    flash_set = _normalize_model_set(flash_resources, {FLASH})
     tasks: dict[str, dict[str, Any]] = {}
     gaps = list(parse_gaps or [])
     incidents: list[str] = []
@@ -518,27 +544,31 @@ def reduce_events(events: list[dict[str, Any]], *, cutoff_ms: int | None = None,
                 _record_gap(task, "duplicate_attempt_id")
                 continue
             model = event.get("model")
-            if task["initial_config"]["model"] and model and model != task["initial_config"]["model"]:
-                deviation = f"model_deviation:{task['initial_config']['model']}:{model}"
-                if deviation not in task["protocol_deviations"]:
-                    task["protocol_deviations"].append(deviation)
-                _record_gap(task, "protocol_deviation")
-            initial_effort = task["initial_config"]["effort"]
-            dispatch_effort = event.get("effort")
-            if initial_effort and dispatch_effort and dispatch_effort != initial_effort:
-                deviation = f"effort_deviation:{initial_effort}:{dispatch_effort}"
-                if deviation not in task["protocol_deviations"]:
-                    task["protocol_deviations"].append(deviation)
-                _record_gap(task, "protocol_deviation")
+            is_child = event.get("child") is True
+            if not is_child:
+                if task["initial_config"]["model"] and model and model != task["initial_config"]["model"]:
+                    deviation = f"model_deviation:{task['initial_config']['model']}:{model}"
+                    if deviation not in task["protocol_deviations"]:
+                        task["protocol_deviations"].append(deviation)
+                    _record_gap(task, "protocol_deviation")
+                initial_effort = task["initial_config"]["effort"]
+                dispatch_effort = event.get("effort")
+                if initial_effort and dispatch_effort and dispatch_effort != initial_effort:
+                    deviation = f"effort_deviation:{initial_effort}:{dispatch_effort}"
+                    if deviation not in task["protocol_deviations"]:
+                        task["protocol_deviations"].append(deviation)
+                    _record_gap(task, "protocol_deviation")
             if model:
                 task["actual_resources"].add(model)
             task["attempts"][attempt_id] = {
                 "attemptId": attempt_id, "inferenceSpanId": event.get("inferenceSpanId"),
                 "dispatch_seq": event.get("seq"), "model": model, "effort": event.get("effort"),
                 "control_version": task["control_version"], "settled": False, "usage": None,
+                "child": is_child,
             }
             task["dispatch_order"].append(attempt_id)
-            task["current_dispatch"] = attempt_id
+            if not is_child:
+                task["current_dispatch"] = attempt_id
         elif kind == "settle":
             key_id = str(event.get("attemptId") or event.get("inferenceSpanId") or "")
             attempt = task["attempts"].get(key_id)
@@ -645,7 +675,7 @@ def reduce_events(events: list[dict[str, Any]], *, cutoff_ms: int | None = None,
             task["outcome"] = "open"
         if not task["explicit_quiet_seen"] and task["inferred_boundaries"]:
             task["boundaries"].extend(task["inferred_boundaries"])
-        row, report = _derive(task, [])
+        row, report = _derive(task, [], strong_resources=strong_set, flash_resources=flash_set)
         if not task["explicit_quiet_seen"] and task["inferred_boundaries"]:
             # Descriptive legacy replay is allowed, but inferred boundaries can
             # never authorize a formal route or FINISH.
@@ -760,7 +790,13 @@ def _cf_fields(task: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
+def _derive(
+    task: dict[str, Any],
+    users: list[dict[str, Any]],
+    *,
+    strong_resources: set[str] | None = None,
+    flash_resources: set[str] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     attempts = task["attempts"]
     total_known = True
     missing_usage = False
@@ -770,11 +806,17 @@ def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str
             total_known = False
             missing_usage = True
             unknown_attempts += 1
-    known_all, resource_totals = _usage_snapshot(task)
+    known_all, resource_totals = _usage_snapshot(
+        task, strong_resources=strong_resources, flash_resources=flash_resources
+    )
     total_io = resource_totals["strong"] + resource_totals["flash"] + resource_totals["other"]
     for boundary in task["boundaries"]:
-        known, prefix_resources = _usage_snapshot(task, boundary.get("seq"))
-        strong_known, strong_total = _usage_snapshot(task)
+        known, prefix_resources = _usage_snapshot(
+            task, boundary.get("seq"), strong_resources=strong_resources, flash_resources=flash_resources
+        )
+        strong_known, strong_total = _usage_snapshot(
+            task, strong_resources=strong_resources, flash_resources=flash_resources
+        )
         strong_prefix = prefix_resources["strong"]
         boundary["prefix_io"] = strong_prefix if known else None
         boundary["remaining_io"] = None if (not known or not strong_known) else max(0, strong_total["strong"] - strong_prefix)
@@ -862,7 +904,9 @@ def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str
             anchors["G"] = {"kind": "observed", "observed": 0, "eligible": [0, 0],
                             "reason": "no_valid_green", "evidence_ref": f"check:{task['first_check_seq']}"}
     if task["first_material_seq"] is not None:
-        known, prefix_resources = _usage_snapshot(task, task["first_material_seq"])
+        known, prefix_resources = _usage_snapshot(
+            task, task["first_material_seq"], strong_resources=strong_resources, flash_resources=flash_resources
+        )
         if known:
             front = {"edited": True, "prefix_io": prefix_resources["strong"]}
         else:
@@ -890,7 +934,9 @@ def _derive(task: dict[str, Any], users: list[dict[str, Any]]) -> tuple[dict[str
                  and _event_seq(e) > (green_boundary.get("seq") or 0) for e in task["events"]):
             finish = {"eligible": False, "io": 0, "reason": "unknown_side_effect_after_green"}
         else:
-            known, prefix_resources = _usage_snapshot(task, green_boundary.get("seq"))
+            known, prefix_resources = _usage_snapshot(
+                task, green_boundary.get("seq"), strong_resources=strong_resources, flash_resources=flash_resources
+            )
             strong_prefix = prefix_resources["strong"]
             if not known or not total_known:
                 finish = {"eligible": True, "io": [0, max(0, resource_totals["strong"] - strong_prefix)],

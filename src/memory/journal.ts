@@ -77,7 +77,12 @@ export const CURRENT_SCHEMA_VERSION = 2;
  * Opens legacy v0.5 databases cleanly without resetting existing records, creates a
  * pre-migration backup for file-backed DBs, and rolls back atomically on failure.
  */
-export function migrateMemoryStoreSchema(db: DatabaseSync, dbPath: string, now: () => number = Date.now): void {
+export function migrateMemoryStoreSchema(
+  db: DatabaseSync,
+  dbPath: string,
+  now: () => number = Date.now,
+  options?: { isLegacyV05?: boolean },
+): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
       version INTEGER PRIMARY KEY,
@@ -90,10 +95,14 @@ export function migrateMemoryStoreSchema(db: DatabaseSync, dbPath: string, now: 
   // Detect existing legacy v0.5 database (has memory_records before schema_migrations existed)
   // and create a non-destructive pre-migration backup on disk before altering schema.
   if (dbPath !== ":memory:" && current.v === 0 && existsSync(dbPath)) {
-    const legacy = db
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'memory_records'")
-      .get() as { name?: string } | undefined;
-    if (legacy?.name) {
+    const shouldBackup = options?.isLegacyV05 !== undefined
+      ? options.isLegacyV05
+      : Boolean(
+          (db
+            .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'memory_records'")
+            .get() as { name?: string } | undefined)?.name,
+        );
+    if (shouldBackup) {
       const backupPath = `${dbPath}.v05.bak`;
       if (!existsSync(backupPath)) {
         try {

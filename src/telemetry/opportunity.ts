@@ -59,6 +59,8 @@ const KNOWN_REASONS = new Set([
   "handoff", "agents", "memory", "unknown-project", "local", "message_end",
   "authorization_scope_changed", "artifact_digest_unknown", "ambiguous_intake",
   "settled_with_pending_work", "observer_shutdown_open_task", "missing_tail",
+  "retry_interrupted", "superseded_by_retry", "aborted_or_error_without_receipt",
+  "child_usage", "consult", "spawn",
 ]);
 const ENUM_KEYS = new Set([
   "reason", "gapReason", "status", "outcome", "source", "family", "risk", "tool", "eventKind",

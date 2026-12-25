@@ -25,8 +25,14 @@ export class RuntimeError extends Error {
 }
 
 export class UnknownResourceError extends RuntimeError {
-  constructor(resourceId: string) {
-    super("unknown_resource", `Unknown or unauthorized resource: ${resourceId}`, "permission_denied");
+  constructor(resourceId: string, hint?: string) {
+    super(
+      "unknown_resource",
+      hint
+        ? `Unknown or unauthorized resource: ${resourceId} (${hint})`
+        : `Unknown or unauthorized resource: ${resourceId}`,
+      "permission_denied",
+    );
   }
 }
 
