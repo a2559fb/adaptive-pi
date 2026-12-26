@@ -282,7 +282,11 @@ export class PiExecutor implements ComputeExecutor {
     const reserveNext = () => {
       if (budgetError) throw budgetError;
       if (maxRequests !== undefined && requests >= maxRequests) {
-        failBudget(new BudgetExceededError("agent.maxRequests"));
+        failBudget(
+          new BudgetExceededError(
+            `agent.maxRequests (requests=${requests} >= limit=${maxRequests}; raise or omit limits.maxRequests if more turns are needed)`,
+          ),
+        );
       }
       if (maxTokens !== undefined && (usage !== undefined || unknownTokens)) {
         // Child limits.maxTokens counts non-cached I+O tokens (input + output + cacheWrite,
@@ -290,7 +294,11 @@ export class PiExecutor implements ComputeExecutor {
         // exploration (Round 009b finding). Unknown input/output still blocks conservatively.
         const consumed = settledAgentTokens();
         if (unknownTokens || consumed === undefined || consumed >= maxTokens) {
-          failBudget(new BudgetExceededError("agent.maxTokens"));
+          const detail =
+            consumed !== undefined
+              ? `agent.maxTokens (consumed=${consumed} >= limit=${maxTokens}; limits.maxTokens caps cumulative non-cached input+output tokens across all child turns, not per-turn output—omit limits.maxTokens or raise it, e.g. >= 100000, when inspecting files)`
+              : `agent.maxTokens (unknown token usage against limit=${maxTokens}; omit limits.maxTokens or raise it when inspecting files)`;
+          failBudget(new BudgetExceededError(detail));
         }
       }
       try {
@@ -358,7 +366,7 @@ export class PiExecutor implements ComputeExecutor {
               consumeReservation();
             });
             // Graceful wrap-up notice (Rounds 009/009b findings): when the child approaches
-            // maxRequests (final turn) OR maxTokens (>=75% settled), instruct it to return a
+            // maxRequests (final turn) OR maxTokens (>=60% settled), instruct it to return a
             // concise summary instead of starting another tool cycle that aborts mid-flight.
             if ((maxRequests !== undefined && maxRequests >= 2) || maxTokens !== undefined) {
               pi.on("context", (event) => {
@@ -369,7 +377,7 @@ export class PiExecutor implements ComputeExecutor {
                 const nearTokLimit =
                   maxTokens !== undefined &&
                   consumed !== undefined &&
-                  consumed >= Math.floor(maxTokens * 0.75);
+                  consumed >= Math.floor(maxTokens * 0.6);
                 if (!nearReqLimit && !nearTokLimit) return;
                 const reason = nearReqLimit ? "maxRequests reached" : "approaching maxTokens limit";
                 return {

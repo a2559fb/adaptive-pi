@@ -133,6 +133,7 @@ def _new_task(event: dict[str, Any]) -> dict[str, Any]:
         "suite_invalidated_seq": None, "current_green": False,
         "first_green_seq": None, "green_invalidated_seq": None,
         "green_invalidated_reason": None,
+        "green_invalidations": [],
         "boundaries": [], "inferred_boundaries": [], "explicit_quiet_seen": False,
         "events": [], "seen_seqs": set(), "gaps": [], "incidents": [],
         "authorized": event.get("authorized", True),
@@ -232,14 +233,19 @@ def _apply_version_update(task: dict[str, Any], event: dict[str, Any]) -> bool:
         "requestId": event.get("requestId"),
     })
     if task["first_green_seq"] is not None and seq > task["first_green_seq"]:
+        if seq not in task["green_invalidations"]:
+            task["green_invalidations"].append(seq)
         if task["green_invalidated_seq"] is None or seq < task["green_invalidated_seq"]:
             task["green_invalidated_seq"] = seq
             task["green_invalidated_reason"] = "material_change"
         task["suite_invalidated_seq"] = seq
     _recompute_green(task)
-    if not task["current_green"] and task["first_green_seq"] is not None and task["green_invalidated_seq"] is None:
-        task["green_invalidated_seq"] = seq
-        task["green_invalidated_reason"] = "green_invalidated_after_material_change"
+    if not task["current_green"] and task["first_green_seq"] is not None:
+        if seq not in task["green_invalidations"]:
+            task["green_invalidations"].append(seq)
+        if task["green_invalidated_seq"] is None:
+            task["green_invalidated_seq"] = seq
+            task["green_invalidated_reason"] = "green_invalidated_after_material_change"
     return True
 
 
@@ -409,6 +415,8 @@ def _process_check(task: dict[str, Any], event: dict[str, Any]) -> None:
     was_green = task["current_green"]
     now_green = _recompute_green(task)
     if was_green and not now_green and task["first_green_seq"] is not None:
+        if seq not in task["green_invalidations"]:
+            task["green_invalidations"].append(seq)
         if task["green_invalidated_seq"] is None:
             task["green_invalidated_seq"] = seq
             task["green_invalidated_reason"] = (
@@ -857,12 +865,17 @@ def _derive(
     window_plus = pick_window(True)
     editable = [b for b in task["boundaries"] if b.get("material")]
     check_boundary = None
-    green_boundary = None
+    first_green_boundary = None
+    post_material_green_boundary = None
     for b in task["boundaries"]:
         if b.get("check_completed") and check_boundary is None:
             check_boundary = b
-        if b.get("suite_green") and green_boundary is None:
-            green_boundary = b
+        if b.get("suite_green"):
+            if first_green_boundary is None:
+                first_green_boundary = b
+            if b.get("material") and post_material_green_boundary is None:
+                post_material_green_boundary = b
+    green_boundary = post_material_green_boundary or first_green_boundary
     terminal_known = task["terminal_ms"] is not None
     duration = (task["terminal_ms"] - task["open_ms"]) if (terminal_known and task["open_ms"] is not None
                                                     and not task["cross_clock"]) else None
@@ -925,8 +938,7 @@ def _derive(
             finish = {"eligible": False, "io": 0, "reason": "material_change_after_green"}
         elif not green_boundary.get("qualified", True):
             finish = {"eligible": False, "io": 0, "reason": "inferred_boundary_not_formal"}
-        elif (task["green_invalidated_seq"] is not None
-              and task["green_invalidated_seq"] > (green_boundary.get("seq") or 0)):
+        elif any(inv_seq > (green_boundary.get("seq") or 0) for inv_seq in task.get("green_invalidations", [])):
             finish = {"eligible": False, "io": 0, "reason": "green_invalidated_after_boundary"}
         elif task["current_green"] is not True:
             finish = {"eligible": False, "io": 0, "reason": "green_invalidated_after_boundary"}

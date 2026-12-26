@@ -18,6 +18,8 @@ import {
 import adaptivePiExtension from "../src/extension.ts";
 import { registerOpportunityHost } from "../src/adapters/opportunity-host.ts";
 import { PiExecutor } from "../src/adapters/pi-session.ts";
+import { BudgetExceededError } from "../src/errors.ts";
+import { registerAgentTools } from "../src/tools/agents.ts";
 import { FieldRuntime, type FieldRuntimeContext } from "../src/field/runtime.ts";
 import { parseFieldTemplate, validateFieldTemplate } from "../src/field/store.ts";
 import { MemoryStore } from "../src/memory/store.ts";
@@ -690,4 +692,121 @@ it("computeWorkspaceIdentity ignores Rust target/ and tracks Cargo.toml and Rust
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+it("PiExecutor.spawn emits self-explanatory agent.maxTokens budget error", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ap-maxtok-msg-"));
+  const agentDir = join(dir, "agent");
+  mkdirSync(agentDir, { recursive: true });
+  writeFileSync(join(dir, "sample.txt"), "hello\n", "utf8");
+  const server = createServer(async (req, res) => {
+    for await (const _ of req) { /* consume */ }
+    res.writeHead(200, { "Content-Type": "text/event-stream" });
+    const chunk = {
+      id: "chat_1",
+      object: "chat.completion.chunk",
+      created: 1,
+      model: "flash-test",
+      choices: [{
+        index: 0,
+        delta: {
+          role: "assistant",
+          tool_calls: [{ index: 0, id: "call_1", type: "function", function: { name: "ls", arguments: "{}" } }],
+        },
+        finish_reason: "tool_calls",
+      }],
+      usage: { prompt_tokens: 18, completion_tokens: 6, total_tokens: 24 },
+    };
+    res.write(`data: ${JSON.stringify(chunk)}\n\n`);
+    res.write("data: [DONE]\n\n");
+    res.end();
+  });
+  await new Promise<void>((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  try {
+    const parentRuntime = await ModelRuntime.create({
+      authPath: join(agentDir, "auth.json"),
+      modelsPath: null,
+      refreshOnCreate: false,
+      allowModelNetwork: false,
+    });
+    parentRuntime.registerProvider("ustc", {
+      baseUrl: `http://127.0.0.1:${address.port}/v1`,
+      apiKey: "test-key",
+      api: "openai-completions",
+      models: [{
+        id: "flash-test",
+        name: "Flash Test",
+        reasoning: false,
+        input: ["text"],
+        contextWindow: 32_000,
+        maxTokens: 2_000,
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      }],
+    });
+    const model = parentRuntime.getModel("ustc", "flash-test")!;
+    const registry = new ModelRegistry(parentRuntime);
+    const executor = new PiExecutor({ modelRegistry: registry, models: [model], cwd: dir, agentDir });
+    await assert.rejects(
+      executor.spawn({
+        agentId: "a-maxtok",
+        resource: {
+          id: "ustc/flash-test",
+          provider: "ustc",
+          model: "flash-test",
+          harness: "pi",
+          capabilities: { contextWindow: 32_000, maxOutputTokens: 2_000, modalities: ["text"], toolCalling: true },
+          availability: { state: "available" },
+          quota: { type: "subscription", confidence: "unknown" },
+        },
+        objective: "Inspect sample.txt using ls.",
+        workspace: "readonly",
+        tools: ["ls"],
+        limits: { maxTokens: 10 },
+        signal: new AbortController().signal,
+        claimRequest: () => {},
+      }),
+      (err: unknown) => {
+        assert.ok(err instanceof BudgetExceededError);
+        assert.match(err.message, /agent\.maxTokens/);
+        assert.match(err.message, /consumed=24/);
+        assert.match(err.message, /limit=10/);
+        assert.match(err.message, /cumulative non-cached/);
+        return true;
+      },
+    );
+  } finally {
+    server.closeAllConnections();
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it("wait_agents adds waitHint only for running agents under short timeoutMs", async () => {
+  const registered = new Map<string, any>();
+  const pi = {
+    registerTool(def: any) {
+      registered.set(def.name, def);
+    },
+  } as any;
+  let nextAgents: Array<Record<string, unknown>> = [{ agentId: "a1", status: "running" }];
+  const runtime = {
+    async wait() {
+      return nextAgents;
+    },
+  } as any;
+  registerAgentTools(pi, () => runtime);
+  const waitTool = registered.get("wait_agents");
+  assert.ok(waitTool);
+
+  const shortRunning = await waitTool.execute("tc1", { timeoutMs: 1000 }, undefined, undefined, {});
+  assert.match(shortRunning.details[0].waitHint, /omit timeoutMs/);
+
+  const defaultWait = await waitTool.execute("tc2", {}, undefined, undefined, {});
+  assert.equal(defaultWait.details[0].waitHint, undefined);
+
+  nextAgents = [{ agentId: "a1", status: "completed" }];
+  const shortCompleted = await waitTool.execute("tc3", { timeoutMs: 1000 }, undefined, undefined, {});
+  assert.equal(shortCompleted.details[0].waitHint, undefined);
 });

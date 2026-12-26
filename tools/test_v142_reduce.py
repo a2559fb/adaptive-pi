@@ -297,6 +297,65 @@ class V142Reducer(unittest.TestCase):
             bad = r.formal_coverage(rows, **args)
             self.assertFalse(bad["decision_input_ready"], patch)
 
+    def test_baseline_green_does_not_shadow_post_edit_green(self):
+        # 1) Pre-edit baseline green -> edit -> post-edit green -> clean terminal.
+        events = [
+            open_task("t_post", declaredChecks=["unit"]),
+            dispatch("t_post", 2, 10, "a1"),
+            settle("t_post", 3, 20, "a1", 50, 10),
+            ev("t_post", 4, "check", 30, criterion="unit", executed=True, complete=True,
+               outcome="pass", artifactDigest="art1", checkerDigest="chk1"),
+            ev("t_post", 5, "quiet_boundary", 40, reserved=0, controlStable=True,
+               pendingWrites=0, childrenActive=0),
+            ev("t_post", 6, "action_start", 50, toolCallId="e1", tool="edit"),
+            ev("t_post", 7, "action_end", 60, toolCallId="e1", tool="edit", requestId="a1",
+               material=True, path="a.py", beforeDigest="art1", afterDigest="art2"),
+            dispatch("t_post", 8, 70, "a2"),
+            settle("t_post", 9, 80, "a2", 40, 10),
+            ev("t_post", 10, "check", 90, criterion="unit", executed=True, complete=True,
+               outcome="pass", artifactDigest="art2", checkerDigest="chk1"),
+            ev("t_post", 11, "quiet_boundary", 100, reserved=0, controlStable=True,
+               pendingWrites=0, childrenActive=0),
+            dispatch("t_post", 12, 110, "a3"),
+            settle("t_post", 13, 120, "a3", 20, 5),
+            ev("t_post", 14, "task_terminal", 130, status="pass"),
+        ]
+        rows, _, _ = r.reduce_events(events)
+        row = rows[0]
+        self.assertTrue(row["finish"]["eligible"])
+        self.assertEqual(row["finish"]["reason"], "green_then_no_material_change")
+        self.assertEqual(row["finish"]["io"], 25)
+        self.assertEqual(row["anchors"]["G"]["evidence_ref"], "boundary:11")
+
+        # 2) Pure read-only task with baseline green and no edit keeps green_before_material.
+        readonly_events = [
+            open_task("t_ro", declaredChecks=["unit"]),
+            dispatch("t_ro", 2, 10, "a1"),
+            settle("t_ro", 3, 20, "a1", 50, 10),
+            ev("t_ro", 4, "check", 30, criterion="unit", executed=True, complete=True,
+               outcome="pass", artifactDigest="art1", checkerDigest="chk1"),
+            ev("t_ro", 5, "quiet_boundary", 40, reserved=0, controlStable=True,
+               pendingWrites=0, childrenActive=0),
+            ev("t_ro", 6, "task_terminal", 50, status="pass"),
+        ]
+        ro_row = r.reduce_events(readonly_events)[0][0]
+        self.assertFalse(ro_row["finish"]["eligible"])
+        self.assertEqual(ro_row["finish"]["reason"], "green_before_material")
+
+        # 3) Baseline green -> edit -> post-edit green -> another edit -> check.
+        after_events = [
+            *events[:11],
+            ev("t_post", 12, "action_start", 110, toolCallId="e2", tool="edit"),
+            ev("t_post", 13, "action_end", 120, toolCallId="e2", tool="edit", requestId="a2",
+               material=True, path="a.py", beforeDigest="art2", afterDigest="art3"),
+            ev("t_post", 14, "check", 130, criterion="unit", executed=True, complete=True,
+               outcome="pass", artifactDigest="art3", checkerDigest="chk1"),
+            ev("t_post", 15, "task_terminal", 140, status="pass"),
+        ]
+        after_row = r.reduce_events(after_events)[0][0]
+        self.assertFalse(after_row["finish"]["eligible"])
+        self.assertEqual(after_row["finish"]["reason"], "material_change_after_green")
+
 
 if __name__ == "__main__":
     unittest.main()

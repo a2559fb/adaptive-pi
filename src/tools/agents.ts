@@ -221,7 +221,18 @@ export function registerAgentTools(
         ...(params.timeoutMs === undefined ? {} : { timeoutMs: params.timeoutMs }),
         ...(signal === undefined ? {} : { signal }),
       });
-      return result(agents);
+      const output =
+        params.timeoutMs !== undefined && params.timeoutMs < 15_000
+          ? agents.map((agent) =>
+              agent.status === "running"
+                ? {
+                    ...agent,
+                    waitHint: `Still running after wait_agents timeoutMs=${params.timeoutMs}ms; omit timeoutMs (or pass >= 30000) to wait for completion without cancelling.`,
+                  }
+                : agent,
+            )
+          : agents;
+      return result(output);
     },
   });
 
