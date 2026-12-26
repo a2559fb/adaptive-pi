@@ -94,3 +94,9 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 - 不安全 daily 路径真实零写入、isolated 自动拒绝；验证 identity 通过宿主回执共享避免重复扫描。结果：`daily_runtime_ready/field_capture_ready/feedback_ready/release_candidate=pass`，`formal_gate_verified=not_verified`，`field_started=not_started`，经济性维持 `HOLD_DATA`。
 
 - v1.5.1 复审修复：封存权限按采集者 owner/generation、项目/根与周期状态分级（同项目第二终端 active/draining 拒绝、stopped/expired 允许、sealing 需旧 owner 已结束、异项目一律拒绝）；关闭收据摘要缺失归 partial、不匹配归 quarantined、文件缺失归 partial/missing；封存前复核 manifest，异常进入 quarantined 并暴露 `report_ready=false`，不再出现 sealed 但不可报告。
+
+## v1.5.2 首次端到端真实项目现场实测（Kimi K3.1 Pro + DeepSeek-Flash）
+
+- [进度](./v1.5.2-progress.md) 与[脱敏实测报告](../experiments/reports/v1.5.2-field-trial-taskgraph.md)：以零依赖纯 `std` Rust 项目 `taskgraph`（`M01–M20`，13,247 行，177 测试及 `Q1–Q10` 全绿）完成 3 个已封存现场周期，共 **28/28 `verified`**（Cycle 3 主批 16/16、`strong_io=2,698,764`、`flash_io=64,149`、有效绿灯 `154/154`、反馈覆盖 `100%`），零 `partial`/`missing`/`quarantined`/`orphan`。
+- **关键实证结论**：① `spawn_agent` 0/5 成功（3 次因模型将 `limits.maxTokens` 误作单轮输出上限触顶中止，1 次 120s 超时，1 次 `wait_agents(timeoutMs=1000)` 短轮询误取消）；② 项目级 `enabledModels` 收缩模型池后消除了跨池误调并出现 2 次对 `ustc/deepseek-flash` 的主动评审委派；③ 后台被动沉淀 `1,037` 条观察与 `217` 条评测，但跨会话主动记忆查询为 **0 次**；④ Cycle 3 中 `first_failure_observed_yes=8/16`（50%），`finish` 仅 1/16（`io=4,318`），主工作负载在失败后排查修复而非首绿后空转。
+- **工程修复（`f2cf6e9` → `f6a4591`）**：已修复外置声明式检查、`/adaptive tasks`、Rust `target/` 忽略与摘要、`agent.maxTokens`/`maxRequests` 诊断与 60% 软收尾、短 `wait_agents` `waitHint` 以及 `v142_reduce.py` 基线绿灯遮蔽改后绿灯边界（Node `284/284`、Python `82/82`、基线 SHA-256 锁定未动）。因属单项目 `descriptive_only` 非 Astra 实测，经济性维持 **`HOLD_DATA`**、`formal_gate_verified=not_verified`、`production_default_change=false`。
