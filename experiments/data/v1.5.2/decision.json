@@ -1,0 +1,122 @@
+{
+  "schema_version": "v1.5.2-pilots-1",
+  "baseline_commit": "7eed6bd",
+  "followup_fix_commit": "c7c88e1",
+  "taskgraph_env_fix_commit": "e3f8cae",
+  "economic_decision": "HOLD_DATA",
+  "formal_gate_verified": "not_verified",
+  "production_default_change": false,
+  "d2_release": false,
+  "phase_n": {
+    "sessions_scanned": 53,
+    "reconciled": true,
+    "exposure_selection_bias_noted": true,
+    "astra_known_turn_trigger_rate": 0.1765,
+    "kimi_known_turn_trigger_rate": 0.1765,
+    "astra_attempts_per_triggered_turn": 6.0,
+    "kimi_attempts_per_triggered_turn": 2.33
+  },
+  "phase_r": {
+    "gate": "pass",
+    "flash_usable": "3/3",
+    "astra_usable": "3/3",
+    "total_usable": "6/6",
+    "clopper_pearson_95_lower_approx": 0.541,
+    "k_plus_f_strong_io": 12957,
+    "k_plus_a_strong_io": 35289,
+    "k_plus_f_flash_io": 60558,
+    "k_plus_f_vs_k_plus_a_strong_reduction": 0.6328,
+    "caveat": "Compares Kimi+Flash vs Kimi+Astra when delegation is already forced; NOT a solo-root savings ratio."
+  },
+  "phase_d": {
+    "status": "INCOMPLETE_EXPLORATORY",
+    "valid_pairs": 3,
+    "planned_pairs_first_block": 4,
+    "excluded_pair": "D7 (provider safety false-positive on Astra arm)",
+    "matrix_strict_valid": {
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "d": 3
+    },
+    "valid_pair_totals": {
+      "astra_strong_io": 98256,
+      "kimi_strong_io": 153089,
+      "astra_wall_s": 607.0,
+      "kimi_wall_s": 887.81,
+      "kimi_faster_cheaper_task": "D5 (29430 vs 31650 I+O; 226.72s vs 302.01s)"
+    }
+  },
+  "phase_v_pilot": {
+    "root_model": "openai-codex/gpt-6.3-astra@high",
+    "cheap_child": "ustc/deepseek-flash",
+    "runs_completed": 12,
+    "runs_passed": 12,
+    "v1_spontaneous_spawn_rate": "0/4",
+    "strong_io_totals": {
+      "V0": 159023,
+      "V1": 140872,
+      "V2": 109805
+    },
+    "wall_s_totals": {
+      "V0": 601.63,
+      "V1": 795.03,
+      "V2": 1232.53
+    },
+    "v2_flash_io_total": 329575,
+    "v2_failed_child_io_total": 252769,
+    "v2_flash_timeout_retry_share": 0.767,
+    "v2_vs_v0_savings": 0.3095,
+    "v2_vs_v1_savings": 0.2205,
+    "v1_vs_v0_savings": 0.1141,
+    "leave_one_out": {
+      "drop_V_T1": {
+        "v2_vs_v0_savings": 0.2143,
+        "v2_vs_v1_savings": 0.2295
+      },
+      "drop_V_T2": {
+        "v2_vs_v0_savings": 0.3391,
+        "v2_vs_v1_savings": 0.2413
+      },
+      "drop_V_T3": {
+        "v2_vs_v0_savings": 0.3429,
+        "v2_vs_v1_savings": 0.2132
+      },
+      "drop_V_T4": {
+        "v2_vs_v0_savings": 0.3266,
+        "v2_vs_v1_savings": 0.1975
+      }
+    },
+    "observability_finding": "4/4 V2 first Flash children hit defaultTimeoutMs=120000 (not exposed in spawn_agent description); 3/3 retries with timeoutMs>=210000 completed in 13.6s-34.5s."
+  },
+  "memory_audit": {
+    "formation_gap": 12,
+    "retrieval_gap": 0,
+    "trigger_or_demand_gap": 3,
+    "db_yes": 3,
+    "hit5": 3,
+    "hit10": 3
+  },
+  "memory_formation_pilot": {
+    "f0": {
+      "hit5": 3,
+      "hit10": 3
+    },
+    "f1": {
+      "records_added": 52,
+      "llm_tokens": 0,
+      "hit5": 11,
+      "hit10": 11
+    },
+    "f2": {
+      "records_added": 15,
+      "flash_usage": {
+        "input": 5513,
+        "output": 1590,
+        "cacheRead": 0
+      },
+      "hit5": 8,
+      "hit10": 9
+    }
+  }
+}

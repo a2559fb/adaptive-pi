@@ -1,0 +1,807 @@
+{
+  "cutoff": "2026-12-27T00:00:00+08:00",
+  "sessions_scanned": 53,
+  "exposure_bias_note": "Sessions with no compute/resource tool calls are labeled exposure_unknown. Consequently, spawn trigger rates over known turns (Astra 3/17 = 17.65%, Kimi 6/34 = 17.65%) are conditional observed rates rather than unbiased population propensities.",
+  "reconciliation_check": {
+    "kimi_table1_turns": 49,
+    "kimi_table3_turns": 49,
+    "flash_table1_turns": 95,
+    "flash_table3_turns": 95
+  },
+  "funnel_by_model": {
+    "Proxy/Kimi-K3.1-Pro": {
+      "sessions": 17,
+      "turns_total": 49,
+      "turns_exposure_known": 34,
+      "turns_exposure_unknown": 15,
+      "turns_attempted_spawn": 6,
+      "turns_launched": 5,
+      "turns_usable": 0,
+      "spawn_calls": 14,
+      "spawn_launched": 9,
+      "spawn_usable": 0,
+      "spawn_failed": 14,
+      "consult_calls": 7,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "first_targets": {
+        "other": 4,
+        "flash": 2
+      },
+      "all_targets": {
+        "other": 7,
+        "flash": 4,
+        "same_root": 3
+      },
+      "first_stages": {
+        "fix": 2,
+        "implement": 1,
+        "explore": 3
+      },
+      "failure_reasons": {
+        "tool_error": 5,
+        "failed": 6,
+        "timeout": 2,
+        "cancelled": 1
+      },
+      "before_first_failure_turns": 28,
+      "before_first_failure_spawn_turns": 5,
+      "after_first_failure_turns": 21,
+      "after_first_failure_spawn_turns": 1,
+      "non_cached_io": 7566021,
+      "cache_read": 140288537,
+      "projects": {
+        "adaptive-pi": 2,
+        "personal_proj_01": 4,
+        "personal_proj_02": 4,
+        "personal_proj_03": 2,
+        "personal_proj_07": 6,
+        "personal_proj_12": 1,
+        "taskgraph": 30
+      }
+    },
+    "USTC/deepseek-flash": {
+      "sessions": 13,
+      "turns_total": 27,
+      "turns_exposure_known": 1,
+      "turns_exposure_unknown": 26,
+      "turns_attempted_spawn": 1,
+      "turns_launched": 1,
+      "turns_usable": 0,
+      "spawn_calls": 1,
+      "spawn_launched": 1,
+      "spawn_usable": 0,
+      "spawn_failed": 1,
+      "consult_calls": 1,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "first_targets": {
+        "same_root": 1
+      },
+      "all_targets": {
+        "same_root": 1
+      },
+      "first_stages": {
+        "fix": 1
+      },
+      "failure_reasons": {
+        "none": 1
+      },
+      "before_first_failure_turns": 27,
+      "before_first_failure_spawn_turns": 1,
+      "after_first_failure_turns": 0,
+      "after_first_failure_spawn_turns": 0,
+      "non_cached_io": 2711171,
+      "cache_read": 117820928,
+      "projects": {
+        "adaptive-pi": 5,
+        "personal_proj_01": 8,
+        "personal_proj_06": 7,
+        "personal_proj_09": 7
+      }
+    },
+    "openai-codex/gpt-6.3-astra": {
+      "sessions": 7,
+      "turns_total": 32,
+      "turns_exposure_known": 17,
+      "turns_exposure_unknown": 15,
+      "turns_attempted_spawn": 3,
+      "turns_launched": 3,
+      "turns_usable": 1,
+      "spawn_calls": 18,
+      "spawn_launched": 15,
+      "spawn_usable": 3,
+      "spawn_failed": 15,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 1,
+      "first_targets": {
+        "same_root": 3
+      },
+      "all_targets": {
+        "same_root": 15,
+        "other": 3
+      },
+      "first_stages": {
+        "explore": 2,
+        "fix": 1
+      },
+      "failure_reasons": {
+        "timeout": 10,
+        "failed": 2,
+        "tool_error": 3
+      },
+      "before_first_failure_turns": 20,
+      "before_first_failure_spawn_turns": 2,
+      "after_first_failure_turns": 12,
+      "after_first_failure_spawn_turns": 1,
+      "non_cached_io": 2703879,
+      "cache_read": 143240097,
+      "projects": {
+        "adaptive-pi": 17,
+        "personal_proj_02": 6,
+        "personal_proj_10": 9
+      }
+    },
+    "openai/gpt-6.3-astra": {
+      "sessions": 2,
+      "turns_total": 5,
+      "turns_exposure_known": 4,
+      "turns_exposure_unknown": 1,
+      "turns_attempted_spawn": 0,
+      "turns_launched": 0,
+      "turns_usable": 0,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "first_targets": {},
+      "all_targets": {},
+      "first_stages": {},
+      "failure_reasons": {},
+      "before_first_failure_turns": 5,
+      "before_first_failure_spawn_turns": 0,
+      "after_first_failure_turns": 0,
+      "after_first_failure_spawn_turns": 0,
+      "non_cached_io": 146088,
+      "cache_read": 6991423,
+      "projects": {
+        "adaptive-pi": 5
+      }
+    },
+    "ustc/deepseek-flash": {
+      "sessions": 22,
+      "turns_total": 95,
+      "turns_exposure_known": 8,
+      "turns_exposure_unknown": 87,
+      "turns_attempted_spawn": 1,
+      "turns_launched": 0,
+      "turns_usable": 0,
+      "spawn_calls": 1,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 1,
+      "consult_calls": 0,
+      "handoff_calls": 1,
+      "memory_calls": 1,
+      "first_targets": {
+        "flash": 1
+      },
+      "all_targets": {
+        "flash": 1
+      },
+      "first_stages": {
+        "fix": 1
+      },
+      "failure_reasons": {
+        "stale_controller": 1
+      },
+      "before_first_failure_turns": 87,
+      "before_first_failure_spawn_turns": 0,
+      "after_first_failure_turns": 8,
+      "after_first_failure_spawn_turns": 1,
+      "non_cached_io": 12017589,
+      "cache_read": 1025054080,
+      "projects": {
+        "adaptive-pi": 29,
+        "personal_proj_01": 13,
+        "personal_proj_02": 11,
+        "personal_proj_04": 1,
+        "personal_proj_05": 5,
+        "personal_proj_06": 2,
+        "personal_proj_08": 1,
+        "personal_proj_09": 17,
+        "personal_proj_10": 8,
+        "personal_proj_11": 8
+      }
+    },
+    "ustc/deepseek-flash-2": {
+      "sessions": 3,
+      "turns_total": 7,
+      "turns_exposure_known": 0,
+      "turns_exposure_unknown": 7,
+      "turns_attempted_spawn": 0,
+      "turns_launched": 0,
+      "turns_usable": 0,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "first_targets": {},
+      "all_targets": {},
+      "first_stages": {},
+      "failure_reasons": {},
+      "before_first_failure_turns": 7,
+      "before_first_failure_spawn_turns": 0,
+      "after_first_failure_turns": 0,
+      "after_first_failure_spawn_turns": 0,
+      "non_cached_io": 4022217,
+      "cache_read": 87668416,
+      "projects": {
+        "adaptive-pi": 2,
+        "personal_proj_01": 1,
+        "personal_proj_06": 4
+      }
+    }
+  },
+  "by_project_model": [
+    {
+      "project": "personal_proj_01",
+      "root_model": "Proxy/Kimi-K3.1-Pro",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 3,
+      "turns": 4,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 414768
+    },
+    {
+      "project": "personal_proj_01",
+      "root_model": "USTC/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 6,
+      "turns": 8,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 966294
+    },
+    {
+      "project": "personal_proj_01",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 4,
+      "turns": 13,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 666690
+    },
+    {
+      "project": "personal_proj_01",
+      "root_model": "ustc/deepseek-flash-2",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 1,
+      "turns": 1,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 123077
+    },
+    {
+      "project": "personal_proj_02",
+      "root_model": "Proxy/Kimi-K3.1-Pro",
+      "exposure": [
+        "exposure_unknown",
+        "known"
+      ],
+      "sessions": 2,
+      "turns": 4,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 372197
+    },
+    {
+      "project": "personal_proj_02",
+      "root_model": "openai-codex/gpt-6.3-astra",
+      "exposure": [
+        "known"
+      ],
+      "sessions": 1,
+      "turns": 6,
+      "spawn_calls": 8,
+      "spawn_launched": 8,
+      "spawn_usable": 0,
+      "spawn_failed": 8,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 741083
+    },
+    {
+      "project": "personal_proj_02",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown",
+        "known"
+      ],
+      "sessions": 3,
+      "turns": 11,
+      "spawn_calls": 1,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 1,
+      "consult_calls": 0,
+      "handoff_calls": 1,
+      "memory_calls": 1,
+      "non_cached_io": 430650
+    },
+    {
+      "project": "adaptive-pi",
+      "root_model": "Proxy/Kimi-K3.1-Pro",
+      "exposure": [
+        "known"
+      ],
+      "sessions": 1,
+      "turns": 2,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 342340
+    },
+    {
+      "project": "adaptive-pi",
+      "root_model": "USTC/deepseek-flash",
+      "exposure": [
+        "exposure_unknown",
+        "known"
+      ],
+      "sessions": 3,
+      "turns": 5,
+      "spawn_calls": 1,
+      "spawn_launched": 1,
+      "spawn_usable": 0,
+      "spawn_failed": 1,
+      "consult_calls": 1,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 513016
+    },
+    {
+      "project": "adaptive-pi",
+      "root_model": "openai-codex/gpt-6.3-astra",
+      "exposure": [
+        "exposure_unknown",
+        "known"
+      ],
+      "sessions": 4,
+      "turns": 17,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 1,
+      "non_cached_io": 1680458
+    },
+    {
+      "project": "adaptive-pi",
+      "root_model": "openai/gpt-6.3-astra",
+      "exposure": [
+        "exposure_unknown",
+        "known"
+      ],
+      "sessions": 2,
+      "turns": 5,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 146088
+    },
+    {
+      "project": "adaptive-pi",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 3,
+      "turns": 29,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 8052132
+    },
+    {
+      "project": "adaptive-pi",
+      "root_model": "ustc/deepseek-flash-2",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 1,
+      "turns": 2,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 1898729
+    },
+    {
+      "project": "personal_proj_03",
+      "root_model": "Proxy/Kimi-K3.1-Pro",
+      "exposure": [
+        "known"
+      ],
+      "sessions": 1,
+      "turns": 2,
+      "spawn_calls": 6,
+      "spawn_launched": 4,
+      "spawn_usable": 0,
+      "spawn_failed": 6,
+      "consult_calls": 1,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 578650
+    },
+    {
+      "project": "personal_proj_04",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 1,
+      "turns": 1,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 6670
+    },
+    {
+      "project": "personal_proj_05",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 1,
+      "turns": 5,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 374026
+    },
+    {
+      "project": "personal_proj_06",
+      "root_model": "USTC/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 1,
+      "turns": 7,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 1025637
+    },
+    {
+      "project": "personal_proj_06",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 1,
+      "turns": 2,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 225538
+    },
+    {
+      "project": "personal_proj_06",
+      "root_model": "ustc/deepseek-flash-2",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 1,
+      "turns": 4,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 2000411
+    },
+    {
+      "project": "personal_proj_07",
+      "root_model": "Proxy/Kimi-K3.1-Pro",
+      "exposure": [
+        "known"
+      ],
+      "sessions": 1,
+      "turns": 6,
+      "spawn_calls": 1,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 1,
+      "consult_calls": 5,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 1479689
+    },
+    {
+      "project": "personal_proj_08",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 1,
+      "turns": 1,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 363042
+    },
+    {
+      "project": "personal_proj_09",
+      "root_model": "USTC/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 3,
+      "turns": 7,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 206224
+    },
+    {
+      "project": "personal_proj_09",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 3,
+      "turns": 17,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 375209
+    },
+    {
+      "project": "personal_proj_10",
+      "root_model": "openai-codex/gpt-6.3-astra",
+      "exposure": [
+        "exposure_unknown",
+        "known"
+      ],
+      "sessions": 2,
+      "turns": 9,
+      "spawn_calls": 10,
+      "spawn_launched": 7,
+      "spawn_usable": 3,
+      "spawn_failed": 7,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 282338
+    },
+    {
+      "project": "personal_proj_10",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 2,
+      "turns": 8,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 1217831
+    },
+    {
+      "project": "personal_proj_11",
+      "root_model": "ustc/deepseek-flash",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 3,
+      "turns": 8,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 305801
+    },
+    {
+      "project": "taskgraph",
+      "root_model": "Proxy/Kimi-K3.1-Pro",
+      "exposure": [
+        "exposure_unknown",
+        "known"
+      ],
+      "sessions": 8,
+      "turns": 30,
+      "spawn_calls": 7,
+      "spawn_launched": 5,
+      "spawn_usable": 0,
+      "spawn_failed": 7,
+      "consult_calls": 1,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 4376277
+    },
+    {
+      "project": "personal_proj_12",
+      "root_model": "Proxy/Kimi-K3.1-Pro",
+      "exposure": [
+        "exposure_unknown"
+      ],
+      "sessions": 1,
+      "turns": 1,
+      "spawn_calls": 0,
+      "spawn_launched": 0,
+      "spawn_usable": 0,
+      "spawn_failed": 0,
+      "consult_calls": 0,
+      "handoff_calls": 0,
+      "memory_calls": 0,
+      "non_cached_io": 2100
+    }
+  ],
+  "autonomous_recovery_cases": [
+    {
+      "project": "personal_proj_10",
+      "dominant_model": "openai-codex/gpt-6.3-astra",
+      "failed_attempts": 7,
+      "failed_known_child_io": 86725,
+      "failed_known_child_ms": 0,
+      "succeeded_attempts": 3,
+      "succeeded_child_io": 128687,
+      "succeeded_child_ms": 0,
+      "note": "Lower bound on failed cost when timeouts/rejections lack child usage receipts."
+    }
+  ],
+  "memory_db_inventory": [
+    {
+      "db_label": "project_db_01",
+      "db_size_bytes": 552960,
+      "tables": {
+        "memory_records": 150,
+        "evaluations": 0,
+        "event_index": 150,
+        "journal_entries": 0,
+        "memory_links": 0,
+        "memory_revisions": 0
+      },
+      "memory_records_by_kind": {
+        "observation": 150
+      },
+      "memory_records_by_status": {
+        "active": 150
+      }
+    },
+    {
+      "db_label": "project_db_02",
+      "db_size_bytes": 2007040,
+      "tables": {
+        "memory_records": 688,
+        "evaluations": 0,
+        "event_index": 688,
+        "journal_entries": 0,
+        "memory_links": 0,
+        "memory_revisions": 0
+      },
+      "memory_records_by_kind": {
+        "observation": 688
+      },
+      "memory_records_by_status": {
+        "active": 688
+      }
+    },
+    {
+      "db_label": "project_db_03",
+      "db_size_bytes": 3366912,
+      "tables": {
+        "memory_records": 1037,
+        "evaluations": 217,
+        "event_index": 1037,
+        "journal_entries": 0,
+        "memory_links": 0,
+        "memory_revisions": 0
+      },
+      "memory_records_by_kind": {
+        "observation": 1037
+      },
+      "memory_records_by_status": {
+        "active": 1037
+      }
+    }
+  ]
+}

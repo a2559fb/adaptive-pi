@@ -1,0 +1,13 @@
+order_id,task_id,arm,compute_mode,snapshot_ref,acceptance_ref,stop_reason,first_accept,git_clean,attempted,attempts,launched,flash_launched,completed_children,failed_children,consult_calls,handoff_calls,strong_io,flash_io,team_io,failed_child_io,cache_read,wall_s
+1,V_T1,V0,off,taskgraph@b44310b,card:V_T1,stop,pass,1,0,0,0,0,0,0,0,0,54594,0,54594,0,355631,238.13
+2,V_T1,V1,full,taskgraph@b44310b,card:V_T1,stop,pass,1,0,0,0,0,0,0,0,0,34387,0,34387,0,191514,402.24
+3,V_T1,V2,full,taskgraph@b44310b,card:V_T1,stop,pass,1,1,2,2,2,1,1,0,0,27759,117275,145034,78308,809949,362.33
+4,V_T2,V1,full,taskgraph@b44310b,card:V_T2,stop,pass,1,0,0,0,0,0,0,0,0,33545,0,33545,0,106754,80.15
+5,V_T2,V2,full,taskgraph@b44310b,card:V_T2,stop,pass,1,1,2,2,2,1,1,0,0,28371,118812,147183,89662,574473,262.07
+6,V_T2,V0,off,taskgraph@b44310b,card:V_T2,stop,pass,1,0,0,0,0,0,0,0,0,35814,0,35814,0,69880,88.47
+7,V_T3,V2,full,taskgraph@58043c2(historical),grade_v_t3.py,stop,pass,0,1,2,2,2,1,1,0,0,28096,58734,86830,50045,408749,325.68
+8,V_T3,V0,off,taskgraph@58043c2(historical),grade_v_t3.py,stop,pass,0,0,0,0,0,0,0,0,0,34675,0,34675,0,148454,129.64
+9,V_T3,V1,full,taskgraph@58043c2(historical),grade_v_t3.py,stop,pass,0,0,0,0,0,0,0,0,0,37019,0,37019,0,195813,139.62
+10,V_T4,V0,off,taskgraph@b44310b,grade_v_t4.py,stop,pass,0,0,0,0,0,0,0,0,0,33940,0,33940,0,223011,145.39
+11,V_T4,V2,full,taskgraph@b44310b,grade_v_t4.py,stop,pass,0,1,1,1,1,0,1,0,0,25579,34754,60333,34754,349390,282.45
+12,V_T4,V1,full,taskgraph@b44310b,grade_v_t4.py,stop,pass,0,0,0,0,0,0,0,0,0,35921,0,35921,0,196737,173.02

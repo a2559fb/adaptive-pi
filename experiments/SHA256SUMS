@@ -1,4 +1,4 @@
-3ec88ef76944f9fcdadece4652660b99275aca500b0c6e3869485931e0340ec8  README.md
+4eafffbf6bbb34a96e473b6df6db44726b106c52af175a3df47fc19823878b88  README.md
 ff2b496fb3b093231e28aa2d2e8d03dc825e39e8ac9b71dcbf889ee47a6456e2  data/v0.9/001-intervals/summary.json
 251aa07880e6b77973bce714359c27938f6e2913dc5c314fc33cb7b893a530d1  data/v0.9/001-intervals/turns.csv
 1dfe5896b2ad07351610545d83e53c41772bcb91546c81a5ea51a7786c66ccff  data/v0.9/002-repairs/summary.json
@@ -310,3 +310,12 @@ aebd5bb4ac794be03c0dc34b532a8a10bac395694f5cd619598ccea6a904c9b6  reports/v1.4.2
 df2c348873c09401abc9fa8450b873025031b03f64c5a93f22da64a24d507cb4  reports/v1.5-daily-runtime-field.md
 9c90064fc7b8ea95e3d702322f796ff3ad212fc2796bb6215a6be178913ff421  reports/v1.5.1-integration-review.md
 2373f9d98e679ccdaf4b01eb8e4bd0b534939111e4e413654b32c86c0ffec944  reports/v1.5.2-field-trial-taskgraph.md
+a1d69bc3f7b5c3ef8c7a58c1a487a2f1b231f0fdb795f4d6cbd3bd07c1a4d517  data/v1.5.2/decision.json
+7888e8c7add5490e32c8501834609fcaa8210008ce2fb33f8a1a3efce77a67dc  data/v1.5.2/memory-content-audit.json
+b3922d00ca9b04c46a17907bc0c42f0f963033809f47ecde9acf3a15e475005a  data/v1.5.2/memory-formation-pilot.json
+5f6859cecd5fa8865457544453e67d6643fc227b409315aa510686295b063d45  data/v1.5.2/phase-n-summary.json
+ba525caa280736c18479d3272ae94bc37120d3956be2b0cbfa2ae581b200bb6a  data/v1.5.2/pilot-child-runs.jsonl
+a7a5356f45e3383b8d2bc353cc24d71d4fd371efdf6903d763dffb3b8e1126df  data/v1.5.2/pilot-runs.csv
+2cb38eceaa8b5f5a7bffca0e608ae05618ad1d8da61806c8b327636197f3271f  data/v1.5.2/v-pilot-child-runs.jsonl
+1a60fcd42099269284ae2448052022ea15481e37d56760b0813b4e13be7b9a3b  data/v1.5.2/v-pilot-runs.csv
+3bae8612ff60f416f1b6877d9edac1cf161cd51abd1bf3d2be8ee9279d646359  reports/v1.5.2-delegation-and-memory-pilots.md

@@ -1,0 +1,316 @@
+{
+  "ran_at": "2026-12-27T01:50:52.454Z",
+  "f1_record_count": 52,
+  "f2_record_count": 15,
+  "f2_flash_usage": {
+    "input": 5513,
+    "output": 1590,
+    "cacheRead": 0
+  },
+  "f2_sample_records": [
+    {
+      "kind": "episodic",
+      "content": "M17 replaced the shared CAS lock directory with a std-only, unsafe-free filesystem bakery lock using unique, atomically published tickets. Contenders wait on live tickets and remove tickets only after their owning process dies.",
+      "reason": "The shared lock had a delete/recreate race; unique tickets separate lock generations.",
+      "evidence_refs": [
+        "29d79a8:crates/tg-cas/src/lock.rs"
+      ],
+      "status": "candidate"
+    },
+    {
+      "kind": "semantic",
+      "content": "CAS garbage collection, recovery, blob writes, and manifest writes share the persistent `.lock` namespace with a 10-second acquisition timeout. Tests expect the namespace to remain present and empty after release.",
+      "reason": "Lock release no longer removes the namespace itself.",
+      "evidence_refs": [
+        "29d79a8:crates/tg-cas/src/gc.rs",
+        "29d79a8:crates/tg-cas/src/lib.rs"
+      ],
+      "status": "candidate"
+    },
+    {
+      "kind": "episodic",
+      "content": "M17 added a cancellable cross-process lease that serializes execution and output capture per workspace within a CAS. The lease uses the canonical workspace path when available, falls back to the supplied path, and has a 24-hour acquisition timeout.",
+      "reason": "Distinct task IDs can write the same undeclared path in one workspace; workspace-level locking avoids that overlap without serializing execution in independent workspaces sharing a CAS.",
+      "evidence_refs": [
+        "29d79a8:crates/tg-cas/src/lib.rs"
+      ],
+      "status": "candidate"
+    },
+    {
+      "kind": "episodic",
+      "content": "M15 added `cached` to `task_started`, `status` to `task_finished`, and `skipped` to `run_finished`. The run summary counts succeeded, cached, failed, cancelled, and skipped tasks, and tests verify that those counts sum to the total task count.",
+      "reason": "The event stream gained explicit task outcomes and complete run accounting.",
+      "evidence_refs": [
+        "ffca438:crates/tg-core/src/event.rs",
+        "ffca438:crates/tg-cli/tests/run_events.rs"
+      ],
+      "status": "candidate"
+    },
+    {
+      "kind": "semantic",
+      "content": "M15 event tests expect dependency-blocked tasks to emit `task_queued` and finish as `skipped` with a null exit code. Dry-run tests expect every task to emit `task_queued` before finishing as `skipped`.",
+      "reason": "The tests replaced the prior expectation that dependency-blocked tasks had no queued event and added explicit dry-run event ordering.",
+      "evidence_refs": [
+        "ffca438:crates/tg-cli/tests/run_events.rs"
+      ],
+      "status": "candidate"
+    },
+    {
+      "kind": "semantic",
+      "content": "TaskGraph is designed for deterministic local execution of multi-language task DAGs defined in taskgraph.toml, with bounded concurrency, content-addressed caching, cache-miss explanations, and JSONL events.",
+      "reason": "Records the project's scope and selected CLI capabilities.",
+      "evidence_refs": [
+        "DESIGN.md §1"
+      ],
+      "status": "candidate"
+    }
+  ],
+  "conditions": [
+    {
+      "label": "F0 (raw observations)",
+      "hit5": 3,
+      "hit10": 3,
+      "rows": [
+        {
+          "id": "F01",
+          "category": "design_decision",
+          "status": "miss"
+        },
+        {
+          "id": "F02",
+          "category": "design_decision",
+          "status": "miss"
+        },
+        {
+          "id": "F03",
+          "category": "design_decision",
+          "status": "miss"
+        },
+        {
+          "id": "F04",
+          "category": "abandoned_impl",
+          "status": "miss"
+        },
+        {
+          "id": "F05",
+          "category": "abandoned_impl",
+          "status": "miss"
+        },
+        {
+          "id": "F06",
+          "category": "abandoned_impl",
+          "status": "miss"
+        },
+        {
+          "id": "F07",
+          "category": "bug_root_cause",
+          "status": "miss"
+        },
+        {
+          "id": "F08",
+          "category": "bug_root_cause",
+          "status": "miss"
+        },
+        {
+          "id": "F09",
+          "category": "bug_root_cause",
+          "status": "miss"
+        },
+        {
+          "id": "F10",
+          "category": "runtime_failure",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F11",
+          "category": "runtime_failure",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F12",
+          "category": "runtime_failure",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F13",
+          "category": "constraint",
+          "status": "miss"
+        },
+        {
+          "id": "F14",
+          "category": "constraint",
+          "status": "miss"
+        },
+        {
+          "id": "F15",
+          "category": "constraint",
+          "status": "miss"
+        }
+      ]
+    },
+    {
+      "label": "F1 (deterministic git+docs+diff extraction, 0 LLM)",
+      "hit5": 11,
+      "hit10": 11,
+      "rows": [
+        {
+          "id": "F01",
+          "category": "design_decision",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F02",
+          "category": "design_decision",
+          "status": "miss"
+        },
+        {
+          "id": "F03",
+          "category": "design_decision",
+          "status": "miss"
+        },
+        {
+          "id": "F04",
+          "category": "abandoned_impl",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F05",
+          "category": "abandoned_impl",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F06",
+          "category": "abandoned_impl",
+          "status": "miss"
+        },
+        {
+          "id": "F07",
+          "category": "bug_root_cause",
+          "status": "hit@5(#4)"
+        },
+        {
+          "id": "F08",
+          "category": "bug_root_cause",
+          "status": "miss"
+        },
+        {
+          "id": "F09",
+          "category": "bug_root_cause",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F10",
+          "category": "runtime_failure",
+          "status": "hit@5(#3)"
+        },
+        {
+          "id": "F11",
+          "category": "runtime_failure",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F12",
+          "category": "runtime_failure",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F13",
+          "category": "constraint",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F14",
+          "category": "constraint",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F15",
+          "category": "constraint",
+          "status": "hit@5(#1)"
+        }
+      ]
+    },
+    {
+      "label": "F2 (Flash offline distillation, 0 strong tokens)",
+      "hit5": 8,
+      "hit10": 9,
+      "rows": [
+        {
+          "id": "F01",
+          "category": "design_decision",
+          "status": "hit@10(#8)"
+        },
+        {
+          "id": "F02",
+          "category": "design_decision",
+          "status": "miss"
+        },
+        {
+          "id": "F03",
+          "category": "design_decision",
+          "status": "hit@5(#3)"
+        },
+        {
+          "id": "F04",
+          "category": "abandoned_impl",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F05",
+          "category": "abandoned_impl",
+          "status": "miss"
+        },
+        {
+          "id": "F06",
+          "category": "abandoned_impl",
+          "status": "miss"
+        },
+        {
+          "id": "F07",
+          "category": "bug_root_cause",
+          "status": "miss"
+        },
+        {
+          "id": "F08",
+          "category": "bug_root_cause",
+          "status": "miss"
+        },
+        {
+          "id": "F09",
+          "category": "bug_root_cause",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F10",
+          "category": "runtime_failure",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F11",
+          "category": "runtime_failure",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F12",
+          "category": "runtime_failure",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F13",
+          "category": "constraint",
+          "status": "hit@5(#2)"
+        },
+        {
+          "id": "F14",
+          "category": "constraint",
+          "status": "hit@5(#1)"
+        },
+        {
+          "id": "F15",
+          "category": "constraint",
+          "status": "miss"
+        }
+      ]
+    }
+  ]
+}
