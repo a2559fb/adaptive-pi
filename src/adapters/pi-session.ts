@@ -294,8 +294,9 @@ export class PiExecutor implements ComputeExecutor {
         // exploration (Round 009b finding). Unknown input/output still blocks conservatively.
         const consumed = settledAgentTokens();
         if (unknownTokens || consumed === undefined || consumed >= maxTokens) {
-          const detail =
-            consumed !== undefined
+          const detail = unknownTokens
+            ? `agent.maxTokens (unknown token usage from a prior child request against limit=${maxTokens}${consumed !== undefined ? `, settled consumed=${consumed}` : ""}; omit limits.maxTokens or retry when inspecting files)`
+            : consumed !== undefined
               ? `agent.maxTokens (consumed=${consumed} >= limit=${maxTokens}; limits.maxTokens caps cumulative non-cached input+output tokens across all child turns, not per-turn output—omit limits.maxTokens or raise it, e.g. >= 100000, when inspecting files)`
               : `agent.maxTokens (unknown token usage against limit=${maxTokens}; omit limits.maxTokens or raise it when inspecting files)`;
           failBudget(new BudgetExceededError(detail));

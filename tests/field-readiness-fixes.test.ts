@@ -810,3 +810,96 @@ it("wait_agents adds waitHint only for running agents under short timeoutMs", as
   const shortCompleted = await waitTool.execute("tc3", { timeoutMs: 1000 }, undefined, undefined, {});
   assert.equal(shortCompleted.details[0].waitHint, undefined);
 });
+
+it("PiExecutor.spawn reports unknown prior usage accurately instead of misleading >= limit", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ap-maxtok-unk-"));
+  const agentDir = join(dir, "agent");
+  mkdirSync(agentDir, { recursive: true });
+  writeFileSync(join(dir, "sample.txt"), "hello\n", "utf8");
+  let callNum = 0;
+  const server = createServer(async (req, res) => {
+    for await (const _ of req) { /* consume */ }
+    callNum += 1;
+    res.writeHead(200, { "Content-Type": "text/event-stream" });
+    const chunk: Record<string, unknown> = {
+      id: `chat_${callNum}`,
+      object: "chat.completion.chunk",
+      created: callNum,
+      model: "flash-test",
+      choices: [{
+        index: 0,
+        delta: {
+          role: "assistant",
+          tool_calls: [{ index: 0, id: `call_${callNum}`, type: "function", function: { name: "ls", arguments: "{}" } }],
+        },
+        finish_reason: "tool_calls",
+      }],
+    };
+    if (callNum === 1) {
+      chunk.usage = { prompt_tokens: 18, completion_tokens: 6, total_tokens: 24 };
+    }
+    res.write(`data: ${JSON.stringify(chunk)}\n\n`);
+    res.write("data: [DONE]\n\n");
+    res.end();
+  });
+  await new Promise<void>((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  try {
+    const parentRuntime = await ModelRuntime.create({
+      authPath: join(agentDir, "auth.json"),
+      modelsPath: null,
+      refreshOnCreate: false,
+      allowModelNetwork: false,
+    });
+    parentRuntime.registerProvider("ustc", {
+      baseUrl: `http://127.0.0.1:${address.port}/v1`,
+      apiKey: "test-key",
+      api: "openai-completions",
+      models: [{
+        id: "flash-test",
+        name: "Flash Test",
+        reasoning: false,
+        input: ["text"],
+        contextWindow: 32_000,
+        maxTokens: 2_000,
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      }],
+    });
+    const model = parentRuntime.getModel("ustc", "flash-test")!;
+    const registry = new ModelRegistry(parentRuntime);
+    const executor = new PiExecutor({ modelRegistry: registry, models: [model], cwd: dir, agentDir });
+    await assert.rejects(
+      executor.spawn({
+        agentId: "a-maxtok-unk",
+        resource: {
+          id: "ustc/flash-test",
+          provider: "ustc",
+          model: "flash-test",
+          harness: "pi",
+          capabilities: { contextWindow: 32_000, maxOutputTokens: 2_000, modalities: ["text"], toolCalling: true },
+          availability: { state: "available" },
+          quota: { type: "subscription", confidence: "unknown" },
+        },
+        objective: "Inspect sample.txt using ls.",
+        workspace: "readonly",
+        tools: ["ls"],
+        limits: { maxTokens: 100 },
+        signal: new AbortController().signal,
+        claimRequest: () => {},
+      }),
+      (err: unknown) => {
+        assert.ok(err instanceof BudgetExceededError);
+        assert.match(err.message, /unknown token usage from a prior child request/);
+        assert.match(err.message, /limit=100/);
+        assert.match(err.message, /settled consumed=24/);
+        assert.doesNotMatch(err.message, />= limit=100/);
+        return true;
+      },
+    );
+  } finally {
+    server.closeAllConnections();
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
