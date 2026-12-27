@@ -1,0 +1,49 @@
+{
+  "schema_version": "v1.6-m1-old15-1",
+  "shared_source_chunks": 116,
+  "f2_flash_usage": {
+    "input": 6725,
+    "output": 6378,
+    "cacheRead": 1152
+  },
+  "diagnosis_old_misses": {
+    "F02": "False negative in v1.5.2 matcher: F2 DID return exit code 6 CAS contract at rank #1, missed because of hyphenated wording.",
+    "F06": "Truncated out of 0f6895e 6000-char cap in v1.5.2; now segmented by file+hunk.",
+    "F08": "Truncated out of 0f6895e 6000-char cap in v1.5.2; now segmented by file+hunk."
+  },
+  "conditions": [
+    {
+      "key": "f0",
+      "label": "F0 (raw observations)",
+      "record_count": 0,
+      "hit5": 3,
+      "hit10": 3
+    },
+    {
+      "key": "f1",
+      "label": "F1 (file/hunk deterministic, same source)",
+      "record_count": 116,
+      "hit5": 14,
+      "hit10": 15
+    },
+    {
+      "key": "f2",
+      "label": "F2 (Flash distilled, same source)",
+      "record_count": 30,
+      "hit5": 11,
+      "hit10": 11
+    },
+    {
+      "key": "f12",
+      "label": "F12 (dedup merged, single shared Top-5)",
+      "record_count": 146,
+      "hit5": 14,
+      "hit10": 15
+    }
+  ],
+  "boundary_check_notes": {
+    "F02": "matcher_false_negative_in_old_regex",
+    "F03": "f1_rank_7_ranking_competition",
+    "F06_F08": "commit_diff_truncation_in_0f6895e"
+  }
+}

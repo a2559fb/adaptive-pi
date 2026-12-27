@@ -1,0 +1,208 @@
+{
+  "schema_version": "v1.6-c1-results-1",
+  "prompt_provenance": "reconstructed",
+  "runs_total": 12,
+  "model": "ustc/deepseek-flash",
+  "astra_tokens": 0,
+  "by_arm": {
+    "C1-A": {
+      "policy": "W",
+      "timeout_s": 120,
+      "runs": 3,
+      "usable": 0,
+      "completed": 0,
+      "timeout": 3,
+      "flash_io_total": 189370,
+      "wall_s_total": 360.0,
+      "wall_s_avg": 120.0
+    },
+    "C1-B": {
+      "policy": "W",
+      "timeout_s": 240,
+      "runs": 3,
+      "usable": 0,
+      "completed": 0,
+      "timeout": 3,
+      "flash_io_total": 243423,
+      "wall_s_total": 720.01,
+      "wall_s_avg": 240.0
+    },
+    "C1-C": {
+      "policy": "N",
+      "timeout_s": 120,
+      "runs": 3,
+      "usable": 3,
+      "completed": 3,
+      "timeout": 0,
+      "flash_io_total": 85165,
+      "wall_s_total": 111.55,
+      "wall_s_avg": 37.18
+    },
+    "C1-D": {
+      "policy": "N",
+      "timeout_s": 240,
+      "runs": 3,
+      "usable": 3,
+      "completed": 3,
+      "timeout": 0,
+      "flash_io_total": 74922,
+      "wall_s_total": 132.17,
+      "wall_s_avg": 44.06
+    }
+  },
+  "deltas": {
+    "c1_c_vs_c1_a_flash_io_pct": -55.03,
+    "c1_c_vs_c1_a_wall_s_pct": -69.01,
+    "c1_b_vs_c1_a_flash_io_pct": 28.54,
+    "c1_d_vs_c1_c_flash_io_pct": -12.03,
+    "c1_d_vs_c1_c_wall_s_pct": 18.48
+  },
+  "decision": "ADOPT_NARROWED_SCOPE_N_KEEP_TIMEOUT_120S_FOR_C2",
+  "c2_status": "hold_until_astra_authorization",
+  "runs": [
+    {
+      "order_in_block": 1,
+      "task": "T1",
+      "arm": "C1-A",
+      "policy": "W",
+      "child_effective_timeout_s": 120,
+      "status": "timeout",
+      "on_time": 0,
+      "wall_s": 120,
+      "flash_io": 56647,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 2,
+      "task": "T1",
+      "arm": "C1-B",
+      "policy": "W",
+      "child_effective_timeout_s": 240,
+      "status": "timeout",
+      "on_time": 0,
+      "wall_s": 240.01,
+      "flash_io": 70047,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 3,
+      "task": "T1",
+      "arm": "C1-D",
+      "policy": "N",
+      "child_effective_timeout_s": 240,
+      "status": "completed",
+      "on_time": 1,
+      "wall_s": 55.14,
+      "flash_io": 25701,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 4,
+      "task": "T1",
+      "arm": "C1-C",
+      "policy": "N",
+      "child_effective_timeout_s": 120,
+      "status": "completed",
+      "on_time": 1,
+      "wall_s": 40.66,
+      "flash_io": 34156,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 5,
+      "task": "T2",
+      "arm": "C1-B",
+      "policy": "W",
+      "child_effective_timeout_s": 240,
+      "status": "timeout",
+      "on_time": 0,
+      "wall_s": 240,
+      "flash_io": 110649,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 6,
+      "task": "T2",
+      "arm": "C1-C",
+      "policy": "N",
+      "child_effective_timeout_s": 120,
+      "status": "completed",
+      "on_time": 1,
+      "wall_s": 42.95,
+      "flash_io": 32938,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 7,
+      "task": "T2",
+      "arm": "C1-A",
+      "policy": "W",
+      "child_effective_timeout_s": 120,
+      "status": "timeout",
+      "on_time": 0,
+      "wall_s": 120,
+      "flash_io": 83714,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 8,
+      "task": "T2",
+      "arm": "C1-D",
+      "policy": "N",
+      "child_effective_timeout_s": 240,
+      "status": "completed",
+      "on_time": 1,
+      "wall_s": 62,
+      "flash_io": 32101,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 9,
+      "task": "T3",
+      "arm": "C1-C",
+      "policy": "N",
+      "child_effective_timeout_s": 120,
+      "status": "completed",
+      "on_time": 1,
+      "wall_s": 27.94,
+      "flash_io": 18071,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 10,
+      "task": "T3",
+      "arm": "C1-D",
+      "policy": "N",
+      "child_effective_timeout_s": 240,
+      "status": "completed",
+      "on_time": 1,
+      "wall_s": 15.03,
+      "flash_io": 17120,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 11,
+      "task": "T3",
+      "arm": "C1-B",
+      "policy": "W",
+      "child_effective_timeout_s": 240,
+      "status": "timeout",
+      "on_time": 0,
+      "wall_s": 240,
+      "flash_io": 62727,
+      "prompt_provenance": "reconstructed"
+    },
+    {
+      "order_in_block": 12,
+      "task": "T3",
+      "arm": "C1-A",
+      "policy": "W",
+      "child_effective_timeout_s": 120,
+      "status": "timeout",
+      "on_time": 0,
+      "wall_s": 120,
+      "flash_io": 49009,
+      "prompt_provenance": "reconstructed"
+    }
+  ]
+}

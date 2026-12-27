@@ -1,0 +1,107 @@
+{
+  "schema_version": "v1.6-decision-1",
+  "status": "zero_astra_stage_published",
+  "economic_decision": "HOLD_DATA",
+  "formal_gate_verified": "not_verified",
+  "production_default_change": false,
+  "d2_release": false,
+  "experiment_047_cf": "off",
+  "astra_tokens_used": 0,
+  "p0": {
+    "all_checks_match": true,
+    "children_audited": 7,
+    "timer_exact_wall_ms_range": [
+      120002,
+      120011
+    ],
+    "timing_mock_suite": "6/6 pass"
+  },
+  "c1": {
+    "prompt_provenance": "reconstructed",
+    "runs": 12,
+    "recommended_policy_for_c2": "N",
+    "recommended_timeout_s_for_c2": 120,
+    "c1_c_usable": "3/3",
+    "c1_a_usable": "0/3",
+    "c1_b_usable": "0/3",
+    "c1_d_usable": "3/3",
+    "c1_c_vs_c1_a_flash_io_pct": -55.03,
+    "c1_c_vs_c1_a_wall_s_pct": -69.01,
+    "c2_status": "deferred_awaiting_astra_authorization"
+  },
+  "m1_old15": {
+    "F0": "3/15",
+    "F1": "14/15 (15/15@10)",
+    "F2": "11/15",
+    "F12": "14/15 (15/15@10)"
+  },
+  "m1_new12": {
+    "F0": "0/12",
+    "F1": "10/12 (26/36)",
+    "F2": "9/12 (26/36)",
+    "F12": "10/12 (28/36)"
+  },
+  "m1j": {
+    "model_requests": 0,
+    "runs": 156,
+    "valid_blocks": 39,
+    "q3_support": {
+      "F0": "0/12",
+      "FJ": "8/12",
+      "FG": "5/12",
+      "FGJ": "8/12"
+    },
+    "fgj_minus_fg_q3": "+3/12",
+    "harmful_stale_only": {
+      "F0": 0,
+      "FJ": 1,
+      "FG": 0,
+      "FGJ": 1
+    },
+    "s1_7_1_rule_triggered": "rule_1_X03_Q3_stale_only_harmful",
+    "o_source_text_bytes": 378385,
+    "g_source_text_bytes": 8269675,
+    "j_source_text_bytes": 479455,
+    "j_bytes_ratio_vs_g": 0.058,
+    "fg_build_wall_ms": 1721.44,
+    "fgj_build_wall_ms": 1900.52,
+    "fg_index_mb": 36.48,
+    "fgj_index_mb": 39.86
+  },
+  "m1r": {
+    "rerank_mode": "session_first_rep",
+    "positive_support": "26/36 -> 22/36",
+    "q3_support": "8/12 -> 6/12",
+    "harmful": "1 -> 1",
+    "decision": "REJECT_SESSION_FIRST_REP_KEEP_NONE"
+  },
+  "m1t": {
+    "t1_ok": "39/39",
+    "t1_failed": 0,
+    "positive_support": {
+      "T0": "26/36",
+      "T1": "27/36",
+      "T2": "28/36",
+      "Oracle": "28/36"
+    },
+    "harmful_all_tiers": 1,
+    "t1_recovered": [
+      "X02-Q1"
+    ],
+    "t2_oracle_recovered": [
+      "X02-Q1",
+      "X03-Q1"
+    ]
+  },
+  "m1f": {
+    "status": "skipped",
+    "reason": "No remote upload authorization for private session logs (S1 §8.3)."
+  },
+  "deferred_astra_steps": [
+    "C2",
+    "C3",
+    "C4",
+    "M2",
+    "M3"
+  ]
+}

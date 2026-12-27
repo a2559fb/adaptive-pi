@@ -1,4 +1,4 @@
-4eafffbf6bbb34a96e473b6df6db44726b106c52af175a3df47fc19823878b88  README.md
+c70dc1e2e8fae257b9cea365c481819316c04ee6803c8d57b5e1b3ab37df7ac5  README.md
 ff2b496fb3b093231e28aa2d2e8d03dc825e39e8ac9b71dcbf889ee47a6456e2  data/v0.9/001-intervals/summary.json
 251aa07880e6b77973bce714359c27938f6e2913dc5c314fc33cb7b893a530d1  data/v0.9/001-intervals/turns.csv
 1dfe5896b2ad07351610545d83e53c41772bcb91546c81a5ea51a7786c66ccff  data/v0.9/002-repairs/summary.json
@@ -319,3 +319,15 @@ a7a5356f45e3383b8d2bc353cc24d71d4fd371efdf6903d763dffb3b8e1126df  data/v1.5.2/pi
 2cb38eceaa8b5f5a7bffca0e608ae05618ad1d8da61806c8b327636197f3271f  data/v1.5.2/v-pilot-child-runs.jsonl
 1a60fcd42099269284ae2448052022ea15481e37d56760b0813b4e13be7b9a3b  data/v1.5.2/v-pilot-runs.csv
 3bae8612ff60f416f1b6877d9edac1cf161cd51abd1bf3d2be8ee9279d646359  reports/v1.5.2-delegation-and-memory-pilots.md
+cec60668eba84ed75134a68492101c59f581229e49963389730de9577e20412f  data/v1.6/c1-results.json
+c4b2ad13e4e77c0310a039527216e9dd0d3596828d6a634b4898ec077a780036  data/v1.6/c1-run-sheet.csv
+3bb5e749b1fb481106ea6649348f55c650cf12100300d7773ccf4a40655c77f8  data/v1.6/decision.json
+28e93a5cd72410fd646dfcb7f70c8b4c776fe4505e02c6e59ea2dc0a067c479c  data/v1.6/m1-new12-public-audit.json
+78bf623cdb8d6a11e484a34828dde9469af2a474c99850a485d1bf2282f1ca67  data/v1.6/m1-old15-reaudit.json
+a9e04c1c80204a25a965df23abe81736c9c739c416f93ddf0d6516515050c861  data/v1.6/m1j-results.json
+0f1f36775f49f66a9e67b9ef5ad1354c10a5519094a4db4ad9688cd1d53e8e78  data/v1.6/m1j-run-sheet.csv
+e8270a449cffc5c7a4eca93f1defa3d68e8f418fbbfec9a1f51ee4e9c1d4b95f  data/v1.6/m1j-source-inventory.json
+4e1996331b5882535cf1997b67b1499dffd2a9738de2589d701cd3f04a4017ce  data/v1.6/m1r-ranking-ablation.json
+f41c0c7c3134b415d1e7f26e336450e334dd2dbe1978ad8342c398d8383055c0  data/v1.6/m1t-readback-ablation.json
+5fb6ab1c043dd62d974cef8e9c6ee59c9ab3408e501151830f0b07a0a1ca262b  data/v1.6/p0-audit.json
+47be0e4ddb65f9186daa72e90d1ba0b33c2a458c8b2466440775027d7b0ffe98  reports/v1.6-delegation-scope-and-session-history.md

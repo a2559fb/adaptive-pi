@@ -1,0 +1,78 @@
+{
+  "schema_version": "v1.6-m1-new12-1",
+  "repo": "taskgraph",
+  "positive_facts": 12,
+  "negative_queries": 3,
+  "positive_queries": 36,
+  "shared_source_chunks": 69,
+  "f2_flash_usage": {
+    "input": 11123,
+    "output": 17231,
+    "cacheRead": 1472
+  },
+  "conditions": [
+    {
+      "key": "f0",
+      "label": "F0 (raw observations)",
+      "record_count": 0,
+      "pos_queries_total": 36,
+      "query_hit5": 0,
+      "fact_any_hit5": 0,
+      "by_query_type": {
+        "exact_symbol": 0,
+        "semantic_no_symbol": 0,
+        "realistic_next_task": 0
+      },
+      "stale_only_harmful_hits": 0,
+      "negative_false_positives": 0
+    },
+    {
+      "key": "f1",
+      "label": "F1 (deterministic repo index, same source)",
+      "record_count": 69,
+      "pos_queries_total": 36,
+      "query_hit5": 26,
+      "fact_any_hit5": 10,
+      "by_query_type": {
+        "exact_symbol": 10,
+        "semantic_no_symbol": 7,
+        "realistic_next_task": 9
+      },
+      "stale_only_harmful_hits": 0,
+      "negative_false_positives": 0
+    },
+    {
+      "key": "f2",
+      "label": "F2 (Flash distilled, same source)",
+      "record_count": 46,
+      "pos_queries_total": 36,
+      "query_hit5": 26,
+      "fact_any_hit5": 9,
+      "by_query_type": {
+        "exact_symbol": 9,
+        "semantic_no_symbol": 9,
+        "realistic_next_task": 8
+      },
+      "stale_only_harmful_hits": 0,
+      "negative_false_positives": 0
+    },
+    {
+      "key": "f12",
+      "label": "F12 (dedup merged, single shared Top-5)",
+      "record_count": 115,
+      "pos_queries_total": 36,
+      "query_hit5": 28,
+      "fact_any_hit5": 10,
+      "by_query_type": {
+        "exact_symbol": 10,
+        "semantic_no_symbol": 9,
+        "realistic_next_task": 9
+      },
+      "stale_only_harmful_hits": 0,
+      "negative_false_positives": 0
+    }
+  ],
+  "boundary_check_notes": {
+    "M06_M07": "past_9000_char_input_slice"
+  }
+}

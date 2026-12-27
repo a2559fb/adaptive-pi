@@ -1,0 +1,395 @@
+{
+  "schema_version": "v1.6-m1j-inventory-1",
+  "model_requests": 0,
+  "projects": {
+    "PA": {
+      "snapshot_id": "snap-PA-20261227T0731Z",
+      "as_of_utc": "2026-12-27T07:31:00Z",
+      "git_head_sanitized": "<commit>",
+      "manifest_valid": true,
+      "manifest_hash": "7a943f6ca39d614f",
+      "warnings": [],
+      "sources": {
+        "O": {
+          "coverage": "complete",
+          "source_group": "O",
+          "discovered": 1284,
+          "authorized": 1284,
+          "parsed": 1284,
+          "included": 1280,
+          "excluded_by_policy": 4,
+          "revoked_or_expired": 0,
+          "failed": 0,
+          "incomplete": 0,
+          "excluded_reasons": {
+            "after_as_of": 4
+          },
+          "notes": []
+        },
+        "G": {
+          "coverage": "complete",
+          "source_group": "G",
+          "discovered": 1798,
+          "authorized": 1798,
+          "parsed": 1780,
+          "included": 1780,
+          "excluded_by_policy": 18,
+          "revoked_or_expired": 0,
+          "failed": 0,
+          "incomplete": 0,
+          "excluded_reasons": {
+            "lockfile_noise": 5,
+            "excluded_glob": 13
+          },
+          "notes": []
+        },
+        "J": {
+          "coverage": "complete",
+          "source_group": "J",
+          "discovered": 2872,
+          "authorized": 2864,
+          "parsed": 1523,
+          "included": 1523,
+          "excluded_by_policy": 1349,
+          "revoked_or_expired": 0,
+          "failed": 0,
+          "incomplete": 0,
+          "excluded_reasons": {
+            "non_message:model_change": 11,
+            "non_message:thinking_level_change": 12,
+            "excluded_role:system": 15,
+            "assistant_no_visible_text": 1214,
+            "non_message:context_edit": 77,
+            "non_message:usage": 9,
+            "unreachable_or_abandoned_branch": 8,
+            "non_message:custom": 3
+          },
+          "notes": []
+        }
+      }
+    },
+    "PB": {
+      "snapshot_id": "snap-PB-20261227T0145Z",
+      "as_of_utc": "2026-12-27T01:45:00Z",
+      "git_head_sanitized": "e3f8cae",
+      "manifest_valid": true,
+      "manifest_hash": "f0869032076fb407",
+      "warnings": [],
+      "sources": {
+        "O": {
+          "coverage": "complete",
+          "source_group": "O",
+          "discovered": 1037,
+          "authorized": 1037,
+          "parsed": 1037,
+          "included": 1037,
+          "excluded_by_policy": 0,
+          "revoked_or_expired": 0,
+          "failed": 0,
+          "incomplete": 0,
+          "excluded_reasons": {},
+          "notes": []
+        },
+        "G": {
+          "coverage": "complete",
+          "source_group": "G",
+          "discovered": 432,
+          "authorized": 432,
+          "parsed": 427,
+          "included": 427,
+          "excluded_by_policy": 5,
+          "revoked_or_expired": 0,
+          "failed": 0,
+          "incomplete": 0,
+          "excluded_reasons": {
+            "lockfile_noise": 5
+          },
+          "notes": []
+        },
+        "J": {
+          "coverage": "complete",
+          "source_group": "J",
+          "discovered": 2012,
+          "authorized": 2009,
+          "parsed": 1486,
+          "included": 1486,
+          "excluded_by_policy": 526,
+          "revoked_or_expired": 0,
+          "failed": 0,
+          "incomplete": 0,
+          "excluded_reasons": {
+            "non_message:model_change": 8,
+            "non_message:thinking_level_change": 8,
+            "excluded_role:system": 8,
+            "assistant_no_visible_text": 493,
+            "non_message:usage": 5,
+            "non_message:context_edit": 1,
+            "unreachable_or_abandoned_branch": 3
+          },
+          "notes": []
+        }
+      }
+    },
+    "PC": {
+      "snapshot_id": "snap-PC-20261227T0310Z",
+      "as_of_utc": "2026-12-27T03:10:00Z",
+      "git_head_sanitized": "<commit>",
+      "manifest_valid": true,
+      "manifest_hash": "234af64fc0743f59",
+      "warnings": [],
+      "sources": {
+        "O": {
+          "coverage": "complete",
+          "source_group": "O",
+          "discovered": 189,
+          "authorized": 189,
+          "parsed": 189,
+          "included": 189,
+          "excluded_by_policy": 0,
+          "revoked_or_expired": 0,
+          "failed": 0,
+          "incomplete": 0,
+          "excluded_reasons": {},
+          "notes": []
+        },
+        "G": {
+          "coverage": "complete",
+          "source_group": "G",
+          "discovered": 421,
+          "authorized": 421,
+          "parsed": 406,
+          "included": 406,
+          "excluded_by_policy": 15,
+          "revoked_or_expired": 0,
+          "failed": 0,
+          "incomplete": 0,
+          "excluded_reasons": {
+            "lockfile_noise": 15
+          },
+          "notes": []
+        },
+        "J": {
+          "coverage": "complete",
+          "source_group": "J",
+          "discovered": 1135,
+          "authorized": 1135,
+          "parsed": 657,
+          "included": 657,
+          "excluded_by_policy": 478,
+          "revoked_or_expired": 0,
+          "failed": 0,
+          "incomplete": 0,
+          "excluded_reasons": {
+            "non_message:model_change": 12,
+            "non_message:thinking_level_change": 10,
+            "excluded_role:system": 13,
+            "assistant_no_visible_text": 380,
+            "non_message:custom": 57,
+            "tool_echo_or_empty": 1,
+            "non_message:context_edit": 5
+          },
+          "notes": []
+        }
+      }
+    }
+  },
+  "build_metrics": [
+    {
+      "key": "PA:F0",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O"
+      ],
+      "event_count": 1280,
+      "segment_count": 1280,
+      "source_text_bytes": 164750,
+      "index_bytes": 1482752,
+      "build_wall_ms": 95.1,
+      "peak_rss_mb": 96.99
+    },
+    {
+      "key": "PA:FJ",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O",
+        "J"
+      ],
+      "event_count": 2803,
+      "segment_count": 2808,
+      "source_text_bytes": 323670,
+      "index_bytes": 2871296,
+      "build_wall_ms": 216.56,
+      "peak_rss_mb": 172.45
+    },
+    {
+      "key": "PA:FG",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O",
+        "G"
+      ],
+      "event_count": 3060,
+      "segment_count": 7498,
+      "source_text_bytes": 6624372,
+      "index_bytes": 29077504,
+      "build_wall_ms": 915.82,
+      "peak_rss_mb": 239.48
+    },
+    {
+      "key": "PA:FGJ",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O",
+        "G",
+        "J"
+      ],
+      "event_count": 4583,
+      "segment_count": 9026,
+      "source_text_bytes": 6783292,
+      "index_bytes": 30072832,
+      "build_wall_ms": 1014.28,
+      "peak_rss_mb": 311.15
+    },
+    {
+      "key": "PB:F0",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O"
+      ],
+      "event_count": 1037,
+      "segment_count": 1037,
+      "source_text_bytes": 190396,
+      "index_bytes": 1433600,
+      "build_wall_ms": 98.59,
+      "peak_rss_mb": 311.15
+    },
+    {
+      "key": "PB:FJ",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O",
+        "J"
+      ],
+      "event_count": 2523,
+      "segment_count": 2540,
+      "source_text_bytes": 431684,
+      "index_bytes": 3330048,
+      "build_wall_ms": 168.46,
+      "peak_rss_mb": 313.65
+    },
+    {
+      "key": "PB:FG",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O",
+        "G"
+      ],
+      "event_count": 1464,
+      "segment_count": 1958,
+      "source_text_bytes": 1001654,
+      "index_bytes": 4743168,
+      "build_wall_ms": 451.86,
+      "peak_rss_mb": 317.65
+    },
+    {
+      "key": "PB:FGJ",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O",
+        "G",
+        "J"
+      ],
+      "event_count": 2950,
+      "segment_count": 3461,
+      "source_text_bytes": 1242942,
+      "index_bytes": 6635520,
+      "build_wall_ms": 495.69,
+      "peak_rss_mb": 323.4
+    },
+    {
+      "key": "PC:F0",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O"
+      ],
+      "event_count": 189,
+      "segment_count": 189,
+      "source_text_bytes": 23239,
+      "index_bytes": 262144,
+      "build_wall_ms": 61.51,
+      "peak_rss_mb": 323.4
+    },
+    {
+      "key": "PC:FJ",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O",
+        "J"
+      ],
+      "event_count": 846,
+      "segment_count": 847,
+      "source_text_bytes": 102486,
+      "index_bytes": 917504,
+      "build_wall_ms": 113.71,
+      "peak_rss_mb": 325.15
+    },
+    {
+      "key": "PC:FG",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O",
+        "G"
+      ],
+      "event_count": 595,
+      "segment_count": 1203,
+      "source_text_bytes": 1022034,
+      "index_bytes": 4427776,
+      "build_wall_ms": 353.76,
+      "peak_rss_mb": 329.15
+    },
+    {
+      "key": "PC:FGJ",
+      "coverage": "complete",
+      "allowed_sources": [
+        "O",
+        "G",
+        "J"
+      ],
+      "event_count": 1252,
+      "segment_count": 1861,
+      "source_text_bytes": 1101281,
+      "index_bytes": 5083136,
+      "build_wall_ms": 390.55,
+      "peak_rss_mb": 251.77
+    }
+  ],
+  "f0_native_compat": {
+    "PA": {
+      "queries_total": 13,
+      "matched_queries": 0,
+      "no_match_queries": 13,
+      "total_returned_hits": 0,
+      "support_count": 0
+    },
+    "PB": {
+      "queries_total": 13,
+      "matched_queries": 5,
+      "no_match_queries": 8,
+      "total_returned_hits": 19,
+      "support_count": 0
+    },
+    "PC": {
+      "queries_total": 13,
+      "matched_queries": 1,
+      "no_match_queries": 12,
+      "total_returned_hits": 5,
+      "support_count": 0
+    },
+    "overall": {
+      "queries_total": 39,
+      "matched_queries": 6,
+      "support_count": 0,
+      "matches_unified_f0_support": true
+    }
+  }
+}
