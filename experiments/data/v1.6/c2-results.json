@@ -1,0 +1,350 @@
+{
+  "schema_version": "v1.6-c2-results-1",
+  "root_model": "openai-codex/gpt-6.3-astra@high",
+  "cheap_child": "ustc/deepseek-flash",
+  "runs_total": 12,
+  "totals_strong_io": {
+    "C2-V1": 120319,
+    "C2-V3": 116001,
+    "C2-V2": 136949
+  },
+  "totals_flash_io": {
+    "C2-V1": 0,
+    "C2-V3": 0,
+    "C2-V2": 88547
+  },
+  "totals_wall_s": {
+    "C2-V1": 467.72,
+    "C2-V3": 474.99,
+    "C2-V2": 715.62
+  },
+  "decomposition": {
+    "S_V1_minus_S_V2": -16630,
+    "S_V1_minus_S_V3": 4318,
+    "S_V3_minus_S_V2": -20948,
+    "V2_vs_V3_strong_reduction_pct": -18.06,
+    "V2_vs_V1_strong_reduction_pct": -13.82,
+    "V3_vs_V1_strong_reduction_pct": 3.59
+  },
+  "per_task": {
+    "U1": {
+      "project": "P",
+      "kind": "readonly",
+      "S_V1": 20597,
+      "S_V3": 20592,
+      "S_V2": 22018,
+      "V1_minus_V2": -1421,
+      "V1_minus_V3": 5,
+      "V3_minus_V2": -1426,
+      "V2_vs_V3_reduction_pct": -6.93,
+      "V2_flash_io": 28402,
+      "V2_wall_s": 156.48,
+      "V3_wall_s": 77.94,
+      "V1_wall_s": 76.89,
+      "by_arm": {
+        "C2-V1": {
+          "order_in_block": 1,
+          "strong_io": 20597,
+          "flash_io": 0,
+          "root_in": 17522,
+          "root_out": 3075,
+          "root_cache_read": 36104,
+          "root_requests": 5,
+          "tool_calls": 11,
+          "root_reads": 9,
+          "wall_s": 76.89,
+          "parent_wait_s": 0.0,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        },
+        "C2-V3": {
+          "order_in_block": 2,
+          "strong_io": 20592,
+          "flash_io": 0,
+          "root_in": 17384,
+          "root_out": 3208,
+          "root_cache_read": 31230,
+          "root_requests": 5,
+          "tool_calls": 11,
+          "root_reads": 8,
+          "wall_s": 77.94,
+          "parent_wait_s": 0.0,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        },
+        "C2-V2": {
+          "order_in_block": 3,
+          "strong_io": 22018,
+          "flash_io": 28402,
+          "root_in": 18609,
+          "root_out": 3409,
+          "root_cache_read": 27919,
+          "root_requests": 5,
+          "tool_calls": 14,
+          "root_reads": 10,
+          "wall_s": 156.48,
+          "parent_wait_s": 73.0,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        }
+      }
+    },
+    "U2": {
+      "project": "Q",
+      "kind": "readonly",
+      "S_V1": 34022,
+      "S_V3": 32372,
+      "S_V2": 38055,
+      "V1_minus_V2": -4033,
+      "V1_minus_V3": 1650,
+      "V3_minus_V2": -5683,
+      "V2_vs_V3_reduction_pct": -17.56,
+      "V2_flash_io": 23030,
+      "V2_wall_s": 164.9,
+      "V3_wall_s": 97.98,
+      "V1_wall_s": 117.43,
+      "by_arm": {
+        "C2-V1": {
+          "order_in_block": 6,
+          "strong_io": 34022,
+          "flash_io": 0,
+          "root_in": 29535,
+          "root_out": 4487,
+          "root_cache_read": 87035,
+          "root_requests": 7,
+          "tool_calls": 13,
+          "root_reads": 9,
+          "wall_s": 117.43,
+          "parent_wait_s": 0.0,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        },
+        "C2-V3": {
+          "order_in_block": 4,
+          "strong_io": 32372,
+          "flash_io": 0,
+          "root_in": 28598,
+          "root_out": 3774,
+          "root_cache_read": 87613,
+          "root_requests": 7,
+          "tool_calls": 16,
+          "root_reads": 13,
+          "wall_s": 97.98,
+          "parent_wait_s": 0.0,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        },
+        "C2-V2": {
+          "order_in_block": 5,
+          "strong_io": 38055,
+          "flash_io": 23030,
+          "root_in": 33721,
+          "root_out": 4334,
+          "root_cache_read": 111501,
+          "root_requests": 8,
+          "tool_calls": 13,
+          "root_reads": 9,
+          "wall_s": 164.9,
+          "parent_wait_s": 52.32,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        }
+      }
+    },
+    "U3": {
+      "project": "P",
+      "kind": "edit",
+      "S_V1": 29639,
+      "S_V3": 28049,
+      "S_V2": 37067,
+      "V1_minus_V2": -7428,
+      "V1_minus_V3": 1590,
+      "V3_minus_V2": -9018,
+      "V2_vs_V3_reduction_pct": -32.15,
+      "V2_flash_io": 25306,
+      "V2_wall_s": 222.57,
+      "V3_wall_s": 147.29,
+      "V1_wall_s": 147.77,
+      "by_arm": {
+        "C2-V1": {
+          "order_in_block": 8,
+          "strong_io": 29639,
+          "flash_io": 0,
+          "root_in": 25430,
+          "root_out": 4209,
+          "root_cache_read": 149242,
+          "root_requests": 11,
+          "tool_calls": 22,
+          "root_reads": 10,
+          "wall_s": 147.77,
+          "parent_wait_s": 0.0,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        },
+        "C2-V3": {
+          "order_in_block": 9,
+          "strong_io": 28049,
+          "flash_io": 0,
+          "root_in": 23246,
+          "root_out": 4803,
+          "root_cache_read": 144128,
+          "root_requests": 12,
+          "tool_calls": 22,
+          "root_reads": 11,
+          "wall_s": 147.29,
+          "parent_wait_s": 0.0,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        },
+        "C2-V2": {
+          "order_in_block": 7,
+          "strong_io": 37067,
+          "flash_io": 25306,
+          "root_in": 31724,
+          "root_out": 5343,
+          "root_cache_read": 272992,
+          "root_requests": 17,
+          "tool_calls": 34,
+          "root_reads": 13,
+          "wall_s": 222.57,
+          "parent_wait_s": 47.84,
+          "usage_complete": 0,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        }
+      }
+    },
+    "U4": {
+      "project": "Q",
+      "kind": "edit",
+      "S_V1": 36061,
+      "S_V3": 34988,
+      "S_V2": 39809,
+      "V1_minus_V2": -3748,
+      "V1_minus_V3": 1073,
+      "V3_minus_V2": -4821,
+      "V2_vs_V3_reduction_pct": -13.78,
+      "V2_flash_io": 11809,
+      "V2_wall_s": 171.67,
+      "V3_wall_s": 151.78,
+      "V1_wall_s": 125.63,
+      "by_arm": {
+        "C2-V1": {
+          "order_in_block": 12,
+          "strong_io": 36061,
+          "flash_io": 0,
+          "root_in": 31825,
+          "root_out": 4236,
+          "root_cache_read": 176953,
+          "root_requests": 11,
+          "tool_calls": 16,
+          "root_reads": 6,
+          "wall_s": 125.63,
+          "parent_wait_s": 0.0,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        },
+        "C2-V3": {
+          "order_in_block": 11,
+          "strong_io": 34988,
+          "flash_io": 0,
+          "root_in": 30425,
+          "root_out": 4563,
+          "root_cache_read": 208557,
+          "root_requests": 15,
+          "tool_calls": 21,
+          "root_reads": 12,
+          "wall_s": 151.78,
+          "parent_wait_s": 0.0,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        },
+        "C2-V2": {
+          "order_in_block": 10,
+          "strong_io": 39809,
+          "flash_io": 11809,
+          "root_in": 34858,
+          "root_out": 4951,
+          "root_cache_read": 268953,
+          "root_requests": 16,
+          "tool_calls": 24,
+          "root_reads": 9,
+          "wall_s": 171.67,
+          "parent_wait_s": 20.93,
+          "usage_complete": 1,
+          "blocked_side_channels": 0,
+          "first_accept": 1,
+          "on_time": 1
+        }
+      }
+    }
+  },
+  "screening_gate": {
+    "comparable_pairs": 4,
+    "quality_pass": {
+      "C2-V1": "4/4",
+      "C2-V3": "4/4",
+      "C2-V2": "4/4"
+    },
+    "no_observed_quality_drop": true,
+    "v2_vs_v3_strong_io_reduction_pct": -18.06,
+    "meets_10pct_threshold": false,
+    "same_direction_v2_better_count": 0,
+    "meets_3_of_4_direction": false,
+    "loo_v2_vs_v3_reduction_pct_range": [
+      -20.46,
+      -13.56
+    ],
+    "loo_all_positive": false,
+    "usage_incomplete_runs": [
+      "U3:C2-V2"
+    ],
+    "verdict": "STOP_C2_DO_NOT_PROCEED_TO_C3",
+    "reason": "C2-V2 completed 4/4 Flash children cleanly (0 timeouts, 0 retries) but used +18.06% MORE Astra strong I+O than C2-V3 (+13.82% vs C2-V1), was worse on 4/4 tasks (LOO -20.46% to -13.56%), added 88,547 Flash I+O, and took +50.66% longer wall time because Astra re-read all source files after (or in parallel before) waiting for Flash."
+  },
+  "adoption": {
+    "U1:C2-V2": {
+      "usable": 1,
+      "adopted": 0,
+      "note": "Child completed (73.0s wait, 11,902B tool result); parent explicitly re-read all 8 source files (gc.rs, audit.rs, lib.rs, storage.rs, main.rs, manifest.rs, lock.rs, error.rs)."
+    },
+    "U2:C2-V2": {
+      "usable": 1,
+      "adopted": 0,
+      "note": "Parent started reading registry.rs/store.rs/server.rs (7x) BEFORE calling wait_agents at the very end; zero reliance on child result to avoid reads."
+    },
+    "U3:C2-V2": {
+      "usable": 1,
+      "adopted": 1,
+      "note": "Child completed (47.84s wait, flagged exhaustive GcPolicy struct literals); parent still re-read all 6 files before editing."
+    },
+    "U4:C2-V2": {
+      "usable": 1,
+      "adopted": 0,
+      "note": "Child completed (20.93s wait); parent still re-read stats.rs, server.rs (5x), Cargo.toml, AGENTS.md, README.md."
+    }
+  },
+  "note_tool_schema_hash": "active_tools=19 identical across all 12 runs; before_provider_request payload did not expose payload.tools in the Codex Responses shape, so tool_schema_hash logged null.",
+  "note_u3_v2_usage": "07_U3_C2-V2 Flash child completed cleanly (status=completed, 5 settled rawUsage turns) but had requestClaims=6 and unknownUsageRequests=1, so usage_complete=0 is retained transparently."
+}

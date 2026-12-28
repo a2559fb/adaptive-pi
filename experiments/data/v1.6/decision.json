@@ -1,12 +1,12 @@
 {
   "schema_version": "v1.6-decision-1",
-  "status": "zero_astra_stage_published",
+  "status": "c2_completed_and_stopped",
   "economic_decision": "HOLD_DATA",
   "formal_gate_verified": "not_verified",
   "production_default_change": false,
   "d2_release": false,
   "experiment_047_cf": "off",
-  "astra_tokens_used": 0,
+  "astra_tokens_used": 373269,
   "p0": {
     "all_checks_match": true,
     "children_audited": 7,
@@ -27,7 +27,7 @@
     "c1_d_usable": "3/3",
     "c1_c_vs_c1_a_flash_io_pct": -55.03,
     "c1_c_vs_c1_a_wall_s_pct": -69.01,
-    "c2_status": "deferred_awaiting_astra_authorization"
+    "c2_status": "completed_stopped_do_not_proceed_to_c3"
   },
   "m1_old15": {
     "F0": "3/15",
@@ -98,10 +98,40 @@
     "reason": "No remote upload authorization for private session logs (S1 §8.3)."
   },
   "deferred_astra_steps": [
-    "C2",
-    "C3",
-    "C4",
     "M2",
     "M3"
+  ],
+  "c2": {
+    "runs": 12,
+    "first_accept": "12/12",
+    "on_time": "12/12",
+    "flash_children_first_try": "4/4",
+    "strong_io_totals": {
+      "C2-V1": 120319,
+      "C2-V3": 116001,
+      "C2-V2": 136949
+    },
+    "flash_io_v2": 88547,
+    "wall_s_totals": {
+      "C2-V1": 467.72,
+      "C2-V3": 474.99,
+      "C2-V2": 715.62
+    },
+    "v2_vs_v3_strong_reduction_pct": -18.06,
+    "v2_vs_v1_strong_reduction_pct": -13.82,
+    "v3_vs_v1_strong_reduction_pct": 3.59,
+    "v2_better_count": "0/4",
+    "loo_v2_vs_v3_range": [
+      -20.46,
+      -13.56
+    ],
+    "usage_incomplete_runs": [
+      "U3:C2-V2"
+    ],
+    "verdict": "STOP_C2_DO_NOT_PROCEED_TO_C3"
+  },
+  "stopped_steps": [
+    "C3",
+    "C4"
   ]
 }
