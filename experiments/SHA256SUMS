@@ -1,4 +1,4 @@
-678fb1287cb04d131921df9534da18545066a68e9cc5f21794bf8b2d71b1e0d6  README.md
+320993a021cddc11a05a67f88a64234108011217ccc7833a40532fb69a05b791  README.md
 ff2b496fb3b093231e28aa2d2e8d03dc825e39e8ac9b71dcbf889ee47a6456e2  data/v0.9/001-intervals/summary.json
 251aa07880e6b77973bce714359c27938f6e2913dc5c314fc33cb7b893a530d1  data/v0.9/001-intervals/turns.csv
 1dfe5896b2ad07351610545d83e53c41772bcb91546c81a5ea51a7786c66ccff  data/v0.9/002-repairs/summary.json
@@ -333,3 +333,10 @@ f41c0c7c3134b415d1e7f26e336450e334dd2dbe1978ad8342c398d8383055c0  data/v1.6/m1t-
 ff5c041578e0a308d8170485f7ca90d2e7de7b178fe2711a5ceccc175e8736bb  reports/v1.6-delegation-scope-and-session-history.md
 b19659e3ed40524980c9cb0c70a083ec7f4a0a6003a0ccd059331e41cfd0226f  data/v1.6/c2-results.json
 d14d6a706d7c5c9881fa7a13350b7eb8e9fd5cbfa195d56dc10baeca9fe9a8d7  data/v1.6/c2-run-sheet.csv
+917968540b3de24b96e4fdae0f38f172275c9b94f34a1abee8b14aa5c12f49b5  data/v1.7/c2-payload-audit.json
+a26e5d9b630a48029dd4e9ca29cbcb4da21a2c63ac6ee5fb473d279e2ac882e0  data/v1.7/decision.json
+a5dc18eeba37cb7bac28e5bd83f0736c0cf84122aae54a68a82ab5575b7fa6be  data/v1.7/p0b-v16-recompute.json
+7d673365c8284735bb142c2defc3356a2181574a134f871eec819b3ce526e73b  data/v1.7/p0c-adjudication-summary.json
+d8a15256b01786dab35ba4b962ba9ba2d2e4edff877b2740802b31d30cc474fe  data/v1.7/v1.7-m2-planned.csv
+a9458de649723987dfc1442ebae1e8cce5d191b43a217443f447634368cafa1e  data/v1.7/v1.7-run-sheet-planned.csv
+bbf6b5cafc652757163a2d84bfada9375be2fc66344630042c797de4a8865ba0  reports/v1.7-p0-auth-scoring-adjudication.md

@@ -1,0 +1,9 @@
+task,arm,run_id,order_in_block,structure,target_history,status,gate,root_io_cap,request_cap,wall_cap_s,project_alias,snapshot_ref,as_of_utc,policy_ref,config_ref,model_ref,tools_ref,acceptance_ref,units_ref,valid,failure,first_accept,on_time,final_accept,severe_regression,stale_action,necessary_checks_done,repeat_units,replaced_units,repeated_error,clarifications,search_calls,read_calls,sufficient_seen,evidence_ref,action_ref,other_source,root_noncache_input,root_output,root_io,cache_read,cache_write,root_requests,usage_complete,wall_s,human_min,milestone_min,cost_ref,notes
+T-P,M2-O0,M2-T-P-O0,1,prose,0,planned,hold_R2_scope_budget,60000,20,600,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+T-P,M2-S1,M2-T-P-S1,2,milestone,1,planned,hold_R2_scope_budget,60000,20,600,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+T-P,M2-O1,M2-T-P-O1,3,prose,1,planned,hold_R2_scope_budget,60000,20,600,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+T-P,M2-S0,M2-T-P-S0,4,milestone,0,planned,hold_R2_scope_budget,60000,20,600,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+T-D,M2-S0,M2-T-D-S0,1,milestone,0,planned,hold_R2_scope_budget,60000,20,600,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+T-D,M2-O1,M2-T-D-O1,2,prose,1,planned,hold_R2_scope_budget,60000,20,600,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+T-D,M2-S1,M2-T-D-S1,3,milestone,1,planned,hold_R2_scope_budget,60000,20,600,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+T-D,M2-O0,M2-T-D-O0,4,prose,0,planned,hold_R2_scope_budget,60000,20,600,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

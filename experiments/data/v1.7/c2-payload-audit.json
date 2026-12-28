@@ -1,0 +1,232 @@
+{
+  "stage": "C2_payload_audit_zero_llm",
+  "model_requests": 0,
+  "caveat": "tool-calls.jsonl truncated wait_agents result to text_head; byte counts are NOT strong-model tokens. Check rawUsage_in_wait_agents_source below.",
+  "by_task": {
+    "U1": {
+      "C2-V1": {
+        "run_dir": "01_U1_C2-V1",
+        "read_calls": 9,
+        "unique_read_paths": 8,
+        "duplicate_path_reads": 1,
+        "pre_wait_reads": "na",
+        "post_wait_reads": "na",
+        "read_result_total_chars": 46944,
+        "spawn_calls": [],
+        "wait_results": [],
+        "trace_agent_rawUsage_json_chars": "unknown",
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      },
+      "C2-V3": {
+        "run_dir": "02_U1_C2-V3",
+        "read_calls": 8,
+        "unique_read_paths": 6,
+        "duplicate_path_reads": 2,
+        "pre_wait_reads": "na",
+        "post_wait_reads": "na",
+        "read_result_total_chars": 38495,
+        "spawn_calls": [],
+        "wait_results": [],
+        "trace_agent_rawUsage_json_chars": "unknown",
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      },
+      "C2-V2": {
+        "run_dir": "03_U1_C2-V2",
+        "read_calls": 10,
+        "unique_read_paths": 8,
+        "duplicate_path_reads": 2,
+        "pre_wait_reads": 0,
+        "post_wait_reads": 10,
+        "read_result_total_chars": 43272,
+        "spawn_calls": [
+          {
+            "objective_chars": 533,
+            "args_chars": 612,
+            "result_chars": 227
+          }
+        ],
+        "wait_results": [
+          {
+            "total_return_chars": 11902,
+            "head_contains_rawUsage": true,
+            "head_contains_summary": true,
+            "head_len": 4000
+          }
+        ],
+        "trace_agent_rawUsage_json_chars": [
+          2125
+        ],
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      }
+    },
+    "U2": {
+      "C2-V3": {
+        "run_dir": "04_U2_C2-V3",
+        "read_calls": 13,
+        "unique_read_paths": 3,
+        "duplicate_path_reads": 10,
+        "pre_wait_reads": "na",
+        "post_wait_reads": "na",
+        "read_result_total_chars": 97856,
+        "spawn_calls": [],
+        "wait_results": [],
+        "trace_agent_rawUsage_json_chars": "unknown",
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      },
+      "C2-V2": {
+        "run_dir": "05_U2_C2-V2",
+        "read_calls": 9,
+        "unique_read_paths": 3,
+        "duplicate_path_reads": 6,
+        "pre_wait_reads": 9,
+        "post_wait_reads": 0,
+        "read_result_total_chars": 93972,
+        "spawn_calls": [
+          {
+            "objective_chars": 624,
+            "args_chars": 703,
+            "result_chars": 227
+          }
+        ],
+        "wait_results": [
+          {
+            "total_return_chars": 9926,
+            "head_contains_rawUsage": true,
+            "head_contains_summary": true,
+            "head_len": 4000
+          }
+        ],
+        "trace_agent_rawUsage_json_chars": [
+          1290
+        ],
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      },
+      "C2-V1": {
+        "run_dir": "06_U2_C2-V1",
+        "read_calls": 9,
+        "unique_read_paths": 5,
+        "duplicate_path_reads": 4,
+        "pre_wait_reads": "na",
+        "post_wait_reads": "na",
+        "read_result_total_chars": 92271,
+        "spawn_calls": [],
+        "wait_results": [],
+        "trace_agent_rawUsage_json_chars": "unknown",
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      }
+    },
+    "U3": {
+      "C2-V2": {
+        "run_dir": "07_U3_C2-V2",
+        "read_calls": 13,
+        "unique_read_paths": 8,
+        "duplicate_path_reads": 5,
+        "pre_wait_reads": 0,
+        "post_wait_reads": 13,
+        "read_result_total_chars": 41799,
+        "spawn_calls": [
+          {
+            "objective_chars": 580,
+            "args_chars": 659,
+            "result_chars": 227
+          }
+        ],
+        "wait_results": [
+          {
+            "total_return_chars": 7364,
+            "head_contains_rawUsage": true,
+            "head_contains_summary": true,
+            "head_len": 4000
+          }
+        ],
+        "trace_agent_rawUsage_json_chars": [
+          1300
+        ],
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      },
+      "C2-V1": {
+        "run_dir": "08_U3_C2-V1",
+        "read_calls": 10,
+        "unique_read_paths": 7,
+        "duplicate_path_reads": 3,
+        "pre_wait_reads": "na",
+        "post_wait_reads": "na",
+        "read_result_total_chars": 45863,
+        "spawn_calls": [],
+        "wait_results": [],
+        "trace_agent_rawUsage_json_chars": "unknown",
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      },
+      "C2-V3": {
+        "run_dir": "09_U3_C2-V3",
+        "read_calls": 11,
+        "unique_read_paths": 7,
+        "duplicate_path_reads": 4,
+        "pre_wait_reads": "na",
+        "post_wait_reads": "na",
+        "read_result_total_chars": 33526,
+        "spawn_calls": [],
+        "wait_results": [],
+        "trace_agent_rawUsage_json_chars": "unknown",
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      }
+    },
+    "U4": {
+      "C2-V2": {
+        "run_dir": "10_U4_C2-V2",
+        "read_calls": 9,
+        "unique_read_paths": 5,
+        "duplicate_path_reads": 4,
+        "pre_wait_reads": 0,
+        "post_wait_reads": 9,
+        "read_result_total_chars": 36514,
+        "spawn_calls": [
+          {
+            "objective_chars": 490,
+            "args_chars": 569,
+            "result_chars": 227
+          }
+        ],
+        "wait_results": [
+          {
+            "total_return_chars": 5173,
+            "head_contains_rawUsage": true,
+            "head_contains_summary": true,
+            "head_len": 4000
+          }
+        ],
+        "trace_agent_rawUsage_json_chars": [
+          1297
+        ],
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      },
+      "C2-V3": {
+        "run_dir": "11_U4_C2-V3",
+        "read_calls": 12,
+        "unique_read_paths": 5,
+        "duplicate_path_reads": 7,
+        "pre_wait_reads": "na",
+        "post_wait_reads": "na",
+        "read_result_total_chars": 39819,
+        "spawn_calls": [],
+        "wait_results": [],
+        "trace_agent_rawUsage_json_chars": "unknown",
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      },
+      "C2-V1": {
+        "run_dir": "12_U4_C2-V1",
+        "read_calls": 6,
+        "unique_read_paths": 4,
+        "duplicate_path_reads": 2,
+        "pre_wait_reads": "na",
+        "post_wait_reads": "na",
+        "read_result_total_chars": 37696,
+        "spawn_calls": [],
+        "wait_results": [],
+        "trace_agent_rawUsage_json_chars": "unknown",
+        "summary_chars_in_saved_tool_calls": "unknown (tool-calls.jsonl stores text_head truncated, not full wait_agents JSON)"
+      }
+    }
+  },
+  "source_verification": "src/tools/agents.ts:224-236 returns raw agents including usage.rawUsage"
+}

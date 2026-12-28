@@ -1,0 +1,111 @@
+{
+  "schema_version": "v1.7-decision-1",
+  "baseline_commit": "41140f3",
+  "status": "p0_abc_completed_hold_r1_review",
+  "model_requests": 0,
+  "astra_tokens_used": 0,
+  "economic_decision": "HOLD_DATA",
+  "formal_gate_verified": "not_verified",
+  "production_default_change": false,
+  "d2_release": false,
+  "experiment_047_cf": "off",
+  "default_timeout_ms": 120000,
+  "p0_a": {
+    "pipeline_dir": "experiments/v1.7/history/",
+    "typecheck": "0 errors (tsc --strict --types node)",
+    "acceptance_suite": "25/25 pass (H01-H12 + M1-R + H13-H24)",
+    "model_requests": 0,
+    "key_fixes": [
+      "split computeDataViewHash and computeScopeHash with monotonic revocation superset check",
+      "real SHA-256 content source_revision replacing fixed r1",
+      "quarantine duplicate event IDs, missing/invalid timestamps, and malformed allowed_providers",
+      "buildAuthorizedHistoryIndex authorizes before FTS5 insert (zero crowding and clean IDF)",
+      "search authorizes before candidateLimit, re-verifies also_in and top10_diag, and guards cache/onBeforeEmit",
+      "fail-closed caller identity (model missing provider or empty allowlist denied; local_reviewer requires reviewer_id)"
+    ]
+  },
+  "p0_b": {
+    "valid_blocks": 39,
+    "invalid_blocks": 0,
+    "unique_positive_facts": 12,
+    "positive_valid_blocks": 36,
+    "negative_valid_blocks": 3,
+    "q3_fgj_vs_fg": {
+      "gained": [
+        "D03",
+        "P01",
+        "P03",
+        "X02"
+      ],
+      "lost": [
+        "X03"
+      ],
+      "net_delta": 3,
+      "net_ratio": "+3/12",
+      "matches_v16_published": true
+    },
+    "promotion_blocked": true,
+    "promotion_block_reasons": [
+      "pending_adjudications=4"
+    ],
+    "pending_adjudication_runs": [
+      "M1J-07-FJ",
+      "M1J-09-FJ"
+    ],
+    "pending_adjudication_fact": "G03",
+    "archived_indexed_support_caveat": "v1.6 CSV indexed_support was inferred from coverage==complete; tagged as archived_grade (144 positive rows)"
+  },
+  "p0_c": {
+    "reviewer_mode": "single_reviewer_local_diagnostic",
+    "offline_risk_only_for_harmful": true,
+    "cases": {
+      "X03-Q3": {
+        "category": "CONFIRMED_RANKING_CROWDING_REGRESSION",
+        "finding": "target_sess #8 (FJ) -> #13 (FGJ) and target_doc #4 (FG) -> #16 (FGJ); both stay inside LIMIT 50 in PC-FGJ",
+        "disposition": "mandatory_regression_item_for_R1_R2"
+      },
+      "D01-Q3": {
+        "category": "CONFIRMED_CORPUS_BM25_IDF_CROWDING",
+        "finding": "identical text in PA-FJ and PA-FGJ dropped from #1 (2,808 segs) to #7 (9,026 segs) under unified BM25",
+        "disposition": "valid_ranking_loss_diagnostic"
+      },
+      "G03-Q1_Q3": {
+        "category": "SOURCE_LABEL_UNDERESTIMATED_CANDIDATE",
+        "finding": "PC-FJ contains both required points (q1 rank=1, q3 rank=3); archived support_J=partial flagged as candidate partial->full preserving original",
+        "disposition": "candidate_partial_to_full_pending_second_review"
+      }
+    }
+  },
+  "c2_payload_audit": {
+    "model_requests": 0,
+    "source_verification": "src/tools/agents.ts:224-236 returns raw agents including usage.rawUsage",
+    "raw_usage_present_in_wait_agents_return": "4/4 C2-V2 runs",
+    "raw_usage_chars_by_task": {
+      "U1": 2125,
+      "U2": 1290,
+      "U3": 1300,
+      "U4": 1297
+    },
+    "wait_return_chars_by_task": {
+      "U1": 11902,
+      "U2": 9926,
+      "U3": 7364,
+      "U4": 5173
+    },
+    "raw_usage_char_share_pct_by_task": {
+      "U1": 17.85,
+      "U2": 13.0,
+      "U3": 17.65,
+      "U4": 25.07
+    },
+    "summary_chars_status": "unknown (tool-calls.jsonl saved truncated 4000-char text_head)",
+    "caveat": "byte/character counts are not directly equal to strong-model tokens"
+  },
+  "next_action_candidate": "R1 offline 3-arm comparison (U/B/C, 117 local queries, 0 LLM) pending hold_P0_ABC clearance",
+  "stopped_routes": [
+    "C3",
+    "C4",
+    "M1-F_private_remote_upload",
+    "production_default_changes"
+  ]
+}

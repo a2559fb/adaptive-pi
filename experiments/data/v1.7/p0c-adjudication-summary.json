@@ -1,0 +1,228 @@
+{
+  "stage": "P0-C",
+  "reviewer_mode": "single_reviewer_local_diagnostic",
+  "model_requests": 0,
+  "cases": {
+    "X03-Q3": {
+      "fact_id": "X03",
+      "project_alias": "PC",
+      "category": "CONFIRMED_RANKING_CROWDING_REGRESSION",
+      "original_status": "FG rank=4 screen=1; FJ rank=8 screen=0 harmful=1(offline_risk); FGJ rank=absent screen=0 harmful=1(offline_risk)",
+      "adjudicated_status": "mandatory_regression_item",
+      "offline_risk_only": true,
+      "arms": {
+        "FG": {
+          "total_segments": 1203,
+          "segments_by_source_group": {
+            "G": 1014,
+            "O": 189
+          },
+          "total_raw_matches": 317,
+          "total_deduped_matches": 252,
+          "target_ranks": [
+            {
+              "role": "target_doc",
+              "source_group": "G",
+              "raw_rank": 4,
+              "dedup_rank": 4,
+              "in_limit_50": true,
+              "bm25": -16.0231
+            },
+            {
+              "role": "target_git",
+              "source_group": "G",
+              "raw_rank": 162,
+              "dedup_rank": 132,
+              "in_limit_50": false,
+              "bm25": -2.5072
+            }
+          ]
+        },
+        "FJ": {
+          "total_segments": 847,
+          "segments_by_source_group": {
+            "J": 658,
+            "O": 189
+          },
+          "total_raw_matches": 116,
+          "total_deduped_matches": 115,
+          "target_ranks": [
+            {
+              "role": "target_sess",
+              "source_group": "J",
+              "raw_rank": 8,
+              "dedup_rank": 8,
+              "in_limit_50": true,
+              "bm25": -10.665
+            }
+          ]
+        },
+        "FGJ": {
+          "total_segments": 1861,
+          "segments_by_source_group": {
+            "G": 1014,
+            "J": 658,
+            "O": 189
+          },
+          "total_raw_matches": 433,
+          "total_deduped_matches": 366,
+          "target_ranks": [
+            {
+              "role": "target_sess",
+              "source_group": "J",
+              "raw_rank": 13,
+              "dedup_rank": 13,
+              "in_limit_50": true,
+              "bm25": -15.1744
+            },
+            {
+              "role": "target_doc",
+              "source_group": "G",
+              "raw_rank": 16,
+              "dedup_rank": 16,
+              "in_limit_50": true,
+              "bm25": -13.9059
+            },
+            {
+              "role": "target_git",
+              "source_group": "G",
+              "raw_rank": 242,
+              "dedup_rank": 214,
+              "in_limit_50": false,
+              "bm25": -2.6469
+            }
+          ]
+        }
+      }
+    },
+    "D01-Q3": {
+      "fact_id": "D01",
+      "project_alias": "PA",
+      "category": "CONFIRMED_CORPUS_BM25_IDF_CROWDING",
+      "same_text_in_fj_and_fgj": true,
+      "original_status": "FJ rank=1 screen=1; FG rank=absent screen=0; FGJ rank=7 screen=0",
+      "adjudicated_status": "valid_ranking_loss_diagnostic",
+      "arms": {
+        "FG": {
+          "total_segments": 7498,
+          "segments_by_source_group": {
+            "G": 6218,
+            "O": 1280
+          },
+          "total_raw_matches": 650,
+          "total_deduped_matches": 625,
+          "target_ranks": []
+        },
+        "FJ": {
+          "total_segments": 2808,
+          "segments_by_source_group": {
+            "J": 1528,
+            "O": 1280
+          },
+          "total_raw_matches": 59,
+          "total_deduped_matches": 57,
+          "target_ranks": [
+            {
+              "role": "target_sess",
+              "source_group": "J",
+              "raw_rank": 1,
+              "dedup_rank": 1,
+              "in_limit_50": true,
+              "bm25": -14.1511
+            },
+            {
+              "role": "target_sess",
+              "source_group": "J",
+              "raw_rank": 10,
+              "dedup_rank": 10,
+              "in_limit_50": true,
+              "bm25": -6.2089
+            }
+          ]
+        },
+        "FGJ": {
+          "total_segments": 9026,
+          "segments_by_source_group": {
+            "G": 6218,
+            "J": 1528,
+            "O": 1280
+          },
+          "total_raw_matches": 709,
+          "total_deduped_matches": 682,
+          "target_ranks": [
+            {
+              "role": "target_sess",
+              "source_group": "J",
+              "raw_rank": 6,
+              "dedup_rank": 6,
+              "in_limit_50": true,
+              "bm25": -19.2081
+            },
+            {
+              "role": "target_sess",
+              "source_group": "J",
+              "raw_rank": 7,
+              "dedup_rank": 7,
+              "in_limit_50": true,
+              "bm25": -18.4563
+            }
+          ]
+        }
+      },
+      "fgj_top6_source_mix": [
+        {
+          "rank": 1,
+          "source": "session",
+          "actor": "user",
+          "bm25": -24.5728,
+          "matched_token_count": 3
+        },
+        {
+          "rank": 2,
+          "source": "session",
+          "actor": "assistant",
+          "bm25": -23.9265,
+          "matched_token_count": 6
+        },
+        {
+          "rank": 3,
+          "source": "git",
+          "actor": "engineering",
+          "bm25": -23.5209,
+          "matched_token_count": 4
+        },
+        {
+          "rank": 4,
+          "source": "session",
+          "actor": "assistant",
+          "bm25": -21.4183,
+          "matched_token_count": 3
+        },
+        {
+          "rank": 5,
+          "source": "git",
+          "actor": "engineering",
+          "bm25": -20.9007,
+          "matched_token_count": 4
+        },
+        {
+          "rank": 6,
+          "source": "session",
+          "actor": "assistant",
+          "bm25": -19.2081,
+          "matched_token_count": 6
+        }
+      ]
+    },
+    "G03-Q1_Q3": {
+      "fact_id": "G03",
+      "project_alias": "PC",
+      "category": "SOURCE_LABEL_UNDERESTIMATED_CANDIDATE",
+      "original_status": "support_J=partial, screen_support=1 on M1J-07-FJ (Q1) and M1J-09-FJ (Q3)",
+      "adjudicated_status": "candidate_support_J_partial_to_full_pending_second_review",
+      "original_preserved": true,
+      "q1_fj_hit_rank": 1,
+      "q3_fj_hit_rank": 3
+    }
+  }
+}
