@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildAuthorizedHistoryIndex, type BuildIndexResult } from "./index.ts";
-import type { AccessContext, SourceGroup, SourceManifest } from "./manifest.ts";
+import type { AccessContext, AuthClock, SourceGroup, SourceManifest } from "./manifest.ts";
 import { searchHistoryIndex, type SearchResponse } from "./search.ts";
 
 export interface PlanRow {
@@ -32,6 +32,7 @@ export interface ReplayConfig {
   caller_kind?: AccessContext["caller_kind"];
   reviewer_id?: string;
   now_ms?: number;
+  auth_clock?: AuthClock;
 }
 
 export interface RawRunRecord {
@@ -136,7 +137,9 @@ export function runV17Replay(cfg: ReplayConfig): {
     for (const arm of arms) {
       const key = `${proj}:${arm}`;
       const idxPath = join(cfg.index_dir, `${proj}-${arm}.sqlite`);
-      const built = buildAuthorizedHistoryIndex(idxPath, manifest, ARM_SOURCES[arm], access);
+      const built = buildAuthorizedHistoryIndex(idxPath, manifest, ARM_SOURCES[arm], access, {
+        ...(cfg.auth_clock ? { authClock: cfg.auth_clock } : {}),
+      });
       buildResults[key] = built;
       indexPaths[key] = idxPath;
     }
@@ -197,7 +200,9 @@ export function runV17Replay(cfg: ReplayConfig): {
       ...(cfg.now_ms !== undefined ? { now_ms: cfg.now_ms } : {}),
       ...(manifest.workspace ? { workspace: manifest.workspace } : {}),
     };
-    const resp = searchHistoryIndex(idxPath, manifest, queryText, access);
+    const resp = searchHistoryIndex(idxPath, manifest, queryText, access, {
+      ...(cfg.auth_clock ? { authClock: cfg.auth_clock } : {}),
+    });
 
     const pid = blindPacketId(row.run_id, attemptId);
     packetKeyMap[pid] = { run_id: row.run_id, block_id: row.block_id, attempt_id: attemptId };

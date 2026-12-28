@@ -2,7 +2,14 @@ import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { buildSafeFtsQuery, extractSearchTokens } from "../../../src/memory/tokenize.ts";
 import { isSegmentAuthorized, registerSearchCacheInvalidator, verifyIndexMeta, type SegmentAuthRow } from "./index.ts";
-import { normalizeCallerKey, type AccessContext, type CoverageStatus, type SourceManifest } from "./manifest.ts";
+import {
+  normalizeCallerKey,
+  resolveAuthNowMs,
+  type AccessContext,
+  type AuthClock,
+  type CoverageStatus,
+  type SourceManifest,
+} from "./manifest.ts";
 import { toCodePoints } from "./segments.ts";
 
 export interface SearchHit {
@@ -41,6 +48,8 @@ export interface SearchResponse {
   data_view_hash?: string;
   scope_hash?: string;
   cache_hit?: boolean;
+  needs_rebuild_for_idf?: boolean;
+  auth_now_ms?: number;
   /** Local-reviewer-only audit detail; never emitted to model callers. */
   audit_reason?: string;
 }
@@ -163,6 +172,7 @@ function buildRenderedHits(
   topK: number,
   maxItemCp: number,
   maxTotalCp: number,
+  authOpts: { authClock: AuthClock; ignoreCallerNowMs: true },
 ): {
   hits: SearchHit[];
   top10_diag: SearchDiagEntry[];
@@ -172,7 +182,7 @@ function buildRenderedHits(
   top10_rows: SegmentAuthRow[];
   also_in_by_hit_id: Map<string, AlsoInEntry[]>;
 } {
-  const authorizedOrdered = ordered.filter((item) => isSegmentAuthorized(item.row, manifest, access, asOfMs).ok);
+  const authorizedOrdered = ordered.filter((item) => isSegmentAuthorized(item.row, manifest, access, asOfMs, authOpts).ok);
 
   const top10Slice = authorizedOrdered.slice(0, 10);
   const top10_diag: SearchDiagEntry[] = top10Slice.map((item, i) => ({
@@ -204,7 +214,7 @@ function buildRenderedHits(
 
   for (const item of authorizedOrdered.slice(0, topK)) {
     const { row, also_in } = item;
-    const validAlsoIn = also_in.filter((a) => isSegmentAuthorized(a.row, manifest, access, asOfMs).ok);
+    const validAlsoIn = also_in.filter((a) => isSegmentAuthorized(a.row, manifest, access, asOfMs, authOpts).ok);
     const metaPrefix = `[${row.source}|${row.actor}|${row.occurred_at}|${row.segment_id}] `;
     const metaCp = toCodePoints(metaPrefix).length;
     const remainingTotal = maxTotalCp - shownChars;
@@ -271,6 +281,8 @@ export function searchHistoryIndex(
     candidateLimit?: number;
     rerank?: RerankMode;
     useCache?: boolean;
+    authClock?: AuthClock;
+    ignoreCallerNowMs?: boolean;
     onBeforeEmit?: () => SourceManifest | void;
   },
 ): SearchResponse {
@@ -291,12 +303,21 @@ export function searchHistoryIndex(
     return unavailableSearchResponse(t0, access, caller.reason ?? "caller_invalid");
   }
 
+  const clk = resolveAuthNowMs(access, options?.authClock, { ignoreCallerNowMs: options?.ignoreCallerNowMs });
+  if (!clk.ok) {
+    return unavailableSearchResponse(t0, access, clk.reason);
+  }
+  const pinnedAuthOpts: { authClock: AuthClock; ignoreCallerNowMs: true } = {
+    authClock: () => clk.now_ms,
+    ignoreCallerNowMs: true,
+  };
+
   let db: DatabaseSync | undefined;
   try {
     db = new DatabaseSync(indexPath, { readOnly: true });
     const metaRows = db.prepare("SELECT key, value FROM meta").all() as Array<{ key: string; value: string }>;
     const meta = Object.fromEntries(metaRows.map((r) => [r.key, r.value]));
-    const verified = verifyIndexMeta(meta, manifest, access);
+    const verified = verifyIndexMeta(meta, manifest, access, pinnedAuthOpts);
     if (!verified.ok) {
       invalidateSearchCache(indexPath);
       return unavailableSearchResponse(t0, access, verified.reason ?? "index_invalid");
@@ -317,6 +338,8 @@ export function searchHistoryIndex(
         data_view_hash: verified.data_view_hash,
         scope_hash: verified.scope_hash,
         cache_hit: false,
+        needs_rebuild_for_idf: verified.needs_rebuild_for_idf,
+        auth_now_ms: clk.now_ms,
       };
     }
 
@@ -338,11 +361,11 @@ export function searchHistoryIndex(
 
     if (useCache && queryCache.has(cacheKey) && !options?.onBeforeEmit) {
       const cached = queryCache.get(cacheKey)!;
-      const allHitsValid = cached.hit_rows.every((r) => isSegmentAuthorized(r, manifest, access, asOfMs).ok);
-      const allTop10Valid = cached.top10_rows.every((r) => isSegmentAuthorized(r, manifest, access, asOfMs).ok);
+      const allHitsValid = cached.hit_rows.every((r) => isSegmentAuthorized(r, manifest, access, asOfMs, pinnedAuthOpts).ok);
+      const allTop10Valid = cached.top10_rows.every((r) => isSegmentAuthorized(r, manifest, access, asOfMs, pinnedAuthOpts).ok);
       let allAlsoInValid = true;
       for (const list of cached.also_in_by_hit_id.values()) {
-        if (!list.every((a) => isSegmentAuthorized(a.row, manifest, access, asOfMs).ok)) {
+        if (!list.every((a) => isSegmentAuthorized(a.row, manifest, access, asOfMs, pinnedAuthOpts).ok)) {
           allAlsoInValid = false;
           break;
         }
@@ -352,6 +375,8 @@ export function searchHistoryIndex(
           ...cached.response,
           latency_ms: Math.round((performance.now() - t0) * 100) / 100,
           cache_hit: true,
+          needs_rebuild_for_idf: verified.needs_rebuild_for_idf,
+          auth_now_ms: clk.now_ms,
         };
       }
       queryCache.delete(cacheKey);
@@ -370,7 +395,7 @@ export function searchHistoryIndex(
 
     const authorizedRows: RawJoinedRow[] = [];
     for (const r of allMatchedRows) {
-      if (isSegmentAuthorized(r, manifest, access, asOfMs).ok) {
+      if (isSegmentAuthorized(r, manifest, access, asOfMs, pinnedAuthOpts).ok) {
         authorizedRows.push(r);
         if (authorizedRows.length >= candidateLimit) break;
       }
@@ -443,20 +468,29 @@ export function searchHistoryIndex(
       return [...primary, ...deferred];
     })();
 
-    // Mid-query policy switch guard (H18): re-verify before emitting.
+    // Mid-query policy switch / clock-advance guard (H18, H26): re-verify before emitting.
     let emitManifest = manifest;
+    let emitAuthOpts = pinnedAuthOpts;
+    let emitAuthNowMs = clk.now_ms;
+    let emitNeedsRebuild = verified.needs_rebuild_for_idf;
     let switchedDuringQuery = false;
     if (options?.onBeforeEmit) {
       const updated = options.onBeforeEmit();
-      if (updated) {
-        emitManifest = updated;
-        switchedDuringQuery = true;
-        const reVerified = verifyIndexMeta(meta, emitManifest, access);
-        if (!reVerified.ok) {
-          invalidateSearchCache(indexPath);
-          return unavailableSearchResponse(t0, access, reVerified.reason ?? "stale_view_on_emit");
-        }
+      const emitClk = resolveAuthNowMs(access, options?.authClock, { ignoreCallerNowMs: options?.ignoreCallerNowMs });
+      if (!emitClk.ok) {
+        invalidateSearchCache(indexPath);
+        return unavailableSearchResponse(t0, access, emitClk.reason);
       }
+      emitAuthNowMs = emitClk.now_ms;
+      emitAuthOpts = { authClock: () => emitAuthNowMs, ignoreCallerNowMs: true };
+      switchedDuringQuery = true;
+      if (updated) emitManifest = updated;
+      const reVerified = verifyIndexMeta(meta, emitManifest, access, emitAuthOpts);
+      if (!reVerified.ok) {
+        invalidateSearchCache(indexPath);
+        return unavailableSearchResponse(t0, access, reVerified.reason ?? "stale_view_on_emit");
+      }
+      emitNeedsRebuild = reVerified.needs_rebuild_for_idf;
     }
 
     const emitAsOfMs = Date.parse(emitManifest.as_of_utc);
@@ -470,6 +504,7 @@ export function searchHistoryIndex(
       topK,
       maxItemCp,
       maxTotalCp,
+      emitAuthOpts,
     );
 
     const response: SearchResponse = {
@@ -485,6 +520,8 @@ export function searchHistoryIndex(
       data_view_hash: verified.data_view_hash,
       scope_hash: verified.scope_hash,
       cache_hit: false,
+      needs_rebuild_for_idf: emitNeedsRebuild,
+      auth_now_ms: emitAuthNowMs,
     };
 
     if (useCache && !switchedDuringQuery) {

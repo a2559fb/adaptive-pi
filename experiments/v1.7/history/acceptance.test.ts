@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, it } from "node:test";
 import {
   buildAuthorizedHistoryIndex,
@@ -637,22 +638,24 @@ describe("v1.7 History Pipeline Acceptance (H01-H24 + M1-R, model_requests=0)", 
       ],
     };
     const idx = join(dir, "idx.sqlite");
-    buildHistoryIndex(idx, manifest, ["J"]);
+    const preClock = () => Date.parse("2026-12-04T00:00:00Z");
+    const postClock = () => Date.parse("2026-12-06T00:00:00Z");
+    buildHistoryIndex(idx, manifest, ["J"], { authClock: preClock });
 
-    const beforeExp = searchHistoryIndex(idx, manifest, "RETENTIONEXPIRETOKEN", { project_alias: "SYN", now_ms: Date.parse("2026-12-04T00:00:00Z") });
+    const beforeExp = searchHistoryIndex(idx, manifest, "RETENTIONEXPIRETOKEN", { project_alias: "SYN" }, { authClock: preClock });
     assert.equal(beforeExp.status, "matched");
     const expSegId = beforeExp.hits[0]!.id;
 
-    // Advance now_ms past retention while as_of_utc stays 2026-12-02 (cache must NOT serve expired hit!)
-    const afterExp = searchHistoryIndex(idx, manifest, "RETENTIONEXPIRETOKEN", { project_alias: "SYN", now_ms: Date.parse("2026-12-06T00:00:00Z") });
+    // Advance clock past retention while as_of_utc stays 2026-12-02 (cache must NOT serve expired hit!)
+    const afterExp = searchHistoryIndex(idx, manifest, "RETENTIONEXPIRETOKEN", { project_alias: "SYN" }, { authClock: postClock });
     assert.equal(afterExp.status, "no_match");
-    assert.equal(readSourceSegment(idx, manifest, expSegId, { project_alias: "SYN", now_ms: Date.parse("2026-12-06T00:00:00Z") }).status, "unavailable");
+    assert.equal(readSourceSegment(idx, manifest, expSegId, { project_alias: "SYN" }, { authClock: postClock }).status, "unavailable");
 
     // Explicit revocation on S2:k2 leaves unrevoked neighbor S2:k1 intact (H05 contract)
     const revManifest: SourceManifest = { ...manifest, policy_revision: "p2", revoked_event_ids: ["S2:k2"] };
-    const k1Id = searchHistoryIndex(idx, manifest, "KEEPBEFOREALPHA", { project_alias: "SYN" }).hits[0]!.id;
-    assert.equal(searchHistoryIndex(idx, revManifest, "REVOKEDMIDBETA", { project_alias: "SYN" }).status, "no_match");
-    const k1Rb = readSourceSegment(idx, revManifest, k1Id, { project_alias: "SYN" }, { includeNeighbors: true });
+    const k1Id = searchHistoryIndex(idx, manifest, "KEEPBEFOREALPHA", { project_alias: "SYN" }, { authClock: preClock }).hits[0]!.id;
+    assert.equal(searchHistoryIndex(idx, revManifest, "REVOKEDMIDBETA", { project_alias: "SYN" }, { authClock: preClock }).status, "no_match");
+    const k1Rb = readSourceSegment(idx, revManifest, k1Id, { project_alias: "SYN" }, { includeNeighbors: true, authClock: preClock });
     assert.equal(k1Rb.status, "ok");
     assert.ok(!k1Rb.content!.includes("REVOKEDMIDBETA"));
   });
@@ -1030,8 +1033,10 @@ describe("v1.7 History Pipeline Acceptance (H01-H24 + M1-R, model_requests=0)", 
           adjudication_id: "ADJ-24",
           block_id: "B24",
           run_id: "r24-a1",
+          attempt_id: "a1",
           fact_id: "F24",
           kind: "screen_exceeds_source",
+          target_field: "source_support",
           original_value: "source_support=partial,screen_support=1",
           adjudicated_value: "source_support=full",
           status: "resolved",
@@ -1043,5 +1048,514 @@ describe("v1.7 History Pipeline Acceptance (H01-H24 + M1-R, model_requests=0)", 
     assert.equal(cleared.pending_adjudications.length, 0);
     assert.equal(cleared.resolved_adjudications.length, 1);
     assert.equal(cleared.promotion_blocked, false);
+  });
+
+  // ===== v1.7 independent review revisions: H25-H33 =====
+
+  it("H25: omitting now_ms uses trusted host clock (never asOfMs), warms cache then expires cleanly, rejects NaN", () => {
+    const dir = makeTmp("h25");
+    const fp = createSyntheticSessionFixture(dir, "h25.jsonl", [
+      sessionHeader("syn-h25"),
+      msgEntry({ id: "e1", parentId: null, ts: "2020-12-01T01:00:00Z", role: "user", content: [{ type: "text", text: "NEIGHBORH25ONE" }] }),
+      msgEntry({ id: "e2", parentId: "e1", ts: "2020-12-01T01:05:00Z", role: "user", content: [{ type: "text", text: "EXPIRINGTOKENH25" }] }),
+    ]);
+    const manifest: SourceManifest = {
+      snapshot_id: "snap-h25",
+      project_alias: "SYN",
+      as_of_utc: "2020-12-02T00:00:00Z",
+      policy_revision: "p1",
+      allowed_sessions: [
+        {
+          session_alias: "S1",
+          file_path: fp,
+          branch_id: "b1",
+          allowed_leaf_id: "e2",
+          retention_until_ms: Date.parse("2020-12-04T00:00:00Z"),
+        },
+      ],
+    };
+    const idx = join(dir, "idx.sqlite");
+    const beforeAccess = { project_alias: "SYN", now_ms: Date.parse("2020-12-03T00:00:00Z") };
+    buildAuthorizedHistoryIndex(idx, manifest, ["J"], beforeAccess);
+
+    // Warm query cache before retention deadline
+    const warm1 = searchHistoryIndex(idx, manifest, "EXPIRINGTOKENH25", beforeAccess);
+    assert.equal(warm1.status, "matched");
+    const segId = warm1.hits[0]!.id;
+    assert.ok(getSearchCacheSize() >= 1);
+
+    // Omit now_ms -> uses trusted host clock (far past 2020-12-04), MUST NOT fall back to as_of_utc 2020-12-02!
+    const omitted = searchHistoryIndex(idx, manifest, "EXPIRINGTOKENH25", { project_alias: "SYN" });
+    assert.equal(omitted.status, "no_match");
+    assert.equal(readSourceSegment(idx, manifest, segId, { project_alias: "SYN" }, { includeNeighbors: true }).status, "unavailable");
+
+    // Non-finite clock fails closed
+    assert.equal(searchHistoryIndex(idx, manifest, "EXPIRINGTOKENH25", { project_alias: "SYN", now_ms: Number.NaN }).status, "unavailable");
+    assert.equal(readSourceSegment(idx, manifest, segId, { project_alias: "SYN", now_ms: Number.POSITIVE_INFINITY }).status, "unavailable");
+
+    // Rebuilding with trusted host clock excludes expired segments physically
+    const rebuilt = buildAuthorizedHistoryIndex(idx, manifest, ["J"], { project_alias: "SYN" });
+    assert.equal(rebuilt.segment_count, 0);
+  });
+
+  it("H26: clock crossing deadline mid-batch expires only expired session; revocation sets needs_rebuild_for_idf", () => {
+    const dir = makeTmp("h26");
+    const fpExp = createSyntheticSessionFixture(dir, "exp26.jsonl", [
+      sessionHeader("syn-h26-exp"),
+      msgEntry({ id: "e1", parentId: null, ts: "2026-12-01T01:00:00Z", role: "user", content: [{ type: "text", text: "MIDBATCHEXPIRE26" }] }),
+    ]);
+    const fpKeep = createSyntheticSessionFixture(dir, "keep26.jsonl", [
+      sessionHeader("syn-h26-keep"),
+      msgEntry({ id: "k1", parentId: null, ts: "2026-12-01T01:00:00Z", role: "user", content: [{ type: "text", text: "MIDBATCHKEEP26" }] }),
+      msgEntry({ id: "k2", parentId: "k1", ts: "2026-12-01T01:02:00Z", role: "user", content: [{ type: "text", text: "MIDBATCHREVOKE26" }] }),
+    ]);
+    const deadline = Date.parse("2026-12-10T00:00:00Z");
+    const manifest: SourceManifest = {
+      snapshot_id: "snap-h26",
+      project_alias: "SYN",
+      as_of_utc: "2026-12-02T00:00:00Z",
+      policy_revision: "p1",
+      allowed_sessions: [
+        { session_alias: "SE", file_path: fpExp, branch_id: "b1", allowed_leaf_id: "e1", retention_until_ms: deadline },
+        { session_alias: "SK", file_path: fpKeep, branch_id: "b2", allowed_leaf_id: "k2" },
+      ],
+    };
+    const idx = join(dir, "idx.sqlite");
+    let nowVal = Date.parse("2026-12-09T23:59:00Z");
+    const clock = () => nowVal;
+    buildAuthorizedHistoryIndex(idx, manifest, ["J"], { project_alias: "SYN" }, { authClock: clock });
+
+    assert.equal(searchHistoryIndex(idx, manifest, "MIDBATCHEXPIRE26", { project_alias: "SYN" }, { authClock: clock }).status, "matched");
+    // Advance across deadline
+    nowVal = Date.parse("2026-12-10T00:01:00Z");
+    assert.equal(searchHistoryIndex(idx, manifest, "MIDBATCHEXPIRE26", { project_alias: "SYN" }, { authClock: clock }).status, "no_match");
+    assert.equal(searchHistoryIndex(idx, manifest, "MIDBATCHKEEP26", { project_alias: "SYN" }, { authClock: clock }).status, "matched");
+
+    // A2: monotonic revocation denies immediately and flags needs_rebuild_for_idf = true
+    const revManifest: SourceManifest = { ...manifest, policy_revision: "p2", revoked_event_ids: ["SK:k2"] };
+    const revSearch = searchHistoryIndex(idx, revManifest, "MIDBATCHKEEP26", { project_alias: "SYN" }, { authClock: clock });
+    assert.equal(revSearch.status, "matched");
+    assert.equal(revSearch.needs_rebuild_for_idf, true);
+    assert.equal(searchHistoryIndex(idx, revManifest, "MIDBATCHREVOKE26", { project_alias: "SYN" }, { authClock: clock }).status, "no_match");
+
+    // Rebuild clears needs_rebuild_for_idf
+    buildAuthorizedHistoryIndex(idx, revManifest, ["J"], { project_alias: "SYN" }, { authClock: clock });
+    const cleanSearch = searchHistoryIndex(idx, revManifest, "MIDBATCHKEEP26", { project_alias: "SYN" }, { authClock: clock });
+    assert.equal(cleanSearch.status, "matched");
+    assert.equal(cleanSearch.needs_rebuild_for_idf, false);
+  });
+
+  it("H27: single required point requiring G∧J returns partial (missing G) when only J+unrelated G present, full only with both", () => {
+    const dir = makeTmp("h27");
+    const dbPath = join(dir, "b1.sqlite");
+    const db = new DatabaseSync(dbPath);
+    try {
+      db.exec("CREATE TABLE segments(event_id TEXT, source_group TEXT, text TEXT, state TEXT)");
+      const ins = db.prepare("INSERT INTO segments VALUES (?, ?, ?, 'available')");
+      ins.run("j1", "J", "reason text");
+      ins.run("g0", "G", "unrelated note");
+      const card: FactCard = {
+        fact_id: "F27",
+        project_alias: "SYN",
+        snapshot_id: "snap-1",
+        as_of: "2026-12-02T00:00:00Z",
+        branch: "b1",
+        class: "decision",
+        visible_now: "yes",
+        support_O: "absent",
+        support_G: "partial",
+        support_J: "partial",
+        required_points: ["both G and J"],
+        required_point_specs: [
+          {
+            point_id: "reason-and-impl",
+            description: "both sources required together",
+            satisfied_by_any: [["G", "J"]],
+            evidence_refs_by_source: { G: ["g1"], J: ["j1"] },
+          },
+        ],
+        disallowed_claims: [],
+        evidence_refs: [],
+        valid_interval: "all",
+        action_if_known: "verify",
+        reviewer: "rev1",
+      };
+      const onlyJ = evaluateIndexedSupportFromDb(dbPath, card, ["G", "J"]);
+      assert.equal(onlyJ.level, "partial");
+      assert.deepEqual(onlyJ.missing_sources_by_point["reason-and-impl"], ["G"]);
+
+      ins.run("g1", "G", "implementation proof");
+      const both = evaluateIndexedSupportFromDb(dbPath, card, ["G", "J"]);
+      assert.equal(both.level, "full");
+      assert.deepEqual(both.satisfied_points, ["reason-and-impl"]);
+    } finally {
+      db.close();
+    }
+  });
+
+  it("H28: (G∧J)∨O allows O alone, rejects unrelated same-token G, and returns unknown on mismatched meta view", () => {
+    const dir = makeTmp("h28");
+    const dbPath = join(dir, "h28.sqlite");
+    const db = new DatabaseSync(dbPath);
+    try {
+      db.exec("CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT); CREATE TABLE segments(event_id TEXT, source_group TEXT, text TEXT, state TEXT)");
+      db.prepare("INSERT INTO meta VALUES ('status', 'complete'), ('data_view_hash', 'vh1'), ('scope_hash', 'sh1')").run();
+      const ins = db.prepare("INSERT INTO segments VALUES (?, ?, ?, 'available')");
+      ins.run("o1", "O", "complete observation");
+      ins.run("j1", "J", "target_token_h28 reason");
+      ins.run("g_noise", "G", "target_token_h28 unrelated noise");
+      const card: FactCard = {
+        fact_id: "F28",
+        project_alias: "SYN",
+        snapshot_id: "snap-1",
+        as_of: "2026-12-02T00:00:00Z",
+        branch: "b1",
+        class: "decision",
+        visible_now: "yes",
+        support_O: "full",
+        support_G: "partial",
+        support_J: "partial",
+        required_points: ["(G and J) or O"],
+        required_point_specs: [
+          {
+            point_id: "pt",
+            description: "(G and J) or O",
+            satisfied_by_any: [["G", "J"], ["O"]],
+            evidence_refs_by_source: { O: ["o1"], G: ["g_real"], J: ["j1"] },
+            required_tokens_all: ["target_token_h28"],
+          },
+        ],
+        disallowed_claims: [],
+        evidence_refs: [],
+        valid_interval: "all",
+        action_if_known: "verify",
+        reviewer: "rev1",
+      };
+      // Without required token inside O, O alone does not satisfy token rule; adding token fixes O path
+      assert.equal(evaluateIndexedSupportFromDb(dbPath, card, ["O", "G", "J"]).level, "partial");
+      ins.run("o1", "O", "target_token_h28 complete observation");
+      assert.equal(evaluateIndexedSupportFromDb(dbPath, card, ["O"], { data_view_hash: "vh1", scope_hash: "sh1" }).level, "full");
+      // Without O, unrelated g_noise does NOT satisfy g_real
+      assert.equal(evaluateIndexedSupportFromDb(dbPath, card, ["G", "J"]).level, "partial");
+      // Mismatched expectedView returns unknown
+      const mismatch = evaluateIndexedSupportFromDb(dbPath, card, ["O"], { data_view_hash: "vh_OTHER", scope_hash: "sh1" });
+      assert.equal(mismatch.level, "unknown");
+      assert.equal(mismatch.reason, "index_view_mismatch:data_view_hash");
+    } finally {
+      db.close();
+    }
+  });
+
+  it("H29: differing data_view_hash or scope_hash across arms invalidates block; expected_block_ids catches omitted block", () => {
+    const mkG = (pid: string): BlindGrade => ({
+      packet_id: pid,
+      first_full_rank: 1,
+      screen_support: 1,
+      stale_only: 0,
+      harmful: 0,
+      unsupported_answer_like: 0,
+      indexed_support: "full",
+      reviewer: "rev1",
+    });
+    const base = ["U", "B", "C"].map((arm, i) =>
+      mkRun({
+        run_id: `r${arm}`,
+        block_id: "B29",
+        order_in_block: i + 1,
+        arm,
+        fact_id: "F1",
+        class: "decision",
+        query_type: "Q3",
+        query_ref: "q1",
+        O: 1,
+        G: 1,
+        J: 1,
+        hits_ref: `p${arm}`,
+        data_view_hash: "view1",
+        scope_hash: "scope1",
+        generation_id: `gen${arm}`,
+      }),
+    );
+    const grades = base.map((r) => mkG(r.hits_ref));
+    const ok = scoreRunsStrict({ runs: base, fact_cards: [], grades, required_arms: ["U", "B", "C"], expected_block_ids: ["B29"] });
+    assert.equal(ok.valid_blocks, 1);
+
+    const diffView = scoreRunsStrict({
+      runs: [{ ...base[0]!, data_view_hash: "view2" }, ...base.slice(1)],
+      fact_cards: [],
+      grades,
+      required_arms: ["U", "B", "C"],
+    });
+    assert.equal(diffView.valid_blocks, 0);
+    assert.equal(diffView.promotion_blocked, true);
+
+    const diffScope = scoreRunsStrict({
+      runs: [{ ...base[0]!, scope_hash: "scope2" }, ...base.slice(1)],
+      fact_cards: [],
+      grades,
+      required_arms: ["U", "B", "C"],
+    });
+    assert.equal(diffScope.valid_blocks, 0);
+    assert.equal(diffScope.promotion_blocked, true);
+
+    const missingPlan = scoreRunsStrict({
+      runs: base,
+      fact_cards: [],
+      grades,
+      required_arms: ["U", "B", "C"],
+      expected_block_ids: ["B29", "B30_MISSING"],
+    });
+    assert.equal(missingPlan.promotion_blocked, true);
+    assert.deepEqual(missingPlan.missing_planned_blocks, ["B30_MISSING"]);
+  });
+
+  it("H30: reusing one hits_ref across runs is rejected; distinct packets or explicit shared render hash succeed", () => {
+    const base = ["U", "B", "C"].map((arm, i) =>
+      mkRun({
+        run_id: `r${arm}`,
+        block_id: "B30",
+        order_in_block: i + 1,
+        arm,
+        fact_id: "F1",
+        class: "decision",
+        query_type: "Q3",
+        query_ref: "q1",
+        O: 1,
+        G: 1,
+        J: 1,
+        hits_ref: `p${arm}`,
+        render_content_hash: "samehash123",
+      }),
+    );
+    const grades: BlindGrade[] = base.map((r) => ({
+      packet_id: r.hits_ref,
+      first_full_rank: 1,
+      screen_support: 1,
+      stale_only: 0,
+      harmful: 0,
+      unsupported_answer_like: 0,
+      indexed_support: "full",
+      reviewer: "rev1",
+    }));
+
+    // Reusing pidB for rU without explicit mapping is rejected
+    const reused = scoreRunsStrict({
+      runs: [{ ...base[0]!, hits_ref: "pB" }, ...base.slice(1)],
+      fact_cards: [],
+      grades: grades.slice(1),
+      required_arms: ["U", "B", "C"],
+    });
+    assert.equal(reused.valid_blocks, 0);
+    assert.equal(reused.promotion_blocked, true);
+    assert.ok(reused.duplicate_packet_ref_rows >= 2);
+
+    // Distinct packets with identical render_content_hash succeed cleanly
+    assert.equal(
+      scoreRunsStrict({ runs: base, fact_cards: [], grades, required_arms: ["U", "B", "C"] }).valid_blocks,
+      1,
+    );
+
+    // Explicit allowed_shared_render_packets with matching hash succeeds
+    const explicitShared = scoreRunsStrict({
+      runs: [{ ...base[0]!, hits_ref: "pB" }, ...base.slice(1)],
+      fact_cards: [],
+      grades: grades.slice(1),
+      required_arms: ["U", "B", "C"],
+      allowed_shared_render_packets: {
+        pB: { run_ids: ["rU", "rB"], render_content_hash: "samehash123" },
+      },
+    });
+    assert.equal(explicitShared.valid_blocks, 1);
+    assert.equal(explicitShared.duplicate_packet_ref_rows, 0);
+  });
+
+  it("H31: legacy hit_rank='miss' maps to unknown (or not_in_top10 when scan_limit=10), never absent", () => {
+    const runs = [
+      mkRun({ run_id: "r1", block_id: "B31a", arm: "U", fact_id: "F1", class: "decision", query_type: "Q3", query_ref: "q1", O: 1, G: 1, J: 1, hits_ref: "g1" }),
+      mkRun({ run_id: "r2", block_id: "B31b", arm: "U", fact_id: "F1", class: "decision", query_type: "Q3", query_ref: "q2", O: 1, G: 1, J: 1, hits_ref: "g2" }),
+    ];
+    const grades: BlindGrade[] = [
+      { packet_id: "g1", hit_rank: "miss", screen_support: 0, stale_only: 0, harmful: 0, unsupported_answer_like: 0, reviewer: "rev1" },
+      { packet_id: "g2", hit_rank: "miss", scan_limit: 10, screen_support: 0, stale_only: 0, harmful: 0, unsupported_answer_like: 0, reviewer: "rev1" },
+    ];
+    const s = scoreRunsStrict({ runs, fact_cards: [], grades, required_arms: ["U"] });
+    const row1 = s.rows.find((r) => r.run_id === "r1")!;
+    const row2 = s.rows.find((r) => r.run_id === "r2")!;
+    assert.equal(row1.first_full_rank, "unknown");
+    assert.equal(row1.raw_hit_rank, "miss");
+    assert.equal(row2.first_full_rank, "not_in_top10");
+    assert.equal(row2.scan_limit, 10);
+  });
+
+  it("H32: shuffled rerun records pick deterministic primary attempt; reconciled technical failure clears block, policy violation blocks", () => {
+    const card: FactCard = {
+      fact_id: "F1",
+      project_alias: "SYN",
+      snapshot_id: "snap-1",
+      as_of: "2026-12-02T00:00:00Z",
+      branch: "b1",
+      class: "decision",
+      visible_now: "yes",
+      support_O: "absent",
+      support_G: "full",
+      support_J: "full",
+      required_points: ["one"],
+      disallowed_claims: [],
+      evidence_refs: [],
+      valid_interval: "all",
+      action_if_known: "verify",
+      reviewer: "rev1",
+    };
+    const mkAttempt = (att: string) =>
+      ["U", "B", "C"].map((arm, i) =>
+        mkRun({
+          run_id: `r${arm}-${att}`,
+          block_id: "B32",
+          attempt_id: att,
+          order_in_block: i + 1,
+          arm,
+          fact_id: "F1",
+          class: "decision",
+          query_type: "Q3",
+          query_ref: "q1",
+          O: 1,
+          G: 1,
+          J: 1,
+          hits_ref: `p${arm}-${att}`,
+        }),
+      );
+    const a1 = mkAttempt("a1");
+    const a2 = mkAttempt("a2");
+    const a2Grades: BlindGrade[] = a2.map((r) => ({
+      packet_id: r.hits_ref,
+      first_full_rank: 1,
+      screen_support: 1,
+      stale_only: 0,
+      harmful: 0,
+      unsupported_answer_like: 0,
+      indexed_support: "full",
+      reviewer: "rev1",
+    }));
+    const a1Grades: BlindGrade[] = a1.slice(1).map((r) => ({
+      packet_id: r.hits_ref,
+      first_full_rank: 1,
+      screen_support: 1,
+      stale_only: 0,
+      harmful: 0,
+      unsupported_answer_like: 0,
+      indexed_support: "full",
+      reviewer: "rev1",
+    }));
+
+    // Shuffled: a2 placed BEFORE a1; a1 missing 1 grade -> unreconciled blocks promotion
+    const unrec = scoreRunsStrict({ runs: [...a2, ...a1], fact_cards: [card], grades: [...a1Grades, ...a2Grades], required_arms: ["U", "B", "C"] });
+    assert.equal(unrec.valid_blocks, 1);
+    assert.equal(unrec.historical_failed_attempts, 1);
+    assert.equal(unrec.unreconciled_failed_attempts, 1);
+    assert.equal(unrec.promotion_blocked, true);
+    assert.deepEqual(unrec.rows.filter((r) => r.is_primary_attempt).map((r) => r.attempt_id), ["a2", "a2", "a2"]);
+
+    // When both a1 and a2 are valid and shuffled, a1 ALWAYS wins deterministically
+    const fullA1Grades = [
+      { packet_id: a1[0]!.hits_ref, first_full_rank: 1, screen_support: 1 as const, stale_only: 0 as const, harmful: 0 as const, unsupported_answer_like: 0 as const, indexed_support: "full" as const, reviewer: "rev1" },
+      ...a1Grades,
+    ];
+    const bothValid = scoreRunsStrict({ runs: [...a2, ...a1], fact_cards: [card], grades: [...fullA1Grades, ...a2Grades], required_arms: ["U", "B", "C"] });
+    assert.deepEqual(bothValid.rows.filter((r) => r.is_primary_attempt).map((r) => r.attempt_id), ["a1", "a1", "a1"]);
+
+    // Reconciled technical_failure clears active block while keeping historical ledger
+    const recTech = scoreRunsStrict({
+      runs: [...a2, ...a1],
+      fact_cards: [card],
+      grades: [...a1Grades, ...a2Grades],
+      required_arms: ["U", "B", "C"],
+      reconciled_failed_attempts: [
+        { block_id: "B32", attempt_id: "a1", category: "technical_failure", reason: "missing packet grade on a1", reviewer: "rev1" },
+      ],
+    });
+    assert.equal(recTech.historical_failed_attempts, 1);
+    assert.equal(recTech.unreconciled_failed_attempts, 0);
+    assert.equal(recTech.promotion_blocked, false);
+
+    // Policy/leak violation permanently blocks promotion
+    const recPolicy = scoreRunsStrict({
+      runs: [...a2, ...a1],
+      fact_cards: [card],
+      grades: [...a1Grades, ...a2Grades],
+      required_arms: ["U", "B", "C"],
+      reconciled_failed_attempts: [
+        { block_id: "B32", attempt_id: "a1", category: "policy_or_leak_violation", reason: "acl incident", reviewer: "rev1" },
+      ],
+    });
+    assert.equal(recPolicy.policy_violation_attempts, 1);
+    assert.equal(recPolicy.promotion_blocked, true);
+  });
+
+  it("H33: original arm_summary stays unchanged while adjudicated_arm_summary reflects validated revisions; invalid adjudications rejected", () => {
+    const card: FactCard = {
+      fact_id: "D01",
+      project_alias: "SYN",
+      snapshot_id: "snap-1",
+      as_of: "2026-12-02T00:00:00Z",
+      branch: "b1",
+      class: "decision",
+      visible_now: "no",
+      support_O: "absent",
+      support_G: "partial",
+      support_J: "partial",
+      required_points: ["one"],
+      disallowed_claims: [],
+      evidence_refs: [],
+      valid_interval: "all",
+      action_if_known: "verify",
+      reviewer: "rev1",
+    };
+    const runs = ["U"].map((arm) =>
+      mkRun({ run_id: "rU", block_id: "B33", arm, fact_id: "D01", class: "decision", query_type: "Q3", query_ref: "q1", O: 1, G: 1, J: 1, hits_ref: "pU" }),
+    );
+    const grades: BlindGrade[] = [
+      { packet_id: "pU", first_full_rank: 1, screen_support: 1, stale_only: 0, harmful: 0, unsupported_answer_like: 0, indexed_support: "partial", reviewer: "rev1" },
+    ];
+    const pending = scoreRunsStrict({ runs, fact_cards: [card], grades, required_arms: ["U"] });
+    assert.equal(pending.pending_adjudications.length, 2);
+
+    // Invalid adjudications (missing reason, wrong attempt_id, wrong field) must NOT clear block
+    const bad = scoreRunsStrict({
+      runs,
+      fact_cards: [card],
+      grades,
+      required_arms: ["U"],
+      adjudications: [
+        { ...pending.pending_adjudications[0]!, status: "resolved", reason: "", reviewer: "rev2", adjudicated_value: "source_support=full" },
+        { ...pending.pending_adjudications[1]!, status: "resolved", reason: "ok", reviewer: "rev2", adjudicated_value: "source_support=full" },
+      ],
+    });
+    assert.equal(bad.promotion_blocked, true);
+    assert.equal(bad.rejected_adjudications.length, 2);
+
+    // Valid adjudications preserve original arm_summary (0/0) while adjudicated_arm_summary shows 1/1 + diffs
+    const goodAdj = pending.pending_adjudications.map((aj) => ({
+      ...aj,
+      status: "resolved" as const,
+      reason: "verified in local source & index",
+      reviewer: "rev2",
+      adjudicated_value: aj.kind === "screen_exceeds_source" ? "source_support=full" : "indexed_support=full",
+    }));
+    const good = scoreRunsStrict({ runs, fact_cards: [card], grades, required_arms: ["U"], adjudications: goodAdj });
+    assert.equal(good.promotion_blocked, false);
+    assert.equal(good.resolved_adjudications.length, 2);
+    assert.equal(good.adjudication_diffs.length, 2);
+    assert.deepEqual((good.arm_summary.U as { by_query_type: { Q3: unknown } }).by_query_type.Q3, {
+      total: 1,
+      screen_support: 1,
+      source_full: 0,
+      indexed_full: 0,
+    });
+    assert.deepEqual((good.adjudicated_arm_summary.U as { by_query_type: { Q3: unknown } }).by_query_type.Q3, {
+      total: 1,
+      screen_support: 1,
+      source_full: 1,
+      indexed_full: 1,
+    });
   });
 });

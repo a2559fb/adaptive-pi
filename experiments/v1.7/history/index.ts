@@ -10,9 +10,11 @@ import {
   computeScopeHash,
   getRevocationSnapshot,
   normalizeCallerKey,
+  resolveAuthNowMs,
   validateManifest,
   type AccessContext,
   type AuditCounter,
+  type AuthClock,
   type CoverageStatus,
   type SourceGroup,
   type SourceManifest,
@@ -76,6 +78,7 @@ export interface IndexVerifyResult {
   generation_id: string;
   data_view_hash: string;
   scope_hash: string;
+  needs_rebuild_for_idf: boolean;
 }
 
 const cacheInvalidators = new Set<(indexPath?: string) => void>();
@@ -110,11 +113,17 @@ export function isSegmentAuthorized(
   manifest: SourceManifest,
   access: AccessContext,
   asOfMs: number,
+  options?: { authClock?: AuthClock; ignoreCallerNowMs?: boolean },
 ): { ok: boolean; reason?: string } {
   const caller = normalizeCallerKey(access);
   if (!caller.ok) {
     return { ok: false, reason: caller.reason };
   }
+  const clk = resolveAuthNowMs(access, options?.authClock, { ignoreCallerNowMs: options?.ignoreCallerNowMs });
+  if (!clk.ok) {
+    return { ok: false, reason: clk.reason };
+  }
+  const authNowMs = clk.now_ms;
   if (access.workspace !== undefined && manifest.workspace !== undefined && access.workspace !== manifest.workspace) {
     return { ok: false, reason: "workspace_mismatch" };
   }
@@ -128,8 +137,7 @@ export function isSegmentAuthorized(
   if (Number.isFinite(asOfMs) && row.occurred_at_ms > asOfMs) {
     return { ok: false, reason: "after_as_of" };
   }
-  const nowMs = access.now_ms ?? asOfMs;
-  if (row.retention_until_ms !== null && Number.isFinite(nowMs) && row.retention_until_ms <= nowMs) {
+  if (row.retention_until_ms !== null && row.retention_until_ms <= authNowMs) {
     return { ok: false, reason: "expired" };
   }
 
@@ -152,7 +160,7 @@ export function isSegmentAuthorized(
       return { ok: false, reason: "leaf_excluded" };
     }
     // Check live retention from manifest spec in addition to indexed column.
-    if (spec.retention_until_ms !== undefined && Number.isFinite(nowMs) && spec.retention_until_ms <= nowMs) {
+    if (spec.retention_until_ms !== undefined && spec.retention_until_ms <= authNowMs) {
       return { ok: false, reason: "expired" };
     }
   } else if (row.session_alias && revokedSessions.has(row.session_alias)) {
@@ -201,6 +209,7 @@ export function verifyIndexMeta(
   meta: Record<string, string>,
   manifest: SourceManifest,
   access: AccessContext,
+  options?: { authClock?: AuthClock; ignoreCallerNowMs?: boolean },
 ): IndexVerifyResult {
   const empty: IndexVerifyResult = {
     ok: false,
@@ -208,6 +217,7 @@ export function verifyIndexMeta(
     generation_id: meta.generation_id ?? "",
     data_view_hash: meta.data_view_hash ?? "",
     scope_hash: meta.scope_hash ?? "",
+    needs_rebuild_for_idf: false,
   };
   if (meta.status !== "complete") {
     return { ...empty, reason: "index_incomplete" };
@@ -216,6 +226,10 @@ export function verifyIndexMeta(
   const caller = normalizeCallerKey(access);
   if (!caller.ok) {
     return { ...empty, reason: caller.reason };
+  }
+  const clk = resolveAuthNowMs(access, options?.authClock, { ignoreCallerNowMs: options?.ignoreCallerNowMs });
+  if (!clk.ok) {
+    return { ...empty, reason: clk.reason };
   }
   if (meta.project_alias !== access.project_alias || meta.project_alias !== manifest.project_alias) {
     return { ...empty, reason: "project_scope_mismatch" };
@@ -232,9 +246,11 @@ export function verifyIndexMeta(
     return { ...empty, reason: "stale_view:scope_hash" };
   }
   // Monotonic revocation check: pure additions allow instant-deny (H05), removals require rebuild.
+  // Also flag `needs_rebuild_for_idf` (v1.7 review A2) whenever revocations were added post-build.
   const currentRev = getRevocationSnapshot(manifest);
   const currentRevEvents = new Set(currentRev.revoked_event_ids);
   const currentRevSessions = new Set(currentRev.revoked_sessions);
+  let revocationsAddedSinceBuild = false;
   try {
     const builtRevEvents = JSON.parse(meta.build_revoked_events_json ?? "[]") as string[];
     const builtRevSessions = JSON.parse(meta.build_revoked_sessions_json ?? "[]") as string[];
@@ -244,6 +260,9 @@ export function verifyIndexMeta(
     if (builtRevSessions.some((id) => !currentRevSessions.has(id))) {
       return { ...empty, reason: "stale_view:session_unrevoked" };
     }
+    revocationsAddedSinceBuild =
+      currentRevEvents.size > new Set(builtRevEvents).size ||
+      currentRevSessions.size > new Set(builtRevSessions).size;
   } catch {
     return { ...empty, reason: "stale_view:invalid_revocation_meta" };
   }
@@ -256,6 +275,7 @@ export function verifyIndexMeta(
     generation_id: meta.generation_id ?? "",
     data_view_hash: meta.data_view_hash,
     scope_hash: meta.scope_hash,
+    needs_rebuild_for_idf: revocationsAddedSinceBuild,
   };
 }
 
@@ -268,13 +288,27 @@ export function buildHistoryIndex(
   indexPath: string,
   manifest: SourceManifest,
   allowedSources: SourceGroup[],
-  options?: { simulateCrashAfterInsert?: boolean; access?: AccessContext },
+  options?: {
+    simulateCrashAfterInsert?: boolean;
+    access?: AccessContext;
+    authClock?: AuthClock;
+    ignoreCallerNowMs?: boolean;
+  },
 ): BuildIndexResult {
   const t0 = performance.now();
   const validation = validateManifest(manifest);
   if (!validation.valid) {
     throw new Error(`Invalid manifest: ${validation.errors.join("; ")}`);
   }
+
+  const clk = options?.access
+    ? resolveAuthNowMs(options.access, options.authClock, { ignoreCallerNowMs: options.ignoreCallerNowMs })
+    : resolveAuthNowMs({ project_alias: manifest.project_alias }, options?.authClock);
+  if (!clk.ok) {
+    throw new Error(`Invalid auth clock: ${clk.reason}`);
+  }
+  const buildAuthNowMs = clk.now_ms;
+  const pinnedClock: AuthClock = () => buildAuthNowMs;
 
   let effectiveCallerKey: string | null = null;
   if (options?.access) {
@@ -299,10 +333,10 @@ export function buildHistoryIndex(
   for (const group of allowedSources) {
     const res =
       group === "O"
-        ? loadObservations(manifest)
+        ? loadObservations(manifest, { authNowMs: buildAuthNowMs })
         : group === "G"
           ? loadGitEngineering(manifest)
-          : loadSessionHistory(manifest);
+          : loadSessionHistory(manifest, { authNowMs: buildAuthNowMs });
     audits[group] = res.audit;
     coverages.push(res.coverage);
     allEvents.push(...res.events);
@@ -328,6 +362,7 @@ export function buildHistoryIndex(
           manifest,
           options.access!,
           validation.as_of_ms,
+          { authClock: pinnedClock, ignoreCallerNowMs: true },
         );
         if (!auth.ok) {
           preInsertExcludedCount++;
@@ -396,6 +431,7 @@ export function buildHistoryIndex(
     insMeta.run("project_alias", manifest.project_alias);
     insMeta.run("as_of_utc", manifest.as_of_utc);
     insMeta.run("policy_revision", manifest.policy_revision);
+    insMeta.run("built_auth_now_ms", String(buildAuthNowMs));
     insMeta.run("data_view_hash", validation.data_view_hash);
     insMeta.run("scope_hash", validation.scope_hash);
     insMeta.run("manifest_hash", validation.manifest_hash);
@@ -514,7 +550,7 @@ export function buildAuthorizedHistoryIndex(
   manifest: SourceManifest,
   allowedSources: SourceGroup[],
   access: AccessContext,
-  options?: { simulateCrashAfterInsert?: boolean },
+  options?: { simulateCrashAfterInsert?: boolean; authClock?: AuthClock; ignoreCallerNowMs?: boolean },
 ): BuildIndexResult {
   return buildHistoryIndex(indexPath, manifest, allowedSources, { ...options, access });
 }
@@ -548,6 +584,8 @@ export function readSourceSegment(
   options?: {
     includeNeighbors?: boolean;
     maxTotalCp?: number;
+    authClock?: AuthClock;
+    ignoreCallerNowMs?: boolean;
     onBeforeEmit?: () => SourceManifest | void;
   },
 ): ReadBackResponse {
@@ -555,13 +593,19 @@ export function readSourceSegment(
   if (!existsSync(indexPath)) {
     return unavailableReadBack(segmentId, "unavailable", access, "index_missing");
   }
+  const clk = resolveAuthNowMs(access, options?.authClock, { ignoreCallerNowMs: options?.ignoreCallerNowMs });
+  if (!clk.ok) {
+    return unavailableReadBack(segmentId, "unavailable", access, clk.reason);
+  }
+  const pinnedClock: AuthClock = () => clk.now_ms;
+  const authOpts = { authClock: pinnedClock, ignoreCallerNowMs: true };
   const asOfMs = Date.parse(manifest.as_of_utc);
   let db: DatabaseSync | undefined;
   try {
     db = new DatabaseSync(indexPath, { readOnly: true });
     const metaRows = db.prepare("SELECT key, value FROM meta").all() as Array<{ key: string; value: string }>;
     const meta = Object.fromEntries(metaRows.map((r) => [r.key, r.value]));
-    const verified = verifyIndexMeta(meta, manifest, access);
+    const verified = verifyIndexMeta(meta, manifest, access, authOpts);
     if (!verified.ok) {
       return unavailableReadBack(segmentId, "unavailable", access, verified.reason ?? "index_invalid");
     }
@@ -589,7 +633,7 @@ export function readSourceSegment(
       return unavailableReadBack(segmentId, verified.coverage, access, "not_found");
     }
 
-    const auth = isSegmentAuthorized(row, manifest, access, asOfMs);
+    const auth = isSegmentAuthorized(row, manifest, access, asOfMs, authOpts);
     if (!auth.ok) {
       return unavailableReadBack(segmentId, verified.coverage, access, auth.reason ?? "unauthorized");
     }
@@ -604,25 +648,29 @@ export function readSourceSegment(
           )
           .get(row.session_alias, targetSeq) as typeof row | undefined;
         if (!nRow) continue;
-        if (!isSegmentAuthorized(nRow, manifest, access, asOfMs).ok) continue;
+        if (!isSegmentAuthorized(nRow, manifest, access, asOfMs, authOpts).ok) continue;
         neighborRows.push({ seq: targetSeq, row: nRow });
       }
     }
 
-    // Re-verify before emit (guards mid-read policy switches, H18).
+    // Re-verify before emit (guards mid-read policy switches and clock advances, H18/H26).
     let emitManifest = manifest;
+    let emitAuthOpts = authOpts;
     if (options?.onBeforeEmit) {
       const updated = options.onBeforeEmit();
-      if (updated) {
-        emitManifest = updated;
-        const reVerified = verifyIndexMeta(meta, emitManifest, access);
-        if (!reVerified.ok) {
-          return unavailableReadBack(segmentId, "unavailable", access, reVerified.reason ?? "stale_view_on_emit");
-        }
-        const reAuth = isSegmentAuthorized(row, emitManifest, access, Date.parse(emitManifest.as_of_utc));
-        if (!reAuth.ok) {
-          return unavailableReadBack(segmentId, reVerified.coverage, access, reAuth.reason ?? "revoked_on_emit");
-        }
+      const emitClk = resolveAuthNowMs(access, options?.authClock, { ignoreCallerNowMs: options?.ignoreCallerNowMs });
+      if (!emitClk.ok) {
+        return unavailableReadBack(segmentId, "unavailable", access, emitClk.reason);
+      }
+      emitAuthOpts = { authClock: () => emitClk.now_ms, ignoreCallerNowMs: true };
+      if (updated) emitManifest = updated;
+      const reVerified = verifyIndexMeta(meta, emitManifest, access, emitAuthOpts);
+      if (!reVerified.ok) {
+        return unavailableReadBack(segmentId, "unavailable", access, reVerified.reason ?? "stale_view_on_emit");
+      }
+      const reAuth = isSegmentAuthorized(row, emitManifest, access, Date.parse(emitManifest.as_of_utc), emitAuthOpts);
+      if (!reAuth.ok) {
+        return unavailableReadBack(segmentId, reVerified.coverage, access, reAuth.reason ?? "revoked_on_emit");
       }
     }
 
@@ -630,7 +678,7 @@ export function readSourceSegment(
     let neighborsIncluded = 0;
     const emitAsOfMs = Date.parse(emitManifest.as_of_utc);
     for (const n of neighborRows) {
-      if (!isSegmentAuthorized(n.row, emitManifest, access, emitAsOfMs).ok) continue;
+      if (!isSegmentAuthorized(n.row, emitManifest, access, emitAsOfMs, emitAuthOpts).ok) continue;
       const snippet = toCodePoints(n.row.text).slice(0, 320).join("");
       if (n.seq < row.sequence) {
         parts.unshift(`[prev ${n.row.actor} ${n.row.occurred_at}] ${snippet}`);

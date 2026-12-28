@@ -50,10 +50,18 @@ function parseIsoMs(iso: string | undefined): number {
  * v1.7 P0-A: real sqlite content revision, quarantine duplicate IDs and invalid timestamps,
  * fail-closed on malformed allowed_providers JSON.
  */
-export function loadObservations(manifest: SourceManifest): SourceLoadResult {
+export function loadObservations(
+  manifest: SourceManifest,
+  options?: { authNowMs?: number },
+): SourceLoadResult {
   const audit = createAuditCounter("O");
   const events: SourceEvent[] = [];
   const asOfMs = parseIsoMs(manifest.as_of_utc);
+  const authNowMs = options?.authNowMs ?? Date.now();
+  if (typeof authNowMs !== "number" || !Number.isFinite(authNowMs) || authNowMs < 0) {
+    audit.notes.push("invalid_auth_clock");
+    return { events, audit, coverage: "unavailable" };
+  }
   if (!manifest.sqlite_path || !existsSync(manifest.sqlite_path)) {
     audit.notes.push("sqlite_path unavailable");
     return { events, audit, coverage: "unavailable" };
@@ -124,7 +132,7 @@ export function loadObservations(manifest: SourceManifest): SourceLoadResult {
         recordExcluded(audit, "after_as_of");
         continue;
       }
-      if (row.valid_until !== null && Number.isFinite(asOfMs) && row.valid_until <= asOfMs) {
+      if (row.valid_until !== null && row.valid_until <= authNowMs) {
         audit.revoked_or_expired++;
         continue;
       }
@@ -504,10 +512,18 @@ function summarizeToolResult(msg: NonNullable<RawPiEntry["message"]>): string | 
  * - Quarantines reachable entries missing/invalid `timestamp` (never defaults to 0 / 1970).
  * - Enforces `excluded_leaves` during `parentId` walk.
  */
-export function loadSessionHistory(manifest: SourceManifest): SourceLoadResult {
+export function loadSessionHistory(
+  manifest: SourceManifest,
+  options?: { authNowMs?: number },
+): SourceLoadResult {
   const audit = createAuditCounter("J");
   const events: SourceEvent[] = [];
   const asOfMs = parseIsoMs(manifest.as_of_utc);
+  const authNowMs = options?.authNowMs ?? Date.now();
+  if (typeof authNowMs !== "number" || !Number.isFinite(authNowMs) || authNowMs < 0) {
+    audit.notes.push("invalid_auth_clock");
+    return { events, audit, coverage: "unavailable" };
+  }
   const revokedSessions = new Set(manifest.revoked_sessions ?? []);
   const revokedEvents = new Set(manifest.revoked_event_ids ?? []);
   const includeToolSummaries = manifest.include_tool_summaries ?? true;
@@ -659,7 +675,7 @@ export function loadSessionHistory(manifest: SourceManifest): SourceLoadResult {
         audit.revoked_or_expired++;
         continue;
       }
-      if (spec.retention_until_ms !== undefined && Number.isFinite(asOfMs) && spec.retention_until_ms <= asOfMs) {
+      if (spec.retention_until_ms !== undefined && spec.retention_until_ms <= authNowMs) {
         audit.revoked_or_expired++;
         continue;
       }

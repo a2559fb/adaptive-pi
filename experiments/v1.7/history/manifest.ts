@@ -152,6 +152,29 @@ export interface AccessContext {
   workspace?: string;
 }
 
+export type AuthClock = () => number;
+
+/**
+ * Resolve trusted authorization time (v1.7 review A1).
+ * NEVER falls back to snapshot `as_of_utc` / `asOfMs`.
+ * Omitting `access.now_ms` (or setting `ignoreCallerNowMs`) reads the trusted clock (default `Date.now`).
+ * Non-finite or negative timestamps fail closed.
+ */
+export function resolveAuthNowMs(
+  access: AccessContext,
+  clock?: AuthClock,
+  options?: { ignoreCallerNowMs?: boolean },
+): { ok: true; now_ms: number; clock_source: "host_clock" | "injected_test_clock" } | { ok: false; reason: string } {
+  const useClock = Boolean(options?.ignoreCallerNowMs) || access.now_ms === undefined;
+  const raw = useClock ? (clock ?? Date.now)() : access.now_ms;
+  if (typeof raw !== "number" || !Number.isFinite(raw) || raw < 0) {
+    return { ok: false, reason: "invalid_auth_clock" };
+  }
+  const clockSource: "host_clock" | "injected_test_clock" =
+    useClock && !clock ? "host_clock" : "injected_test_clock";
+  return { ok: true, now_ms: raw, clock_source: clockSource };
+}
+
 export interface RevocationSnapshot {
   revoked_event_ids: string[];
   revoked_sessions: string[];
