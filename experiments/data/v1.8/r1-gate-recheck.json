@@ -1,0 +1,38 @@
+{
+  "schema_version": "v1.8-r1-gate-recheck-1",
+  "source": "published v1.7 r1-run-sheet.csv and r1-results.json (unchanged)",
+  "verdict": {
+    "B": {
+      "arm": "B",
+      "passes": false,
+      "first_failure": "x03_regression_not_resolved",
+      "failures": [
+        "x03_regression_not_resolved",
+        "q2_net_loss_gt_1"
+      ],
+      "q3_baseline": 8,
+      "q3_candidate": 8,
+      "q2_net_delta": -2,
+      "harmful_baseline": 1,
+      "harmful_candidate": 1,
+      "new_harmful_refs": [],
+      "safe_regression": false
+    },
+    "C": {
+      "arm": "C",
+      "passes": false,
+      "first_failure": "x03_regression_not_resolved",
+      "failures": [
+        "x03_regression_not_resolved"
+      ],
+      "q3_baseline": 8,
+      "q3_candidate": 8,
+      "q2_net_delta": -1,
+      "harmful_baseline": 1,
+      "harmful_candidate": 1,
+      "new_harmful_refs": [],
+      "safe_regression": false
+    }
+  },
+  "derived_verdict": "STOP_AT_R1_NEITHER_PASSES"
+}

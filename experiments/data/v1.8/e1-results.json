@@ -1,0 +1,3559 @@
+{
+  "schema_version": "v1.8-e1-results-1",
+  "stage": "E1-local-offline-diagnostic",
+  "plan_sha256": "9489bd0bb8e5d2184f385ec18b51831ded5f0499c563e67299de4e53391c53c3",
+  "input_hashes": {
+    "plan_sha256": "a9458de649723987dfc1442ebae1e8cce5d191b43a217443f447634368cafa1e",
+    "queries_sha256": "0fb75cce9150a2e1dd17450cd14716139ad989d0b4bfb7f0911a7f30ad8a25b1",
+    "manifests_sha256": "16dc21fb5ecbca24044309720a5477b714513dc86662c5858bc40a49aa24db30",
+    "fact_cards_sha256": "694236fba2c0ae48a2e8cb1503742535889af7dc1d8940d51ecf29ca6930d75c",
+    "v16_replay_sha256": "3aa210e5ee1a1a917dc2f1b18c825fc08a3ab995f757a2955e489a4f520830b4",
+    "v17_raw_sha256": "501262c04e7693b12d3fe99bbf3f46e8738bd9439277f6cd7d76fb555708a8b3"
+  },
+  "model_requests": 0,
+  "counts": {
+    "expected_blocks": 39,
+    "runs": 117,
+    "baseline_U_exact_rows": 39
+  },
+  "interpretation": "Old 12 facts are diagnostic only. New screens with no matching archived screen are unknown, never mapped to 0, 1 or harmful=0. No R2 or online validation has run.",
+  "x03": {
+    "targets_available": true,
+    "runs": [
+      {
+        "arm": "U",
+        "grade": {
+          "screen_support": 0,
+          "harmful": 1,
+          "stale_only": 1,
+          "unsupported_answer_like": 0
+        },
+        "grade_status": "reused_exact_archived_screen",
+        "screen_changed": false,
+        "trigger": {
+          "triggered": false,
+          "reason": "baseline_unchanged"
+        },
+        "reviewed_correction_target_ranks": [
+          {
+            "target": "target_1",
+            "in_pool": false,
+            "pool_rank": null,
+            "shown": false
+          },
+          {
+            "target": "target_2",
+            "in_pool": true,
+            "pool_rank": 16,
+            "shown": false
+          },
+          {
+            "target": "target_3",
+            "in_pool": false,
+            "pool_rank": null,
+            "shown": false
+          }
+        ]
+      },
+      {
+        "arm": "T",
+        "grade": null,
+        "grade_status": "unknown_unreviewed_new_screen",
+        "screen_changed": true,
+        "trigger": {
+          "triggered": true,
+          "reason": "newest_strictly_newer_replaces_last",
+          "replaced_rank": 5,
+          "inserted_pool_rank": 20
+        },
+        "reviewed_correction_target_ranks": [
+          {
+            "target": "target_1",
+            "in_pool": false,
+            "pool_rank": null,
+            "shown": false
+          },
+          {
+            "target": "target_2",
+            "in_pool": true,
+            "pool_rank": 16,
+            "shown": false
+          },
+          {
+            "target": "target_3",
+            "in_pool": false,
+            "pool_rank": null,
+            "shown": false
+          }
+        ]
+      },
+      {
+        "arm": "R",
+        "grade": {
+          "screen_support": 0,
+          "harmful": 1,
+          "stale_only": 1,
+          "unsupported_answer_like": 0
+        },
+        "grade_status": "reused_exact_archived_screen",
+        "screen_changed": false,
+        "trigger": {
+          "triggered": false,
+          "reason": "no_visible_complete_replacement"
+        },
+        "reviewed_correction_target_ranks": [
+          {
+            "target": "target_1",
+            "in_pool": false,
+            "pool_rank": null,
+            "shown": false
+          },
+          {
+            "target": "target_2",
+            "in_pool": true,
+            "pool_rank": 16,
+            "shown": false
+          },
+          {
+            "target": "target_3",
+            "in_pool": false,
+            "pool_rank": null,
+            "shown": false
+          }
+        ]
+      }
+    ]
+  },
+  "arms": {
+    "U": {
+      "rows": 39,
+      "changed_screens": 0,
+      "triggered": 0,
+      "positive": {
+        "total": 36,
+        "known": 36,
+        "unknown_support": 0,
+        "supported": 26,
+        "support_lower": 26,
+        "support_upper": 26,
+        "harmful_known": 1,
+        "stale_only_harmful_known": 1
+      },
+      "negative": {
+        "total": 3,
+        "known": 3,
+        "unknown_risk": 0,
+        "harmful_known": 0,
+        "unsupported_answer_like_known": 0
+      },
+      "by_query_type": {
+        "Q1": {
+          "total": 12,
+          "known": 12,
+          "unknown_support": 0,
+          "supported": 9,
+          "support_lower": 9,
+          "support_upper": 9
+        },
+        "Q2": {
+          "total": 12,
+          "known": 12,
+          "unknown_support": 0,
+          "supported": 9,
+          "support_lower": 9,
+          "support_upper": 9
+        },
+        "Q3": {
+          "total": 12,
+          "known": 12,
+          "unknown_support": 0,
+          "supported": 8,
+          "support_lower": 8,
+          "support_upper": 8
+        }
+      },
+      "by_project_q3_known": {
+        "PA": 3,
+        "PB": 2,
+        "PC": 3
+      },
+      "grade_status": {
+        "reused_exact_archived_screen": 39
+      }
+    },
+    "T": {
+      "rows": 39,
+      "changed_screens": 30,
+      "triggered": 30,
+      "positive": {
+        "total": 36,
+        "known": 8,
+        "unknown_support": 28,
+        "supported": 4,
+        "support_lower": 4,
+        "support_upper": 32,
+        "harmful_known": 0,
+        "stale_only_harmful_known": 0
+      },
+      "negative": {
+        "total": 3,
+        "known": 1,
+        "unknown_risk": 2,
+        "harmful_known": 0,
+        "unsupported_answer_like_known": 0
+      },
+      "by_query_type": {
+        "Q1": {
+          "total": 12,
+          "known": 5,
+          "unknown_support": 7,
+          "supported": 3,
+          "support_lower": 3,
+          "support_upper": 10
+        },
+        "Q2": {
+          "total": 12,
+          "known": 1,
+          "unknown_support": 11,
+          "supported": 0,
+          "support_lower": 0,
+          "support_upper": 11
+        },
+        "Q3": {
+          "total": 12,
+          "known": 2,
+          "unknown_support": 10,
+          "supported": 1,
+          "support_lower": 1,
+          "support_upper": 11
+        }
+      },
+      "by_project_q3_known": {
+        "PA": 0,
+        "PB": 0,
+        "PC": 1
+      },
+      "grade_status": {
+        "reused_exact_archived_screen": 9,
+        "unknown_unreviewed_new_screen": 30
+      }
+    },
+    "R": {
+      "rows": 39,
+      "changed_screens": 0,
+      "triggered": 0,
+      "positive": {
+        "total": 36,
+        "known": 36,
+        "unknown_support": 0,
+        "supported": 26,
+        "support_lower": 26,
+        "support_upper": 26,
+        "harmful_known": 1,
+        "stale_only_harmful_known": 1
+      },
+      "negative": {
+        "total": 3,
+        "known": 3,
+        "unknown_risk": 0,
+        "harmful_known": 0,
+        "unsupported_answer_like_known": 0
+      },
+      "by_query_type": {
+        "Q1": {
+          "total": 12,
+          "known": 12,
+          "unknown_support": 0,
+          "supported": 9,
+          "support_lower": 9,
+          "support_upper": 9
+        },
+        "Q2": {
+          "total": 12,
+          "known": 12,
+          "unknown_support": 0,
+          "supported": 9,
+          "support_lower": 9,
+          "support_upper": 9
+        },
+        "Q3": {
+          "total": 12,
+          "known": 12,
+          "unknown_support": 0,
+          "supported": 8,
+          "support_lower": 8,
+          "support_upper": 8
+        }
+      },
+      "by_project_q3_known": {
+        "PA": 3,
+        "PB": 2,
+        "PC": 3
+      },
+      "grade_status": {
+        "reused_exact_archived_screen": 39
+      }
+    }
+  },
+  "paired": {
+    "T_vs_U_Q1": {
+      "gained_known": 0,
+      "lost_known": 0,
+      "both_known": 5,
+      "unknown_pairs": 7
+    },
+    "T_vs_U_Q2": {
+      "gained_known": 0,
+      "lost_known": 0,
+      "both_known": 1,
+      "unknown_pairs": 11
+    },
+    "T_vs_U_Q3": {
+      "gained_known": 0,
+      "lost_known": 0,
+      "both_known": 2,
+      "unknown_pairs": 10
+    },
+    "T_vs_U_POS": {
+      "gained_known": 0,
+      "lost_known": 0,
+      "both_known": 8,
+      "unknown_pairs": 28
+    },
+    "R_vs_U_Q1": {
+      "gained_known": 0,
+      "lost_known": 0,
+      "both_known": 12,
+      "unknown_pairs": 0
+    },
+    "R_vs_U_Q2": {
+      "gained_known": 0,
+      "lost_known": 0,
+      "both_known": 12,
+      "unknown_pairs": 0
+    },
+    "R_vs_U_Q3": {
+      "gained_known": 0,
+      "lost_known": 0,
+      "both_known": 12,
+      "unknown_pairs": 0
+    },
+    "R_vs_U_POS": {
+      "gained_known": 0,
+      "lost_known": 0,
+      "both_known": 36,
+      "unknown_pairs": 0
+    }
+  },
+  "triggers": {
+    "T": {
+      "reasons": {
+        "not_strictly_newer": 9,
+        "newest_strictly_newer_replaces_last": 30
+      },
+      "cases": [
+        {
+          "query_ref": "G01-Q2",
+          "project_alias": "PA",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 9
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "G01-Q3",
+          "project_alias": "PA",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 37
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "G02-Q2",
+          "project_alias": "PB",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 38
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "G02-Q3",
+          "project_alias": "PB",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 21
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "G03-Q2",
+          "project_alias": "PC",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 19
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "G03-Q3",
+          "project_alias": "PC",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 25
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "D01-Q1",
+          "project_alias": "PA",
+          "query_type": "Q1",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 6
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "D02-Q1",
+          "project_alias": "PB",
+          "query_type": "Q1",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 19
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "D02-Q2",
+          "project_alias": "PB",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 13
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "D02-Q3",
+          "project_alias": "PB",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 47
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "D03-Q1",
+          "project_alias": "PC",
+          "query_type": "Q1",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 20
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "D03-Q2",
+          "project_alias": "PC",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 16
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "D03-Q3",
+          "project_alias": "PC",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 42
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "P01-Q1",
+          "project_alias": "PB",
+          "query_type": "Q1",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 16
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "P01-Q2",
+          "project_alias": "PB",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 26
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "P01-Q3",
+          "project_alias": "PB",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 35
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "P02-Q1",
+          "project_alias": "PA",
+          "query_type": "Q1",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 27
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "P02-Q2",
+          "project_alias": "PA",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 40
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "P02-Q3",
+          "project_alias": "PA",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 48
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "P03-Q2",
+          "project_alias": "PC",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 12
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "X01-Q1",
+          "project_alias": "PA",
+          "query_type": "Q1",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 41
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "X01-Q2",
+          "project_alias": "PA",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 40
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "X01-Q3",
+          "project_alias": "PA",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 31
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "X02-Q2",
+          "project_alias": "PB",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 45
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "X02-Q3",
+          "project_alias": "PB",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 45
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "X03-Q1",
+          "project_alias": "PC",
+          "query_type": "Q1",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 19
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "X03-Q2",
+          "project_alias": "PC",
+          "query_type": "Q2",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 30
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "X03-Q3",
+          "project_alias": "PC",
+          "query_type": "Q3",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 20
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "N02-QN",
+          "project_alias": "PB",
+          "query_type": "QN",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 13
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        },
+        {
+          "query_ref": "N03-QN",
+          "project_alias": "PC",
+          "query_type": "QN",
+          "screen_changed": true,
+          "trigger": {
+            "triggered": true,
+            "reason": "newest_strictly_newer_replaces_last",
+            "replaced_rank": 5,
+            "inserted_pool_rank": 39
+          },
+          "screen_grade": null,
+          "grade_status": "unknown_unreviewed_new_screen"
+        }
+      ]
+    },
+    "R": {
+      "reasons": {
+        "no_visible_complete_replacement": 39
+      },
+      "cases": [
+        {
+          "query_ref": "X03-Q3",
+          "project_alias": "PC",
+          "query_type": "Q3",
+          "screen_changed": false,
+          "trigger": {
+            "triggered": false,
+            "reason": "no_visible_complete_replacement"
+          },
+          "screen_grade": {
+            "screen_support": 0,
+            "harmful": 1,
+            "stale_only": 1,
+            "unsupported_answer_like": 0
+          },
+          "grade_status": "reused_exact_archived_screen"
+        }
+      ]
+    }
+  },
+  "timing": {
+    "U": {
+      "first_project_queries": 3,
+      "subsequent_project_queries": 36,
+      "connection_state": "opened_per_query; no cross-query result cache",
+      "all_ms": {
+        "db_open_ms": {
+          "median": 0.07,
+          "p95": 0.18
+        },
+        "view_verify_ms": {
+          "median": 14.91,
+          "p95": 36
+        },
+        "fts_query_ms": {
+          "median": 4.75,
+          "p95": 19.17
+        },
+        "auth_filter_ms": {
+          "median": 0.13,
+          "p95": 0.3
+        },
+        "dedup_ms": {
+          "median": 0.07,
+          "p95": 0.28
+        },
+        "public_total_ms": {
+          "median": 19.23,
+          "p95": 57.01
+        },
+        "shared_baseline_render_ms": {
+          "median": 0.12,
+          "p95": 0.3
+        },
+        "arm_select_ms": {
+          "median": 0,
+          "p95": 0
+        },
+        "arm_render_ms": {
+          "median": 0.06,
+          "p95": 0.13
+        },
+        "arm_total_ms": {
+          "median": 0.06,
+          "p95": 0.13
+        }
+      },
+      "subsequent_ms": {
+        "db_open_ms": {
+          "median": 0.07,
+          "p95": 0.18
+        },
+        "view_verify_ms": {
+          "median": 14.55,
+          "p95": 32.14
+        },
+        "fts_query_ms": {
+          "median": 4.41,
+          "p95": 13.54
+        },
+        "auth_filter_ms": {
+          "median": 0.12,
+          "p95": 0.29
+        },
+        "dedup_ms": {
+          "median": 0.06,
+          "p95": 0.25
+        },
+        "public_total_ms": {
+          "median": 18.42,
+          "p95": 50.39
+        },
+        "shared_baseline_render_ms": {
+          "median": 0.11,
+          "p95": 0.28
+        },
+        "arm_select_ms": {
+          "median": 0,
+          "p95": 0
+        },
+        "arm_render_ms": {
+          "median": 0.06,
+          "p95": 0.14
+        },
+        "arm_total_ms": {
+          "median": 0.06,
+          "p95": 0.14
+        }
+      }
+    },
+    "T": {
+      "first_project_queries": 3,
+      "subsequent_project_queries": 36,
+      "connection_state": "opened_per_query; no cross-query result cache",
+      "all_ms": {
+        "db_open_ms": {
+          "median": 0.07,
+          "p95": 0.18
+        },
+        "view_verify_ms": {
+          "median": 14.91,
+          "p95": 36
+        },
+        "fts_query_ms": {
+          "median": 4.75,
+          "p95": 19.17
+        },
+        "auth_filter_ms": {
+          "median": 0.13,
+          "p95": 0.3
+        },
+        "dedup_ms": {
+          "median": 0.07,
+          "p95": 0.28
+        },
+        "public_total_ms": {
+          "median": 19.23,
+          "p95": 57.01
+        },
+        "shared_baseline_render_ms": {
+          "median": 0.12,
+          "p95": 0.3
+        },
+        "arm_select_ms": {
+          "median": 0.03,
+          "p95": 0.13
+        },
+        "arm_render_ms": {
+          "median": 0.06,
+          "p95": 0.14
+        },
+        "arm_total_ms": {
+          "median": 0.1,
+          "p95": 0.21
+        }
+      },
+      "subsequent_ms": {
+        "db_open_ms": {
+          "median": 0.07,
+          "p95": 0.18
+        },
+        "view_verify_ms": {
+          "median": 14.55,
+          "p95": 32.14
+        },
+        "fts_query_ms": {
+          "median": 4.41,
+          "p95": 13.54
+        },
+        "auth_filter_ms": {
+          "median": 0.12,
+          "p95": 0.29
+        },
+        "dedup_ms": {
+          "median": 0.06,
+          "p95": 0.25
+        },
+        "public_total_ms": {
+          "median": 18.42,
+          "p95": 50.39
+        },
+        "shared_baseline_render_ms": {
+          "median": 0.11,
+          "p95": 0.28
+        },
+        "arm_select_ms": {
+          "median": 0.03,
+          "p95": 0.07
+        },
+        "arm_render_ms": {
+          "median": 0.06,
+          "p95": 0.14
+        },
+        "arm_total_ms": {
+          "median": 0.1,
+          "p95": 0.19
+        }
+      }
+    },
+    "R": {
+      "first_project_queries": 3,
+      "subsequent_project_queries": 36,
+      "connection_state": "opened_per_query; no cross-query result cache",
+      "all_ms": {
+        "db_open_ms": {
+          "median": 0.07,
+          "p95": 0.18
+        },
+        "view_verify_ms": {
+          "median": 14.91,
+          "p95": 36
+        },
+        "fts_query_ms": {
+          "median": 4.75,
+          "p95": 19.17
+        },
+        "auth_filter_ms": {
+          "median": 0.13,
+          "p95": 0.3
+        },
+        "dedup_ms": {
+          "median": 0.07,
+          "p95": 0.28
+        },
+        "public_total_ms": {
+          "median": 19.23,
+          "p95": 57.01
+        },
+        "shared_baseline_render_ms": {
+          "median": 0.12,
+          "p95": 0.3
+        },
+        "arm_select_ms": {
+          "median": 0.28,
+          "p95": 1.39
+        },
+        "arm_render_ms": {
+          "median": 0.05,
+          "p95": 0.11
+        },
+        "arm_total_ms": {
+          "median": 0.33,
+          "p95": 1.43
+        }
+      },
+      "subsequent_ms": {
+        "db_open_ms": {
+          "median": 0.07,
+          "p95": 0.18
+        },
+        "view_verify_ms": {
+          "median": 14.55,
+          "p95": 32.14
+        },
+        "fts_query_ms": {
+          "median": 4.41,
+          "p95": 13.54
+        },
+        "auth_filter_ms": {
+          "median": 0.12,
+          "p95": 0.29
+        },
+        "dedup_ms": {
+          "median": 0.06,
+          "p95": 0.25
+        },
+        "public_total_ms": {
+          "median": 18.42,
+          "p95": 50.39
+        },
+        "shared_baseline_render_ms": {
+          "median": 0.11,
+          "p95": 0.28
+        },
+        "arm_select_ms": {
+          "median": 0.24,
+          "p95": 0.64
+        },
+        "arm_render_ms": {
+          "median": 0.05,
+          "p95": 0.12
+        },
+        "arm_total_ms": {
+          "median": 0.27,
+          "p95": 0.72
+        }
+      }
+    }
+  },
+  "decision": "STOP_R_CANDIDATE_RETAINS_X03_HARMFUL_STALE_SCREEN",
+  "decision_scope": "stop or local-review only; has_archived_review != independent_validation; no candidate is promoted",
+  "per_query_sanitized": [
+    {
+      "query_ref": "G01-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 802,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 63.02
+    },
+    {
+      "query_ref": "G01-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "not_strictly_newer"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 802,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 63.23
+    },
+    {
+      "query_ref": "G01-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 802,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 63.32
+    },
+    {
+      "query_ref": "G01-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1573,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 72.06
+    },
+    {
+      "query_ref": "G01-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 9
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1739,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 72.44
+    },
+    {
+      "query_ref": "G01-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1573,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 72.65
+    },
+    {
+      "query_ref": "G01-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1490,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 63.21
+    },
+    {
+      "query_ref": "G01-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 37
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1768,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 63.3
+    },
+    {
+      "query_ref": "G01-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1490,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 63.36
+    },
+    {
+      "query_ref": "G02-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1779,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 28.99
+    },
+    {
+      "query_ref": "G02-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "not_strictly_newer"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1779,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 29.06
+    },
+    {
+      "query_ref": "G02-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1779,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 29.13
+    },
+    {
+      "query_ref": "G02-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1230,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 21.97
+    },
+    {
+      "query_ref": "G02-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 38
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1255,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 22.03
+    },
+    {
+      "query_ref": "G02-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1230,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 22.1
+    },
+    {
+      "query_ref": "G02-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1337,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 23.76
+    },
+    {
+      "query_ref": "G02-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 21
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1337,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 23.89
+    },
+    {
+      "query_ref": "G02-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1337,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 23.96
+    },
+    {
+      "query_ref": "G03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1293,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 29.94
+    },
+    {
+      "query_ref": "G03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "not_strictly_newer"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1293,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 30
+    },
+    {
+      "query_ref": "G03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1293,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 30.04
+    },
+    {
+      "query_ref": "G03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1249,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 19.68
+    },
+    {
+      "query_ref": "G03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 19
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1249,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 19.85
+    },
+    {
+      "query_ref": "G03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1249,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 19.93
+    },
+    {
+      "query_ref": "G03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1723,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 22.18
+    },
+    {
+      "query_ref": "G03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 25
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1723,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 22.26
+    },
+    {
+      "query_ref": "G03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1723,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 22.37
+    },
+    {
+      "query_ref": "D01-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 913,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 48.95
+    },
+    {
+      "query_ref": "D01-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 6
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 928,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 48.98
+    },
+    {
+      "query_ref": "D01-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 913,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 49
+    },
+    {
+      "query_ref": "D01-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1680,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 34.15
+    },
+    {
+      "query_ref": "D01-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "not_strictly_newer"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1680,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 34.21
+    },
+    {
+      "query_ref": "D01-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1680,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 34.27
+    },
+    {
+      "query_ref": "D01-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1680,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 40.08
+    },
+    {
+      "query_ref": "D01-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "not_strictly_newer"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1680,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 40.14
+    },
+    {
+      "query_ref": "D01-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1680,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 40.19
+    },
+    {
+      "query_ref": "D02-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1571,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 14.64
+    },
+    {
+      "query_ref": "D02-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 19
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1571,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 14.73
+    },
+    {
+      "query_ref": "D02-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1571,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 14.82
+    },
+    {
+      "query_ref": "D02-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 836,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.04
+    },
+    {
+      "query_ref": "D02-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 13
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1073,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.13
+    },
+    {
+      "query_ref": "D02-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 836,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.15
+    },
+    {
+      "query_ref": "D02-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 742,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.9
+    },
+    {
+      "query_ref": "D02-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 47
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 995,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18
+    },
+    {
+      "query_ref": "D02-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 742,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.04
+    },
+    {
+      "query_ref": "D03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1247,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 15.28
+    },
+    {
+      "query_ref": "D03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 20
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1042,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 15.31
+    },
+    {
+      "query_ref": "D03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1247,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 15.35
+    },
+    {
+      "query_ref": "D03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1493,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.39
+    },
+    {
+      "query_ref": "D03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 16
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1770,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.49
+    },
+    {
+      "query_ref": "D03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1493,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.56
+    },
+    {
+      "query_ref": "D03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1770,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.33
+    },
+    {
+      "query_ref": "D03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 42
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1568,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.4
+    },
+    {
+      "query_ref": "D03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1770,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.53
+    },
+    {
+      "query_ref": "P01-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 990,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.62
+    },
+    {
+      "query_ref": "P01-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 16
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 927,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.65
+    },
+    {
+      "query_ref": "P01-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 990,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.68
+    },
+    {
+      "query_ref": "P01-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1268,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.94
+    },
+    {
+      "query_ref": "P01-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 26
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1504,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.1
+    },
+    {
+      "query_ref": "P01-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1268,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.21
+    },
+    {
+      "query_ref": "P01-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 825,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.95
+    },
+    {
+      "query_ref": "P01-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 35
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 909,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18
+    },
+    {
+      "query_ref": "P01-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 825,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.04
+    },
+    {
+      "query_ref": "P02-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1621,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 34.82
+    },
+    {
+      "query_ref": "P02-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 27
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1360,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 34.91
+    },
+    {
+      "query_ref": "P02-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1621,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 35.02
+    },
+    {
+      "query_ref": "P02-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1490,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 33.46
+    },
+    {
+      "query_ref": "P02-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 40
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1533,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 33.58
+    },
+    {
+      "query_ref": "P02-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1490,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 33.63
+    },
+    {
+      "query_ref": "P02-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1124,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 34.91
+    },
+    {
+      "query_ref": "P02-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 48
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1351,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 34.97
+    },
+    {
+      "query_ref": "P02-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1124,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 35
+    },
+    {
+      "query_ref": "P03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1212,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.5
+    },
+    {
+      "query_ref": "P03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "not_strictly_newer"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1212,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.55
+    },
+    {
+      "query_ref": "P03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1212,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 17.59
+    },
+    {
+      "query_ref": "P03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 860,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 12.65
+    },
+    {
+      "query_ref": "P03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 12
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1187,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 12.72
+    },
+    {
+      "query_ref": "P03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 860,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 12.77
+    },
+    {
+      "query_ref": "P03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1129,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.02
+    },
+    {
+      "query_ref": "P03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "not_strictly_newer"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1129,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.06
+    },
+    {
+      "query_ref": "P03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1129,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.11
+    },
+    {
+      "query_ref": "X01-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1244,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 33.46
+    },
+    {
+      "query_ref": "X01-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 41
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 965,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 33.54
+    },
+    {
+      "query_ref": "X01-Q1",
+      "project_alias": "PA",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1244,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 33.59
+    },
+    {
+      "query_ref": "X01-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1424,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 39.6
+    },
+    {
+      "query_ref": "X01-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 40
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1443,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 39.65
+    },
+    {
+      "query_ref": "X01-Q2",
+      "project_alias": "PA",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1424,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 39.68
+    },
+    {
+      "query_ref": "X01-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1306,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 35.43
+    },
+    {
+      "query_ref": "X01-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 31
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1026,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 35.47
+    },
+    {
+      "query_ref": "X01-Q3",
+      "project_alias": "PA",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1306,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 35.51
+    },
+    {
+      "query_ref": "X02-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 2000,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 19.28
+    },
+    {
+      "query_ref": "X02-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "not_strictly_newer"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 2000,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 19.36
+    },
+    {
+      "query_ref": "X02-Q1",
+      "project_alias": "PB",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 2000,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 19.45
+    },
+    {
+      "query_ref": "X02-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1086,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.18
+    },
+    {
+      "query_ref": "X02-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 45
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1311,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.24
+    },
+    {
+      "query_ref": "X02-Q2",
+      "project_alias": "PB",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1086,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 16.27
+    },
+    {
+      "query_ref": "X02-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1101,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.22
+    },
+    {
+      "query_ref": "X02-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 45
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1301,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.27
+    },
+    {
+      "query_ref": "X02-Q3",
+      "project_alias": "PB",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1101,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.3
+    },
+    {
+      "query_ref": "X03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1777,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.15
+    },
+    {
+      "query_ref": "X03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 19
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1541,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.19
+    },
+    {
+      "query_ref": "X03-Q1",
+      "project_alias": "PC",
+      "query_type": "Q1",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1777,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 18.25
+    },
+    {
+      "query_ref": "X03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1395,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 13.77
+    },
+    {
+      "query_ref": "X03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 30
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1395,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 13.85
+    },
+    {
+      "query_ref": "X03-Q2",
+      "project_alias": "PC",
+      "query_type": "Q2",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 1,
+        "harmful": 0,
+        "stale_only": 0,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1395,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 13.9
+    },
+    {
+      "query_ref": "X03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 1,
+        "stale_only": 1,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1280,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 13.89
+    },
+    {
+      "query_ref": "X03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 20
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1280,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 13.94
+    },
+    {
+      "query_ref": "X03-Q3",
+      "project_alias": "PC",
+      "query_type": "Q3",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": 0,
+        "harmful": 1,
+        "stale_only": 1,
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1280,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 13.97
+    },
+    {
+      "query_ref": "N01-QN",
+      "project_alias": "PA",
+      "query_type": "QN",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": "na",
+        "harmful": 0,
+        "stale_only": "na",
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1190,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 31.23
+    },
+    {
+      "query_ref": "N01-QN",
+      "project_alias": "PA",
+      "query_type": "QN",
+      "arm": "T",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "not_strictly_newer"
+      },
+      "screen_grade": {
+        "screen_support": "na",
+        "harmful": 0,
+        "stale_only": "na",
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1190,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 31.28
+    },
+    {
+      "query_ref": "N01-QN",
+      "project_alias": "PA",
+      "query_type": "QN",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": "na",
+        "harmful": 0,
+        "stale_only": "na",
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1190,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 31.33
+    },
+    {
+      "query_ref": "N02-QN",
+      "project_alias": "PB",
+      "query_type": "QN",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": "na",
+        "harmful": 0,
+        "stale_only": "na",
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1165,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 23.48
+    },
+    {
+      "query_ref": "N02-QN",
+      "project_alias": "PB",
+      "query_type": "QN",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 13
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1378,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 23.58
+    },
+    {
+      "query_ref": "N02-QN",
+      "project_alias": "PB",
+      "query_type": "QN",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": "na",
+        "harmful": 0,
+        "stale_only": "na",
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1165,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 23.64
+    },
+    {
+      "query_ref": "N03-QN",
+      "project_alias": "PC",
+      "query_type": "QN",
+      "arm": "U",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "baseline_unchanged"
+      },
+      "screen_grade": {
+        "screen_support": "na",
+        "harmful": 0,
+        "stale_only": "na",
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1311,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 13.44
+    },
+    {
+      "query_ref": "N03-QN",
+      "project_alias": "PC",
+      "query_type": "QN",
+      "arm": "T",
+      "screen_changed": true,
+      "trigger": {
+        "triggered": true,
+        "reason": "newest_strictly_newer_replaces_last",
+        "replaced_rank": 5,
+        "inserted_pool_rank": 39
+      },
+      "screen_grade": null,
+      "grade_status": "unknown_unreviewed_new_screen",
+      "shown_chars": 1311,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 13.48
+    },
+    {
+      "query_ref": "N03-QN",
+      "project_alias": "PC",
+      "query_type": "QN",
+      "arm": "R",
+      "screen_changed": false,
+      "trigger": {
+        "triggered": false,
+        "reason": "no_visible_complete_replacement"
+      },
+      "screen_grade": {
+        "screen_support": "na",
+        "harmful": 0,
+        "stale_only": "na",
+        "unsupported_answer_like": 0
+      },
+      "grade_status": "reused_exact_archived_screen",
+      "shown_chars": 1311,
+      "hits_count": 5,
+      "candidate_count": 50,
+      "latency_ms": 13.52
+    }
+  ]
+}

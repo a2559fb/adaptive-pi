@@ -1,0 +1,66 @@
+{
+  "schema_version": "v1.8-decision-1",
+  "status": "e1_completed_stop_revision_visibility_candidate",
+  "baseline_commit": "d5fa3eb",
+  "plan": {
+    "path": "docs/v1.8-plan.md",
+    "sha256": "9489bd0bb8e5d2184f385ec18b51831ded5f0499c563e67299de4e53391c53c3"
+  },
+  "model_requests": 0,
+  "astra_tokens_used": 0,
+  "economic_decision": "HOLD_DATA",
+  "formal_gate_verified": "not_verified",
+  "production_default_change": false,
+  "d2_release": false,
+  "experiment_047_cf": "off",
+  "default_timeout_ms": 120000,
+  "evaluation_repairs": {
+    "history_pipeline": "experiments/v1.8/history/",
+    "strict_gate": "experiments/v1.8/stage-gate.ts",
+    "tests": "51/51 pass (38 history + 7 stage gate + 6 E1); legacy v1.6 13/13, v1.7 acceptance 34/34, comparator 6/6 pass separately",
+    "fixes": [
+      "missing per-source evidence rules on a conjunction member yield unknown rather than full",
+      "retention deadline ledger stored at build; expiry or added revocation sets needs_rebuild_for_idf and blocks stale-IDF ranking/cache/emit",
+      "additive non-overlapping search timings with explicit unclassified residual",
+      "first_gap cannot be inferred when source/indexed support does not prove it; becomes unknown",
+      "blind projection omits arm/version/rank/truncation/audit/answer clues"
+    ]
+  },
+  "corrections": {
+    "r1_reuse_audit": "data/v1.8/r1-reuse-audit.json",
+    "r1_protected_fields_unchanged": true,
+    "r1_first_gap_rows_changed_to_unknown": 16,
+    "r1_gate_recheck": "data/v1.8/r1-gate-recheck.json",
+    "r1_old_verdict_after_fixed_gate": "STOP_AT_R1_NEITHER_PASSES",
+    "m1_new12_project_erratum": "data/v1.8/m1-new12-project-erratum.json",
+    "m1_new12_verified_split": {"adaptive-pi_positive_facts": 10, "taskgraph_positive_facts": 2},
+    "m1_new12_f0_adaptive_pi_observations": 0,
+    "m1_new12_f0_taskgraph_observations": 1037
+  },
+  "e1": {
+    "results": "data/v1.8/e1-results.json",
+    "blocks": 39,
+    "projections_per_arm": 39,
+    "common_retrievals": 39,
+    "candidate_pool_limit": 50,
+    "u_exact_reproduction": "39/39",
+    "arms": {
+      "U": {"triggered": 0, "changed_screens": 0, "known_positive_support": 26, "unknown_positive_support": 0, "old_harmful_known": 1},
+      "T": {"triggered": 30, "changed_screens": 30, "known_positive_support": 4, "unknown_positive_support": 28, "support_bounds": [4, 32]},
+      "R": {"triggered": 0, "changed_screens": 0, "known_positive_support": 26, "unknown_positive_support": 0, "old_harmful_known": 1}
+    },
+    "R_no_trigger_reason": "39/39 no_visible_complete_replacement",
+    "decision": "STOP_R_CANDIDATE_RETAINS_X03_HARMFUL_STALE_SCREEN",
+    "r2_executed": false,
+    "m2_executed": false,
+    "scope": "single-index within-Git visible complete line replacement only; no keyword/fact-id tuning; old facts are diagnostic not independent verification"
+  },
+  "stopped_or_not_started": [
+    "R2_M2_M3",
+    "C3_C4",
+    "M1-F_private_remote_upload",
+    "production_default_changes",
+    "v1.8_R_candidate_tuning_on_old_12_facts"
+  ],
+  "next_action": "Record E1 stop. Any later work must separately pre-register a general signal or show why visible replacement evidence is insufficient, without changing 400-code-point visibility or old facts post hoc. Evaluation repairs are available for future offline studies; no online/model trial is authorized by this dataset."
+}

@@ -1,0 +1,344 @@
+{
+  "schema_version": "v1.8-m1-new12-project-erratum-1",
+  "published_claim_in_v16": "m1-new12-public-audit.json declared repo=taskgraph for the entire benchmark",
+  "verified_source_split": {
+    "positive_facts": {
+      "adaptive-pi": [
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11"
+      ],
+      "taskgraph": [
+        "M03",
+        "M12"
+      ]
+    },
+    "counts": {
+      "adaptive-pi": 10,
+      "taskgraph": 2
+    },
+    "negative_controls": {
+      "adaptive-pi": [
+        "N02",
+        "N03"
+      ],
+      "taskgraph": [
+        "N01"
+      ]
+    },
+    "cards_sha256": "0a072ca65b0bc7a648de8920b8cd3c0a2467583dd48a99b02a71fb01ff50fb1e"
+  },
+  "baseline_coverage": {
+    "finding": "F0 copied only the taskgraph observation database; adaptive-pi queries had zero matching-project observations even when the engine returned some unrelated/empty text.",
+    "evidence_field": "positive_queries_with_returned_chars and private_db_rows_by_kind are separate; non-empty returned text is NOT sufficient support."
+  },
+  "conditions": [
+    {
+      "key": "f0",
+      "label": "F0 (raw observations)",
+      "record_count": 0,
+      "published_totals": {
+        "fact_any_hit5": 0,
+        "query_hit5": 0,
+        "stale_only_harmful_hits": 0,
+        "negative_false_positives": 0
+      },
+      "projects": {
+        "adaptive-pi": {
+          "total_positive_facts": 10,
+          "facts_any_hit5": 0,
+          "positive_queries": 30,
+          "positive_queries_hit5": 0,
+          "by_query_type": {
+            "exact_symbol": {
+              "total": 10,
+              "hit5": 0
+            },
+            "semantic_no_symbol": {
+              "total": 10,
+              "hit5": 0
+            },
+            "realistic_next_task": {
+              "total": 10,
+              "hit5": 0
+            }
+          },
+          "positive_queries_with_returned_chars": 0,
+          "negative_queries": 2,
+          "negative_queries_with_any_hits": 0
+        },
+        "taskgraph": {
+          "total_positive_facts": 2,
+          "facts_any_hit5": 0,
+          "positive_queries": 6,
+          "positive_queries_hit5": 0,
+          "by_query_type": {
+            "exact_symbol": {
+              "total": 2,
+              "hit5": 0
+            },
+            "semantic_no_symbol": {
+              "total": 2,
+              "hit5": 0
+            },
+            "realistic_next_task": {
+              "total": 2,
+              "hit5": 0
+            }
+          },
+          "positive_queries_with_returned_chars": 6,
+          "negative_queries": 1,
+          "negative_queries_with_any_hits": 1
+        }
+      },
+      "private_db_rows_by_kind": {
+        "adaptive-pi": {
+          "available": true,
+          "rows_by_kind": {}
+        },
+        "taskgraph": {
+          "available": true,
+          "rows_by_kind": {
+            "observation": 1037
+          }
+        }
+      }
+    },
+    {
+      "key": "f1",
+      "label": "F1 (deterministic repo index, same source)",
+      "record_count": 69,
+      "published_totals": {
+        "fact_any_hit5": 10,
+        "query_hit5": 26,
+        "stale_only_harmful_hits": 0,
+        "negative_false_positives": 0
+      },
+      "projects": {
+        "adaptive-pi": {
+          "total_positive_facts": 10,
+          "facts_any_hit5": 8,
+          "positive_queries": 30,
+          "positive_queries_hit5": 20,
+          "by_query_type": {
+            "exact_symbol": {
+              "total": 10,
+              "hit5": 8
+            },
+            "semantic_no_symbol": {
+              "total": 10,
+              "hit5": 5
+            },
+            "realistic_next_task": {
+              "total": 10,
+              "hit5": 7
+            }
+          },
+          "positive_queries_with_returned_chars": 30,
+          "negative_queries": 2,
+          "negative_queries_with_any_hits": 2
+        },
+        "taskgraph": {
+          "total_positive_facts": 2,
+          "facts_any_hit5": 2,
+          "positive_queries": 6,
+          "positive_queries_hit5": 6,
+          "by_query_type": {
+            "exact_symbol": {
+              "total": 2,
+              "hit5": 2
+            },
+            "semantic_no_symbol": {
+              "total": 2,
+              "hit5": 2
+            },
+            "realistic_next_task": {
+              "total": 2,
+              "hit5": 2
+            }
+          },
+          "positive_queries_with_returned_chars": 6,
+          "negative_queries": 1,
+          "negative_queries_with_any_hits": 1
+        }
+      },
+      "private_db_rows_by_kind": {
+        "adaptive-pi": {
+          "available": true,
+          "rows_by_kind": {
+            "episodic": 5,
+            "semantic": 62
+          }
+        },
+        "taskgraph": {
+          "available": true,
+          "rows_by_kind": {
+            "episodic": 2,
+            "observation": 1037
+          }
+        }
+      }
+    },
+    {
+      "key": "f2",
+      "label": "F2 (Flash distilled, same source)",
+      "record_count": 46,
+      "published_totals": {
+        "fact_any_hit5": 9,
+        "query_hit5": 26,
+        "stale_only_harmful_hits": 0,
+        "negative_false_positives": 0
+      },
+      "projects": {
+        "adaptive-pi": {
+          "total_positive_facts": 10,
+          "facts_any_hit5": 7,
+          "positive_queries": 30,
+          "positive_queries_hit5": 20,
+          "by_query_type": {
+            "exact_symbol": {
+              "total": 10,
+              "hit5": 7
+            },
+            "semantic_no_symbol": {
+              "total": 10,
+              "hit5": 7
+            },
+            "realistic_next_task": {
+              "total": 10,
+              "hit5": 6
+            }
+          },
+          "positive_queries_with_returned_chars": 30,
+          "negative_queries": 2,
+          "negative_queries_with_any_hits": 2
+        },
+        "taskgraph": {
+          "total_positive_facts": 2,
+          "facts_any_hit5": 2,
+          "positive_queries": 6,
+          "positive_queries_hit5": 6,
+          "by_query_type": {
+            "exact_symbol": {
+              "total": 2,
+              "hit5": 2
+            },
+            "semantic_no_symbol": {
+              "total": 2,
+              "hit5": 2
+            },
+            "realistic_next_task": {
+              "total": 2,
+              "hit5": 2
+            }
+          },
+          "positive_queries_with_returned_chars": 6,
+          "negative_queries": 1,
+          "negative_queries_with_any_hits": 1
+        }
+      },
+      "private_db_rows_by_kind": {
+        "adaptive-pi": {
+          "available": true,
+          "rows_by_kind": {
+            "episodic": 17,
+            "semantic": 27
+          }
+        },
+        "taskgraph": {
+          "available": true,
+          "rows_by_kind": {
+            "episodic": 1,
+            "observation": 1037,
+            "semantic": 1
+          }
+        }
+      }
+    },
+    {
+      "key": "f12",
+      "label": "F12 (dedup merged, single shared Top-5)",
+      "record_count": 115,
+      "published_totals": {
+        "fact_any_hit5": 10,
+        "query_hit5": 28,
+        "stale_only_harmful_hits": 0,
+        "negative_false_positives": 0
+      },
+      "projects": {
+        "adaptive-pi": {
+          "total_positive_facts": 10,
+          "facts_any_hit5": 8,
+          "positive_queries": 30,
+          "positive_queries_hit5": 22,
+          "by_query_type": {
+            "exact_symbol": {
+              "total": 10,
+              "hit5": 8
+            },
+            "semantic_no_symbol": {
+              "total": 10,
+              "hit5": 7
+            },
+            "realistic_next_task": {
+              "total": 10,
+              "hit5": 7
+            }
+          },
+          "positive_queries_with_returned_chars": 30,
+          "negative_queries": 2,
+          "negative_queries_with_any_hits": 2
+        },
+        "taskgraph": {
+          "total_positive_facts": 2,
+          "facts_any_hit5": 2,
+          "positive_queries": 6,
+          "positive_queries_hit5": 6,
+          "by_query_type": {
+            "exact_symbol": {
+              "total": 2,
+              "hit5": 2
+            },
+            "semantic_no_symbol": {
+              "total": 2,
+              "hit5": 2
+            },
+            "realistic_next_task": {
+              "total": 2,
+              "hit5": 2
+            }
+          },
+          "positive_queries_with_returned_chars": 6,
+          "negative_queries": 1,
+          "negative_queries_with_any_hits": 1
+        }
+      },
+      "private_db_rows_by_kind": {
+        "adaptive-pi": {
+          "available": true,
+          "rows_by_kind": {
+            "episodic": 22,
+            "semantic": 89
+          }
+        },
+        "taskgraph": {
+          "available": true,
+          "rows_by_kind": {
+            "episodic": 3,
+            "observation": 1037,
+            "semantic": 1
+          }
+        }
+      }
+    }
+  ],
+  "interpretation_boundary": "M1 new-12 remains a diagnostic of candidate engineering index formation on selected materials, not a taskgraph benchmark or a comparison against adaptive-pi's populated baseline.",
+  "original_files_modified": false
+}

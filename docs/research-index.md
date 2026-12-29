@@ -114,6 +114,11 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 - **M1 / S1 `M1-J`（零 LLM 多源会话历史）**：旧 15 项 `F0 3/15 → F1 14/15 (15/15@10)`，公开仓库新 12 项 `F0 0/12 → F1 10/12 (26/36) / F2 9/12 (26/36) / F12 10/12 (28/36)`；三项目（`PA/PB/PC`）`M1-J`（156 次盲评，`model_requests = 0`）中 `J` 仅占 `G` 体积 **`5.80%`**（`468.2 KB`），`Q3` 从 `FG 5/12` 升至 **`FGJ 8/12 (+3/12)`**，但 `X03-Q3` 出现 `stale_only=1, harmful=1`（触发 S1 §7.1 规则 1，`M2 / M3` 暂缓）。`experiments/v1.6/history/` 验收 **`13/13 pass`**。
 - **S1 `M1-R` & `M1-T`（零 LLM 消融）**：`M1-R`（`session_first_rep`）使正例支持 `26/36 → 22/36 (-4)` 且未救回 `X03-Q3`/`D01-Q3`，**拒绝并保持 `rerank: "none"`**；`M1-T` 有界回读零失败（`39/39`），修复 `presentation` 截断（`T0 26/36 → T1 27/36 → T2/Oracle 28/36`），但不解决 `ranking`/`matching` 缺口。维持 **`HOLD_DATA`**、`formal_gate_verified=not_verified`、`production_default_change=false`、`d2_release=false`、`047-CF=off`。
 
+## v1.8 阶段：评测修复与 E1 可见修订关系（0 LLM）
+
+- [进度](./v1.8-progress.md)、[方案](./v1.8-plan.md)、[报告](../experiments/reports/v1.8-evaluation-repair-and-e1-revision-lines.md)、[数据](../experiments/data/v1.8/) 与[离线实现](../experiments/v1.8/)：H34–H37 修复合取证据规则、到期/撤销脏 IDF 拒绝、非重叠计时和不可推断缺口；新阶段门禁取代数值抵消/空白放行。M1 新 12 题勘误为 adaptive-pi 10 + taskgraph 2，R1 复用 16 行缺口改未知、保护字段和旧裁决不变。
+- **E1**：39 个旧区组、每题一次公共授权 top-50 检索，U/T/R 共享池；U 精确复现 39/39。T 时间对照 30/39 触发但 30 个新屏未知，不能判安全；R 可见 Git 完整行唯一后继替换 0/39 触发，X03 旧有害/仅过时屏未变，裁决 **`STOP_R_CANDIDATE_RETAINS_X03_HARMFUL_STALE_SCREEN`**。未执行 R2/M2/M3 或在线模型调用，全部状态锁不变；v1.8 测试 51/51。
+
 ## v1.7 阶段：P0-A/P0-B/P0-C 离线授权、评分与反例复核（0 LLM）
 
 - [进度](./v1.7-progress.md)、[脱敏报告](../experiments/reports/v1.7-p0-auth-scoring-adjudication.md)、[数据](../experiments/data/v1.7/) 与[离线历史管线](../experiments/v1.7/history/)：`model_requests = 0`、`astra_tokens_used = 0`，未修改 `src/`、`tests/` 或 v1.6 归档。

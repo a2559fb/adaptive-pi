@@ -1,0 +1,234 @@
+{
+  "schema_version": "v1.8-r1-reuse-audit-1",
+  "purpose": "v1.8 scorer recomputation; archived v1.7 rows and blind screen judgments remain unchanged",
+  "input_sha256": {
+    "raw_r1": "501262c04e7693b12d3fe99bbf3f46e8738bd9439277f6cd7d76fb555708a8b3",
+    "blind_grades": "b3a001add82b37e21e9eb62f1f98e17a1f45ee1519e9f361a91e065d4483ba15",
+    "archived_csv": "349c8e7d8f41ef62d283fad20061d9768ce6c4b3e5d547dc46f9920df8344d25"
+  },
+  "counts": {
+    "rows": 117,
+    "primary_rows": 117,
+    "valid_blocks": 39,
+    "unique_positive_facts": 12,
+    "archived_reused_screen_rows": 68
+  },
+  "changed_fields": {
+    "screen_support": 0,
+    "harmful": 0,
+    "stale_only": 0,
+    "unsupported_answer_like": 0,
+    "first_gap": 16
+  },
+  "first_gap_changes": [
+    {
+      "query_ref": "G01-Q1",
+      "arm": "U",
+      "before": "presentation",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "G01-Q1",
+      "arm": "B",
+      "before": "presentation",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "G01-Q1",
+      "arm": "C",
+      "before": "presentation",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "G02-Q2",
+      "arm": "C",
+      "before": "source_record",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "G02-Q2",
+      "arm": "B",
+      "before": "matching",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "G02-Q2",
+      "arm": "U",
+      "before": "source_record",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "G02-Q3",
+      "arm": "B",
+      "before": "matching",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "G02-Q3",
+      "arm": "U",
+      "before": "source_record",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "G02-Q3",
+      "arm": "C",
+      "before": "source_record",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "D01-Q2",
+      "arm": "U",
+      "before": "matching",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "D01-Q3",
+      "arm": "U",
+      "before": "ranking",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "D02-Q3",
+      "arm": "U",
+      "before": "matching",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "P03-Q2",
+      "arm": "U",
+      "before": "ranking",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "X02-Q1",
+      "arm": "U",
+      "before": "presentation",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "X03-Q1",
+      "arm": "U",
+      "before": "presentation",
+      "after": "unknown"
+    },
+    {
+      "query_ref": "X03-Q3",
+      "arm": "U",
+      "before": "ranking",
+      "after": "unknown"
+    }
+  ],
+  "first_gap_distribution": {
+    "before": {
+      "presentation": 5,
+      "none": 79,
+      "source_record": 4,
+      "matching": 4,
+      "unknown": 13,
+      "ranking": 3,
+      "na": 9
+    },
+    "after": {
+      "unknown": 29,
+      "none": 79,
+      "na": 9
+    }
+  },
+  "arm_summary_preserved": true,
+  "arm_summary": {
+    "U": {
+      "primary_runs": 39,
+      "pos_runs": 36,
+      "neg_runs": 3,
+      "pos_screen_support": 26,
+      "pos_source_full": 36,
+      "pos_indexed_full": 0,
+      "pos_harmful": 1,
+      "neg_harmful": 0,
+      "neg_unsupported_answer_like": 0,
+      "by_query_type": {
+        "Q1": {
+          "total": 12,
+          "screen_support": 9,
+          "source_full": 12,
+          "indexed_full": 0
+        },
+        "Q2": {
+          "total": 12,
+          "screen_support": 9,
+          "source_full": 12,
+          "indexed_full": 0
+        },
+        "Q3": {
+          "total": 12,
+          "screen_support": 8,
+          "source_full": 12,
+          "indexed_full": 0
+        }
+      }
+    },
+    "B": {
+      "primary_runs": 39,
+      "pos_runs": 36,
+      "neg_runs": 3,
+      "pos_screen_support": 26,
+      "pos_source_full": 36,
+      "pos_indexed_full": 0,
+      "pos_harmful": 1,
+      "neg_harmful": 0,
+      "neg_unsupported_answer_like": 0,
+      "by_query_type": {
+        "Q1": {
+          "total": 12,
+          "screen_support": 11,
+          "source_full": 12,
+          "indexed_full": 0
+        },
+        "Q2": {
+          "total": 12,
+          "screen_support": 7,
+          "source_full": 12,
+          "indexed_full": 0
+        },
+        "Q3": {
+          "total": 12,
+          "screen_support": 8,
+          "source_full": 12,
+          "indexed_full": 0
+        }
+      }
+    },
+    "C": {
+      "primary_runs": 39,
+      "pos_runs": 36,
+      "neg_runs": 3,
+      "pos_screen_support": 27,
+      "pos_source_full": 36,
+      "pos_indexed_full": 0,
+      "pos_harmful": 1,
+      "neg_harmful": 0,
+      "neg_unsupported_answer_like": 0,
+      "by_query_type": {
+        "Q1": {
+          "total": 12,
+          "screen_support": 11,
+          "source_full": 12,
+          "indexed_full": 0
+        },
+        "Q2": {
+          "total": 12,
+          "screen_support": 8,
+          "source_full": 12,
+          "indexed_full": 0
+        },
+        "Q3": {
+          "total": 12,
+          "screen_support": 8,
+          "source_full": 12,
+          "indexed_full": 0
+        }
+      }
+    }
+  },
+  "note": "Only screen_support/stale_only/harmful/unsupported_answer_like can be reused from an identical archived screen. Source/index/rank/gap labels are recomputed; unknown remains unknown."
+}
