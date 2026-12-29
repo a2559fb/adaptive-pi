@@ -347,7 +347,8 @@ import {FieldController} from ${JSON.stringify(join(REPO, "src/field/controller.
 const c = new FieldController({studiesRoot: process.argv[1], ownerId: "owner:test"});
 const out = c.beginIntake(process.argv[2], {
   intakeKey: process.argv[3], owner: "owner:test", generation: 1, projectBinding: "proj",
-  projectRoot: process.argv[4], initialResource: "USTC/deepseek-flash", initialEffort: "low"
+  projectRoot: process.argv[4], initialResource: "USTC/deepseek-flash", initialEffort: "low",
+  now: new Date(${JSON.stringify(clock.now.toISOString())})
 });
 console.log(JSON.stringify(out)); c.close();
 `;
@@ -362,7 +363,7 @@ console.log(JSON.stringify(out)); c.close();
     const results = [JSON.parse(a), JSON.parse(b)];
     assert.equal(results.filter(r => r.enrolled === true).length, 1, JSON.stringify(results));
     assert.equal(results.filter(r => r.enrolled === false && (r.reasons ?? []).includes("quota_reached")).length, 1);
-    const verify = new FieldController({ studiesRoot: join(base, "studies") });
+    const verify = new FieldController({ studiesRoot: join(base, "studies"), now: () => clock.now });
     try {
       assert.equal(verify.status({ cycleId }).enrolled, 20);
       assert.equal(verify.status({ cycleId }).state, "draining");
