@@ -1,7 +1,9 @@
 {
   "schema_version": "v1.7-decision-1",
   "baseline_commit": "41140f3",
-  "status": "p0_abc_completed_hold_r1_review",
+  "stage1_commit": "2fe1fd9",
+  "stage1_review_fix_commit": "a12ba79",
+  "status": "r1_completed_stop_at_r1_neither_passes",
   "model_requests": 0,
   "astra_tokens_used": 0,
   "economic_decision": "HOLD_DATA",
@@ -22,7 +24,14 @@
       "buildAuthorizedHistoryIndex authorizes before FTS5 insert (zero crowding and clean IDF)",
       "search authorizes before candidateLimit, re-verifies also_in and top10_diag, and guards cache/onBeforeEmit",
       "fail-closed caller identity (model missing provider or empty allowlist denied; local_reviewer requires reviewer_id)"
-    ]
+    ],
+    "review_closure_a12ba79": {
+      "items": "A1/A2/B1-B5 (H25-H33)",
+      "acceptance_suite": "34/34 pass",
+      "r1_comparator_tests": "6/6 pass (r1_compare.test.ts)",
+      "v16_regression": "13/13 pass",
+      "typecheck": "0 errors"
+    }
   },
   "p0_b": {
     "valid_blocks": 39,
@@ -94,18 +103,149 @@
     },
     "raw_usage_char_share_pct_by_task": {
       "U1": 17.85,
-      "U2": 13.0,
+      "U2": 13,
       "U3": 17.65,
       "U4": 25.07
     },
     "summary_chars_status": "unknown (tool-calls.jsonl saved truncated 4000-char text_head)",
     "caveat": "byte/character counts are not directly equal to strong-model tokens"
   },
-  "next_action_candidate": "R1 offline 3-arm comparison (U/B/C, 117 local queries, 0 LLM) pending hold_P0_ABC clearance",
+  "next_action_candidate": "STOP_AT_R1_NEITHER_PASSES: do not proceed to R2 or M2 under B/C; explore generic single-index within-source revision/recency ranking (no query-specific keywords) before reopening R1",
   "stopped_routes": [
+    "R2_under_current_B_C",
+    "M2_under_current_B_C",
     "C3",
     "C4",
     "M1-F_private_remote_upload",
     "production_default_changes"
-  ]
+  ],
+  "r1": {
+    "implementation_commit": "a12ba79",
+    "model_requests": 0,
+    "astra_tokens_used": 0,
+    "reviewer_mode": "single_reviewer_local_r1 (68 exact archived v1.6 screen reuses + 49 novel screens; not second-reviewer sign-off)",
+    "offline_risk_only_for_harmful": true,
+    "planned_runs": 117,
+    "valid_blocks": 39,
+    "invalid_blocks": 0,
+    "positive_valid_blocks": 36,
+    "negative_valid_blocks": 3,
+    "indexes_complete": "12/12 (PA/PB/PC x OGJ/O/G/J; 0 quarantined/incomplete)",
+    "u_vs_v16_fgj_exact_match": "39/39",
+    "indexed_support_positive_rows": "unknown (no per-point DB conjunction check in R1)",
+    "arm_scores": {
+      "U": {
+        "Q1": 9,
+        "Q2": 9,
+        "Q3": 8,
+        "pos_total": 26,
+        "pos_harmful": 1,
+        "neg_harmful": 0
+      },
+      "B": {
+        "Q1": 11,
+        "Q2": 7,
+        "Q3": 8,
+        "pos_total": 26,
+        "pos_harmful": 1,
+        "neg_harmful": 0
+      },
+      "C": {
+        "Q1": 11,
+        "Q2": 8,
+        "Q3": 8,
+        "pos_total": 27,
+        "pos_harmful": 1,
+        "neg_harmful": 0
+      }
+    },
+    "paired_vs_U": {
+      "B": {
+        "Q1": {
+          "gained": [
+            "X02-Q1",
+            "X03-Q1"
+          ],
+          "lost": []
+        },
+        "Q2": {
+          "gained": [],
+          "lost": [
+            "G03-Q2",
+            "X02-Q2"
+          ]
+        },
+        "Q3": {
+          "gained": [
+            "D01-Q3"
+          ],
+          "lost": [
+            "X02-Q3"
+          ]
+        },
+        "POS_net": 0
+      },
+      "C": {
+        "Q1": {
+          "gained": [
+            "X02-Q1",
+            "X03-Q1"
+          ],
+          "lost": []
+        },
+        "Q2": {
+          "gained": [],
+          "lost": [
+            "G03-Q2"
+          ]
+        },
+        "Q3": {
+          "gained": [
+            "D01-Q3"
+          ],
+          "lost": [
+            "X02-Q3"
+          ]
+        },
+        "POS_net": 1
+      }
+    },
+    "pool_unified_diag_diff_vs_U": "0/39",
+    "source_order_shift_diag": {
+      "j_pairwise_inversions_median": 118,
+      "j_pairwise_inversions_p95": 342,
+      "j_pairwise_inversions_max": 363,
+      "D01_Q3": 360,
+      "X03_Q3": 178
+    },
+    "warm_e2e_wall_ms": {
+      "U": {
+        "median": 24.73,
+        "p95": 46.88
+      },
+      "B": {
+        "median": 86.02,
+        "p95": 161.9
+      },
+      "C": {
+        "median": 85.43,
+        "p95": 157.49
+      }
+    },
+    "warm_fuse_ms_median": {
+      "U": 0.04,
+      "B": 63.21,
+      "C": 61.15
+    },
+    "index_bytes_ratio_bc_over_u": {
+      "PA": 2.02,
+      "PB": 2.01,
+      "PC": 2.02
+    },
+    "gate_verdict": "STOP_AT_R1_NEITHER_PASSES",
+    "first_failure_B": "x03_q3_regression_failed (plus q2_net_delta=-2)",
+    "first_failure_C": "x03_q3_regression_failed",
+    "r2_executed": false,
+    "m2_executed": false
+  }
 }
