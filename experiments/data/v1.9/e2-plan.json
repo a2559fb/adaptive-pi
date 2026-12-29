@@ -1,0 +1,382 @@
+{
+  "schema_version": "v1.9-e2-frozen-plan-1",
+  "plan_file_sha256": "908b86d8ee5ded6c0584970d0e1dcfa73f92b2eb8b7d3c750700d73103f1d180",
+  "config_sha256": "1eed2c7efea002315686c4d0b74e7008f3824107017a4b88dc55f54f1350405e",
+  "blocks": [
+    {
+      "block_id": "E2-R1-03",
+      "project_alias": "PA",
+      "query_ref": "G01-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-06",
+      "project_alias": "PB",
+      "query_ref": "G02-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-09",
+      "project_alias": "PC",
+      "query_ref": "G03-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-12",
+      "project_alias": "PA",
+      "query_ref": "D01-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-15",
+      "project_alias": "PB",
+      "query_ref": "D02-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-18",
+      "project_alias": "PC",
+      "query_ref": "D03-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-21",
+      "project_alias": "PB",
+      "query_ref": "P01-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-24",
+      "project_alias": "PA",
+      "query_ref": "P02-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-27",
+      "project_alias": "PC",
+      "query_ref": "P03-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-30",
+      "project_alias": "PA",
+      "query_ref": "X01-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-33",
+      "project_alias": "PB",
+      "query_ref": "X02-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-36",
+      "project_alias": "PC",
+      "query_ref": "X03-Q3",
+      "query_type": "Q3",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-37",
+      "project_alias": "PA",
+      "query_ref": "N01-QN",
+      "query_type": "QN",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-38",
+      "project_alias": "PB",
+      "query_ref": "N02-QN",
+      "query_type": "QN",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    },
+    {
+      "block_id": "E2-R1-39",
+      "project_alias": "PC",
+      "query_ref": "N03-QN",
+      "query_type": "QN",
+      "arms": {
+        "U": {
+          "status": "planned",
+          "pages": 1,
+          "max_cp": 2000
+        },
+        "P": {
+          "status": "planned",
+          "pages": 2,
+          "max_cp": 4000
+        },
+        "H": {
+          "status": "skipped",
+          "pages": 2,
+          "max_cp": 4000,
+          "reason": "independent_rewrite_not_frozen"
+        }
+      }
+    }
+  ],
+  "caller": {
+    "kind": "model",
+    "provider": "ustc"
+  },
+  "required_sources": [
+    "O",
+    "G",
+    "J"
+  ],
+  "candidate_pool_limit": 50,
+  "render_version": "v1.9.0-fixed-code-point-window",
+  "config_ref": "v1.9.0-fixed-code-point-window;k5;i400;p2000;pool50;dedup1",
+  "review_writer_required_before_search": true,
+  "rewrite_author": "not available; H planned rows are skipped, not run, and not included in selection",
+  "note": "Plan contains only identifiers/configuration, not private queries, tasks, evidence or packet mappings."
+}

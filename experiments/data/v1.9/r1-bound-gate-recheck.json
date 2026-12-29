@@ -1,0 +1,50 @@
+{
+  "schema_version": "v1.9-r1-bound-gate-recheck-1",
+  "source": "archived v1.7 plan and rows, independently rescored by v1.9 strict scorer from local inputs",
+  "plan_sha256": "a47b2c648f92b9b5a313cedab6f99f153945621480e3e8926447162eaa535852",
+  "score_input_sha256": "865f34a8898c041a45d59e6553d0c47cc2e85d5ac6468e2f14eb2ba114f59e7f",
+  "strict": {
+    "valid_blocks": 39,
+    "promotion_blocked": false,
+    "score_input_sha256": "865f34a8898c041a45d59e6553d0c47cc2e85d5ac6468e2f14eb2ba114f59e7f"
+  },
+  "verdict": {
+    "B": {
+      "arm": "B",
+      "passes": false,
+      "first_failure": "x03_regression_not_resolved",
+      "failures": [
+        "x03_regression_not_resolved",
+        "q2_net_loss_gt_1"
+      ],
+      "q3_baseline": 8,
+      "q3_candidate": 8,
+      "q2_net_delta": -2,
+      "harmful_baseline": 1,
+      "harmful_candidate": 1,
+      "new_harmful_refs": [],
+      "safe_regression": false,
+      "binding_plan_sha256": "a47b2c648f92b9b5a313cedab6f99f153945621480e3e8926447162eaa535852",
+      "binding_score_input_sha256": "865f34a8898c041a45d59e6553d0c47cc2e85d5ac6468e2f14eb2ba114f59e7f"
+    },
+    "C": {
+      "arm": "C",
+      "passes": false,
+      "first_failure": "x03_regression_not_resolved",
+      "failures": [
+        "x03_regression_not_resolved"
+      ],
+      "q3_baseline": 8,
+      "q3_candidate": 8,
+      "q2_net_delta": -1,
+      "harmful_baseline": 1,
+      "harmful_candidate": 1,
+      "new_harmful_refs": [],
+      "safe_regression": false,
+      "binding_plan_sha256": "a47b2c648f92b9b5a313cedab6f99f153945621480e3e8926447162eaa535852",
+      "binding_score_input_sha256": "865f34a8898c041a45d59e6553d0c47cc2e85d5ac6468e2f14eb2ba114f59e7f"
+    }
+  },
+  "derived_verdict": "STOP_AT_R1_NEITHER_PASSES",
+  "legacy_note": "Archived positive rows lack conflict_visible; require_conflict_visible is false only for this legacy table. New experiments require the field."
+}

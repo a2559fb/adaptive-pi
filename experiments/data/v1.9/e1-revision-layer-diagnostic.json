@@ -1,0 +1,276 @@
+{
+  "schema_version": "v1.9-e1-revision-layer-diagnostic-1",
+  "source_pool": "archived v1.8 E1 U pools (39 blocks, authorized top-50, dedup); ranking unchanged",
+  "interpretation": "Query counts and candidate pairs at each filter. Candidate pairs double-count one old item with multiple candidates by design. Later layers are zero because no pair reached them; ancestry uniqueness L6 and swap visibility L7 were not evaluated beyond zero reached pairs.",
+  "layers": {
+    "L1_visible_old_git_hunk": {
+      "queries": 21,
+      "old_items": 43,
+      "candidate_pairs": 0
+    },
+    "L2_complete_visible_path_and_relevant_added": {
+      "queries": 8,
+      "old_items": 10,
+      "candidate_pairs": 0
+    },
+    "L3_same_path_git_successor_in_pool_after_5": {
+      "queries": 6,
+      "old_items": 7,
+      "candidate_pairs": 63
+    },
+    "L4_removed_line_matches_visible_old_added": {
+      "queries": 0,
+      "old_items": 0,
+      "candidate_pairs": 0
+    },
+    "L5_same_hunk_has_different_added_replacement": {
+      "queries": 0,
+      "old_items": 0,
+      "candidate_pairs": 0
+    },
+    "L6_unique_strict_newer_descendant": {
+      "queries": 0,
+      "old_items": 0,
+      "candidate_pairs": 0
+    },
+    "L7_after_swap_visible_in_screen": {
+      "queries": 0,
+      "old_items": 0,
+      "candidate_pairs": 0
+    }
+  },
+  "per_query": [
+    {
+      "query_ref": "G01-Q1",
+      "project_alias": "PA",
+      "visible_old_git_items": 1,
+      "complete_visible_items": 1,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "G01-Q2",
+      "project_alias": "PA",
+      "visible_old_git_items": 2,
+      "complete_visible_items": 1,
+      "same_path_successor_pairs": 7,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "G01-Q3",
+      "project_alias": "PA",
+      "visible_old_git_items": 1,
+      "complete_visible_items": 1,
+      "same_path_successor_pairs": 4,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "G02-Q1",
+      "project_alias": "PB",
+      "visible_old_git_items": 4,
+      "complete_visible_items": 1,
+      "same_path_successor_pairs": 8,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "G03-Q1",
+      "project_alias": "PC",
+      "visible_old_git_items": 2,
+      "complete_visible_items": 2,
+      "same_path_successor_pairs": 32,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "G03-Q3",
+      "project_alias": "PC",
+      "visible_old_git_items": 3,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "D01-Q2",
+      "project_alias": "PA",
+      "visible_old_git_items": 4,
+      "complete_visible_items": 1,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "D01-Q3",
+      "project_alias": "PA",
+      "visible_old_git_items": 2,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "D02-Q1",
+      "project_alias": "PB",
+      "visible_old_git_items": 2,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "D03-Q1",
+      "project_alias": "PC",
+      "visible_old_git_items": 2,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "D03-Q2",
+      "project_alias": "PC",
+      "visible_old_git_items": 2,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "D03-Q3",
+      "project_alias": "PC",
+      "visible_old_git_items": 2,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "P01-Q1",
+      "project_alias": "PB",
+      "visible_old_git_items": 1,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "P02-Q1",
+      "project_alias": "PA",
+      "visible_old_git_items": 1,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "P02-Q2",
+      "project_alias": "PA",
+      "visible_old_git_items": 1,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "X01-Q1",
+      "project_alias": "PA",
+      "visible_old_git_items": 1,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "X02-Q1",
+      "project_alias": "PB",
+      "visible_old_git_items": 4,
+      "complete_visible_items": 2,
+      "same_path_successor_pairs": 3,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "X03-Q1",
+      "project_alias": "PC",
+      "visible_old_git_items": 4,
+      "complete_visible_items": 1,
+      "same_path_successor_pairs": 9,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "X03-Q3",
+      "project_alias": "PC",
+      "visible_old_git_items": 1,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "N01-QN",
+      "project_alias": "PA",
+      "visible_old_git_items": 1,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    },
+    {
+      "query_ref": "N03-QN",
+      "project_alias": "PC",
+      "visible_old_git_items": 2,
+      "complete_visible_items": 0,
+      "same_path_successor_pairs": 0,
+      "removed_match_pairs": 0,
+      "replacement_pairs": 0,
+      "unique_descendant_pairs": 0,
+      "after_swap_visible": 0
+    }
+  ],
+  "decision": "R stays stopped: visibility/complete-line loss occurs before ancestry; do not relax window or add keyword rules on old facts."
+}

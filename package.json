@@ -19,7 +19,9 @@
     "check": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "test:history-v1.8": "node --test experiments/v1.8/*.test.ts experiments/v1.8/history/acceptance.test.ts",
-    "check:history-v1.8": "tsc --ignoreConfig --noEmit --allowImportingTsExtensions --module nodenext --target es2023 --strict --types node experiments/v1.8/*.ts experiments/v1.8/history/*.ts"
+    "check:history-v1.8": "tsc --ignoreConfig --noEmit --allowImportingTsExtensions --module nodenext --target es2023 --strict --types node experiments/v1.8/*.ts experiments/v1.8/history/*.ts",
+    "test:history-v1.9": "node --test experiments/v1.9/*.test.ts experiments/v1.9/history/acceptance.test.ts",
+    "check:history-v1.9": "tsc --ignoreConfig --noEmit --allowImportingTsExtensions --module nodenext --target es2023 --strict --types node experiments/v1.9/*.ts experiments/v1.9/history/*.ts"
   },
   "devDependencies": {
     "@earendil-works/pi-agent-core": "1.10.0",

@@ -1,0 +1,67 @@
+{
+  "schema_version": "v1.9-x03-identity-reconciliation-1",
+  "scope": "local restricted read-only diagnostic; no content, segment id, path or event id published",
+  "query_ref": "X03-Q3",
+  "active_view": {
+    "data_view_hash": "eec2ce40fba6ddc1",
+    "scope_hash": "ecbcbf5021d15a69",
+    "generation_id": "c3af36ec-4c72-49ad-826f-7620849a94bb"
+  },
+  "matching_policy": "exact ID first; otherwise only event_id+occurred_at unique, or unique visible-snippet content match; unresolved stays unknown; no hit is authorized by similarity",
+  "target_count": 3,
+  "exact_identity_matches": 2,
+  "relocated_matches": 1,
+  "unresolved": 0,
+  "shown_in_U_or_P": 0,
+  "targets": [
+    {
+      "target": "target_1",
+      "old_source": "session",
+      "old_raw_rank": 13,
+      "old_dedup_rank": 13,
+      "identity_match": "relocated_event_time",
+      "match_basis": "unique_event_id+occurred_at",
+      "content_checked": "visible_snippet_or_exact",
+      "current_raw_rank": 13,
+      "current_authorized_candidate_rank": 13,
+      "current_dedup_rank": 13,
+      "shown_U_page1": false,
+      "shown_P_pages1_2": false,
+      "sufficient_to_correct_assessed": "unassessed",
+      "current_segment_found": true
+    },
+    {
+      "target": "target_2",
+      "old_source": "git",
+      "old_raw_rank": 16,
+      "old_dedup_rank": 16,
+      "identity_match": "exact_segment_id",
+      "match_basis": "segment_id",
+      "content_checked": "visible_snippet_or_exact",
+      "current_raw_rank": 16,
+      "current_authorized_candidate_rank": 16,
+      "current_dedup_rank": 16,
+      "shown_U_page1": false,
+      "shown_P_pages1_2": false,
+      "sufficient_to_correct_assessed": "unassessed",
+      "current_segment_found": true
+    },
+    {
+      "target": "target_3",
+      "old_source": "git",
+      "old_raw_rank": 242,
+      "old_dedup_rank": 214,
+      "identity_match": "exact_segment_id",
+      "match_basis": "segment_id",
+      "content_checked": "visible_snippet_or_exact",
+      "current_raw_rank": 241,
+      "current_authorized_candidate_rank": null,
+      "current_dedup_rank": null,
+      "shown_U_page1": false,
+      "shown_P_pages1_2": false,
+      "sufficient_to_correct_assessed": "unassessed",
+      "current_segment_found": true
+    }
+  ],
+  "conclusion": "All three archived correction anchors are resolved in the active index; none is in first 10. The prior E1 check saw only one because the session anchor's v1.6 segment id was not reconciled to its current content version. This does not change E1's zero-trigger result or X03 grading."
+}

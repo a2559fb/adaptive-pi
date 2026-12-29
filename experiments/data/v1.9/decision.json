@@ -1,0 +1,69 @@
+{
+  "schema_version": "v1.9-decision-1",
+  "status": "e2_u_p_executed_hold_awaiting_independent_review_H_not_executed",
+  "baseline_commit": "a53760cf18bdaf6b5f438e5127cd8bdcc8ac601b",
+  "plan_path": "docs/v1.9-plan.md",
+  "plan_sha256": "9edae15718a35fa538d4f12683872d209e565edea70adcc2e06116eb0dcf0587",
+  "model_requests": 0,
+  "astra_tokens_used": 0,
+  "economic_decision": "HOLD_DATA",
+  "formal_gate_verified": "not_verified",
+  "production_default_change": false,
+  "d2_release": false,
+  "experiment_047_cf": "off",
+  "default_timeout_ms": 120000,
+  "p0_repairs": {
+    "code": "experiments/v1.9/",
+    "history_pipeline_version": "v1.9.0",
+    "render_version": "v1.9.0-fixed-code-point-window",
+    "tests": "54/54 v1.9 (38 history + 6 stage-gate-bound + 4 renderer + 6 E2); legacy v1.6 13/13, v1.7 acceptance 34/34 + comparator 6/6 separately pass",
+    "fixes": [
+      "explicit caller identity and required_sources; no default provider; incomplete/unavailable coverage emits invalid rows and zero packets",
+      "pre-query and pre-emit same-view/generation/clock/authorization validation",
+      "stage gate binds independent plan digest and strict score input digest; checks attempts/rows/negative fields/unknowns/regression uniqueness; no total-risk offset",
+      "code-point range and ellipsis budget fixed; old/new U projection reconciliation required before reuse",
+      "strict score input digest and conflict_visible/query_hash fields added"
+    ]
+  },
+  "x03_identity_reconciliation": {
+    "results": "data/v1.9/x03-identity-reconciliation.json",
+    "targets": 3,
+    "exact_segment_id_matches": 2,
+    "relocated_by_event_time": 1,
+    "unresolved": 0,
+    "shown_in_U_or_P_first_10": 0,
+    "note": "v1.6 session anchor segment id was superseded; current raw/dedup/authorized rank 13. Doc rank 16. Git message raw rank 241 and outside authorized top-50 pool. No old evidence was authorization-matched by similarity; no score changed."
+  },
+  "r1_bound_gate_recheck": {
+    "results": "data/v1.9/r1-bound-gate-recheck.json",
+    "derived_verdict": "STOP_AT_R1_NEITHER_PASSES",
+    "B_first_failure": "x03_regression_not_resolved",
+    "C_first_failure": "x03_regression_not_resolved",
+    "legacy_note": "conflict_visible absent in old table; carefully opted out only for this legacy recheck; new experiments require it."
+  },
+  "e2": {
+    "plan": "data/v1.9/e2-plan.json",
+    "results": "data/v1.9/e2-results.json",
+    "local_plan_file_sha256": "908b86d8ee5ded6c0584970d0e1dcfa73f92b2eb8b7d3c750700d73103f1d180",
+    "blocks": 15,
+    "common_original_searches": 15,
+    "rewrite_searches": 0,
+    "executed_arms": ["U", "P"],
+    "H": "skipped 15/15: no independent writer who had not seen answers/queries/screens; no rewritten queries invented",
+    "valid_u_p_blocks": 15,
+    "invalid_blocks": 0,
+    "blinded_packets_local_only": 30,
+    "baseline": {
+      "changed_visible_U_projections": 4,
+      "unchanged_visible_U_projections": 11,
+      "archived_U_grades_reused": false,
+      "reason": "renderer fix changed 4/15 baseline screens; new U/P unassessed"
+    },
+    "assessment": "0/24 positive and 0/6 negative U/P screens assessed independently; all support/risk fields unknown",
+    "decision": "HOLD_E2_AWAITING_INDEPENDENT_REVIEW_AND_H_NOT_EXECUTED",
+    "no_candidate_selected": true,
+    "r2_or_online_validation_started": false,
+    "natural_field_log": {"template_local_only": true, "completed_slots": 0, "target": "10 natural cross-session continuations or 14 days whichever first"}
+  },
+  "next_action": "Independent local blind review of the 30 random local U/P packets is required before applying E2 safety/Q3/Q2 selection thresholds. H requires a genuinely independent query writer in a separate batch. Continue empty natural-field observation template; do not fabricate observations. No online/model trial, new production default, R2/M2/M3, C3/C4 or private remote upload is authorized."
+}
