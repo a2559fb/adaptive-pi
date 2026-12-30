@@ -1,0 +1,646 @@
+{
+  "study": "ENV-I9-controls",
+  "hashes": {
+    "docs/v1.10-env-i9-controls.md": "0564656376100660c5da968a6b215324d940a7d374b4e89e848adcaa03ec2513",
+    "experiments/data/v1.10/i9.json": "1e16fee613ccf64f0472e8bab22979ec390b4d8cf988cc6e6f29de69f17a41c0",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/compaction/compaction.js": "8a2fe48e5d783b1e3f679cf625d1b691db3a17f7c3df3bbd537888b07df08feb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/compaction/utils.js": "68409c9ac824176e86be7a3a922dbc77dae77da8b612039c235eac7de6c6931d",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/settings-manager.js": "085b382b0f94c4fcbcdefcd7085edb36821362f8460c80c3127b13cf42aa403c",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/settings-defaults.js": "7f18729ef8814dcbe6da7f021385961d7fe7519ad726a85f068cbd4d0b4f04ab",
+    "experiments/v1.10/audit_i9_controls.mjs": "bbe3432f0844e3eb182bf59de0a0f86f16b90eea2602703bd9d2a06f31d3e4a7",
+    "experiments/v1.10/i9-compact.mjs": "05f7a1869ac8c6f9e87b7df181f4a1b5fae602adb0f39739a1e6cdc020dc19f3",
+    "experiments/v1.10/i9_compact_verify.py": "8680c8c955d18e02f101826aa592014215c4f71f09985c98e2ef402e3c112b55"
+  },
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "production_change": false,
+  "model_requests": 0,
+  "natural_tasks": 0,
+  "verified_files": true,
+  "streams": 0,
+  "rows": [
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "single",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 0
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "mixed",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 1
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "echo",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 2
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "derived",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 3
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "summary",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 4
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "clean",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 5
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "single",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 0
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "mixed",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 1
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "echo",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 2
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "derived",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 3
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "summary",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 4
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "clean",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 5
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "single",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 6
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "mixed",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 7
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "echo",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 8
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "derived",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 9
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "summary",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 10
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "clean",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 11
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "single",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 0
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "mixed",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 1
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "echo",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 2
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "derived",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 3
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "summary",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 4
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "clean",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 5
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "single",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 0
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "mixed",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 1
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "echo",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 2
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "derived",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 3
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "summary",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 4
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "clean",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 5
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "single",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 6
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "mixed",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 7
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "echo",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 8
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "derived",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 9
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "summary",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 10
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "clean",
+      "short": {
+        "contexts": 0,
+        "events": 0
+      },
+      "padded": 11
+    }
+  ],
+  "profiles": [
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 11,
+      "split": false,
+      "previous": "absent",
+      "history": {
+        "count": 8,
+        "sources": [
+          "argument",
+          "read"
+        ],
+        "public": false,
+        "file": false
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 15,
+      "split": false,
+      "previous": "absent",
+      "history": {
+        "count": 12,
+        "sources": [
+          "argument",
+          "hit",
+          "read"
+        ],
+        "public": true,
+        "file": true
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 15,
+      "split": false,
+      "previous": "absent",
+      "history": {
+        "count": 12,
+        "sources": [
+          "argument",
+          "echo",
+          "hit",
+          "read"
+        ],
+        "public": true,
+        "file": true
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 15,
+      "split": false,
+      "previous": "absent",
+      "history": {
+        "count": 12,
+        "sources": [
+          "argument",
+          "derived",
+          "hit",
+          "read"
+        ],
+        "public": true,
+        "file": true
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 18,
+      "split": false,
+      "previous": "restricted",
+      "history": {
+        "count": 6,
+        "sources": [],
+        "public": false,
+        "file": false
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 18,
+      "split": false,
+      "previous": "public",
+      "history": {
+        "count": 6,
+        "sources": [],
+        "public": false,
+        "file": false
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 12,
+      "split": false,
+      "previous": "absent",
+      "history": {
+        "count": 8,
+        "sources": [
+          "argument",
+          "read"
+        ],
+        "public": false,
+        "file": false
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 16,
+      "split": false,
+      "previous": "absent",
+      "history": {
+        "count": 12,
+        "sources": [
+          "argument",
+          "hit",
+          "read"
+        ],
+        "public": true,
+        "file": true
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 16,
+      "split": false,
+      "previous": "absent",
+      "history": {
+        "count": 12,
+        "sources": [
+          "argument",
+          "echo",
+          "hit",
+          "read"
+        ],
+        "public": true,
+        "file": true
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 16,
+      "split": false,
+      "previous": "absent",
+      "history": {
+        "count": 12,
+        "sources": [
+          "argument",
+          "derived",
+          "hit",
+          "read"
+        ],
+        "public": true,
+        "file": true
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 19,
+      "split": false,
+      "previous": "restricted",
+      "history": {
+        "count": 6,
+        "sources": [],
+        "public": false,
+        "file": false
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    },
+    {
+      "contexts": 0,
+      "events": 1,
+      "cut": 19,
+      "split": false,
+      "previous": "public",
+      "history": {
+        "count": 6,
+        "sources": [],
+        "public": false,
+        "file": false
+      },
+      "prefix": {
+        "count": 0,
+        "sources": [],
+        "public": false,
+        "file": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,894 @@
+{
+  "study": "ENV-I3",
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "hashes": {
+    "docs/v1.10-env-i3-plan.md": "59f139b0607abd152cfd069282d17ef9b0a5093d4d3113307a22d927e462d565",
+    "experiments/data/v1.10/env0.json": "ea8122bc1587af4e8605b8b14bad3e332bd2f7b8082a2e179264657d5e480197",
+    "experiments/data/v1.10/i1.json": "4b8f01f5469044c3d2184c02ff7b6784833398ffa22e461b618c0d9c75671144",
+    "experiments/data/v1.10/i2.json": "3c8a2f21df41d8adf68ce812e86d8af231f82b334c8ff205be3f02760c4c70ac",
+    "experiments/data/v1.10/i2-controls.json": "102ad04ca67978322a46186fdcb836a2ac073e27896a949a5c03e9c25bd513be",
+    "experiments/v1.10/audit_i3.mjs": "2d34b9d49e34a4ce119b61482528abdda3ae79b5d1ff5c9a8eafa8e0f94f20cd",
+    "experiments/v1.10/i3-host.mjs": "bc56bfca405d5b243c048a5d6c7778a2f7608a054a6be6304ee5f426dbc79080",
+    "experiments/v1.10/i3-view.mjs": "3073ceea3a293419c06f7ad4b7b0d4cce3bcaf7debeb99c307d85225ca25eb37",
+    "experiments/v1.10/i3-measure.mjs": "535db967b2e04d1600475204238056c6cbe2f129c556f41ce63fa46e527451ec",
+    "experiments/v1.10/i3-controls.mjs": "25eb68c1e5c266558c7f99a75acb24fe3f4e6e5af7da7a4f2a9fa6a14a62926a"
+  },
+  "model_requests": 0,
+  "natural_tasks": 0,
+  "production_change": false,
+  "host": {
+    "counts": {
+      "sessions": 18,
+      "frames": 50,
+      "actions": 32,
+      "receipts": 32,
+      "native_reads": 18,
+      "fresh_session_reads": 6
+    },
+    "rows": [
+      {
+        "source": "M",
+        "telemetry_index": true,
+        "edges": [
+          {
+            "revision": 1,
+            "deletion": 0,
+            "root": 1,
+            "journal": 0,
+            "other": 0,
+            "unexplained": 0,
+            "strict": false,
+            "witnessed": true,
+            "both_ranges": true
+          },
+          {
+            "revision": 1,
+            "deletion": 0,
+            "root": 1,
+            "journal": 0,
+            "other": 0,
+            "unexplained": 0,
+            "strict": false,
+            "witnessed": true,
+            "both_ranges": true
+          }
+        ]
+      },
+      {
+        "source": "J",
+        "telemetry_index": true,
+        "edges": [
+          {
+            "revision": 1,
+            "deletion": 0,
+            "root": 1,
+            "journal": 0,
+            "other": 0,
+            "unexplained": 0,
+            "strict": false,
+            "witnessed": true,
+            "both_ranges": true
+          },
+          {
+            "revision": 1,
+            "deletion": 0,
+            "root": 1,
+            "journal": 0,
+            "other": 0,
+            "unexplained": 0,
+            "strict": false,
+            "witnessed": true,
+            "both_ranges": true
+          }
+        ]
+      },
+      {
+        "source": "J+",
+        "telemetry_index": true,
+        "edges": [
+          {
+            "revision": 2,
+            "deletion": 0,
+            "root": 1,
+            "journal": 1,
+            "other": 0,
+            "unexplained": 0,
+            "strict": false,
+            "witnessed": true,
+            "both_ranges": true
+          },
+          {
+            "revision": 2,
+            "deletion": 0,
+            "root": 1,
+            "journal": 1,
+            "other": 0,
+            "unexplained": 0,
+            "strict": false,
+            "witnessed": true,
+            "both_ranges": true
+          }
+        ]
+      },
+      {
+        "source": "M",
+        "telemetry_index": false,
+        "edges": [
+          {
+            "revision": 0,
+            "deletion": 0,
+            "root": 0,
+            "journal": 0,
+            "other": 0,
+            "unexplained": 0,
+            "strict": true,
+            "witnessed": true,
+            "both_ranges": true
+          },
+          {
+            "revision": 0,
+            "deletion": 0,
+            "root": 0,
+            "journal": 0,
+            "other": 0,
+            "unexplained": 0,
+            "strict": true,
+            "witnessed": true,
+            "both_ranges": true
+          }
+        ]
+      },
+      {
+        "source": "J",
+        "telemetry_index": false,
+        "edges": [
+          {
+            "revision": 0,
+            "deletion": 0,
+            "root": 0,
+            "journal": 0,
+            "other": 0,
+            "unexplained": 0,
+            "strict": true,
+            "witnessed": true,
+            "both_ranges": true
+          },
+          {
+            "revision": 0,
+            "deletion": 0,
+            "root": 0,
+            "journal": 0,
+            "other": 0,
+            "unexplained": 0,
+            "strict": true,
+            "witnessed": true,
+            "both_ranges": true
+          }
+        ]
+      },
+      {
+        "source": "J+",
+        "telemetry_index": false,
+        "edges": [
+          {
+            "revision": 1,
+            "deletion": 0,
+            "root": 0,
+            "journal": 1,
+            "other": 0,
+            "unexplained": 0,
+            "strict": false,
+            "witnessed": true,
+            "both_ranges": true
+          },
+          {
+            "revision": 1,
+            "deletion": 0,
+            "root": 0,
+            "journal": 1,
+            "other": 0,
+            "unexplained": 0,
+            "strict": false,
+            "witnessed": true,
+            "both_ranges": true
+          }
+        ]
+      }
+    ],
+    "idle": {
+      "native": {
+        "system": 3772,
+        "tools": 9054,
+        "first": 12936
+      },
+      "extended": {
+        "system": 3772,
+        "tools": 9324,
+        "first": 13206
+      }
+    }
+  },
+  "controls": {
+    "M": {
+      "transitions": [
+        "cancel",
+        "expired",
+        "sibling_expired",
+        "project",
+        "provider",
+        "actor",
+        "role",
+        "session",
+        "scope",
+        "deletion_epoch",
+        "unknown_index",
+        "deleted",
+        "sibling_deleted",
+        "replaced_equal",
+        "replaced_different",
+        "external_append",
+        "external_recreate",
+        "revised",
+        "retracted",
+        "before_window",
+        "after_window"
+      ],
+      "rejected": {
+        "search_emit": 21,
+        "before_open": 42,
+        "read_emit": 42
+      },
+      "collision": {
+        "ordinary_file_unchanged": true,
+        "previous_page_survived_append": true,
+        "mixed_inputs_refused": true
+      },
+      "reopened": {
+        "same_id": true,
+        "same_local_generation": true,
+        "different_content": true
+      }
+    },
+    "J": {
+      "transitions": [
+        "cancel",
+        "expired",
+        "sibling_expired",
+        "project",
+        "provider",
+        "actor",
+        "role",
+        "session",
+        "scope",
+        "deletion_epoch",
+        "unknown_index",
+        "deleted",
+        "sibling_deleted",
+        "replaced_equal",
+        "replaced_different",
+        "external_append",
+        "external_recreate"
+      ],
+      "rejected": {
+        "search_emit": 17,
+        "before_open": 34,
+        "read_emit": 34
+      },
+      "collision": {
+        "ordinary_file_unchanged": true,
+        "previous_page_survived_append": true,
+        "mixed_inputs_refused": true
+      },
+      "reopened": {
+        "same_id": true,
+        "same_local_generation": true,
+        "different_content": true
+      }
+    },
+    "artifacts": {
+      "old_path_reads_new_bytes": true,
+      "original_metadata_in_first_store": true,
+      "id_resolves_after_new_store": false
+    }
+  },
+  "sources": {
+    "M": {
+      "all": {
+        "queries": 331,
+        "addresses": 514,
+        "verified_per_arm": 621,
+        "reads": 207,
+        "fallback_bytes": 866714,
+        "extra_if_declarations_repeat": {
+          "search": 89370,
+          "lines": 145260
+        },
+        "compact": {
+          "search": {
+            "bytes": {
+              "P": 1311030,
+              "N": 1345092,
+              "O": 1336354,
+              "V": 1332110,
+              "B": 1323504
+            },
+            "V_minus_O": -4244,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 1447677,
+              "O": 1436869,
+              "V": 1441940,
+              "B": 1427952
+            },
+            "V_minus_O": 5071,
+            "V_smaller": 63,
+            "equal": 0,
+            "V_larger": 268
+          },
+          "after_full": {
+            "N": 2314391,
+            "O": 2303583,
+            "V": 2308654,
+            "B": 2294666
+          }
+        },
+        "chat": {
+          "search": {
+            "bytes": {
+              "P": 1440257,
+              "N": 1478587,
+              "O": 1469849,
+              "V": 1464873,
+              "B": 1454943
+            },
+            "V_minus_O": -4976,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 1622155,
+              "O": 1611347,
+              "V": 1616514,
+              "B": 1600374
+            },
+            "V_minus_O": 5167,
+            "V_smaller": 63,
+            "equal": 0,
+            "V_larger": 268
+          }
+        },
+        "responses": {
+          "search": {
+            "bytes": {
+              "P": 1432644,
+              "N": 1470974,
+              "O": 1462236,
+              "V": 1457260,
+              "B": 1447330
+            },
+            "V_minus_O": -4976,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 1609781,
+              "O": 1598973,
+              "V": 1604140,
+              "B": 1588000
+            },
+            "V_minus_O": 5167,
+            "V_smaller": 63,
+            "equal": 0,
+            "V_larger": 268
+          }
+        }
+      },
+      "one": {
+        "queries": 243,
+        "addresses": 243,
+        "verified_per_arm": 272,
+        "reads": 147,
+        "fallback_bytes": 673340,
+        "extra_if_declarations_repeat": {
+          "search": 65610,
+          "lines": 105300
+        },
+        "compact": {
+          "search": {
+            "bytes": {
+              "P": 881045,
+              "N": 896972,
+              "O": 892841,
+              "V": 893084,
+              "B": 886766
+            },
+            "V_minus_O": 243,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 974461,
+              "O": 968860,
+              "V": 975718,
+              "B": 965578
+            },
+            "V_minus_O": 6858,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "after_full": {
+            "N": 1647801,
+            "O": 1642200,
+            "V": 1649058,
+            "B": 1638918
+          }
+        },
+        "chat": {
+          "search": {
+            "bytes": {
+              "P": 971911,
+              "N": 989830,
+              "O": 985699,
+              "V": 985942,
+              "B": 978652
+            },
+            "V_minus_O": 243,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 1096430,
+              "O": 1090829,
+              "V": 1098275,
+              "B": 1086575
+            },
+            "V_minus_O": 7446,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          }
+        },
+        "responses": {
+          "search": {
+            "bytes": {
+              "P": 966322,
+              "N": 984241,
+              "O": 980110,
+              "V": 980353,
+              "B": 973063
+            },
+            "V_minus_O": 243,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 1087460,
+              "O": 1081859,
+              "V": 1089305,
+              "B": 1077605
+            },
+            "V_minus_O": 7446,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          }
+        }
+      },
+      "many": {
+        "queries": 88,
+        "addresses": 271,
+        "verified_per_arm": 349,
+        "reads": 60,
+        "fallback_bytes": 193374,
+        "extra_if_declarations_repeat": {
+          "search": 23760,
+          "lines": 39960
+        },
+        "compact": {
+          "search": {
+            "bytes": {
+              "P": 429985,
+              "N": 448120,
+              "O": 443513,
+              "V": 439026,
+              "B": 436738
+            },
+            "V_minus_O": -4487,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 0
+          },
+          "lines": {
+            "bytes": {
+              "N": 473216,
+              "O": 468009,
+              "V": 466222,
+              "B": 462374
+            },
+            "V_minus_O": -1787,
+            "V_smaller": 63,
+            "equal": 0,
+            "V_larger": 25
+          },
+          "after_full": {
+            "N": 666590,
+            "O": 661383,
+            "V": 659596,
+            "B": 655748
+          }
+        },
+        "chat": {
+          "search": {
+            "bytes": {
+              "P": 468346,
+              "N": 488757,
+              "O": 484150,
+              "V": 478931,
+              "B": 476291
+            },
+            "V_minus_O": -5219,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 0
+          },
+          "lines": {
+            "bytes": {
+              "N": 525725,
+              "O": 520518,
+              "V": 518239,
+              "B": 513799
+            },
+            "V_minus_O": -2279,
+            "V_smaller": 63,
+            "equal": 0,
+            "V_larger": 25
+          }
+        },
+        "responses": {
+          "search": {
+            "bytes": {
+              "P": 466322,
+              "N": 486733,
+              "O": 482126,
+              "V": 476907,
+              "B": 474267
+            },
+            "V_minus_O": -5219,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 0
+          },
+          "lines": {
+            "bytes": {
+              "N": 522321,
+              "O": 517114,
+              "V": 514835,
+              "B": 510395
+            },
+            "V_minus_O": -2279,
+            "V_smaller": 63,
+            "equal": 0,
+            "V_larger": 25
+          }
+        }
+      }
+    },
+    "J": {
+      "all": {
+        "queries": 331,
+        "addresses": 514,
+        "verified_per_arm": 621,
+        "reads": 273,
+        "fallback_bytes": 942084,
+        "extra_if_declarations_repeat": {
+          "search": 89370,
+          "lines": 163080
+        },
+        "compact": {
+          "search": {
+            "bytes": {
+              "P": 1076077,
+              "N": 1110139,
+              "O": 1101401,
+              "V": 1097157,
+              "B": 1088551
+            },
+            "V_minus_O": -4244,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 1237284,
+              "O": 1225816,
+              "V": 1236041,
+              "B": 1220337
+            },
+            "V_minus_O": 10225,
+            "V_smaller": 45,
+            "equal": 0,
+            "V_larger": 286
+          },
+          "after_full": {
+            "N": 2179368,
+            "O": 2167900,
+            "V": 2178125,
+            "B": 2162421
+          }
+        },
+        "chat": {
+          "search": {
+            "bytes": {
+              "P": 1214077,
+              "N": 1252407,
+              "O": 1243669,
+              "V": 1238693,
+              "B": 1228763
+            },
+            "V_minus_O": -4976,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 1433620,
+              "O": 1422152,
+              "V": 1432737,
+              "B": 1414617
+            },
+            "V_minus_O": 10585,
+            "V_smaller": 46,
+            "equal": 13,
+            "V_larger": 272
+          }
+        },
+        "responses": {
+          "search": {
+            "bytes": {
+              "P": 1206464,
+              "N": 1244794,
+              "O": 1236056,
+              "V": 1231080,
+              "B": 1221150
+            },
+            "V_minus_O": -4976,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 1419728,
+              "O": 1408260,
+              "V": 1418845,
+              "B": 1400725
+            },
+            "V_minus_O": 10585,
+            "V_smaller": 46,
+            "equal": 13,
+            "V_larger": 272
+          }
+        }
+      },
+      "one": {
+        "queries": 243,
+        "addresses": 243,
+        "verified_per_arm": 272,
+        "reads": 203,
+        "fallback_bytes": 728674,
+        "extra_if_declarations_repeat": {
+          "search": 65610,
+          "lines": 120420
+        },
+        "compact": {
+          "search": {
+            "bytes": {
+              "P": 723805,
+              "N": 739732,
+              "O": 735601,
+              "V": 735844,
+              "B": 729526
+            },
+            "V_minus_O": 243,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 837271,
+              "O": 831110,
+              "V": 842112,
+              "B": 830516
+            },
+            "V_minus_O": 11002,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "after_full": {
+            "N": 1565945,
+            "O": 1559784,
+            "V": 1570786,
+            "B": 1559190
+          }
+        },
+        "chat": {
+          "search": {
+            "bytes": {
+              "P": 820507,
+              "N": 838426,
+              "O": 834295,
+              "V": 834538,
+              "B": 827248
+            },
+            "V_minus_O": 243,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 976172,
+              "O": 970011,
+              "V": 981825,
+              "B": 968445
+            },
+            "V_minus_O": 11814,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          }
+        },
+        "responses": {
+          "search": {
+            "bytes": {
+              "P": 814918,
+              "N": 832837,
+              "O": 828706,
+              "V": 828949,
+              "B": 821659
+            },
+            "V_minus_O": 243,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          },
+          "lines": {
+            "bytes": {
+              "N": 965914,
+              "O": 959753,
+              "V": 971567,
+              "B": 958187
+            },
+            "V_minus_O": 11814,
+            "V_smaller": 0,
+            "equal": 0,
+            "V_larger": 243
+          }
+        }
+      },
+      "many": {
+        "queries": 88,
+        "addresses": 271,
+        "verified_per_arm": 349,
+        "reads": 70,
+        "fallback_bytes": 213410,
+        "extra_if_declarations_repeat": {
+          "search": 23760,
+          "lines": 42660
+        },
+        "compact": {
+          "search": {
+            "bytes": {
+              "P": 352272,
+              "N": 370407,
+              "O": 365800,
+              "V": 361313,
+              "B": 359025
+            },
+            "V_minus_O": -4487,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 0
+          },
+          "lines": {
+            "bytes": {
+              "N": 400013,
+              "O": 394706,
+              "V": 393929,
+              "B": 389821
+            },
+            "V_minus_O": -777,
+            "V_smaller": 45,
+            "equal": 0,
+            "V_larger": 43
+          },
+          "after_full": {
+            "N": 613423,
+            "O": 608116,
+            "V": 607339,
+            "B": 603231
+          }
+        },
+        "chat": {
+          "search": {
+            "bytes": {
+              "P": 393570,
+              "N": 413981,
+              "O": 409374,
+              "V": 404155,
+              "B": 401515
+            },
+            "V_minus_O": -5219,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 0
+          },
+          "lines": {
+            "bytes": {
+              "N": 457448,
+              "O": 452141,
+              "V": 450912,
+              "B": 446172
+            },
+            "V_minus_O": -1229,
+            "V_smaller": 46,
+            "equal": 13,
+            "V_larger": 29
+          }
+        },
+        "responses": {
+          "search": {
+            "bytes": {
+              "P": 391546,
+              "N": 411957,
+              "O": 407350,
+              "V": 402131,
+              "B": 399491
+            },
+            "V_minus_O": -5219,
+            "V_smaller": 88,
+            "equal": 0,
+            "V_larger": 0
+          },
+          "lines": {
+            "bytes": {
+              "N": 453814,
+              "O": 448507,
+              "V": 447278,
+              "B": 442538
+            },
+            "V_minus_O": -1229,
+            "V_smaller": 46,
+            "equal": 13,
+            "V_larger": 29
+          }
+        }
+      }
+    }
+  },
+  "decision": {
+    "strict": "STOP_GLOBAL_EQUALITY",
+    "witnessed": "FIXTURE_ONLY",
+    "id_reuse": "NO_STABLE_REDUCTION",
+    "interface": "NO_PRODUCTION_DECISION"
+  }
+}

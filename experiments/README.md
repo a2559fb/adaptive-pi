@@ -2,6 +2,30 @@
 
 This directory contains the curated, sanitized experimental manifests, summary reports, and structured CSV/JSON datasets for **Adaptive Pi v0.1–v0.9 (Rounds 001–022) → v1.0 → v1.0.1 → v1.1 → v1.2 → v1.3 → v1.4 → v1.5 → v1.5.1 → v1.5.2 → v1.6 → v1.7 → v1.8 → v1.9** (`v1.9` P0 repairs + E2 U/P structural run, H skipped → `HOLD_E2_AWAITING_INDEPENDENT_REVIEW_AND_H_NOT_EXECUTED`; v1.8 E1 `STOP_R_CANDIDATE_RETAINS_X03_HARMFUL_STALE_SCREEN`; `v1.7 R1` remains `STOP_AT_R1_NEITHER_PASSES`; `R2/M2/M3` not executed; `C2` completed & stopped; `C3/C4` stopped). Unexecuted/frozen study IDs (`029`, `033–035`, `038–040`) have no run data because those studies were never started.
 
+**[E2 pre-review replay audit](./reports/v1.9-e2-replay-audit.md)** ([data](./data/v1.9/e2-replay-audit.json)): 45 rows and 30 packets reproduced; 75 within-task additions represent 60 distinct events absent from all first pages. The D01 reference item reappears, not the three known X03 corrections. No grades inferred; HOLD unchanged.
+
+**[C2 read and cost recheck](./reports/v1.9-c2-read-cost.md)** ([data](./data/v1.9/c2-read-cost.json)): 49/50 repeat-path reads were disjoint in the pre-edit snapshot reconstruction. Even crediting all input immediately following spawn and wait results leaves V2 9,347 strong I+O above V3. This is ledger sensitivity, not a compression trial. STOP_C2 unchanged.
+
+**[v1.10 ENV-I9 memory replay and compaction](./reports/v1.10-env-i9-replay.md)** ([reopen](./data/v1.10/i9.json), [manual compaction](./data/v1.10/i9-controls.json)): optional in-place revalidation removed eight revoked reads from ordinary requests, but all eight reappeared in manual compaction preparation on padded histories. The host cancelled before generation. No live models or production changes.
+
+**[v1.10 ENV-I8 tool discovery and replay](./reports/v1.10-env-i8-tools.md)** ([data](./data/v1.10/i8.json)): two direct declarations added 429 bytes versus 694 to activate the optional native catalog. Historical results reappeared before the fixture guard on all 12 post-withdrawal checks; none reached the scripted transport. No live models or production changes.
+
+**[v1.10 ENV-I7 on-demand lookup](./reports/v1.10-env-i7-on-demand.md)** ([data](./data/v1.10/i7.json)): authorized projections located all 23 positions and neighborhoods without a persistent event index. The native session selector missed two post-edit locations. Conservatively filtering JSON reduced parsing, not bytes scanned. No live models or production changes.
+
+**[v1.10 ENV-I6 occurrence binding](./reports/v1.10-env-i6-binding.md)** ([data](./data/v1.10/i6.json)): the in-process identity probe linked 24/24 eligible starts in normal scripts. Two interrupted writes left a persisted user entry without a link. None of 14 resends was promoted to the first capture. No live models or production changes.
+
+**[v1.10 ENV-I5 branches and stops](./reports/v1.10-env-i5-branches.md)** ([tree and interruption probes](./data/v1.10/i5.json), [resend control](./data/v1.10/i5-controls.json)): the SDK projection recovered 72/72 visible neighborhoods given the authorized endpoint and withheld 12/12 absent targets. After an early stop, a unique matching message could be a later resend. No live models or production changes.
+
+**[v1.10 ENV-I4 message identity](./reports/v1.10-env-i4-occurrences.md)** ([source and session pairs](./data/v1.10/i4.json), [timing control](./data/v1.10/i4-controls.json)): four synthetic user messages with one repetition gave three Journal records when enabled. Reopening between turns also made their source labels coincide. The original Pi messages remained distinct. No model requests or production changes.
+
+**[v1.10 ENV-I3 reference continuity](./reports/v1.10-env-i3-reference.md)** ([paired replay](./data/v1.10/i3.json), [uninstrumented control](./data/v1.10/i3-controls.json)): all six adjacent reads with observation indexing retained the original record, yet a global index equality check invalidated all six experimental references. Reusing IDs was cheaper on search but not after range reads. No production or model changes.
+
+**[v1.10 ENV-I2 location lists](./reports/v1.10-env-i2-locations.md)** ([pooled retrieval](./data/v1.10/i2.json), [message accounting](./data/v1.10/i2-controls.json)): 331 distinct terms against 39 sections per storage condition. Additional line locations cost little once a path is present, but message encoding reverses the aggregate byte comparison for on-demand vs inline text. Optional addressing only; no production or model runs.
+
+**[v1.10 ENV-I1 local reading](./reports/v1.10-env-i1-locality.md)** ([first pass](./data/v1.10/i1.json), [matched full-read control](./data/v1.10/i1-controls.json)): 397 section/term pairs in each of two storage conditions. A narrow read reduces bytes but often omits other occurrences and distant corrections. No lossless replacement, model requests or production changes.
+
+**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I9 are separately registered diagnostics.
+
 ## Sanitization & Privacy Policy
 
 All files in `experiments/` are generated by an automated sanitizer (`export_sanitized_experiments.py`) and verified with a fail-fast leak audit before commit:
@@ -19,6 +43,7 @@ cd experiments && sha256sum -c SHA256SUMS
 ## Directory Structure
 
 - [`manifests/`](./manifests/)
+  - [`adaptive-pi-v1.10-env.yaml`](./manifests/adaptive-pi-v1.10-env.yaml) — [v1.10 environment design](../docs/v1.10-plan.md), **non-executable draft**. ENV-0 used a [separate offline protocol](../docs/v1.10-env0-plan.md); the proposed information, compute and task comparisons remain unexecuted and have no model budget.
   - `adaptive-pi-v1.0-pilot.yaml` — v1.0 pilot study manifest (Rounds `022–028`).
   - [`adaptive-pi-v1.4-pilot.yaml`](./manifests/adaptive-pi-v1.4-pilot.yaml) — **v1.4 R1 draft (`execute: false`, `online_authorized: false`)**: accounting/distribution, boundary eligibility, D0 decision gates and D1 diagnostic budgets; plan [docs/v1.4-plan.md](../docs/v1.4-plan.md).
   - [`adaptive-pi-v1.3-pilot.yaml`](./manifests/adaptive-pi-v1.3-pilot.yaml) — **v1.3 offline research draft (`execute: false`, `not_authorized_online: true`)**: batches `044–048`; strong model switched to `openai-codex/gpt-6.3-astra@low` per 2026-12-20 maintainer instruction, allowed resources Flash + Astra, all v1.2 switches remain default-off. Plan: [docs/v1.3-plan.md](../docs/v1.3-plan.md).

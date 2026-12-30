@@ -1,0 +1,410 @@
+{
+  "study": "ENV-0",
+  "kind": "synthetic_host_replay",
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "versions": {
+    "node": "v26.15.1",
+    "pi-ai": "1.10.0",
+    "pi-agent-core": "1.10.0",
+    "pi-coding-agent": "1.10.0"
+  },
+  "model_requests": 0,
+  "natural_continuations": 0,
+  "local_script": {
+    "root_sessions": 11,
+    "worker_sessions": 1,
+    "root_calls": 28,
+    "worker_calls": 2,
+    "paired_results": 30,
+    "script_frames": 42
+  },
+  "declared": {
+    "H": [
+      "read",
+      "bash",
+      "edit",
+      "write"
+    ],
+    "P": [
+      "read",
+      "bash",
+      "edit",
+      "write",
+      "list_models",
+      "get_resources",
+      "consult_model",
+      "spawn_agent",
+      "wait_agents",
+      "inspect_agent",
+      "cancel_agent",
+      "send_message",
+      "set_next_effort",
+      "handoff",
+      "memory_search",
+      "memory_read",
+      "memory_write",
+      "memory_revise",
+      "memory_aggregate"
+    ],
+    "read": [
+      "path",
+      "offset",
+      "limit"
+    ],
+    "memory_read": [
+      "id"
+    ]
+  },
+  "idle": {
+    "H": {
+      "bytes": {
+        "system": 2396,
+        "tools": 2717,
+        "first": 5201
+      },
+      "prior_content_present": false
+    },
+    "P": {
+      "bytes": {
+        "system": 3764,
+        "tools": 9054,
+        "first": 12928
+      },
+      "prior_content_present": false
+    },
+    "P_after": {
+      "bytes": {
+        "system": 3764,
+        "tools": 9054,
+        "first": 12928
+      },
+      "prior_content_present": false
+    }
+  },
+  "historical_user": {
+    "original_units": 4701,
+    "P": {
+      "fresh_search": {
+        "head": {
+          "hits": 0
+        },
+        "tail": {
+          "hits": 0
+        }
+      },
+      "reopened_original": {
+        "head": true,
+        "tail": true
+      }
+    },
+    "J": {
+      "fresh_search": {
+        "head": {
+          "hits": 1,
+          "head": true,
+          "tail": false,
+          "units": 4000,
+          "exact_prefix": true,
+          "full": false
+        },
+        "tail": {
+          "hits": 0
+        }
+      },
+      "reopened_original": {
+        "head": true,
+        "tail": true
+      }
+    }
+  },
+  "term": {
+    "workspace_matches": 1,
+    "file_found": true,
+    "workspace_found_patch": false,
+    "workspace_found_note": false,
+    "memory_hits": 1,
+    "memory_found_note": true,
+    "memory_found_file": false,
+    "memory_found_patch_ref": false,
+    "hit_contains_word": false,
+    "snippet_units": 520,
+    "direct_id_works": true,
+    "body_units": 1395,
+    "file_adjacent_line": true,
+    "file_other_lines": false,
+    "full_memory_contains_neighbor": true,
+    "patch_with_directory_clue": true
+  },
+  "current": {
+    "resource_ids": 2,
+    "resource_sets_equal": true,
+    "enumerated_before": 0,
+    "accepted_returned_resource_id": true,
+    "accepted_returned_agent_id": true,
+    "listed_completed_without_id": true,
+    "entries": 3,
+    "modified_name_opens_parent": true,
+    "new_name_absent": true,
+    "patch_contains_both_edits": true
+  },
+  "fresh": {
+    "listed_previous": false,
+    "inspect_previous": false,
+    "known_patch_read": true,
+    "known_memory_read": true,
+    "observation_patch_refs": 1,
+    "patch_via_resource_filter": true
+  },
+  "sha256": {
+    "docs/v1.10-env0-plan.md": "a755d02c562c2cd2582fa58686517b15afd8d08dc5dcfd2ea8776dafce7bf87e",
+    "docs/v1.10-env0-controls.md": "1c306c066ba5b7bf85ce4f24afdd1a2a503441a45fd36f36b0492fb3ee9bae3a",
+    "docs/v1.10-env0-context.md": "82f15cd0d05b4202953e00cf1994ca6578ea7e0a3b7d5f878fc7f56127f51d30",
+    "docs/v1.10-plan.md": "d83b6be832b809c7afd97c9f308318594aecfcd1851d00e10dd436af990cd598",
+    "experiments/manifests/adaptive-pi-v1.10-env.yaml": "2f301438f603bddfa3858f9c40564d150cfb19d8df33d232ad6880f20d5a90a0",
+    "package-lock.json": "06af930c648b54f9eda50f4798d757848636303dd6af5c87d94b5930e36f0b13",
+    "experiments/v1.10/audit_env0.mjs": "9e077444c65b503fc40438cc50f2a1b696867745cccf7347b38c9777137588af",
+    "experiments/v1.10/env0-host.mjs": "e46b61a66e06415e18238d547b96853b323505b47d2bdbae89575a509b12cecc",
+    "experiments/v1.10/env0-probes.mjs": "8d4c5087f493f8137c001b88b5a987dd62d7a644f7ab48d4e1b2139fb7324c66",
+    "experiments/v1.10/env0-controls.mjs": "9ce9833e399916a51b560603191bed512f26cb6d889b047ef64620367fd0ab3c"
+  },
+  "controls": {
+    "idle_grid": [
+      {
+        "memory": "off",
+        "compute": "off",
+        "tools": 4,
+        "bytes": {
+          "system": 3044,
+          "tools": 2717,
+          "first": 5856
+        }
+      },
+      {
+        "memory": "off",
+        "compute": "compact",
+        "tools": 14,
+        "bytes": {
+          "system": 3521,
+          "tools": 6334,
+          "first": 9960
+        }
+      },
+      {
+        "memory": "off",
+        "compute": "full",
+        "tools": 14,
+        "bytes": {
+          "system": 3521,
+          "tools": 6683,
+          "first": 10309
+        }
+      },
+      {
+        "memory": "full",
+        "compute": "off",
+        "tools": 9,
+        "bytes": {
+          "system": 3287,
+          "tools": 5088,
+          "first": 8475
+        }
+      },
+      {
+        "memory": "full",
+        "compute": "compact",
+        "tools": 19,
+        "bytes": {
+          "system": 3764,
+          "tools": 8705,
+          "first": 12579
+        }
+      },
+      {
+        "memory": "full",
+        "compute": "full",
+        "tools": 19,
+        "bytes": {
+          "system": 3764,
+          "tools": 9054,
+          "first": 12928
+        }
+      }
+    ],
+    "prompt_off": {
+      "bytes": {
+        "system": 3116,
+        "tools": 9054,
+        "first": 12273
+      },
+      "prior_content_present": false
+    },
+    "extra_builtins": {
+      "bytes": {
+        "system": 3866,
+        "tools": 11210,
+        "first": 15188
+      },
+      "prior_content_present": false
+    },
+    "search": {
+      "default": {
+        "ordinary": {
+          "patch": false,
+          "note": false
+        },
+        "hidden": {
+          "patch": true,
+          "note": false
+        },
+        "note_by_id": true,
+        "patch_by_path": true,
+        "ls_shows_runtime_directory": true,
+        "grep": {
+          "patch": true,
+          "note": false
+        }
+      },
+      "ignored": {
+        "ordinary": {
+          "patch": false,
+          "note": false
+        },
+        "hidden": {
+          "patch": false,
+          "note": false
+        },
+        "note_by_id": true,
+        "patch_by_path": true,
+        "ls_shows_runtime_directory": true,
+        "grep": {
+          "patch": false,
+          "note": false
+        }
+      }
+    },
+    "local_script": {
+      "root_sessions": 11,
+      "worker_sessions": 0,
+      "root_calls": 14,
+      "worker_calls": 0,
+      "paired_results": 14,
+      "script_frames": 25
+    }
+  },
+  "context": {
+    "rows": [
+      {
+        "file": "GUIDE.md",
+        "root_defaults": true,
+        "workspace": "readonly",
+        "root": {
+          "system": 0,
+          "messages": 0
+        },
+        "worker": {
+          "system": 0,
+          "messages": 0
+        }
+      },
+      {
+        "file": "GUIDE.md",
+        "root_defaults": true,
+        "workspace": "isolated",
+        "root": {
+          "system": 0,
+          "messages": 0
+        },
+        "worker": {
+          "system": 0,
+          "messages": 0
+        }
+      },
+      {
+        "file": "GUIDE.md",
+        "root_defaults": false,
+        "workspace": "readonly",
+        "root": {
+          "system": 0,
+          "messages": 0
+        },
+        "worker": {
+          "system": 0,
+          "messages": 0
+        }
+      },
+      {
+        "file": "GUIDE.md",
+        "root_defaults": false,
+        "workspace": "isolated",
+        "root": {
+          "system": 0,
+          "messages": 0
+        },
+        "worker": {
+          "system": 0,
+          "messages": 0
+        }
+      },
+      {
+        "file": "AGENTS.md",
+        "root_defaults": true,
+        "workspace": "readonly",
+        "root": {
+          "system": 1,
+          "messages": 0
+        },
+        "worker": {
+          "system": 1,
+          "messages": 0
+        }
+      },
+      {
+        "file": "AGENTS.md",
+        "root_defaults": true,
+        "workspace": "isolated",
+        "root": {
+          "system": 1,
+          "messages": 0
+        },
+        "worker": {
+          "system": 1,
+          "messages": 0
+        }
+      },
+      {
+        "file": "AGENTS.md",
+        "root_defaults": false,
+        "workspace": "readonly",
+        "root": {
+          "system": 0,
+          "messages": 0
+        },
+        "worker": {
+          "system": 1,
+          "messages": 0
+        }
+      },
+      {
+        "file": "AGENTS.md",
+        "root_defaults": false,
+        "workspace": "isolated",
+        "root": {
+          "system": 0,
+          "messages": 0
+        },
+        "worker": {
+          "system": 1,
+          "messages": 0
+        }
+      }
+    ],
+    "local_script": {
+      "root_sessions": 8,
+      "worker_sessions": 8,
+      "root_calls": 16,
+      "worker_calls": 0,
+      "paired_results": 16,
+      "script_frames": 32
+    }
+  }
+}

@@ -1,0 +1,2053 @@
+{
+  "study": "ENV-I6",
+  "hashes": {
+    "docs/v1.10-env-i6-plan.md": "3c224977fa9ef3e7d84d50831f07a19fe098181e4d39a684840bb90efb01647a",
+    "experiments/data/v1.10/i5.json": "401b2e0ee096428cf7344388f15c93c4aa7710af2f5fe2d57baa2b6c62daca36",
+    "experiments/data/v1.10/i5-controls.json": "847122f18f2e0d75887aae263d25a59d3731028c25c0801442f00eb358bb85f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/sdk.js": "3a7c93000e0f84b4e6c8460dfdc3aab0f823bd6490cc1cf36183e5677feffb18",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/runner.js": "814277a2f35bb22bb950a5b73a61958936f790a2d6c2ad51cf94b6f73252649b",
+    "node_modules/@earendil-works/pi-agent-core/dist/agent-loop.js": "804c6b15e67f265cb1fe5f09b4e0c7a3fd502e3e5f086ae0378ca6864436b75e",
+    "experiments/v1.10/audit_i6.mjs": "7d3fdf6cf1cfed1ddb8a0cb6da2915f0a923f287220e294d08f8b74ef615e6e6",
+    "experiments/v1.10/i6-link.mjs": "77634e9a5b0b55f8e5d23cf3159655a1b705b40cdc3c27323becd23824a3e9aa",
+    "experiments/v1.10/i6-host.mjs": "d860dd6aea94020a712fadf93cffa8176a70473618cace9cb15c5088593cf572",
+    "experiments/v1.10/i6-check.mjs": "5b307b6ce5c1f7aeff43100b737837473e528560fdb9d6f59829367c70ab0a4a",
+    "experiments/v1.10/i6-controls.mjs": "f5998efcdb72523b3ccc659428cdca51bd4a31bfaeb99a81b9d0dc50f336d26c",
+    "experiments/v1.10/i6_verify.py": "10d95b8496c12f7e7221d3ea9def186d966afc1a1ded7cf6ba071374e67231c9"
+  },
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "model_requests": 0,
+  "natural_tasks": 0,
+  "production_change": false,
+  "verified_raw_files": true,
+  "matching_pairs": 24,
+  "normal": [
+    {
+      "mode": "off",
+      "script": "linear",
+      "opens": 1,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 0,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "off",
+      "script": "reopen",
+      "opens": 3,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 0,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "off",
+      "script": "fork",
+      "opens": 2,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 0,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "off",
+      "script": "steer",
+      "opens": 1,
+      "frames": 1,
+      "users": 2,
+      "replies": 1,
+      "tools": 0,
+      "groups": 0,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "off",
+      "script": "follow",
+      "opens": 1,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 0,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "off",
+      "script": "tool",
+      "opens": 1,
+      "frames": 2,
+      "users": 1,
+      "replies": 2,
+      "tools": 1,
+      "groups": 0,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "off",
+      "script": "clone",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 0,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "off",
+      "script": "change",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 0,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "refs",
+      "script": "linear",
+      "opens": 1,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "refs",
+      "script": "reopen",
+      "opens": 3,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "refs",
+      "script": "fork",
+      "opens": 2,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 1,
+      "writes": 2,
+      "origins": 1,
+      "payload": 106,
+      "branchChecks": 2,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "refs",
+      "script": "steer",
+      "opens": 1,
+      "frames": 1,
+      "users": 2,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "wrong",
+          "U": "miss",
+          "E": false,
+          "reads": 3,
+          "lateReads": 4
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "refs",
+      "script": "follow",
+      "opens": 1,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "refs",
+      "script": "tool",
+      "opens": 1,
+      "frames": 2,
+      "users": 1,
+      "replies": 2,
+      "tools": 1,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 4
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "refs",
+      "script": "clone",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "refs",
+      "script": "change",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "indexed",
+      "script": "linear",
+      "opens": 1,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "indexed",
+      "script": "reopen",
+      "opens": 3,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "indexed",
+      "script": "fork",
+      "opens": 2,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 1,
+      "writes": 2,
+      "origins": 1,
+      "payload": 106,
+      "branchChecks": 2,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "indexed",
+      "script": "steer",
+      "opens": 1,
+      "frames": 1,
+      "users": 2,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "wrong",
+          "U": "miss",
+          "E": false,
+          "reads": 3,
+          "lateReads": 4
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "indexed",
+      "script": "follow",
+      "opens": 1,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "indexed",
+      "script": "tool",
+      "opens": 1,
+      "frames": 2,
+      "users": 1,
+      "replies": 2,
+      "tools": 1,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 4
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "indexed",
+      "script": "clone",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    },
+    {
+      "mode": "indexed",
+      "script": "change",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "sameSystem": true,
+      "toolBytes": [
+        9306
+      ]
+    }
+  ],
+  "stops": [
+    {
+      "mode": "refs",
+      "script": "before",
+      "opens": 1,
+      "frames": 0,
+      "users": 0,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": false,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 0
+    },
+    {
+      "mode": "refs",
+      "script": "user_end",
+      "opens": 1,
+      "frames": 0,
+      "users": 0,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": false,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 0
+    },
+    {
+      "mode": "refs",
+      "script": "gap",
+      "opens": 1,
+      "frames": 0,
+      "users": 1,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "miss",
+          "T": "miss",
+          "L": "miss",
+          "U": "miss",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 0
+    },
+    {
+      "mode": "refs",
+      "script": "linked",
+      "opens": 1,
+      "frames": 0,
+      "users": 1,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "miss",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": true,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "refs",
+      "script": "stream",
+      "opens": 1,
+      "frames": 0,
+      "users": 1,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "miss",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": true,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "refs",
+      "script": "abort",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "aborted",
+      "oldOrigin": true,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "refs",
+      "script": "complete",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "stop",
+      "oldOrigin": true,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "indexed",
+      "script": "before",
+      "opens": 1,
+      "frames": 0,
+      "users": 0,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": false,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 0
+    },
+    {
+      "mode": "indexed",
+      "script": "user_end",
+      "opens": 1,
+      "frames": 0,
+      "users": 0,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": false,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 0
+    },
+    {
+      "mode": "indexed",
+      "script": "gap",
+      "opens": 1,
+      "frames": 0,
+      "users": 1,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 0,
+      "origins": 0,
+      "payload": 0,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "miss",
+          "T": "miss",
+          "L": "miss",
+          "U": "miss",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 0
+    },
+    {
+      "mode": "indexed",
+      "script": "linked",
+      "opens": 1,
+      "frames": 0,
+      "users": 1,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "miss",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": true,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "indexed",
+      "script": "stream",
+      "opens": 1,
+      "frames": 0,
+      "users": 1,
+      "replies": 0,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "miss",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 0
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": true,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "indexed",
+      "script": "abort",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "aborted",
+      "oldOrigin": true,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "indexed",
+      "script": "complete",
+      "opens": 1,
+      "frames": 1,
+      "users": 1,
+      "replies": 1,
+      "tools": 0,
+      "groups": 1,
+      "writes": 1,
+      "origins": 1,
+      "payload": 53,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "stop",
+      "oldOrigin": true,
+      "oldAppearances": 1
+    }
+  ],
+  "retry": [
+    {
+      "mode": "refs",
+      "script": "before",
+      "opens": 2,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 2,
+      "origins": 1,
+      "payload": 106,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": false,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "refs",
+      "script": "user_end",
+      "opens": 2,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 2,
+      "origins": 1,
+      "payload": 106,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": false,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "refs",
+      "script": "gap",
+      "opens": 2,
+      "frames": 2,
+      "users": 3,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 2,
+      "origins": 1,
+      "payload": 106,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "miss",
+          "T": "miss",
+          "L": "miss",
+          "U": "miss",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "refs",
+      "script": "linked",
+      "opens": 2,
+      "frames": 2,
+      "users": 3,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "miss",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": true,
+      "oldAppearances": 2
+    },
+    {
+      "mode": "refs",
+      "script": "stream",
+      "opens": 2,
+      "frames": 2,
+      "users": 3,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "miss",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": true,
+      "oldAppearances": 2
+    },
+    {
+      "mode": "refs",
+      "script": "abort",
+      "opens": 2,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "aborted",
+      "oldOrigin": true,
+      "oldAppearances": 2
+    },
+    {
+      "mode": "refs",
+      "script": "complete",
+      "opens": 2,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "stop",
+      "oldOrigin": true,
+      "oldAppearances": 2
+    },
+    {
+      "mode": "indexed",
+      "script": "before",
+      "opens": 2,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 2,
+      "origins": 1,
+      "payload": 106,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": false,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "indexed",
+      "script": "user_end",
+      "opens": 2,
+      "frames": 2,
+      "users": 2,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 2,
+      "origins": 1,
+      "payload": 106,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": false,
+          "P": "held",
+          "T": "held",
+          "L": "held",
+          "U": "held",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": false,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "indexed",
+      "script": "gap",
+      "opens": 2,
+      "frames": 2,
+      "users": 3,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 2,
+      "origins": 1,
+      "payload": 106,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "miss",
+          "T": "miss",
+          "L": "miss",
+          "U": "miss",
+          "E": null,
+          "reads": 0,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": false,
+      "oldAppearances": 1
+    },
+    {
+      "mode": "indexed",
+      "script": "linked",
+      "opens": 2,
+      "frames": 2,
+      "users": 3,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "miss",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": true,
+      "oldAppearances": 2
+    },
+    {
+      "mode": "indexed",
+      "script": "stream",
+      "opens": 2,
+      "frames": 2,
+      "users": 3,
+      "replies": 2,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "miss",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 0
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "absent",
+      "oldOrigin": true,
+      "oldAppearances": 2
+    },
+    {
+      "mode": "indexed",
+      "script": "abort",
+      "opens": 2,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "aborted",
+      "oldOrigin": true,
+      "oldAppearances": 2
+    },
+    {
+      "mode": "indexed",
+      "script": "complete",
+      "opens": 2,
+      "frames": 3,
+      "users": 3,
+      "replies": 3,
+      "tools": 0,
+      "groups": 2,
+      "writes": 3,
+      "origins": 2,
+      "payload": 159,
+      "branchChecks": 0,
+      "scores": [
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": true,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        },
+        {
+          "first": false,
+          "eligible": true,
+          "P": "exact",
+          "T": "exact",
+          "L": "exact",
+          "U": "exact",
+          "E": false,
+          "reads": 2,
+          "lateReads": 3
+        }
+      ],
+      "firstUser": true,
+      "firstReply": "stop",
+      "oldOrigin": true,
+      "oldAppearances": 2
+    }
+  ],
+  "controls": {
+    "captureRefused": [
+      "no_pending",
+      "distinct_object",
+      "post_start_base",
+      "wrong_session",
+      "unreachable",
+      "broken_path",
+      "cycle",
+      "no_file",
+      "object_reused",
+      "over_32"
+    ],
+    "readRefusedAtBoth": [
+      "project",
+      "session",
+      "reader",
+      "actor",
+      "provider",
+      "branch",
+      "raw_permission",
+      "revoked_ancestor",
+      "revoked_target",
+      "control",
+      "acl",
+      "stale_cut",
+      "cancelled",
+      "expired_row",
+      "deleted_row",
+      "new_file_epoch",
+      "recreated_row",
+      "deleted_link"
+    ],
+    "otherRefusals": [
+      "sibling",
+      "missing",
+      "hidden",
+      "edited",
+      "provider_acl",
+      "journal_only"
+    ],
+    "sizes": [
+      {
+        "repeat": 0,
+        "policy": "empty",
+        "count": 0,
+        "logical": 0,
+        "pages": 3,
+        "bytes": 12288
+      },
+      {
+        "repeat": 1,
+        "policy": "first",
+        "count": 4096,
+        "logical": 217088,
+        "pages": 118,
+        "bytes": 483328
+      },
+      {
+        "repeat": 1,
+        "policy": "all",
+        "count": 4096,
+        "logical": 217088,
+        "pages": 118,
+        "bytes": 483328
+      },
+      {
+        "repeat": 16,
+        "policy": "first",
+        "count": 256,
+        "logical": 13568,
+        "pages": 11,
+        "bytes": 45056
+      },
+      {
+        "repeat": 16,
+        "policy": "all",
+        "count": 4096,
+        "logical": 217088,
+        "pages": 65,
+        "bytes": 266240
+      }
+    ]
+  },
+  "decision": {
+    "normal": "FIXTURE_ONLY",
+    "timeline": "STOP_INCOMPLETE",
+    "last_equal": "STOP_WRONG_OCCURRENCE",
+    "production": "NO_CHANGE"
+  }
+}

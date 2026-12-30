@@ -1,0 +1,330 @@
+{
+  "study": "ENV-I2-controls",
+  "hashes": {
+    "docs/v1.10-env-i2-controls.md": "9289a1f031adc969846ccb89c05f3e2374f7110d08239f1c3384eca5cc481a4f",
+    "experiments/data/v1.10/i2.json": "3c8a2f21df41d8adf68ce812e86d8af231f82b334c8ff205be3f02760c4c70ac",
+    "experiments/v1.10/audit_i2_controls.mjs": "03371e0fff74a16b11b1a212bf9ddcbaeed10ad51d0276ed6b104da988d30ab9",
+    "experiments/v1.10/i2-messages.mjs": "e52c928f92aabba3ff26fb59b40fafb20f1ea4327a7cd10467ba5fd1eb326d34",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": "528d9347477e0362545abf35a84a59bb8f5e74d3627011564f77b67f28c12a1c",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43"
+  },
+  "model_requests": 0,
+  "sources": {
+    "M": {
+      "all": {
+        "queries": 331,
+        "reads": 207,
+        "compact": {
+          "bytes": {
+            "P": 1311030,
+            "A": 1344101,
+            "N": 1345092,
+            "G": 1475989,
+            "lines": 1447677,
+            "span": 1453051,
+            "D": 2099932,
+            "batched": 1447677
+          },
+          "lines_minus_G": -28312,
+          "batched_minus_G": -28312,
+          "break_even": 1.27599,
+          "batched_break_even": 1.27599
+        },
+        "chat": {
+          "bytes": {
+            "P": 1440257,
+            "A": 1477440,
+            "N": 1478587,
+            "G": 1610902,
+            "lines": 1622155,
+            "span": 1623860,
+            "D": 2302448,
+            "batched": 1621186
+          },
+          "lines_minus_G": 11253,
+          "batched_minus_G": 10284,
+          "break_even": 0.92162,
+          "batched_break_even": 0.92788
+        },
+        "responses": {
+          "bytes": {
+            "P": 1432644,
+            "A": 1469827,
+            "N": 1470974,
+            "G": 1603289,
+            "lines": 1609781,
+            "span": 1611923,
+            "D": 2287222,
+            "batched": 1609781
+          },
+          "lines_minus_G": 6492,
+          "batched_minus_G": 6492,
+          "break_even": 0.95323,
+          "batched_break_even": 0.95323
+        }
+      },
+      "single": {
+        "queries": 139,
+        "reads": 76,
+        "compact": {
+          "bytes": {
+            "P": 182963,
+            "A": 191893,
+            "N": 192095,
+            "G": 223573,
+            "lines": 232943,
+            "span": 234312,
+            "D": 485726,
+            "batched": 232943
+          },
+          "lines_minus_G": 9370,
+          "batched_minus_G": 9370,
+          "break_even": 0.77061,
+          "batched_break_even": 0.77061
+        },
+        "chat": {
+          "bytes": {
+            "P": 219991,
+            "A": 230033,
+            "N": 230267,
+            "G": 262057,
+            "lines": 286170,
+            "span": 286182,
+            "D": 552575,
+            "batched": 285813
+          },
+          "lines_minus_G": 24113,
+          "batched_minus_G": 23756,
+          "break_even": 0.56866,
+          "batched_break_even": 0.57232
+        },
+        "responses": {
+          "bytes": {
+            "P": 216794,
+            "A": 226836,
+            "N": 227070,
+            "G": 258860,
+            "lines": 281225,
+            "span": 281398,
+            "D": 546181,
+            "batched": 281225
+          },
+          "lines_minus_G": 22365,
+          "batched_minus_G": 22365,
+          "break_even": 0.58702,
+          "batched_break_even": 0.58702
+        }
+      },
+      "multiple": {
+        "queries": 192,
+        "reads": 131,
+        "compact": {
+          "bytes": {
+            "P": 1128067,
+            "A": 1152208,
+            "N": 1152997,
+            "G": 1252416,
+            "lines": 1214734,
+            "span": 1218739,
+            "D": 1614206,
+            "batched": 1214734
+          },
+          "lines_minus_G": -37682,
+          "batched_minus_G": -37682,
+          "break_even": 1.61036,
+          "batched_break_even": 1.61036
+        },
+        "chat": {
+          "bytes": {
+            "P": 1220266,
+            "A": 1247407,
+            "N": 1248320,
+            "G": 1348845,
+            "lines": 1335985,
+            "span": 1337678,
+            "D": 1749873,
+            "batched": 1335373
+          },
+          "lines_minus_G": -12860,
+          "batched_minus_G": -13472,
+          "break_even": 1.14669,
+          "batched_break_even": 1.15476
+        },
+        "responses": {
+          "bytes": {
+            "P": 1215850,
+            "A": 1242991,
+            "N": 1243904,
+            "G": 1344429,
+            "lines": 1328556,
+            "span": 1330525,
+            "D": 1741041,
+            "batched": 1328556
+          },
+          "lines_minus_G": -15873,
+          "batched_minus_G": -15873,
+          "break_even": 1.18751,
+          "batched_break_even": 1.18751
+        }
+      }
+    },
+    "J": {
+      "all": {
+        "queries": 331,
+        "reads": 273,
+        "compact": {
+          "bytes": {
+            "P": 1076077,
+            "A": 1109148,
+            "N": 1110139,
+            "G": 1263315,
+            "lines": 1237284,
+            "span": 1253214,
+            "D": 1864979,
+            "batched": 1237284
+          },
+          "lines_minus_G": -26031,
+          "batched_minus_G": -26031,
+          "break_even": 1.20473,
+          "batched_break_even": 1.20473
+        },
+        "chat": {
+          "bytes": {
+            "P": 1214077,
+            "A": 1251260,
+            "N": 1252407,
+            "G": 1407367,
+            "lines": 1433620,
+            "span": 1444018,
+            "D": 2076268,
+            "batched": 1432141
+          },
+          "lines_minus_G": 26253,
+          "batched_minus_G": 24774,
+          "break_even": 0.85513,
+          "batched_break_even": 0.86216
+        },
+        "responses": {
+          "bytes": {
+            "P": 1206464,
+            "A": 1243647,
+            "N": 1244794,
+            "G": 1399754,
+            "lines": 1419728,
+            "span": 1430793,
+            "D": 2061042,
+            "batched": 1419728
+          },
+          "lines_minus_G": 19974,
+          "batched_minus_G": 19974,
+          "break_even": 0.88582,
+          "batched_break_even": 0.88582
+        }
+      },
+      "single": {
+        "queries": 140,
+        "reads": 112,
+        "compact": {
+          "bytes": {
+            "P": 156445,
+            "A": 165439,
+            "N": 165641,
+            "G": 205604,
+            "lines": 219443,
+            "span": 220466,
+            "D": 460739,
+            "batched": 219443
+          },
+          "lines_minus_G": 13839,
+          "batched_minus_G": 13839,
+          "break_even": 0.74278,
+          "batched_break_even": 0.74278
+        },
+        "chat": {
+          "bytes": {
+            "P": 194870,
+            "A": 204984,
+            "N": 205218,
+            "G": 245645,
+            "lines": 281211,
+            "span": 280096,
+            "D": 529201,
+            "batched": 280650
+          },
+          "lines_minus_G": 35566,
+          "batched_minus_G": 35005,
+          "break_even": 0.53198,
+          "batched_break_even": 0.53594
+        },
+        "responses": {
+          "bytes": {
+            "P": 191650,
+            "A": 201764,
+            "N": 201998,
+            "G": 242425,
+            "lines": 275415,
+            "span": 274553,
+            "D": 522761,
+            "batched": 275415
+          },
+          "lines_minus_G": 32990,
+          "batched_minus_G": 32990,
+          "break_even": 0.55065,
+          "batched_break_even": 0.55065
+        }
+      },
+      "multiple": {
+        "queries": 191,
+        "reads": 161,
+        "compact": {
+          "bytes": {
+            "P": 919632,
+            "A": 943709,
+            "N": 944498,
+            "G": 1057711,
+            "lines": 1017841,
+            "span": 1032748,
+            "D": 1404240,
+            "batched": 1017841
+          },
+          "lines_minus_G": -39870,
+          "batched_minus_G": -39870,
+          "break_even": 1.54361,
+          "batched_break_even": 1.54361
+        },
+        "chat": {
+          "bytes": {
+            "P": 1019207,
+            "A": 1046276,
+            "N": 1047189,
+            "G": 1161722,
+            "lines": 1152409,
+            "span": 1163922,
+            "D": 1547067,
+            "batched": 1151491
+          },
+          "lines_minus_G": -9313,
+          "batched_minus_G": -10231,
+          "break_even": 1.08851,
+          "batched_break_even": 1.09809
+        },
+        "responses": {
+          "bytes": {
+            "P": 1014814,
+            "A": 1041883,
+            "N": 1042796,
+            "G": 1157329,
+            "lines": 1144313,
+            "span": 1156240,
+            "D": 1538281,
+            "batched": 1144313
+          },
+          "lines_minus_G": -13016,
+          "batched_minus_G": -13016,
+          "break_even": 1.12821,
+          "batched_break_even": 1.12821
+        }
+      }
+    }
+  }
+}

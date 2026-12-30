@@ -1,0 +1,459 @@
+{
+  "study": "ENV-I1-controls",
+  "hashes": {
+    "docs/v1.10-env-i1-controls.md": "331a5e2524d7f78267aaa879f3506da98464b936b4c1d98edb80dcd5a8fb2b3d",
+    "experiments/data/v1.10/i1.json": "4b8f01f5469044c3d2184c02ff7b6784833398ffa22e461b618c0d9c75671144",
+    "experiments/v1.10/audit_i1_controls.mjs": "6edf0b78dc32594f980b43c6b1a1735bdabcd07690bc94fc5c6f63ad9a5d4cae"
+  },
+  "model_requests": 0,
+  "sources": {
+    "M": {
+      "total": {
+        "pairs": 397,
+        "bytes": {
+          "F": 1669396,
+          "D": 1561410,
+          "R2": 974773,
+          "R8": 1268020
+        },
+        "heavier_than_D": {
+          "R2": 9,
+          "R8": 190
+        },
+        "repeated": 59,
+        "coverage": {
+          "P": {
+            "two": 6,
+            "all": 4
+          },
+          "W": {
+            "two": 8,
+            "all": 6
+          },
+          "S": {
+            "two": 7,
+            "all": 5
+          },
+          "F": {
+            "two": 59,
+            "all": 59
+          },
+          "D": {
+            "two": 59,
+            "all": 59
+          },
+          "R2": {
+            "two": 17,
+            "all": 14
+          },
+          "R8": {
+            "two": 47,
+            "all": 43
+          }
+        }
+      },
+      "without_design": {
+        "pairs": 52,
+        "bytes": {
+          "F": 179628,
+          "D": 165732,
+          "R2": 123021,
+          "R8": 159466
+        },
+        "heavier_than_D": {
+          "R2": 0,
+          "R8": 22
+        },
+        "repeated": 2,
+        "coverage": {
+          "P": {
+            "two": 1,
+            "all": 1
+          },
+          "W": {
+            "two": 1,
+            "all": 1
+          },
+          "S": {
+            "two": 1,
+            "all": 1
+          },
+          "F": {
+            "two": 2,
+            "all": 2
+          },
+          "D": {
+            "two": 2,
+            "all": 2
+          },
+          "R2": {
+            "two": 1,
+            "all": 1
+          },
+          "R8": {
+            "two": 2,
+            "all": 2
+          }
+        }
+      },
+      "files": {
+        "DESIGN.md": {
+          "pairs": 345,
+          "bytes": {
+            "F": 1489768,
+            "D": 1395678,
+            "R2": 851752,
+            "R8": 1108554
+          },
+          "heavier_than_D": {
+            "R2": 9,
+            "R8": 168
+          },
+          "repeated": 57,
+          "coverage": {
+            "P": {
+              "two": 5,
+              "all": 3
+            },
+            "W": {
+              "two": 7,
+              "all": 5
+            },
+            "S": {
+              "two": 6,
+              "all": 4
+            },
+            "F": {
+              "two": 57,
+              "all": 57
+            },
+            "D": {
+              "two": 57,
+              "all": 57
+            },
+            "R2": {
+              "two": 16,
+              "all": 13
+            },
+            "R8": {
+              "two": 45,
+              "all": 41
+            }
+          }
+        },
+        "README.md": {
+          "pairs": 35,
+          "bytes": {
+            "F": 115757,
+            "D": 106304,
+            "R2": 71540,
+            "R8": 99738
+          },
+          "heavier_than_D": {
+            "R2": 0,
+            "R8": 6
+          },
+          "repeated": 1,
+          "coverage": {
+            "P": {
+              "two": 0,
+              "all": 0
+            },
+            "W": {
+              "two": 0,
+              "all": 0
+            },
+            "S": {
+              "two": 0,
+              "all": 0
+            },
+            "F": {
+              "two": 1,
+              "all": 1
+            },
+            "D": {
+              "two": 1,
+              "all": 1
+            },
+            "R2": {
+              "two": 0,
+              "all": 0
+            },
+            "R8": {
+              "two": 1,
+              "all": 1
+            }
+          }
+        },
+        "docs/v1.9-plan.md": {
+          "pairs": 17,
+          "bytes": {
+            "F": 63871,
+            "D": 59428,
+            "R2": 51481,
+            "R8": 59728
+          },
+          "heavier_than_D": {
+            "R2": 0,
+            "R8": 16
+          },
+          "repeated": 1,
+          "coverage": {
+            "P": {
+              "two": 1,
+              "all": 1
+            },
+            "W": {
+              "two": 1,
+              "all": 1
+            },
+            "S": {
+              "two": 1,
+              "all": 1
+            },
+            "F": {
+              "two": 1,
+              "all": 1
+            },
+            "D": {
+              "two": 1,
+              "all": 1
+            },
+            "R2": {
+              "two": 1,
+              "all": 1
+            },
+            "R8": {
+              "two": 1,
+              "all": 1
+            }
+          }
+        }
+      }
+    },
+    "J": {
+      "total": {
+        "pairs": 397,
+        "bytes": {
+          "F": 1681050,
+          "D": 1482945,
+          "R2": 896308,
+          "R8": 1189555
+        },
+        "heavier_than_D": {
+          "R2": 9,
+          "R8": 190
+        },
+        "repeated": 59,
+        "coverage": {
+          "P": {
+            "two": 2,
+            "all": 2
+          },
+          "W": {
+            "two": 3,
+            "all": 3
+          },
+          "S": {
+            "two": 2,
+            "all": 2
+          },
+          "F": {
+            "two": 59,
+            "all": 59
+          },
+          "D": {
+            "two": 59,
+            "all": 59
+          },
+          "R2": {
+            "two": 16,
+            "all": 14
+          },
+          "R8": {
+            "two": 47,
+            "all": 43
+          }
+        }
+      },
+      "without_design": {
+        "pairs": 52,
+        "bytes": {
+          "F": 179155,
+          "D": 153455,
+          "R2": 110744,
+          "R8": 147189
+        },
+        "heavier_than_D": {
+          "R2": 0,
+          "R8": 22
+        },
+        "repeated": 2,
+        "coverage": {
+          "P": {
+            "two": 0,
+            "all": 0
+          },
+          "W": {
+            "two": 0,
+            "all": 0
+          },
+          "S": {
+            "two": 0,
+            "all": 0
+          },
+          "F": {
+            "two": 2,
+            "all": 2
+          },
+          "D": {
+            "two": 2,
+            "all": 2
+          },
+          "R2": {
+            "two": 1,
+            "all": 1
+          },
+          "R8": {
+            "two": 2,
+            "all": 2
+          }
+        }
+      },
+      "files": {
+        "DESIGN.md": {
+          "pairs": 345,
+          "bytes": {
+            "F": 1501895,
+            "D": 1329490,
+            "R2": 785564,
+            "R8": 1042366
+          },
+          "heavier_than_D": {
+            "R2": 9,
+            "R8": 168
+          },
+          "repeated": 57,
+          "coverage": {
+            "P": {
+              "two": 2,
+              "all": 2
+            },
+            "W": {
+              "two": 3,
+              "all": 3
+            },
+            "S": {
+              "two": 2,
+              "all": 2
+            },
+            "F": {
+              "two": 57,
+              "all": 57
+            },
+            "D": {
+              "two": 57,
+              "all": 57
+            },
+            "R2": {
+              "two": 15,
+              "all": 13
+            },
+            "R8": {
+              "two": 45,
+              "all": 41
+            }
+          }
+        },
+        "README.md": {
+          "pairs": 35,
+          "bytes": {
+            "F": 117842,
+            "D": 100444,
+            "R2": 65680,
+            "R8": 93878
+          },
+          "heavier_than_D": {
+            "R2": 0,
+            "R8": 6
+          },
+          "repeated": 1,
+          "coverage": {
+            "P": {
+              "two": 0,
+              "all": 0
+            },
+            "W": {
+              "two": 0,
+              "all": 0
+            },
+            "S": {
+              "two": 0,
+              "all": 0
+            },
+            "F": {
+              "two": 1,
+              "all": 1
+            },
+            "D": {
+              "two": 1,
+              "all": 1
+            },
+            "R2": {
+              "two": 0,
+              "all": 0
+            },
+            "R8": {
+              "two": 1,
+              "all": 1
+            }
+          }
+        },
+        "docs/v1.9-plan.md": {
+          "pairs": 17,
+          "bytes": {
+            "F": 61313,
+            "D": 53011,
+            "R2": 45064,
+            "R8": 53311
+          },
+          "heavier_than_D": {
+            "R2": 0,
+            "R8": 16
+          },
+          "repeated": 1,
+          "coverage": {
+            "P": {
+              "two": 0,
+              "all": 0
+            },
+            "W": {
+              "two": 0,
+              "all": 0
+            },
+            "S": {
+              "two": 0,
+              "all": 0
+            },
+            "F": {
+              "two": 1,
+              "all": 1
+            },
+            "D": {
+              "two": 1,
+              "all": 1
+            },
+            "R2": {
+              "two": 1,
+              "all": 1
+            },
+            "R8": {
+              "two": 1,
+              "all": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

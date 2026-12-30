@@ -1,0 +1,180 @@
+# ENV-I9 · 记忆删除、切换供应商与手动压缩
+
+[协议](../../docs/v1.10-env-i9-plan.md) · [压缩补充登记](../../docs/v1.10-env-i9-controls.md) · [报告](../reports/v1.10-env-i9-replay.md) · [重开数据](../data/v1.10/i9.json) · [压缩数据](../data/v1.10/i9-controls.json)
+
+Linux、Node 26.15.1、Pi 1.10.0、基线 Git 对象、带 FTS5 的 /usr/bin/python3 和干净 TMPDIR。仓库根目录执行：
+
+```bash
+set -euo pipefail
+node experiments/v1.10/audit_i9.mjs | cmp - experiments/data/v1.10/i9.json
+node experiments/v1.10/audit_i9_controls.mjs | cmp - experiments/data/v1.10/i9-controls.json
+python3 -B experiments/v1.10/i9_verify.py
+python3 -B experiments/v1.10/i9_compact_verify.py
+node --test experiments/v1.10/i9.test.mjs
+```
+
+- 只从两个审计入口运行。首批 `i9-host.mjs` 在本地虚拟供应商间重开同一会话；隔离层只放行新的无关输入。`i9-views.mjs` 对同一原始输入离线比较四种投影，不交给脚本。第二批先复现首批，再由 `i9-compact.mjs` 重开同一批合成会话，手动压缩在摘要生成前取消，不启动模型。
+- Python 在清理前直接查临时 SQLite 和 JSONL，核对授权、配对、前缀、切点与消息来源；独立执行只核对脱敏归档和摘要。`rows` 中的整数投影索引对应各自文件的 `profiles`，相同投影共用描述，不合并试验格。子进程禁用 Node 网络，保留固定 Git 子进程能力，并非通用安全沙箱。
+
+# ENV-I8 · 工具声明、发现与历史回执
+
+[协议](../../docs/v1.10-env-i8-plan.md) · [报告](../reports/v1.10-env-i8-tools.md) · [汇总](../data/v1.10/i8.json)
+
+Linux、Node 26.15.1、Pi 1.10.0、基线 Git 对象、/usr/bin/python3、干净 TMPDIR。在仓库根目录执行：
+
+```bash
+set -euo pipefail
+node experiments/v1.10/audit_i8.mjs | cmp - experiments/data/v1.10/i8.json
+python3 -B experiments/v1.10/i8_verify.py
+node --test experiments/v1.10/i8.test.mjs
+```
+
+- `audit_i8.mjs` 在临时 HOME 运行隔离的 `i8-host.mjs`。禁用模型网络，仅允许固定脚本与 Git 子进程；不是通用安全沙箱。`i8-tools.mjs` 只在试验子进程中注册入口、提供合成源和撤权后的投影守卫。行为脚本 `i8-program.mjs` 只看当前声明、输入和可见结果，不接收宿主条件或答案。
+- 审计内的 `i8_verify.py` 在清理前直接核对原始 Pi 文件、工具增量、位置及消息字节；独立执行只验证归档及摘要。零真实模型请求。原生目录的说明与成本单列，未更改生产配置。
+
+# ENV-I7 · 不建常驻事件表的按需查找
+
+[协议](../../docs/v1.10-env-i7-plan.md) · [报告](../reports/v1.10-env-i7-on-demand.md) · [汇总](../data/v1.10/i7.json)
+
+Linux、Node 26.15.1、Pi 1.10.0、基线 Git 对象、/usr/bin/python3。仓库根目录执行：
+
+```bash
+set -euo pipefail
+node experiments/v1.10/audit_i7.mjs | cmp - experiments/data/v1.10/i7.json
+python3 -B experiments/v1.10/i7_verify.py
+node --test experiments/v1.10/i7.test.mjs
+```
+
+- `i7-samples.mjs` 仅构造临时会话，`i7-lookup.mjs` 比较完整投影和四种预筛，`i7-measure.mjs` 独立核对脚本真值、权限与逻辑扫描量。SDK 子进程禁网且不能派生子进程；不打开个人历史或模型，不给模型新增工具。
+- `audit_i7.mjs` 在清理前通过本地管道把瞬时核对材料交给 `i7_verify.py`，用 Python 直接重算 26 个文件。独立运行 Python 只核对公开数字和绑定。两种历史长度使用相同查询和位置，不是两组独立任务。
+
+# ENV-I6 · 首次登记与每次出现
+
+[协议](../../docs/v1.10-env-i6-plan.md) · [报告](../reports/v1.10-env-i6-binding.md) · [汇总](../data/v1.10/i6.json)
+
+Linux、Node 26.15.1、Pi 1.10.0、基线 Git 对象、带 SQLite 的 /usr/bin/python3 和干净 TMPDIR。在仓库根目录执行：
+
+```bash
+set -euo pipefail
+node experiments/v1.10/audit_i6.mjs | cmp - experiments/data/v1.10/i6.json
+python3 -B experiments/v1.10/i6_verify.py
+node --test experiments/v1.10/i6.test.mjs
+```
+
+- `audit_i6.mjs` 校验绑定，在临时项目中启动 48 个成对对照的写入进程和 14 个停止点进程，复核文件后才另开 14 个重试进程。禁用 Node 网络和真实模型，保留固定 Git 子进程能力，并非通用安全沙箱。只允许由该入口运行 `i6-host.mjs`，主动退出仅作用于夹具自身。目录随本批清理。
+- `i6-link.mjs` 只在实验中验证对象身份和分支，`i6-check.mjs` 在新进程按原权限核对落盘结果，`i6-controls.mjs` 核对边界和存储量。`i6_verify.py` 在审计中直接读取临时 JSONL 与只读 SQLite；独立执行时只复算公开汇总。重试行是累计截面，不能和首次停止行相加。
+
+# ENV-I5 · 分支截面、中断与重试
+
+[协议](../../docs/v1.10-env-i5-plan.md) · [重发对照协议](../../docs/v1.10-env-i5-controls.md) · [报告](../reports/v1.10-env-i5-branches.md) · [汇总](../data/v1.10/i5.json) · [重发数据](../data/v1.10/i5-controls.json)
+
+Linux、Node 26.15.1、Pi 1.10.0、基线 Git 对象、带 SQLite 的 /usr/bin/python3 和干净 TMPDIR。仓库根目录执行：
+
+```bash
+set -euo pipefail
+node experiments/v1.10/audit_i5.mjs | cmp - experiments/data/v1.10/i5.json
+node experiments/v1.10/audit_i5_controls.mjs | cmp - experiments/data/v1.10/i5-controls.json
+python3 -B experiments/v1.10/i5_verify.py
+node --test experiments/v1.10/i5.test.mjs
+```
+
+- `i5-tree.mjs` 只核对合成会话的原始父链、有效投影及边界。`i5-stop.mjs` 仅由两个审计入口启动：每个用例在自己的限权临时目录运行，指定回调只退出该测试子进程，不向其他进程发信号。父进程验证停止点并清理本次目录。两批分别新建 20 和 15 个世界，使用原生扩展和固定进程内脚本，不访问真实模型或个人历史。保留固定 Git 命令的子进程权限，不是通用安全沙箱。
+- 首批审计先用 `i5_verify.py` 直接解析仍在临时目录的 JSONL 和 SQLite，再用新 SDK 进程核对。独立执行 Python 时只复算公开归档中的符号树、停止点与摘要；不会收集本机会话。子进程入口与参数仅供审计脚本使用。
+
+# ENV-I4 · 内容、修订与发言身份
+
+[首批协议](../../docs/v1.10-env-i4-plan.md) · [时序对照协议](../../docs/v1.10-env-i4-controls.md) · [报告](../reports/v1.10-env-i4-occurrences.md) · [汇总](../data/v1.10/i4.json) · [对照](../data/v1.10/i4-controls.json)
+
+与 I3 的 Linux、Node、Pi、Git 和干净 TMPDIR 条件相同。输入全部合成，使用 Python 3 标准库。仓库根目录执行：
+
+```bash
+set -euo pipefail
+node experiments/v1.10/audit_i4.mjs | cmp - experiments/data/v1.10/i4.json
+node experiments/v1.10/audit_i4_controls.mjs | cmp - experiments/data/v1.10/i4-controls.json
+python3 -B experiments/v1.10/i4_verify.py
+node --test experiments/v1.10/i4.test.mjs
+```
+
+- `audit_i4.mjs` 在独立临时目录运行 `i4-sources.mjs` 的端点对照和 `i4-session.mjs` 的真实宿主重开。前者的强制 ID 重用不是正常修订；后者的 Journal ID 全由原生存储生成。原始会话只在授权夹具内核对，不送到续作会话。`i4-samples.mjs` 提供同一组等长输入。
+- `audit_i4_controls.mjs` 观察公开扩展事件，显式条目 ID 仅在事后回放传入。`i4_verify.py` 另算截断、行位置、重复次数与分组，并核对两批摘要。仅从两个审计入口启动；保留实验使用固定 Git 命令的本地子进程权限，非通用安全沙箱。
+
+# ENV-I3 · 下一步读取、版本和现有 ID
+
+[首批协议](../../docs/v1.10-env-i3-plan.md) · [无内部观察器复核协议](../../docs/v1.10-env-i3-controls.md) · [报告](../reports/v1.10-env-i3-reference.md) · [汇总](../data/v1.10/i3.json) · [复核](../data/v1.10/i3-controls.json)
+
+在仓库根目录，Linux、Node 26.15.1、锁定依赖、Git 基线对象和带 FTS5 的 Python 3。与 ENV-0 相同，需干净 TMPDIR。只用临时项目和公开 Git 文档，无模型或私有归档。
+
+```bash
+set -euo pipefail
+node experiments/v1.10/audit_i3.mjs | cmp - experiments/data/v1.10/i3.json
+node experiments/v1.10/audit_i3_controls.mjs | cmp - experiments/data/v1.10/i3-controls.json
+python3 -B experiments/v1.10/i3_verify.py
+node --test experiments/v1.10/i3.test.mjs
+```
+
+- 两个审计入口先检查基线，再在单独临时 HOME 和限权进程中加载 Pi。不可直接运行子进程文件。宿主子进程仅使用固定本地脚本，留有建 Git 项目的子进程能力，不是通用安全沙箱。
+- `i3-host.mjs` 在实际检索和读取边界透传观测，不替换原生结果；`audit_i3_controls.mjs` 则完全不安装观测器，只读工具可见回执及关闭后的合成 SQLite 计数。后者不执行候选。
+- `i3-view.mjs` 的同页解析和纯追加核对只适用于独占、正常 API 写入的实验连接，拒绝未知推进和外连接提交。不是跨进程版本协议，也没有注册生产工具。`i3-controls.mjs` 检查失效、同名文件、重开和补丁路径；`i3-measure.mjs` 对齐 I2 的原生、临时路径和两种消息编码。Python 独立重算文档字节和计数，不是另一轮宿主试验。
+
+# ENV-I2 · 多位置寻址和展开开销
+
+[协议](../../docs/v1.10-env-i2-plan.md) · [消息复核协议](../../docs/v1.10-env-i2-controls.md) · [报告](../reports/v1.10-env-i2-locations.md) · [汇总](../data/v1.10/i2.json) · [编码对照](../data/v1.10/i2-controls.json)
+
+与 I1 使用相同环境和已提交的文档，但 39 段同时入库。无额外工具、模型或网络。需 Node 26.15.1、锁定依赖、带 FTS5 的 Python 3。仓库根目录执行：
+
+```bash
+set -euo pipefail
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+run_i2() {
+  env -i HOME="$scratch" TMPDIR="$scratch" LANG=C.UTF-8 TZ=UTC PATH=/usr/bin:/bin \
+    node --no-warnings --permission --allow-child-process --allow-fs-read="$(pwd -P)" \
+    --allow-fs-read="$scratch" --allow-fs-write="$scratch" "experiments/v1.10/$1.mjs"
+}
+run_i2 audit_i2 | cmp - experiments/data/v1.10/i2.json
+run_i2 audit_i2_controls | cmp - experiments/data/v1.10/i2-controls.json
+python3 -B experiments/v1.10/i2_verify.py
+node --test experiments/v1.10/i2.test.mjs
+```
+
+`i2-access.mjs` 只在内存中生成并复核位置。使用 I1 的真实工具声明和地址作用域，保留 P 响应；`i2-measure.mjs` 核对所有可见行号，但只把固定分支需要的读取列入成本。消息对照仅用 `i2-messages.mjs` 本地渲染和反解析工具交换，不经任何模型或传输服务。`i2_verify.py` 独立重建语料、FTS 和三种字节口径。不要将实验地址当成默认宿主已经提供的路径。
+
+# ENV-I1 · 命中后的局部阅读
+
+[事前方案](../../docs/v1.10-env-i1-plan.md) · [补充对照](../../docs/v1.10-env-i1-controls.md) · [结果](../reports/v1.10-env-i1-locality.md) · [首批数据](../data/v1.10/i1.json) · [复核数据](../data/v1.10/i1-controls.json)
+
+只用基线 Git 的三个文档和独立合成记录，不是原 132 格宿主实验。Linux、Node 26.15.1、锁定依赖，仓库根目录执行。首批用内存 SQLite 和实际工具定义，补充批对照同入口全文，Python 另行复算字节差。临时地址随机等长，不保存地址。无需模型、个人配置或实验归档。
+
+```bash
+set -euo pipefail
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+run_i1() {
+  env -i HOME="$scratch" TMPDIR="$scratch" LANG=C.UTF-8 TZ=UTC PATH=/usr/bin:/bin \
+    node --no-warnings --permission --allow-child-process --allow-fs-read="$(pwd -P)" \
+    --allow-fs-read="$scratch" --allow-fs-write="$scratch" "experiments/v1.10/$1.mjs"
+}
+run_i1 audit_i1 | cmp - experiments/data/v1.10/i1.json
+run_i1 audit_i1_controls | cmp - experiments/data/v1.10/i1-controls.json
+python3 -B experiments/v1.10/i1_verify.py
+node --test experiments/v1.10/i1.test.mjs
+```
+
+`i1-display.mjs` 只处理展示和临时授权引用，`i1-samples.mjs` 保存抽样与核对位置，`i1-replay.mjs` 记录每次实际工具文本，`i1-score.mjs` 汇总可见性、配对字节与停止条件。数据中 `complete/old_only` 只对合成布局有定义，仓库文档下的零为不适用；`gain/loss` 相对 P。候选使用相同工具声明，临时路径只在这个内存实验中可用。
+
+# ENV-0 · 默认宿主访问审计
+
+[设计](../../docs/v1.10-plan.md) · [首批协议](../../docs/v1.10-env0-plan.md) · [原生捷径](../../docs/v1.10-env0-controls.md) · [上下文来源](../../docs/v1.10-env0-context.md) · [报告](../reports/v1.10-env0-access.md) · [数据](../data/v1.10/env0.json)
+
+从仓库根目录运行，需 Linux、已安装锁定的依赖、可用的基线 Git 对象及干净的临时目录。实测 Node 26.15.1、Git 2.98.0、ripgrep 16.0.0；精确字节比较使用相同版本。脚本只接受与基线 `17e0948` 一致的 `src/`、`package.json` 和锁文件。
+
+```bash
+node --test experiments/v1.10/env0.test.mjs
+node experiments/v1.10/audit_env0.mjs | cmp - experiments/data/v1.10/env0.json
+(cd experiments && sha256sum -c --quiet SHA256SUMS)
+```
+
+- `audit_env0.mjs` 是唯一入口。验证计划和基线，重建空环境与临时 HOME，限制 Node 网络和文件权限。若临时目录的上级已有 Pi 上下文文件，直接拒绝；不要删除个人文件来运行实验。清理仅限本次创建的临时目录。保留本地子进程能力供固定 Git、shell 和文本搜索使用，**不是运行任意输入的安全沙箱**。
+- `env0-host.mjs` 用进程内脚本适配器提供固定动作，根、子均无远程模型、真实认证或 HTTP 端点。首帧只记录声明、字节和标记出现情况，后继动作只消费可见工具结果。`root_sessions` 计打开次数，含重开；`script_frames` 是脚本应答次数，不是模型请求。组间不共享任务成绩。
+- `env0-probes.mjs` 与 `env0-controls.mjs` 只用合成材料。`idle.bytes.first` 按 `JSON.stringify({system,tools,user})` 的 UTF-8 字节，工具只取名称、说明、参数；临时根目录及日期规范化，SDK 文档中的安装路径规范到与首轮等长的 38 字节仓库前缀。`system` 计未转义正文，不能直接用分项长度之和还原整包。字符串 `units` 计 UTF-16 单元。
+- `env0.test.mjs` 重建真实宿主、核对输出及中止清理，并检查对照关系。第一批与原生反例的独立摘要见两个补充协议，脚本复核摘要时固定首批环境标签，输出仍报告实际 Node 版本。未执行 ENV-I、ENV-K、ENV-T；草案清单不是执行配置。

@@ -1,0 +1,316 @@
+{
+  "study": "ENV-I4-controls",
+  "hashes": {
+    "docs/v1.10-env-i4-controls.md": "65b7353a1954aa325a6761a4c8c19b111efc9ebe31791878772803592b64a80f",
+    "experiments/data/v1.10/i4.json": "9f3ba9ec13662519d69a1d98ad433cab534dff717c0bfa2e79035ca17de7f871",
+    "experiments/v1.10/audit_i4_controls.mjs": "bbf3ea2b923a2a98f49f0caaf8426d264183320149cee11cf2fdccf952846879"
+  },
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "model_requests": 0,
+  "rows": [
+    {
+      "mode": "refs",
+      "reopen": false,
+      "repeat": false,
+      "turns": 4,
+      "timing": {
+        "before": {
+          "user": 0,
+          "assistant": 0
+        },
+        "user_end": {
+          "user": 0,
+          "assistant": 0
+        },
+        "assistant_end": {
+          "user": 4,
+          "assistant": 0
+        },
+        "turn_end": {
+          "user": 4,
+          "assistant": 4
+        }
+      },
+      "default": {
+        "journal_ids": 4,
+        "message_refs": 4,
+        "content_refs": 4,
+        "distinct_resolved": 0,
+        "exact": 0
+      },
+      "explicit": {
+        "journal_ids": 4,
+        "message_refs": 4,
+        "content_refs": 4,
+        "distinct_resolved": 4,
+        "exact": 4
+      }
+    },
+    {
+      "mode": "refs",
+      "reopen": false,
+      "repeat": true,
+      "turns": 4,
+      "timing": {
+        "before": {
+          "user": 0,
+          "assistant": 0
+        },
+        "user_end": {
+          "user": 0,
+          "assistant": 0
+        },
+        "assistant_end": {
+          "user": 4,
+          "assistant": 0
+        },
+        "turn_end": {
+          "user": 4,
+          "assistant": 4
+        }
+      },
+      "default": {
+        "journal_ids": 3,
+        "message_refs": 3,
+        "content_refs": 3,
+        "distinct_resolved": 0,
+        "exact": 0
+      },
+      "explicit": {
+        "journal_ids": 3,
+        "message_refs": 3,
+        "content_refs": 3,
+        "distinct_resolved": 3,
+        "exact": 3
+      }
+    },
+    {
+      "mode": "refs",
+      "reopen": true,
+      "repeat": false,
+      "turns": 4,
+      "timing": {
+        "before": {
+          "user": 0,
+          "assistant": 0
+        },
+        "user_end": {
+          "user": 0,
+          "assistant": 0
+        },
+        "assistant_end": {
+          "user": 4,
+          "assistant": 0
+        },
+        "turn_end": {
+          "user": 4,
+          "assistant": 4
+        }
+      },
+      "default": {
+        "journal_ids": 4,
+        "message_refs": 1,
+        "content_refs": 1,
+        "distinct_resolved": 0,
+        "exact": 0
+      },
+      "explicit": {
+        "journal_ids": 4,
+        "message_refs": 4,
+        "content_refs": 1,
+        "distinct_resolved": 4,
+        "exact": 4
+      }
+    },
+    {
+      "mode": "refs",
+      "reopen": true,
+      "repeat": true,
+      "turns": 4,
+      "timing": {
+        "before": {
+          "user": 0,
+          "assistant": 0
+        },
+        "user_end": {
+          "user": 0,
+          "assistant": 0
+        },
+        "assistant_end": {
+          "user": 4,
+          "assistant": 0
+        },
+        "turn_end": {
+          "user": 4,
+          "assistant": 4
+        }
+      },
+      "default": {
+        "journal_ids": 3,
+        "message_refs": 1,
+        "content_refs": 1,
+        "distinct_resolved": 0,
+        "exact": 0
+      },
+      "explicit": {
+        "journal_ids": 3,
+        "message_refs": 3,
+        "content_refs": 1,
+        "distinct_resolved": 3,
+        "exact": 3
+      }
+    },
+    {
+      "mode": "indexed",
+      "reopen": false,
+      "repeat": false,
+      "turns": 4,
+      "timing": {
+        "before": {
+          "user": 0,
+          "assistant": 0
+        },
+        "user_end": {
+          "user": 0,
+          "assistant": 0
+        },
+        "assistant_end": {
+          "user": 4,
+          "assistant": 0
+        },
+        "turn_end": {
+          "user": 4,
+          "assistant": 4
+        }
+      },
+      "default": {
+        "journal_ids": 4,
+        "message_refs": 4,
+        "content_refs": 4,
+        "distinct_resolved": 0,
+        "exact": 0
+      },
+      "explicit": {
+        "journal_ids": 4,
+        "message_refs": 4,
+        "content_refs": 4,
+        "distinct_resolved": 4,
+        "exact": 4
+      }
+    },
+    {
+      "mode": "indexed",
+      "reopen": false,
+      "repeat": true,
+      "turns": 4,
+      "timing": {
+        "before": {
+          "user": 0,
+          "assistant": 0
+        },
+        "user_end": {
+          "user": 0,
+          "assistant": 0
+        },
+        "assistant_end": {
+          "user": 4,
+          "assistant": 0
+        },
+        "turn_end": {
+          "user": 4,
+          "assistant": 4
+        }
+      },
+      "default": {
+        "journal_ids": 3,
+        "message_refs": 3,
+        "content_refs": 3,
+        "distinct_resolved": 0,
+        "exact": 0
+      },
+      "explicit": {
+        "journal_ids": 3,
+        "message_refs": 3,
+        "content_refs": 3,
+        "distinct_resolved": 3,
+        "exact": 3
+      }
+    },
+    {
+      "mode": "indexed",
+      "reopen": true,
+      "repeat": false,
+      "turns": 4,
+      "timing": {
+        "before": {
+          "user": 0,
+          "assistant": 0
+        },
+        "user_end": {
+          "user": 0,
+          "assistant": 0
+        },
+        "assistant_end": {
+          "user": 4,
+          "assistant": 0
+        },
+        "turn_end": {
+          "user": 4,
+          "assistant": 4
+        }
+      },
+      "default": {
+        "journal_ids": 4,
+        "message_refs": 1,
+        "content_refs": 1,
+        "distinct_resolved": 0,
+        "exact": 0
+      },
+      "explicit": {
+        "journal_ids": 4,
+        "message_refs": 4,
+        "content_refs": 1,
+        "distinct_resolved": 4,
+        "exact": 4
+      }
+    },
+    {
+      "mode": "indexed",
+      "reopen": true,
+      "repeat": true,
+      "turns": 4,
+      "timing": {
+        "before": {
+          "user": 0,
+          "assistant": 0
+        },
+        "user_end": {
+          "user": 0,
+          "assistant": 0
+        },
+        "assistant_end": {
+          "user": 4,
+          "assistant": 0
+        },
+        "turn_end": {
+          "user": 4,
+          "assistant": 4
+        }
+      },
+      "default": {
+        "journal_ids": 3,
+        "message_refs": 1,
+        "content_refs": 1,
+        "distinct_resolved": 0,
+        "exact": 0
+      },
+      "explicit": {
+        "journal_ids": 3,
+        "message_refs": 3,
+        "content_refs": 1,
+        "distinct_resolved": 3,
+        "exact": 3
+      }
+    }
+  ]
+}

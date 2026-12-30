@@ -1,0 +1,1108 @@
+{
+  "study": "ENV-I5",
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "hashes": {
+    "docs/v1.10-env-i5-plan.md": "b58e57dea1489f554bc146a639df5058f48a5d28b4caa9886ab3de3936c3b621",
+    "experiments/data/v1.10/i4.json": "9f3ba9ec13662519d69a1d98ad433cab534dff717c0bfa2e79035ca17de7f871",
+    "experiments/data/v1.10/i4-controls.json": "954d6ac582a034f0d33a73992d3d6f717da7544e6b6249f22dcbd060714714a2",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js": "df73493eb63a0309db2bb1a080c5e8ccd6ab1196db787de058bc9bf2c575cef8",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
+    "experiments/v1.10/audit_i5.mjs": "035c8d3cd4397166544d765af099a118c2e88517c403ed6b9145035fc99b320d",
+    "experiments/v1.10/i5-tree.mjs": "2c6373d142375d0526949f665ce8ab0cc1c6d991c4ea71a6138c687ab3757bec",
+    "experiments/v1.10/i5-stop.mjs": "91551d2d514dcc7e67324607aad9c9d83fb769e911fcbca05c31143856088635",
+    "experiments/v1.10/i5_verify.py": "706aed82ffe339e32c7ecd340aa6ea49f9ac2c25d905088b64fab96129ff78ab"
+  },
+  "model_requests": 0,
+  "production_change": false,
+  "natural_tasks": 0,
+  "independent_file_check": true,
+  "tree": {
+    "counts": {
+      "F": {
+        "exact": 38,
+        "wrong": 34,
+        "missing": 0,
+        "suppressed": 0,
+        "would_return": 12
+      },
+      "B": {
+        "exact": 52,
+        "wrong": 20,
+        "missing": 0,
+        "suppressed": 0,
+        "would_return": 12
+      },
+      "A": {
+        "exact": 36,
+        "wrong": 12,
+        "missing": 24,
+        "suppressed": 12,
+        "would_return": 0
+      },
+      "P": {
+        "exact": 72,
+        "wrong": 0,
+        "missing": 0,
+        "suppressed": 12,
+        "would_return": 0
+      }
+    },
+    "branching": 14,
+    "divergent": 12,
+    "uniqueText": 4,
+    "textAbsent": 0,
+    "cells": [
+      {
+        "layout": "plain",
+        "order": "LR",
+        "side": "L",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "LR",
+        "side": "L",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "LR",
+        "side": "L",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "LR",
+        "side": "R",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "LR",
+        "side": "R",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "LR",
+        "side": "R",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "RL",
+        "side": "L",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "RL",
+        "side": "L",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "RL",
+        "side": "L",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "RL",
+        "side": "R",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "RL",
+        "side": "R",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "plain",
+        "order": "RL",
+        "side": "R",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "LR",
+        "side": "L",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "LR",
+        "side": "L",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "LR",
+        "side": "L",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "LR",
+        "side": "R",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "LR",
+        "side": "R",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "LR",
+        "side": "R",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "RL",
+        "side": "L",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "RL",
+        "side": "L",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "RL",
+        "side": "L",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "RL",
+        "side": "R",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "RL",
+        "side": "R",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "meta",
+        "order": "RL",
+        "side": "R",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "LR",
+        "side": "L",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "LR",
+        "side": "L",
+        "key": "U",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "LR",
+        "side": "L",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "LR",
+        "side": "R",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "LR",
+        "side": "R",
+        "key": "U",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "LR",
+        "side": "R",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "RL",
+        "side": "L",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "RL",
+        "side": "L",
+        "key": "U",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "RL",
+        "side": "L",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "RL",
+        "side": "R",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "RL",
+        "side": "R",
+        "key": "U",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "rewrite",
+        "order": "RL",
+        "side": "R",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "hide",
+        "order": "LR",
+        "side": "L",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "hide",
+        "order": "LR",
+        "side": "L",
+        "key": "U",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "hide",
+        "order": "LR",
+        "side": "L",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "hide",
+        "order": "LR",
+        "side": "R",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "hide",
+        "order": "LR",
+        "side": "R",
+        "key": "U",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "hide",
+        "order": "LR",
+        "side": "R",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "hide",
+        "order": "RL",
+        "side": "L",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "hide",
+        "order": "RL",
+        "side": "L",
+        "key": "U",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "hide",
+        "order": "RL",
+        "side": "L",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "hide",
+        "order": "RL",
+        "side": "R",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "hide",
+        "order": "RL",
+        "side": "R",
+        "key": "U",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "hide",
+        "order": "RL",
+        "side": "R",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "LR",
+        "side": "L",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "LR",
+        "side": "L",
+        "key": "U",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "LR",
+        "side": "L",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "LR",
+        "side": "R",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "LR",
+        "side": "R",
+        "key": "U",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "LR",
+        "side": "R",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "RL",
+        "side": "L",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "RL",
+        "side": "L",
+        "key": "U",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "RL",
+        "side": "L",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "RL",
+        "side": "R",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "RL",
+        "side": "R",
+        "key": "U",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "gap",
+        "order": "RL",
+        "side": "R",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "compact",
+        "order": "LR",
+        "side": "L",
+        "key": "X",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "compact",
+        "order": "LR",
+        "side": "L",
+        "key": "U",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "compact",
+        "order": "LR",
+        "side": "L",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "compact",
+        "order": "LR",
+        "side": "R",
+        "key": "X",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "compact",
+        "order": "LR",
+        "side": "R",
+        "key": "U",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "compact",
+        "order": "LR",
+        "side": "R",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "compact",
+        "order": "RL",
+        "side": "L",
+        "key": "X",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "compact",
+        "order": "RL",
+        "side": "L",
+        "key": "U",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "compact",
+        "order": "RL",
+        "side": "L",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "compact",
+        "order": "RL",
+        "side": "R",
+        "key": "X",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "compact",
+        "order": "RL",
+        "side": "R",
+        "key": "U",
+        "F": "would_return",
+        "B": "would_return",
+        "A": "suppressed",
+        "P": "suppressed"
+      },
+      {
+        "layout": "compact",
+        "order": "RL",
+        "side": "R",
+        "key": "V",
+        "F": "wrong",
+        "B": "wrong",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "LR",
+        "side": "L",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "LR",
+        "side": "L",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "LR",
+        "side": "L",
+        "key": "V",
+        "F": "wrong",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "LR",
+        "side": "R",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "LR",
+        "side": "R",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "LR",
+        "side": "R",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "RL",
+        "side": "L",
+        "key": "X",
+        "F": "wrong",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "RL",
+        "side": "L",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "RL",
+        "side": "L",
+        "key": "V",
+        "F": "exact",
+        "B": "exact",
+        "A": "exact",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "RL",
+        "side": "R",
+        "key": "X",
+        "F": "exact",
+        "B": "exact",
+        "A": "wrong",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "RL",
+        "side": "R",
+        "key": "U",
+        "F": "exact",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      },
+      {
+        "layout": "open",
+        "order": "RL",
+        "side": "R",
+        "key": "V",
+        "F": "wrong",
+        "B": "exact",
+        "A": "missing",
+        "P": "exact"
+      }
+    ]
+  },
+  "controls": {
+    "rejected_per_boundary": 13,
+    "sibling_refused": true,
+    "old_session_refused": true,
+    "pointer_survived": false,
+    "summary_survived": true,
+    "same_entry_id": true,
+    "new_session_id": true
+  },
+  "stops": [
+    {
+      "mode": "off",
+      "prefix": "fresh",
+      "stop": "before",
+      "session_file": false,
+      "user": false,
+      "projected_user": false,
+      "reply": "absent",
+      "journal": false
+    },
+    {
+      "mode": "off",
+      "prefix": "fresh",
+      "stop": "user_end",
+      "session_file": false,
+      "user": false,
+      "projected_user": false,
+      "reply": "absent",
+      "journal": false
+    },
+    {
+      "mode": "off",
+      "prefix": "fresh",
+      "stop": "stream",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "absent",
+      "journal": false
+    },
+    {
+      "mode": "off",
+      "prefix": "fresh",
+      "stop": "abort",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "aborted",
+      "journal": false
+    },
+    {
+      "mode": "off",
+      "prefix": "fresh",
+      "stop": "complete",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "stop",
+      "journal": false
+    },
+    {
+      "mode": "off",
+      "prefix": "seeded",
+      "stop": "before",
+      "session_file": true,
+      "user": false,
+      "projected_user": false,
+      "reply": "absent",
+      "journal": false
+    },
+    {
+      "mode": "off",
+      "prefix": "seeded",
+      "stop": "user_end",
+      "session_file": true,
+      "user": false,
+      "projected_user": false,
+      "reply": "absent",
+      "journal": false
+    },
+    {
+      "mode": "off",
+      "prefix": "seeded",
+      "stop": "stream",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "absent",
+      "journal": false
+    },
+    {
+      "mode": "off",
+      "prefix": "seeded",
+      "stop": "abort",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "aborted",
+      "journal": false
+    },
+    {
+      "mode": "off",
+      "prefix": "seeded",
+      "stop": "complete",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "stop",
+      "journal": false
+    },
+    {
+      "mode": "indexed",
+      "prefix": "fresh",
+      "stop": "before",
+      "session_file": false,
+      "user": false,
+      "projected_user": false,
+      "reply": "absent",
+      "journal": true
+    },
+    {
+      "mode": "indexed",
+      "prefix": "fresh",
+      "stop": "user_end",
+      "session_file": false,
+      "user": false,
+      "projected_user": false,
+      "reply": "absent",
+      "journal": true
+    },
+    {
+      "mode": "indexed",
+      "prefix": "fresh",
+      "stop": "stream",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "absent",
+      "journal": true
+    },
+    {
+      "mode": "indexed",
+      "prefix": "fresh",
+      "stop": "abort",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "aborted",
+      "journal": true
+    },
+    {
+      "mode": "indexed",
+      "prefix": "fresh",
+      "stop": "complete",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "stop",
+      "journal": true
+    },
+    {
+      "mode": "indexed",
+      "prefix": "seeded",
+      "stop": "before",
+      "session_file": true,
+      "user": false,
+      "projected_user": false,
+      "reply": "absent",
+      "journal": true
+    },
+    {
+      "mode": "indexed",
+      "prefix": "seeded",
+      "stop": "user_end",
+      "session_file": true,
+      "user": false,
+      "projected_user": false,
+      "reply": "absent",
+      "journal": true
+    },
+    {
+      "mode": "indexed",
+      "prefix": "seeded",
+      "stop": "stream",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "absent",
+      "journal": true
+    },
+    {
+      "mode": "indexed",
+      "prefix": "seeded",
+      "stop": "abort",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "aborted",
+      "journal": true
+    },
+    {
+      "mode": "indexed",
+      "prefix": "seeded",
+      "stop": "complete",
+      "session_file": true,
+      "user": true,
+      "projected_user": true,
+      "reply": "stop",
+      "journal": true
+    }
+  ]
+}

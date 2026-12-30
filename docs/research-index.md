@@ -1,4 +1,4 @@
-# 研究结论索引 · 截至 v1.4 诊断
+# 研究结论索引
 
 这里按问题查证据，不重写按时间封存的报告。运行默认与发布条件以 [DESIGN](../DESIGN.md) 为准，批次状态见 [v1.3 进度](./v1.3-progress.md)，清单与逐格记录见[脱敏档案](../experiments/README.md)。下列判断不是模型指令，也不是在线执行授权。
 
@@ -110,14 +110,43 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 
 - [进度](./v1.6-progress.md)、[脱敏报告](../experiments/reports/v1.6-delegation-scope-and-session-history.md)、[数据](../experiments/data/v1.6/) 与[离线历史管线](../experiments/v1.6/history/)：`P0/C1/M1/M1-J/M1-R/M1-T` 均为 `0` Astra，`M1-F = skipped`（S1 §8.3 无远程上传授权），`C2`（12 次 Astra 根运行）消耗 **`373,269`** strong I+O。
 - **P0 & C1（范围主导超时）**：P0 对账 7 个子代理全量一致（`120,002–120,011 ms` 证明定时器未提前触发，mock `6/6`）；C1 12 次 Flash 只读运行（`reconstructed`）显示收缩范围 `N` 将 `120s` 可用交付从 `0/3` 升至 **`3/3`**、I+O **`-55.03%`**、墙钟 **`-69.01%`**，而宽范围翻倍至 `240s` 仍 **`0/3`**（I+O `+28.54%`）。`C2` 锁定 `N` + `defaultTimeoutMs: 120_000`。
-- **`C2` 三臂委派分解（`STOP_C2_DO_NOT_PROCEED_TO_C3`）**：跨 2 项目（`P=taskgraph`、`Q=PC`）× 4 新题 × 3 臂（`12/12` 通过、**4/4 Flash 子代理一次完成零超时**）；但 `C2-V2`（`136,949 + 88,547 Flash` / `715.62s`）在 **4/4** 题上均劣于 `C2-V3`（`116,001` / `474.99s`，**`+18.06%`**，LOO `-20.46% .. -13.56%`）与 `C2-V1`（`120,319` / `467.72s`，`+13.82%`），仅窄分解 `V3 vs V1` 省 `3.59%`。机制：Astra 在 4/4 运行中仍全量重读核心文件（`U2` 在 `wait_agents()` 前已读完），委派变为叠加开销。**停止 `C3 / C4`**。
+- **`C2` 三臂委派分解（`STOP_C2_DO_NOT_PROCEED_TO_C3`）**：跨 2 项目（`P=taskgraph`、`Q=PC`）× 4 新题 × 3 臂（`12/12` 通过、**4/4 Flash 子代理一次完成零超时**）；但 `C2-V2`（`136,949 + 88,547 Flash` / `715.62s`）在 **4/4** 题上均劣于 `C2-V3`（`116,001` / `474.99s`，**`+18.06%`**，LOO `-20.46% .. -13.56%`）与 `C2-V1`（`120,319` / `467.72s`，`+13.82%`），仅窄分解 `V3 vs V1` 省 `3.59%`。[v1.9 归因复核](../experiments/reports/v1.9-c2-read-cost.md)：父端仍广泛读取单干时涉及的区间（`U2` 在等待前已读完），但不是同一运行内反复读同一段，亦无子端逐行对照。**停止 `C3 / C4`**。
 - **M1 / S1 `M1-J`（零 LLM 多源会话历史）**：旧 15 项 `F0 3/15 → F1 14/15 (15/15@10)`，原公开新 12 项数字 `F0 0/12 → F1 10/12 (26/36) / F2 9/12 (26/36) / F12 10/12 (28/36)`（**勘误：实为 adaptive-pi 10 题空库基线 + taskgraph 2 题，并非 taskgraph 单仓 10/12；见 [v1.8 M1 分项目勘误](../experiments/data/v1.8/m1-new12-project-erratum.json)**）；三项目（`PA/PB/PC`）`M1-J`（156 次盲评，`model_requests = 0`）中 `J` 仅占 `G` 体积 **`5.80%`**（`468.2 KB`），`Q3` 从 `FG 5/12` 升至 **`FGJ 8/12 (+3/12)`**，但 `X03-Q3` 出现 `stale_only=1, harmful=1`（触发 S1 §7.1 规则 1，`M2 / M3` 暂缓）。`experiments/v1.6/history/` 验收 **`13/13 pass`**。
 - **S1 `M1-R` & `M1-T`（零 LLM 消融）**：`M1-R`（`session_first_rep`）使正例支持 `26/36 → 22/36 (-4)` 且未救回 `X03-Q3`/`D01-Q3`，**拒绝并保持 `rerank: "none"`**；`M1-T` 有界回读零失败（`39/39`），修复 `presentation` 截断（`T0 26/36 → T1 27/36 → T2/Oracle 28/36`），但不解决 `ranking`/`matching` 缺口。维持 **`HOLD_DATA`**、`formal_gate_verified=not_verified`、`production_default_change=false`、`d2_release=false`、`047-CF=off`。
+
+## v1.10：环境访问、可见性与授权（ENV-0、ENV-I1 至 I9，0 模型请求）
+
+- **[ENV-I9 旧回执与压缩取材](../experiments/reports/v1.10-env-i9-replay.md)**（[协议](./v1.10-env-i9-plan.md) · [压缩对照](./v1.10-env-i9-controls.md) · [重开数据](../experiments/data/v1.10/i9.json) · [压缩数据](../experiments/data/v1.10/i9-controls.json)）：删除记录或换到无权供应商后，现有可选原位复验从普通投影移除 8/8 个失效读取，6/6 个旧搜索命中仍在。手动压缩另从分支取材，8/8 个读取再次出现；均在生成前取消。逐项处理能保住合法工具结果，不能撤回复述、派生值和旧摘要。
+
+- **[ENV-I8 工具发现与回执重放](../experiments/reports/v1.10-env-i8-tools.md)**（[协议](./v1.10-env-i8-plan.md) · [数据](../experiments/data/v1.10/i8.json)）：真实 Pi 脚本里，直接声明两工具首帧 +429 字节，专开原生目录 +694；普通搜索后激活也会保留到重开。6 个已读项目撤权后，同根与重开 12 次均在实验守卫前看到旧正文和地址，处理后 0 次交给脚本。不接入生产。
+
+- **[ENV-I7 按需查找](../experiments/reports/v1.10-env-i7-on-demand.md)**（[协议](./v1.10-env-i7-plan.md) · [数据](../experiments/data/v1.10/i7.json)）：不建逐事件表，宿主完整投影在两种合成长度上各取全 23 个位置和邻域。原生会话选择器漏掉 2 个编辑后才出现的位置。保守预筛在长版少解析 55.39%，没有少扫描文件；位置仍不证明首次身份。
+
+- **[ENV-I6 首次登记与每次出现](../experiments/reports/v1.10-env-i6-binding.md)**（[协议](./v1.10-env-i6-plan.md) · [数据](../experiments/data/v1.10/i6.json)）：本次启动对象在指定 SDK 的正常合成脚本里定位 24/24 个有效条目，最后同文误接 2 次。中断后 10 个已落盘用户条目仅 8 个有早期关联；14 次重发未被冒认首次。不以额外表代表完整时间线。
+
+- **[ENV-I5 分支与中断](../experiments/reports/v1.10-env-i5-branches.md)**（[协议](./v1.10-env-i5-plan.md) · [重试对照](./v1.10-env-i5-controls.md) · [数据](../experiments/data/v1.10/i5.json)）：有精确条目和获准分支末端时，Pi 原生投影还原 72/72 个有效邻域，另 12 个被隐藏或压缩的位置均未返回。早期中断时 Journal 可先于会话落盘，重发后有 4 个唯一同文候选其实是后来出现的消息。不自动按文字接续历史。
+
+- **[ENV-I4 内容与发言身份](../experiments/reports/v1.10-env-i4-occurrences.md)**（[协议](./v1.10-env-i4-plan.md) · [时序对照](./v1.10-env-i4-controls.md) · [数据](../experiments/data/v1.10/i4.json)）：合成 A、B、A、C 在原 Pi 有 4 个用户条目，Journal 开启后有 3 条记录，每轮重开时共用 1 个来源标签。现有捕获点在分支中看不到当次条目 ID；事后显式传入 ID 仍不能区分重复发言。另核对四种来源的局部续读与版本证据。
+
+- **[ENV-I3 引用续读](../experiments/reports/v1.10-env-i3-reference.md)**（[协议](./v1.10-env-i3-plan.md) · [无内部观察器复核](./v1.10-env-i3-controls.md) · [数据](../experiments/data/v1.10/i3.json)）：默认开启观测索引的 6 个相邻边界，原生 ID 全读成功，要求全局索引不变的实验引用全部失效。只放行已核实的追加并复验原页可恢复这 6 次；该方法仅在受控连接验证。共用页标记并复用 ID 只查较轻，计入分行回传后反而更重。
+
+- **[ENV-I2 多位置寻址](../experiments/reports/v1.10-env-i2-locations.md)**（[协议](./v1.10-env-i2-plan.md) · [编码对照](./v1.10-env-i2-controls.md) · [数据](../experiments/data/v1.10/i2.json)）：39 段混合检索，每来源 331 次搜索。首地址之上再列 107 处只增 991 字节，完整地址方案比原生结果多 2.60% / 3.17%。分行与直接附正文的总体传输比较在加入工具消息封装后反转。行号保留为可选实验候选，三种展开方案均不设默认。
+
+- **[ENV-I1 局部阅读](../experiments/reports/v1.10-env-i1-locality.md)**（[方案](./v1.10-env-i1-plan.md) · [同入口对照](./v1.10-env-i1-controls.md) · [数据](../experiments/data/v1.10/)）：同一批 397 个段词对，相同 `read` 入口下，命中前后各 2 行比读全文少传 37.57% / 39.56% 的本地字节，但 59 个多行重复词只有 14 个覆盖全部匹配行。±8 行仍会漏远处修订，190/397 对比全文更重。四种候选均停止作为无损替代，不是行为或费用结论。
+
+[原设计](./v1.10-plan.md) · [草案清单](../experiments/manifests/adaptive-pi-v1.10-env.yaml) · [ENV-0 协议](./v1.10-env0-plan.md) · [报告](../experiments/reports/v1.10-env0-access.md) · [脱敏数据](../experiments/data/v1.10/env0.json) · [复算](../experiments/v1.10/README.md)。
+
+- 已知记忆 ID 与补丁路径可跨会话直读。只知词时，记忆首段可能不含命中词，工作区文件发现又受隐藏及忽略规则影响。原生 `ls/find/grep` 在锁定 SDK 中默认未声明；仅启用它们就增加 2,260 字节的本地首请求投影。信息实验先匹配工具表，计算保留原接口。
+- [上下文核对](./v1.10-env0-context.md)：相同合成内容放入 `AGENTS.md` 时 4/4 个常规子会话初始系统文本可见，`GUIDE.md` 为 0/4；根端关闭上下文加载不自动传给子端。不是行为收益或自然发生率。原定 132 格 ENV-I、ENV-K/T 未执行；ENV-I1 至 I9 是另行登记的局部诊断，未放行模型或更改默认。
 
 ## v1.9 阶段：P0 评测修复与 E2 条件化二页（0 LLM）
 
 - [进度](./v1.9-progress.md)、[方案](./v1.9-plan.md)、[报告](../experiments/reports/v1.9-e2-p0-repairs-and-conditional-retrieval.md)、[数据](../experiments/data/v1.9/) 与[活跃实现](../experiments/v1.9/)：显式身份与声明来源、完整性不达标不发包；计划/严格评分摘要绑定门禁与正例风险字段；码点呈现器修复并重新对账基线。旧 R1 新门禁重算仍 STOP。X03 三个纠正锚点 3/3 解析（2 原 ID + 1 唯一事件时间重定位），均不在 U 第一页/P 前两页；E1 分层显示可见完整行与删除行匹配先耗尽，R 继续停止。
 - **E2**：15 个旧区组、15 次共享原 top-50 检索、30 个 U/P 投影、0 模型请求；P 第二页新增 75 段/75 事件、重复 0；无独立改写者，15 个 H 全部跳过。修正渲染器改变 4/15 个 U 基线投影，旧评分未复用，新批全部 `unassessed`（不是 0/无害）。裁决 **`HOLD_E2_AWAITING_INDEPENDENT_REVIEW_AND_H_NOT_EXECUTED`**，不选候选、不启动 R2/M2/M3/在线试跑，状态锁不变；本地随机盲评包待独立评审。
+
+- **[E2 送评前复验](../experiments/reports/v1.9-e2-replay-audit.md)**（[逐题表](../experiments/data/v1.9/e2-replay-audit.json)）：修复同路径换代及基线漏检；45 行、30 包复现。逐题新增 75 事件，跨题去重后有 60 个未出现在任何首屏。D01 第 7 条逐字重现 R1 B/C 条目，X03 三个纠正锚点均未出现；不替代盲评。
+
+- **[C2 读取与成本复核](../experiments/reports/v1.9-c2-read-cost.md)**（[方案](./v1.9-c2-read-cost-plan.md) · [数据](../experiments/data/v1.9/c2-read-cost.json)）：按快照推算，50 次父端同路径再访中 49 次没有区间重叠。V2 覆盖 V3 的 76.4%（实测前缀）/ 91.7%（快照）位置。仅把派发和等待回执后下一请求的全部输入免计，V2 仍多 9,347 强 I+O；不重启 C3。
 
 ## v1.8 阶段：评测修复与 E1 可见修订关系（0 LLM）
 

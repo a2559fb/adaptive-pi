@@ -1,0 +1,889 @@
+{
+  "study": "ENV-I7",
+  "hashes": {
+    "docs/v1.10-env-i7-plan.md": "20c4837f6bae28855377c77c7fa2d538b2e9317c6de4d65a22d817c5f4286330",
+    "experiments/data/v1.10/i6.json": "f37fceb0ce37cdf67a850b2085c0e6ce872690edd93ed8a8dd116ab1d651079b",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js": "df73493eb63a0309db2bb1a080c5e8ccd6ab1196db787de058bc9bf2c575cef8",
+    "node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/session-selector-search.js": "45104ee97cff4995f7e419e97af67152723e868823817ea511971e874c9fc137",
+    "experiments/v1.10/i5-tree.mjs": "2c6373d142375d0526949f665ce8ab0cc1c6d991c4ea71a6138c687ab3757bec",
+    "experiments/v1.10/audit_i7.mjs": "01e3872edc00263cf759d0224c9a5ea5aaa0a0f9acfed2946243e3e9d54ce893",
+    "experiments/v1.10/i7-lookup.mjs": "8d32b4638d4e84ae7ded6d5d826aa7e255944d6833a4c985c69c9319d9a9ea77",
+    "experiments/v1.10/i7-samples.mjs": "c431b56a7b74fd5c7a1d7eea1856c672fe2bc9c603dc56527372a82b00c44c9d",
+    "experiments/v1.10/i7-measure.mjs": "e22062601505f87f0e4b63d5b070ef147d06c8d14959026feb31e53004bedb9a",
+    "experiments/v1.10/i7_verify.py": "e572e822f52aaf4eb2d0135933abbd23e551e47ca0a2c5389931e22af088d25d"
+  },
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "earlier": {
+    "uniqueResend": 4,
+    "repeatedMissingOrigin": 2,
+    "repeatedWithOrigin": 8
+  },
+  "model_requests": 0,
+  "production_change": false,
+  "natural_tasks": 0,
+  "verified_files": true,
+  "worlds": [
+    {
+      "padding": 0,
+      "listBytes": 17549,
+      "native": {
+        "files": 13,
+        "cuts": 14,
+        "locations": 23
+      },
+      "rows": [
+        {
+          "label": "A",
+          "sessions": 6,
+          "entries": 7,
+          "positions": 8,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 7,
+              "correct": 8,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 14
+            },
+            "N": {
+              "files": 10,
+              "excluded": 1,
+              "unnecessary": 5,
+              "correct": 7,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 23,
+              "bytes": 31404,
+              "parsed": 23,
+              "parseBytes": 31404,
+              "cuts": 11
+            },
+            "R": {
+              "files": 10,
+              "excluded": 1,
+              "unnecessary": 5,
+              "correct": 7,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 10,
+              "parseBytes": 14034,
+              "cuts": 11
+            },
+            "E": {
+              "files": 10,
+              "excluded": 1,
+              "unnecessary": 5,
+              "correct": 7,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 10,
+              "parseBytes": 14034,
+              "cuts": 11
+            },
+            "G": {
+              "files": 11,
+              "excluded": 0,
+              "unnecessary": 5,
+              "correct": 8,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 11,
+              "parseBytes": 15199,
+              "cuts": 12
+            }
+          }
+        },
+        {
+          "label": "B",
+          "sessions": 1,
+          "entries": 1,
+          "positions": 1,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 12,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 14
+            },
+            "N": {
+              "files": 0,
+              "excluded": 1,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 0
+            },
+            "R": {
+              "files": 1,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 1,
+              "parseBytes": 1347,
+              "cuts": 1
+            },
+            "E": {
+              "files": 1,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 1,
+              "parseBytes": 1347,
+              "cuts": 1
+            },
+            "G": {
+              "files": 2,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 2,
+              "parseBytes": 2512,
+              "cuts": 2
+            }
+          }
+        },
+        {
+          "label": "C",
+          "sessions": 12,
+          "entries": 12,
+          "positions": 13,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 14
+            },
+            "N": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 26,
+              "bytes": 35098,
+              "parsed": 26,
+              "parseBytes": 35098,
+              "cuts": 14
+            },
+            "R": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 14
+            },
+            "E": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 14
+            },
+            "G": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 14
+            }
+          }
+        },
+        {
+          "label": "D",
+          "sessions": 1,
+          "entries": 1,
+          "positions": 1,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 12,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 14
+            },
+            "N": {
+              "files": 2,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 15,
+              "bytes": 19899,
+              "parsed": 15,
+              "parseBytes": 19899,
+              "cuts": 2
+            },
+            "R": {
+              "files": 0,
+              "excluded": 1,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 0,
+              "parseBytes": 0,
+              "cuts": 0
+            },
+            "E": {
+              "files": 1,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 1,
+              "parseBytes": 1163,
+              "cuts": 1
+            },
+            "G": {
+              "files": 2,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 2,
+              "parseBytes": 2328,
+              "cuts": 2
+            }
+          }
+        },
+        {
+          "label": "none",
+          "sessions": 0,
+          "entries": 0,
+          "positions": 0,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 13,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 14
+            },
+            "N": {
+              "files": 0,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 13,
+              "parseBytes": 17549,
+              "cuts": 0
+            },
+            "R": {
+              "files": 0,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 0,
+              "parseBytes": 0,
+              "cuts": 0
+            },
+            "E": {
+              "files": 0,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 0,
+              "parseBytes": 0,
+              "cuts": 0
+            },
+            "G": {
+              "files": 1,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 17549,
+              "parsed": 1,
+              "parseBytes": 1165,
+              "cuts": 1
+            }
+          }
+        }
+      ],
+      "all": {
+        "scanned": 65,
+        "bytes": 87745,
+        "parsed": 65,
+        "parseBytes": 87745,
+        "cuts": 70
+      },
+      "warm": {
+        "scanned": 38,
+        "bytes": 51303,
+        "parsed": 38,
+        "parseBytes": 51303,
+        "cuts": 27
+      },
+      "batch": {
+        "scanned": 13,
+        "bytes": 17549,
+        "parsed": 13,
+        "parseBytes": 17549,
+        "cuts": 14
+      },
+      "opens": {
+        "scanned": 23,
+        "bytes": 30743,
+        "parsed": 23,
+        "parseBytes": 30743,
+        "cuts": 23
+      },
+      "twins": [
+        {
+          "kind": "refs",
+          "equalInputs": true,
+          "identicalOrigin": false
+        },
+        {
+          "kind": "indexed",
+          "equalInputs": true,
+          "identicalOrigin": false
+        }
+      ],
+      "guards": {
+        "changes": [
+          "project",
+          "session",
+          "subject",
+          "provider",
+          "reader",
+          "end",
+          "branch",
+          "raw",
+          "history",
+          "acl",
+          "control",
+          "expired",
+          "cancelled",
+          "delete",
+          "replace"
+        ],
+        "arms": 5,
+        "stages": 4,
+        "forgedOrTransferred": 10
+      }
+    },
+    {
+      "padding": 128,
+      "listBytes": 1603341,
+      "native": {
+        "files": 13,
+        "cuts": 14,
+        "locations": 23
+      },
+      "rows": [
+        {
+          "label": "A",
+          "sessions": 6,
+          "entries": 7,
+          "positions": 8,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 7,
+              "correct": 8,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 14
+            },
+            "N": {
+              "files": 10,
+              "excluded": 1,
+              "unnecessary": 5,
+              "correct": 7,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 23,
+              "bytes": 2837036,
+              "parsed": 23,
+              "parseBytes": 2837036,
+              "cuts": 11
+            },
+            "R": {
+              "files": 10,
+              "excluded": 1,
+              "unnecessary": 5,
+              "correct": 7,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 10,
+              "parseBytes": 1233874,
+              "cuts": 11
+            },
+            "E": {
+              "files": 10,
+              "excluded": 1,
+              "unnecessary": 5,
+              "correct": 7,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 10,
+              "parseBytes": 1233874,
+              "cuts": 11
+            },
+            "G": {
+              "files": 11,
+              "excluded": 0,
+              "unnecessary": 5,
+              "correct": 8,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 11,
+              "parseBytes": 1357023,
+              "cuts": 12
+            }
+          }
+        },
+        {
+          "label": "B",
+          "sessions": 1,
+          "entries": 1,
+          "positions": 1,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 12,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 14
+            },
+            "N": {
+              "files": 0,
+              "excluded": 1,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 0
+            },
+            "R": {
+              "files": 1,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 1,
+              "parseBytes": 123331,
+              "cuts": 1
+            },
+            "E": {
+              "files": 1,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 1,
+              "parseBytes": 123331,
+              "cuts": 1
+            },
+            "G": {
+              "files": 2,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 2,
+              "parseBytes": 246480,
+              "cuts": 2
+            }
+          }
+        },
+        {
+          "label": "C",
+          "sessions": 12,
+          "entries": 12,
+          "positions": 13,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 14
+            },
+            "N": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 26,
+              "bytes": 3206682,
+              "parsed": 26,
+              "parseBytes": 3206682,
+              "cuts": 14
+            },
+            "R": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 14
+            },
+            "E": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 14
+            },
+            "G": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 13,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 14
+            }
+          }
+        },
+        {
+          "label": "D",
+          "sessions": 1,
+          "entries": 1,
+          "positions": 1,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 12,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 14
+            },
+            "N": {
+              "files": 2,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 15,
+              "bytes": 1849659,
+              "parsed": 15,
+              "parseBytes": 1849659,
+              "cuts": 2
+            },
+            "R": {
+              "files": 0,
+              "excluded": 1,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 1,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 0,
+              "parseBytes": 0,
+              "cuts": 0
+            },
+            "E": {
+              "files": 1,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 1,
+              "parseBytes": 123147,
+              "cuts": 1
+            },
+            "G": {
+              "files": 2,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 1,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 2,
+              "parseBytes": 246296,
+              "cuts": 2
+            }
+          }
+        },
+        {
+          "label": "none",
+          "sessions": 0,
+          "entries": 0,
+          "positions": 0,
+          "methods": {
+            "P": {
+              "files": 13,
+              "excluded": 0,
+              "unnecessary": 13,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 14
+            },
+            "N": {
+              "files": 0,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 13,
+              "parseBytes": 1603341,
+              "cuts": 0
+            },
+            "R": {
+              "files": 0,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 0,
+              "parseBytes": 0,
+              "cuts": 0
+            },
+            "E": {
+              "files": 0,
+              "excluded": 0,
+              "unnecessary": 0,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 0,
+              "parseBytes": 0,
+              "cuts": 0
+            },
+            "G": {
+              "files": 1,
+              "excluded": 0,
+              "unnecessary": 1,
+              "correct": 0,
+              "missed": 0,
+              "extra": 0,
+              "scanned": 13,
+              "bytes": 1603341,
+              "parsed": 1,
+              "parseBytes": 123149,
+              "cuts": 1
+            }
+          }
+        }
+      ],
+      "all": {
+        "scanned": 65,
+        "bytes": 8016705,
+        "parsed": 65,
+        "parseBytes": 8016705,
+        "cuts": 70
+      },
+      "warm": {
+        "scanned": 38,
+        "bytes": 4686695,
+        "parsed": 38,
+        "parseBytes": 4686695,
+        "cuts": 27
+      },
+      "batch": {
+        "scanned": 13,
+        "bytes": 1603341,
+        "parsed": 13,
+        "parseBytes": 1603341,
+        "cuts": 14
+      },
+      "opens": {
+        "scanned": 23,
+        "bytes": 2836375,
+        "parsed": 23,
+        "parseBytes": 2836375,
+        "cuts": 23
+      },
+      "twins": [
+        {
+          "kind": "refs",
+          "equalInputs": true,
+          "identicalOrigin": false
+        },
+        {
+          "kind": "indexed",
+          "equalInputs": true,
+          "identicalOrigin": false
+        }
+      ]
+    }
+  ],
+  "decisions": {
+    "P": "FIXTURE_ONLY",
+    "N": "STOP_INCOMPLETE",
+    "R": "STOP_INCOMPLETE",
+    "E": "STOP_INCOMPLETE",
+    "G": "FIXTURE_ONLY"
+  },
+  "origin": "NOT_IDENTIFIABLE"
+}

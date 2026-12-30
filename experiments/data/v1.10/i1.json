@@ -1,0 +1,1596 @@
+{
+  "study": "ENV-I1",
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "hashes": {
+    "docs/v1.10-env-i1-plan.md": "6f990dbe5e300486859fa72a2db72038cafccdddf38a91e08282ae9e83b264f1",
+    "package-lock.json": "06af930c648b54f9eda50f4798d757848636303dd6af5c87d94b5930e36f0b13",
+    "experiments/v1.10/audit_i1.mjs": "8e45c51be385e3de6e34923438b4c8ad70eae4ea0e524d05996c09af2b04a2a0",
+    "experiments/v1.10/i1-display.mjs": "cbabd8b68406954d78eef53ebc732093833d4442446e95323e7cc43da6e0e327",
+    "experiments/v1.10/i1-replay.mjs": "4653af83f7086867202989bb78748c7d2627d9f25ff18918ab9b563aa95baa68",
+    "experiments/v1.10/i1-samples.mjs": "db8a4f876fecb5169f838f1d88729fa31e0ff9798a0da88829dd22a865762f02",
+    "experiments/v1.10/i1-score.mjs": "7fff09d2e8d39569a9a4ffbca5d8846da520b4b25627342b450ac578dd6b0f46"
+  },
+  "model_requests": 0,
+  "production_change": false,
+  "natural_tasks": 0,
+  "sources": {
+    "M": {
+      "controls": {
+        "short": {
+          "hit": true,
+          "location": false
+        },
+        "terms_only": {
+          "hit": true,
+          "location": false
+        },
+        "absent": {
+          "hit": false,
+          "location": false
+        },
+        "outside_journal": {
+          "hit": true,
+          "location": true
+        }
+      },
+      "synthetic": {
+        "searches": 48,
+        "misses": 0,
+        "normalized_or_clipped": 0,
+        "pairs": 48,
+        "address_only_extra_bytes": 3108,
+        "extra_full_read_bytes": 135840,
+        "P": {
+          "bytes": 49256,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 0
+          },
+          "line": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "W": {
+          "bytes": 49388,
+          "first": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 36
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 12,
+            "gain": 6,
+            "loss": 6
+          },
+          "old_only": {
+            "visible": 24,
+            "gain": 24,
+            "loss": 0
+          }
+        },
+        "S": {
+          "bytes": 49388,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 24,
+            "gain": 12,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 18,
+            "gain": 18,
+            "loss": 0
+          }
+        },
+        "F": {
+          "bytes": 185096,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "R2": {
+          "bytes": 73828,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 24,
+            "gain": 12,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 18,
+            "gain": 18,
+            "loss": 0
+          },
+          "with_full_fallback_bytes": 209668,
+          "uniform_fallback_break_even": 0.8191
+        },
+        "R8": {
+          "bytes": 104452,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 36,
+            "gain": 24,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 6,
+            "gain": 6,
+            "loss": 0
+          },
+          "with_full_fallback_bytes": 240292,
+          "uniform_fallback_break_even": 0.5937
+        }
+      },
+      "by_layout": {
+        "front": {
+          "P": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "S": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "local": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "S": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "lead": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "S": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "before": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "S": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "after": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "S": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "remote": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "S": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "R8": {
+            "complete": 0,
+            "old_only": 6
+          }
+        },
+        "repeat": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "S": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 0,
+            "old_only": 0
+          }
+        },
+        "lead_only": {
+          "P": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "S": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        }
+      },
+      "documents": {
+        "searches": 397,
+        "misses": 0,
+        "normalized_or_clipped": 0,
+        "pairs": 397,
+        "address_only_extra_bytes": 25539,
+        "extra_full_read_bytes": 1149796,
+        "P": {
+          "bytes": 519600,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 224,
+            "gain": 0,
+            "loss": 0
+          },
+          "line": {
+            "visible": 188,
+            "gain": 0,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 137,
+            "gain": 0,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "W": {
+          "bytes": 542059,
+          "first": {
+            "visible": 224,
+            "gain": 0,
+            "loss": 173
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 173,
+            "loss": 0
+          },
+          "line": {
+            "visible": 339,
+            "gain": 151,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 262,
+            "gain": 125,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "S": {
+          "bytes": 537321,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 173,
+            "loss": 0
+          },
+          "line": {
+            "visible": 330,
+            "gain": 142,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 228,
+            "gain": 91,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "F": {
+          "bytes": 1669396,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 173,
+            "loss": 0
+          },
+          "line": {
+            "visible": 397,
+            "gain": 209,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 397,
+            "gain": 260,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "R2": {
+          "bytes": 974773,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 173,
+            "loss": 0
+          },
+          "line": {
+            "visible": 397,
+            "gain": 209,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 397,
+            "gain": 260,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "with_full_fallback_bytes": 2124569,
+          "uniform_fallback_break_even": 0.6041
+        },
+        "R8": {
+          "bytes": 1268020,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 173,
+            "loss": 0
+          },
+          "line": {
+            "visible": 397,
+            "gain": 209,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 397,
+            "gain": 260,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "with_full_fallback_bytes": 2417816,
+          "uniform_fallback_break_even": 0.3491
+        }
+      },
+      "files": {
+        "DESIGN.md": {
+          "sha256": "02096e04abdfbef7e566b5c7c6302749a6443592352cb11601c436afe061e033",
+          "length_eligible_sections": 23,
+          "sampled_sections": 19,
+          "searches": 345,
+          "misses": 0,
+          "normalized_or_clipped": 0,
+          "by_arm": {
+            "P": {
+              "first": 345,
+              "neighborhood": 116,
+              "bytes": 446318
+            },
+            "W": {
+              "first": 196,
+              "neighborhood": 217,
+              "bytes": 469321
+            },
+            "S": {
+              "first": 345,
+              "neighborhood": 185,
+              "bytes": 464427
+            },
+            "F": {
+              "first": 345,
+              "neighborhood": 345,
+              "bytes": 1489768
+            },
+            "R2": {
+              "first": 345,
+              "neighborhood": 345,
+              "bytes": 851752
+            },
+            "R8": {
+              "first": 345,
+              "neighborhood": 345,
+              "bytes": 1108554
+            }
+          }
+        },
+        "README.md": {
+          "sha256": "8eec37f187cec30d7d3f112aa99ee5083768bd878306623404d14f9dd52d5b36",
+          "length_eligible_sections": 2,
+          "sampled_sections": 2,
+          "searches": 35,
+          "misses": 0,
+          "normalized_or_clipped": 0,
+          "by_arm": {
+            "P": {
+              "first": 35,
+              "neighborhood": 11,
+              "bytes": 45014
+            },
+            "W": {
+              "first": 15,
+              "neighborhood": 31,
+              "bytes": 44025
+            },
+            "S": {
+              "first": 35,
+              "neighborhood": 29,
+              "bytes": 44356
+            },
+            "F": {
+              "first": 35,
+              "neighborhood": 35,
+              "bytes": 115757
+            },
+            "R2": {
+              "first": 35,
+              "neighborhood": 35,
+              "bytes": 71540
+            },
+            "R8": {
+              "first": 35,
+              "neighborhood": 35,
+              "bytes": 99738
+            }
+          }
+        },
+        "docs/v1.9-plan.md": {
+          "sha256": "a2d839703f6927c263416d7f00b89fe0fdb8456d8064a6e11bf37e296341c4c4",
+          "length_eligible_sections": 14,
+          "sampled_sections": 6,
+          "searches": 17,
+          "misses": 0,
+          "normalized_or_clipped": 0,
+          "by_arm": {
+            "P": {
+              "first": 17,
+              "neighborhood": 10,
+              "bytes": 28268
+            },
+            "W": {
+              "first": 13,
+              "neighborhood": 14,
+              "bytes": 28713
+            },
+            "S": {
+              "first": 17,
+              "neighborhood": 14,
+              "bytes": 28538
+            },
+            "F": {
+              "first": 17,
+              "neighborhood": 17,
+              "bytes": 63871
+            },
+            "R2": {
+              "first": 17,
+              "neighborhood": 17,
+              "bytes": 51481
+            },
+            "R8": {
+              "first": 17,
+              "neighborhood": 17,
+              "bytes": 59728
+            }
+          }
+        }
+      }
+    },
+    "J": {
+      "controls": {
+        "short": {
+          "hit": true,
+          "location": false
+        },
+        "terms_only": {
+          "hit": true,
+          "location": false
+        },
+        "absent": {
+          "hit": false,
+          "location": false
+        },
+        "outside_journal": {
+          "hit": false,
+          "location": false
+        }
+      },
+      "synthetic": {
+        "searches": 48,
+        "misses": 0,
+        "normalized_or_clipped": 0,
+        "pairs": 48,
+        "address_only_extra_bytes": 3108,
+        "extra_full_read_bytes": 146736,
+        "P": {
+          "bytes": 45080,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 0
+          },
+          "line": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "W": {
+          "bytes": 45176,
+          "first": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 36
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 12,
+            "gain": 6,
+            "loss": 6
+          },
+          "old_only": {
+            "visible": 24,
+            "gain": 24,
+            "loss": 0
+          }
+        },
+        "S": {
+          "bytes": 45176,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 12,
+            "gain": 0,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 24,
+            "gain": 12,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 18,
+            "gain": 18,
+            "loss": 0
+          }
+        },
+        "F": {
+          "bytes": 191816,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "R2": {
+          "bytes": 69652,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 24,
+            "gain": 12,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 18,
+            "gain": 18,
+            "loss": 0
+          },
+          "with_full_fallback_bytes": 216388,
+          "uniform_fallback_break_even": 0.8325
+        },
+        "R8": {
+          "bytes": 100276,
+          "first": {
+            "visible": 48,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "line": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 48,
+            "gain": 36,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 36,
+            "gain": 24,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 6,
+            "gain": 6,
+            "loss": 0
+          },
+          "with_full_fallback_bytes": 247012,
+          "uniform_fallback_break_even": 0.6238
+        }
+      },
+      "by_layout": {
+        "front": {
+          "P": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "S": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "local": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "S": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "lead": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "S": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "before": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "S": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "after": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "S": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        },
+        "remote": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "S": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 0,
+            "old_only": 6
+          },
+          "R8": {
+            "complete": 0,
+            "old_only": 6
+          }
+        },
+        "repeat": {
+          "P": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "S": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 0,
+            "old_only": 0
+          }
+        },
+        "lead_only": {
+          "P": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "W": {
+            "complete": 0,
+            "old_only": 0
+          },
+          "S": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "F": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R2": {
+            "complete": 6,
+            "old_only": 0
+          },
+          "R8": {
+            "complete": 6,
+            "old_only": 0
+          }
+        }
+      },
+      "documents": {
+        "searches": 397,
+        "misses": 0,
+        "normalized_or_clipped": 0,
+        "pairs": 397,
+        "address_only_extra_bytes": 25539,
+        "extra_full_read_bytes": 1239915,
+        "P": {
+          "bytes": 441135,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 143,
+            "gain": 0,
+            "loss": 0
+          },
+          "line": {
+            "visible": 116,
+            "gain": 0,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 71,
+            "gain": 0,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "W": {
+          "bytes": 456562,
+          "first": {
+            "visible": 143,
+            "gain": 0,
+            "loss": 254
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 254,
+            "loss": 0
+          },
+          "line": {
+            "visible": 305,
+            "gain": 189,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 151,
+            "gain": 80,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "S": {
+          "bytes": 449464,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 254,
+            "loss": 0
+          },
+          "line": {
+            "visible": 220,
+            "gain": 104,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 82,
+            "gain": 11,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "F": {
+          "bytes": 1681050,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 254,
+            "loss": 0
+          },
+          "line": {
+            "visible": 397,
+            "gain": 281,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 397,
+            "gain": 326,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        "R2": {
+          "bytes": 896308,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 254,
+            "loss": 0
+          },
+          "line": {
+            "visible": 397,
+            "gain": 281,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 397,
+            "gain": 326,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "with_full_fallback_bytes": 2136223,
+          "uniform_fallback_break_even": 0.6329
+        },
+        "R8": {
+          "bytes": 1189555,
+          "first": {
+            "visible": 397,
+            "gain": 0,
+            "loss": 0
+          },
+          "literal": {
+            "visible": 397,
+            "gain": 254,
+            "loss": 0
+          },
+          "line": {
+            "visible": 397,
+            "gain": 281,
+            "loss": 0
+          },
+          "neighborhood": {
+            "visible": 397,
+            "gain": 326,
+            "loss": 0
+          },
+          "complete": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "old_only": {
+            "visible": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "with_full_fallback_bytes": 2429470,
+          "uniform_fallback_break_even": 0.3964
+        }
+      },
+      "files": {
+        "DESIGN.md": {
+          "sha256": "02096e04abdfbef7e566b5c7c6302749a6443592352cb11601c436afe061e033",
+          "length_eligible_sections": 23,
+          "sampled_sections": 19,
+          "searches": 345,
+          "misses": 0,
+          "normalized_or_clipped": 0,
+          "by_arm": {
+            "P": {
+              "first": 345,
+              "neighborhood": 61,
+              "bytes": 380130
+            },
+            "W": {
+              "first": 125,
+              "neighborhood": 123,
+              "bytes": 395736
+            },
+            "S": {
+              "first": 345,
+              "neighborhood": 70,
+              "bytes": 388913
+            },
+            "F": {
+              "first": 345,
+              "neighborhood": 345,
+              "bytes": 1501895
+            },
+            "R2": {
+              "first": 345,
+              "neighborhood": 345,
+              "bytes": 785564
+            },
+            "R8": {
+              "first": 345,
+              "neighborhood": 345,
+              "bytes": 1042366
+            }
+          }
+        },
+        "README.md": {
+          "sha256": "8eec37f187cec30d7d3f112aa99ee5083768bd878306623404d14f9dd52d5b36",
+          "length_eligible_sections": 2,
+          "sampled_sections": 2,
+          "searches": 35,
+          "misses": 0,
+          "normalized_or_clipped": 0,
+          "by_arm": {
+            "P": {
+              "first": 35,
+              "neighborhood": 6,
+              "bytes": 39154
+            },
+            "W": {
+              "first": 9,
+              "neighborhood": 19,
+              "bytes": 37949
+            },
+            "S": {
+              "first": 35,
+              "neighborhood": 6,
+              "bytes": 38127
+            },
+            "F": {
+              "first": 35,
+              "neighborhood": 35,
+              "bytes": 117842
+            },
+            "R2": {
+              "first": 35,
+              "neighborhood": 35,
+              "bytes": 65680
+            },
+            "R8": {
+              "first": 35,
+              "neighborhood": 35,
+              "bytes": 93878
+            }
+          }
+        },
+        "docs/v1.9-plan.md": {
+          "sha256": "a2d839703f6927c263416d7f00b89fe0fdb8456d8064a6e11bf37e296341c4c4",
+          "length_eligible_sections": 14,
+          "sampled_sections": 6,
+          "searches": 17,
+          "misses": 0,
+          "normalized_or_clipped": 0,
+          "by_arm": {
+            "P": {
+              "first": 17,
+              "neighborhood": 4,
+              "bytes": 21851
+            },
+            "W": {
+              "first": 9,
+              "neighborhood": 9,
+              "bytes": 22877
+            },
+            "S": {
+              "first": 17,
+              "neighborhood": 6,
+              "bytes": 22424
+            },
+            "F": {
+              "first": 17,
+              "neighborhood": 17,
+              "bytes": 61313
+            },
+            "R2": {
+              "first": 17,
+              "neighborhood": 17,
+              "bytes": 45064
+            },
+            "R8": {
+              "first": 17,
+              "neighborhood": 17,
+              "bytes": 53311
+            }
+          }
+        }
+      }
+    }
+  },
+  "decisions": {
+    "W": {
+      "decision": "STOP_AS_LOSSLESS_REPLACEMENT",
+      "reasons": [
+        "M:new_old_only",
+        "M:required_lines_lost",
+        "M:first_line_lost",
+        "J:new_old_only",
+        "J:required_lines_lost",
+        "J:first_line_lost"
+      ]
+    },
+    "S": {
+      "decision": "STOP_AS_LOSSLESS_REPLACEMENT",
+      "reasons": [
+        "M:new_old_only",
+        "J:new_old_only"
+      ]
+    },
+    "R2": {
+      "decision": "STOP_AS_LOSSLESS_REPLACEMENT",
+      "reasons": [
+        "M:new_old_only",
+        "J:new_old_only"
+      ]
+    },
+    "R8": {
+      "decision": "STOP_AS_LOSSLESS_REPLACEMENT",
+      "reasons": [
+        "M:new_old_only",
+        "J:new_old_only"
+      ]
+    }
+  }
+}

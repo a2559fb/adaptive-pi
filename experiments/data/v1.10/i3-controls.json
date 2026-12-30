@@ -1,0 +1,109 @@
+{
+  "study": "ENV-I3-controls",
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "hashes": {
+    "docs/v1.10-env-i3-controls.md": "aa91b40eca6a9e9e2c751fe5081f6741d3fa5a5d6e127ef177bca4f6801dde3a",
+    "experiments/data/v1.10/i3.json": "66002839e5939fd7003dafbe868632fe1bd88492e68e527d2cebf888247e0abe",
+    "experiments/v1.10/audit_i3_controls.mjs": "923d1bc73bdf24cc001be7e4142d6826d48c1a539b0ff21498607a06320b97e2"
+  },
+  "model_requests": 0,
+  "rows": [
+    {
+      "telemetry_index": true,
+      "gap": 0,
+      "frames": 3,
+      "actions": 3,
+      "receipts": 3,
+      "delta": 0,
+      "root_events": 3,
+      "memory_events": 3,
+      "root_observations": 3,
+      "other_observations": 0
+    },
+    {
+      "telemetry_index": true,
+      "gap": 1,
+      "frames": 4,
+      "actions": 3,
+      "receipts": 3,
+      "delta": 1,
+      "root_events": 4,
+      "memory_events": 3,
+      "root_observations": 4,
+      "other_observations": 0
+    },
+    {
+      "telemetry_index": true,
+      "gap": 2,
+      "frames": 5,
+      "actions": 4,
+      "receipts": 4,
+      "delta": 2,
+      "root_events": 5,
+      "memory_events": 4,
+      "root_observations": 5,
+      "other_observations": 0
+    },
+    {
+      "telemetry_index": true,
+      "gap": 3,
+      "frames": 6,
+      "actions": 5,
+      "receipts": 5,
+      "delta": 3,
+      "root_events": 6,
+      "memory_events": 5,
+      "root_observations": 6,
+      "other_observations": 0
+    },
+    {
+      "telemetry_index": false,
+      "gap": 0,
+      "frames": 3,
+      "actions": 3,
+      "receipts": 3,
+      "delta": 0,
+      "root_events": 0,
+      "memory_events": 0,
+      "root_observations": 0,
+      "other_observations": 0
+    },
+    {
+      "telemetry_index": false,
+      "gap": 1,
+      "frames": 4,
+      "actions": 3,
+      "receipts": 3,
+      "delta": 0,
+      "root_events": 0,
+      "memory_events": 0,
+      "root_observations": 0,
+      "other_observations": 0
+    },
+    {
+      "telemetry_index": false,
+      "gap": 2,
+      "frames": 5,
+      "actions": 4,
+      "receipts": 4,
+      "delta": 0,
+      "root_events": 0,
+      "memory_events": 0,
+      "root_observations": 0,
+      "other_observations": 0
+    },
+    {
+      "telemetry_index": false,
+      "gap": 3,
+      "frames": 6,
+      "actions": 5,
+      "receipts": 5,
+      "delta": 0,
+      "root_events": 0,
+      "memory_events": 0,
+      "root_observations": 0,
+      "other_observations": 0
+    }
+  ],
+  "replicated": true
+}

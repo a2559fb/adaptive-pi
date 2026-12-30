@@ -1,0 +1,148 @@
+{
+  "study": "ENV-I5-controls",
+  "hashes": {
+    "docs/v1.10-env-i5-controls.md": "06ec1cecae25960d5a2e3ec87e827ce1ea73151e32be1a598022e63444e84f01",
+    "experiments/data/v1.10/i5.json": "401b2e0ee096428cf7344388f15c93c4aa7710af2f5fe2d57baa2b6c62daca36",
+    "experiments/v1.10/audit_i5_controls.mjs": "a5feded609bbf7764bcd294785a83eaf5db4c8b45d56abdb9c1257a1016b636f"
+  },
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "model_requests": 0,
+  "rows": [
+    {
+      "stop": "before",
+      "sequence": "A",
+      "before": 0,
+      "candidates": 1,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "before",
+      "sequence": "B",
+      "before": 0,
+      "candidates": 0,
+      "recent": 0,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "before",
+      "sequence": "BA",
+      "before": 0,
+      "candidates": 1,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "user_end",
+      "sequence": "A",
+      "before": 0,
+      "candidates": 1,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "user_end",
+      "sequence": "B",
+      "before": 0,
+      "candidates": 0,
+      "recent": 0,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "user_end",
+      "sequence": "BA",
+      "before": 0,
+      "candidates": 1,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "stream",
+      "sequence": "A",
+      "before": 1,
+      "candidates": 2,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "stream",
+      "sequence": "B",
+      "before": 1,
+      "candidates": 1,
+      "recent": 0,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "stream",
+      "sequence": "BA",
+      "before": 1,
+      "candidates": 2,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "abort",
+      "sequence": "A",
+      "before": 1,
+      "candidates": 2,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "abort",
+      "sequence": "B",
+      "before": 1,
+      "candidates": 1,
+      "recent": 0,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "abort",
+      "sequence": "BA",
+      "before": 1,
+      "candidates": 2,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "complete",
+      "sequence": "A",
+      "before": 1,
+      "candidates": 2,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "complete",
+      "sequence": "B",
+      "before": 1,
+      "candidates": 1,
+      "recent": 0,
+      "same_record": true,
+      "old_readable": true
+    },
+    {
+      "stop": "complete",
+      "sequence": "BA",
+      "before": 1,
+      "candidates": 2,
+      "recent": 1,
+      "same_record": true,
+      "old_readable": true
+    }
+  ],
+  "unique_later_only": 4
+}

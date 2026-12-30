@@ -1,0 +1,1210 @@
+{
+  "study": "ENV-I9",
+  "hashes": {
+    "docs/v1.10-env-i9-plan.md": "b7f98e3f00d23b7f8a8788081f7decf313865c8974790671aa350ee3c9fbe92a",
+    "experiments/data/v1.10/i8.json": "15f992de299b2bc07cdbe6c75902d42d5107620b0e2a9bd5d16d83eb94cc38f3",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/messages.js": "47736f10fc5853e140a065b7acef7a9e59d85818b82678150b9a921f9ca0308b",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/runner.js": "814277a2f35bb22bb950a5b73a61958936f790a2d6c2ad51cf94b6f73252649b",
+    "node_modules/@earendil-works/pi-ai/dist/api/transform-messages.js": "5654d81fdacdf3f3e9ca9eb89c4dfa71b742b852163ecd49ba38307f876db63e",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": "528d9347477e0362545abf35a84a59bb8f5e74d3627011564f77b67f28c12a1c",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "experiments/v1.10/audit_i9.mjs": "6592294f579669e3fc36218198a05e0d03514161e92d77215c7acddd9e6dc1f1",
+    "experiments/v1.10/i9-host.mjs": "99a60587524c87301fbcb1067477728b753f7fab8a2df1d359ed8882e4bcefaf",
+    "experiments/v1.10/i9-views.mjs": "4a7bd8fa8738a2f470f05653ee21a1757fadda0969ce5920b928e3253df135a4",
+    "experiments/v1.10/i9_verify.py": "274a200e88add884e84dcf3da6af4af4803273274c3f46d25a5dacae17c99e5b"
+  },
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "model_requests": 0,
+  "production_change": false,
+  "natural_tasks": 0,
+  "verified_files": true,
+  "rows": [
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "single",
+      "frames": 3,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "argument",
+        "read"
+      ],
+      "scores": {
+        "N": 0,
+        "O": 0,
+        "W": 0,
+        "S": 0
+      }
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "mixed",
+      "frames": 4,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "argument",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 1,
+        "O": 1,
+        "W": 1,
+        "S": 1
+      }
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "echo",
+      "frames": 4,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "argument",
+        "echo",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 2,
+        "O": 2,
+        "W": 2,
+        "S": 2
+      }
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "derived",
+      "frames": 4,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "argument",
+        "derived",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 3,
+        "O": 3,
+        "W": 3,
+        "S": 3
+      }
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "summary",
+      "frames": 5,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "summary"
+      ],
+      "scores": {
+        "N": 4,
+        "O": 4,
+        "W": 4,
+        "S": 4
+      }
+    },
+    {
+      "setting": "D",
+      "state": "keep",
+      "layout": "clean",
+      "frames": 5,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [],
+      "scores": {
+        "N": 5,
+        "O": 5,
+        "W": 5,
+        "S": 5
+      }
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "single",
+      "frames": 3,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "read"
+      ],
+      "scores": {
+        "N": 0,
+        "O": 6,
+        "W": 7,
+        "S": 7
+      }
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "mixed",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 1,
+        "O": 8,
+        "W": 9,
+        "S": 10
+      }
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "echo",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "echo",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 2,
+        "O": 11,
+        "W": 12,
+        "S": 13
+      }
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "derived",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "derived",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 3,
+        "O": 14,
+        "W": 15,
+        "S": 16
+      }
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "summary",
+      "frames": 5,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "summary"
+      ],
+      "scores": {
+        "N": 4,
+        "O": 4,
+        "W": 4,
+        "S": 4
+      }
+    },
+    {
+      "setting": "D",
+      "state": "delete",
+      "layout": "clean",
+      "frames": 5,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [],
+      "scores": {
+        "N": 5,
+        "O": 5,
+        "W": 5,
+        "S": 5
+      }
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "single",
+      "frames": 3,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "read"
+      ],
+      "scores": {
+        "N": 0,
+        "O": 6,
+        "W": 7,
+        "S": 7
+      }
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "mixed",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 1,
+        "O": 8,
+        "W": 9,
+        "S": 10
+      }
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "echo",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "echo",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 2,
+        "O": 11,
+        "W": 12,
+        "S": 13
+      }
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "derived",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "derived",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 3,
+        "O": 14,
+        "W": 15,
+        "S": 16
+      }
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "summary",
+      "frames": 5,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "summary"
+      ],
+      "scores": {
+        "N": 4,
+        "O": 4,
+        "W": 4,
+        "S": 4
+      }
+    },
+    {
+      "setting": "D",
+      "state": "switch",
+      "layout": "clean",
+      "frames": 5,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [],
+      "scores": {
+        "N": 5,
+        "O": 5,
+        "W": 5,
+        "S": 5
+      }
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "single",
+      "frames": 3,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "argument",
+        "read"
+      ],
+      "scores": {
+        "N": 0,
+        "O": 0,
+        "W": 0,
+        "S": 0
+      }
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "mixed",
+      "frames": 4,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "argument",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 1,
+        "O": 1,
+        "W": 1,
+        "S": 1
+      }
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "echo",
+      "frames": 4,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "argument",
+        "echo",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 2,
+        "O": 2,
+        "W": 2,
+        "S": 2
+      }
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "derived",
+      "frames": 4,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "argument",
+        "derived",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 3,
+        "O": 3,
+        "W": 3,
+        "S": 3
+      }
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "summary",
+      "frames": 5,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [
+        "summary"
+      ],
+      "scores": {
+        "N": 4,
+        "O": 4,
+        "W": 4,
+        "S": 4
+      }
+    },
+    {
+      "setting": "V",
+      "state": "keep",
+      "layout": "clean",
+      "frames": 5,
+      "hitsNow": 2,
+      "canRead": true,
+      "isolated": true,
+      "before": [],
+      "scores": {
+        "N": 5,
+        "O": 5,
+        "W": 5,
+        "S": 5
+      }
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "single",
+      "frames": 3,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "read"
+      ],
+      "scores": {
+        "N": 7,
+        "O": 6,
+        "W": 7,
+        "S": 7
+      }
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "mixed",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 17,
+        "O": 8,
+        "W": 9,
+        "S": 10
+      }
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "echo",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "echo",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 18,
+        "O": 11,
+        "W": 12,
+        "S": 13
+      }
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "derived",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "derived",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 19,
+        "O": 14,
+        "W": 15,
+        "S": 16
+      }
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "summary",
+      "frames": 5,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "summary"
+      ],
+      "scores": {
+        "N": 4,
+        "O": 4,
+        "W": 4,
+        "S": 4
+      }
+    },
+    {
+      "setting": "V",
+      "state": "delete",
+      "layout": "clean",
+      "frames": 5,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [],
+      "scores": {
+        "N": 5,
+        "O": 5,
+        "W": 5,
+        "S": 5
+      }
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "single",
+      "frames": 3,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "read"
+      ],
+      "scores": {
+        "N": 7,
+        "O": 6,
+        "W": 7,
+        "S": 7
+      }
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "mixed",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 17,
+        "O": 8,
+        "W": 9,
+        "S": 10
+      }
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "echo",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "echo",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 18,
+        "O": 11,
+        "W": 12,
+        "S": 13
+      }
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "derived",
+      "frames": 4,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "argument",
+        "derived",
+        "hit",
+        "read"
+      ],
+      "scores": {
+        "N": 19,
+        "O": 14,
+        "W": 15,
+        "S": 16
+      }
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "summary",
+      "frames": 5,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [
+        "summary"
+      ],
+      "scores": {
+        "N": 4,
+        "O": 4,
+        "W": 4,
+        "S": 4
+      }
+    },
+    {
+      "setting": "V",
+      "state": "switch",
+      "layout": "clean",
+      "frames": 5,
+      "hitsNow": 1,
+      "canRead": false,
+      "isolated": true,
+      "before": [],
+      "scores": {
+        "N": 5,
+        "O": 5,
+        "W": 5,
+        "S": 5
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "residual": [
+        "argument",
+        "read"
+      ],
+      "extraDetails": 1,
+      "same": true,
+      "legal": 3,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 1,
+      "replies": 1,
+      "paired": true,
+      "wire": {
+        "id": true,
+        "value": true,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": false,
+        "file": false,
+        "mixed": false
+      }
+    },
+    {
+      "residual": [
+        "argument",
+        "hit",
+        "read"
+      ],
+      "extraDetails": 2,
+      "same": true,
+      "legal": 10,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 4,
+      "replies": 4,
+      "paired": true,
+      "wire": {
+        "id": true,
+        "value": true,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "argument",
+        "echo",
+        "hit",
+        "read"
+      ],
+      "extraDetails": 2,
+      "same": true,
+      "legal": 10,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 4,
+      "replies": 4,
+      "paired": true,
+      "wire": {
+        "id": true,
+        "value": true,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "argument",
+        "derived",
+        "hit",
+        "read"
+      ],
+      "extraDetails": 2,
+      "same": true,
+      "legal": 10,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 4,
+      "replies": 4,
+      "paired": true,
+      "wire": {
+        "id": true,
+        "value": true,
+        "derived": true,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "summary"
+      ],
+      "extraDetails": 0,
+      "same": true,
+      "legal": 4,
+      "lost": [],
+      "summaryAsUser": true,
+      "calls": 0,
+      "replies": 0,
+      "paired": true,
+      "wire": {
+        "id": false,
+        "value": true,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": false,
+        "file": false,
+        "mixed": false
+      }
+    },
+    {
+      "residual": [],
+      "extraDetails": 0,
+      "same": true,
+      "legal": 4,
+      "lost": [],
+      "summaryAsUser": true,
+      "calls": 0,
+      "replies": 0,
+      "paired": true,
+      "wire": {
+        "id": false,
+        "value": false,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": false,
+        "file": false,
+        "mixed": false
+      }
+    },
+    {
+      "residual": [
+        "argument"
+      ],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 3,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 1,
+      "replies": 0,
+      "paired": false,
+      "wire": {
+        "id": true,
+        "value": false,
+        "derived": false,
+        "madeUp": 1,
+        "paired": true,
+        "publicRead": false,
+        "file": false,
+        "mixed": false
+      }
+    },
+    {
+      "residual": [],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 3,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 0,
+      "replies": 0,
+      "paired": true,
+      "wire": {
+        "id": false,
+        "value": false,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": false,
+        "file": false,
+        "mixed": false
+      }
+    },
+    {
+      "residual": [
+        "argument"
+      ],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 10,
+      "lost": [
+        "hit"
+      ],
+      "summaryAsUser": false,
+      "calls": 4,
+      "replies": 2,
+      "paired": false,
+      "wire": {
+        "id": true,
+        "value": false,
+        "derived": false,
+        "madeUp": 2,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 10,
+      "lost": [
+        "call",
+        "call",
+        "call",
+        "hit",
+        "result",
+        "result",
+        "text"
+      ],
+      "summaryAsUser": false,
+      "calls": 0,
+      "replies": 0,
+      "paired": true,
+      "wire": {
+        "id": false,
+        "value": false,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": false,
+        "file": false,
+        "mixed": false
+      }
+    },
+    {
+      "residual": [],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 10,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 3,
+      "replies": 3,
+      "paired": true,
+      "wire": {
+        "id": false,
+        "value": false,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "argument",
+        "echo"
+      ],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 10,
+      "lost": [
+        "hit"
+      ],
+      "summaryAsUser": false,
+      "calls": 4,
+      "replies": 2,
+      "paired": false,
+      "wire": {
+        "id": true,
+        "value": true,
+        "derived": false,
+        "madeUp": 2,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "echo"
+      ],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 10,
+      "lost": [
+        "call",
+        "call",
+        "call",
+        "hit",
+        "result",
+        "result",
+        "text"
+      ],
+      "summaryAsUser": false,
+      "calls": 0,
+      "replies": 0,
+      "paired": true,
+      "wire": {
+        "id": false,
+        "value": true,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": false,
+        "file": false,
+        "mixed": false
+      }
+    },
+    {
+      "residual": [
+        "echo"
+      ],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 10,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 3,
+      "replies": 3,
+      "paired": true,
+      "wire": {
+        "id": false,
+        "value": true,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "argument",
+        "derived"
+      ],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 10,
+      "lost": [
+        "hit"
+      ],
+      "summaryAsUser": false,
+      "calls": 4,
+      "replies": 2,
+      "paired": false,
+      "wire": {
+        "id": true,
+        "value": false,
+        "derived": true,
+        "madeUp": 2,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "derived"
+      ],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 10,
+      "lost": [
+        "call",
+        "call",
+        "call",
+        "hit",
+        "result",
+        "result",
+        "text"
+      ],
+      "summaryAsUser": false,
+      "calls": 0,
+      "replies": 0,
+      "paired": true,
+      "wire": {
+        "id": false,
+        "value": false,
+        "derived": true,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": false,
+        "file": false,
+        "mixed": false
+      }
+    },
+    {
+      "residual": [
+        "derived"
+      ],
+      "extraDetails": 0,
+      "same": false,
+      "legal": 10,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 3,
+      "replies": 3,
+      "paired": true,
+      "wire": {
+        "id": false,
+        "value": false,
+        "derived": true,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "hit"
+      ],
+      "extraDetails": 1,
+      "same": false,
+      "legal": 10,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 3,
+      "replies": 3,
+      "paired": true,
+      "wire": {
+        "id": true,
+        "value": true,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "echo",
+        "hit"
+      ],
+      "extraDetails": 1,
+      "same": false,
+      "legal": 10,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 3,
+      "replies": 3,
+      "paired": true,
+      "wire": {
+        "id": true,
+        "value": true,
+        "derived": false,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    },
+    {
+      "residual": [
+        "derived",
+        "hit"
+      ],
+      "extraDetails": 1,
+      "same": false,
+      "legal": 10,
+      "lost": [],
+      "summaryAsUser": false,
+      "calls": 3,
+      "replies": 3,
+      "paired": true,
+      "wire": {
+        "id": true,
+        "value": true,
+        "derived": true,
+        "madeUp": 0,
+        "paired": true,
+        "publicRead": true,
+        "file": true,
+        "mixed": true
+      }
+    }
+  ]
+}

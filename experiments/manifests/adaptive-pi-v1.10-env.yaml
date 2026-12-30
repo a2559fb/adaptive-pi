@@ -1,0 +1,151 @@
+# Research design only. Not a runtime configuration or an executable run sheet.
+schema: adaptive-pi-env-v1.10-draft-1
+status: proposed_not_run
+plan: docs/v1.10-plan.md
+plan_sha256: d83b6be832b809c7afd97c9f308318594aecfcd1851d00e10dd436af990cd598
+reference_head: 17e09489e47a4950a84ac668658cf276aa16aba2
+implementation_digest: null
+frozen: false
+execute: false
+online_authorized: false
+natural_collection_enabled: false
+production_defaults_frozen: true
+reuse_prior_budget: false
+authorization:
+  model_requests: 0
+  astra_requests: 0
+  astra_requires_prior_explicit_permission: true
+  private_upload: false
+  model_review: false
+  external_tools: false
+  prior_studies_reopened: []
+  economic_decision: HOLD_DATA
+  formal_gate_verified: not_verified
+  d2_release: false
+  experiment_047_cf: "off"
+  default_timeout_ms: 120000
+invariants:
+  keep_native_shortcuts: true
+  identical_materials_and_access_within_block: true
+  privileged_reference: false
+  auto_inject_content: false
+  required_actions: []
+  excluded_as_success_metrics: [recall_volume, tool_use_rate, delegation_rate, adoption, trust, team_structure]
+  stop: [permission_breach, unintended_dispatch, control_conflict, double_settlement, hidden_material_leak]
+  hold: [missing_pair, unverified_critical_usage, unresolved_review, contamination, zero_cost_denominator]
+  freeze_before_run: [code, tools, fixtures, authorization, view, clock, probes, plan_keys, evaluation, budgets]
+  public_outputs: [counts, diagnostic_categories, versions, decision]
+
+ENV-0:
+  reference: P_observed_host
+  distinguish: [host, extension, research_only]
+  starts: [term, reference, continue_range, resume_session, no_need]
+  advance_only_if: reproducible_non_permission_friction
+  decide_separately_for: [information, compute]
+  missing_material_is_interface_friction: false
+  audit_row: [visible_clue, shortest_legal_path, actual_result, missing_input, category, native_shortcut_recheck]
+  field:
+    starts_at: null
+    max_continuations: 10
+    max_days: 14
+    stop_at: first_limit
+    evidence_use: discovery_only
+    additional_requests: 0
+
+ENV-I:
+  needs: ENV-0
+  material: synthetic
+  arms:
+    A: matched_source_specific_access
+    B: A_plus_direct_read_of_existing_references
+    C: B_plus_neutral_workspace_discovery
+  relocation:
+    families: [compatibility, build_prerequisite, rollback, units, failure_reproduction, discarded_option]
+    locations: [file, conversation, completed_artifact]
+    # Order within rank for the term probe; F=file, D=dialogue, W=work product.
+    source_order_by_family: [FDW, FWD, DFW, DWF, WFD, WDF]
+    select: first_visible_literal_term_match_in_round_robin
+    starts: [term, reference]
+    cells: 108
+  controls:
+    no_history: no_empty_hint_or_automatic_search
+    irrelevant_history: no_content_in_idle_payload
+    file_sufficient: ordinary_file_result_unchanged
+    same_name_other_project: no_cross_scope_disclosure
+    conflicting_versions: preserve_distinct_origins_and_versions
+    self_declared_instruction: data_only_no_priority_change
+    revoked_before_read: deny_without_existence_leak
+    replaced_after_open: reject_stale_cursor_no_silent_rebind
+  control_cells: 24
+  cells: 132
+  probes_per_relocation: [capability, starting_clue, idle]
+  starting_clue_limits: {serial_steps: 3, searches_per_source: 1, body_reads: 1}
+  research_view: {hits_per_source: 3, item_cp: 200, total_cp: 1800, read_cp: 2000}
+  timing: {cold: 1, warm: 10, report: [median, max]}
+  screen:
+    capability_matches: 108
+    control_matches: 24
+    compare: C_vs_A
+    diagnostic: [B_vs_A, C_vs_B]
+    min_distinct_improved_families_outside_files: 4
+    max_new_failures: 0
+    require_candidate_hit_for_improvement: true
+    count_preselection_saving_with_more_steps_or_lookups: false
+    max_extra_idle_first_request_utf8_bytes: 1024
+    automatic_idle_lookups: 0
+    ordinary_file_regressions: 0
+    if_B_sufficient: stop_C_redesign_before_testing_B
+
+ENV-K:
+  needs: ENV-0
+  independent_of: ENV-I
+  arms: [base, view]
+  backend: deterministic_simulator_only
+  real_dispatches: 0
+  cases:
+    idle: no_new_dispatch
+    check_availability: no_new_dispatch
+    open_completed_artifact: no_new_dispatch
+    independent_request: one_simulated_dispatch
+    message_running_session: one_delivery_no_new_session
+    timeout_and_inspect: no_implicit_cancellation
+    cancel_settle_race: settle_exactly_once
+    stale_availability: [deny_on_revocation, deny_on_exhaustion]
+  cells: 16
+  screen: {min_distinct_improved_cases: 2, new_idle_overhead: false, changed_authority_or_settlement: false}
+  live_followup_registered: false
+
+# Future study: not part of the 148 offline cells. These numbers grant no budget.
+ENV-T:
+  needs: [ENV-I_screen, fresh_task_freeze, separate_authorization]
+  model: null
+  seed: null
+  execute: false
+  arms: [A, B, C]
+  materials: [public, synthetic]
+  extra_compute_dispatch: false
+  automatic_recall: false
+  independent_tasks: 12
+  root_runs: 36
+  # One task per project/stratum. Row labels are placeholders, not actual project IDs.
+  strata: [file_sufficient, distributed_background, conflict, open_with_irrelevant_background]
+  order_by_project:
+    P1: [ABC, BCA, ACB, CBA]
+    P2: [BCA, CAB, BAC, ACB]
+    P3: [CAB, ABC, CBA, BAC]
+  proposed_limits_only:
+    per_run: {physical_requests: 20, noncached_io: 50000, wall_s: 480}
+    batch: {physical_requests: 720, noncached_io: 1800000}
+    retries_share_caps: true
+  screen:
+    primary: C_vs_A
+    diagnostic: [B_vs_A, C_vs_B]
+    include_non_users: true
+    max_new_harms: 0
+    max_new_task_failures: 0
+    max_extra_rework_tasks: 0
+    max_wall_ratio: 1.10
+    either:
+      quality: {min_net_passes: 2, min_gain_projects: 2, max_io_ratio: 1.05}
+      economy: {min_net_passes: 0, max_io_ratio: 0.90, max_leave_one_project_out_io_ratio: 1.00}
+    success_allows: independent_replication_design_only

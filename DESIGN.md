@@ -232,7 +232,8 @@ Registry 负责白名单过滤、连续失败降级/离线与恢复、延迟样�
 - `workspace="readonly"`：仅 `read`/`grep`/`find`/`ls` 及获准同伴工具；
 - `workspace="isolated"`：需要 Git 仓库，创建 detached worktree，结束后提取修改文件与 `.patch` 产物并清理；
 - `workspace="shared"`：默认仍只读，写入需显式授权 `edit`/`write`；
-- 子会话禁止 `bash`、`allowNetwork: true` 与递归 `spawn_agent`，始终 `noExtensions: true`，不加载用户扩展/技能/提示模板/上下文文件；
+- 子会话禁止 `bash`、`allowNetwork: true` 与递归 `spawn_agent`，始终 `noExtensions: true`，不加载用户扩展、技能或提示模板；
+- **上下文文件的实现边界**：不能把 `noExtensions` 当作 `noContextFiles`。常规子会话[单独创建加载器](./src/adapters/pi-session.ts#L327-L337)，不继承根端的 `noContextFiles`；[ENV-0 合成核对](./experiments/reports/v1.10-env0-access.md)中，根端关闭上下文文件后，`readonly` 和 `isolated` 子端仍在首轮系统文本看到项目 `AGENTS.md`。旧文所称“不加载上下文文件”不能作为现有隔离保证。若要求排除该来源，须先单独验证子端输入；本勘误不授予任何新传输权限。
 - `PiExecutor` 使用独立 in-memory Session，父级不能通过提示词扩展子会话权限。
 
 ### 3.3 可变控制权与 Handoff

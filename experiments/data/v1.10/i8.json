@@ -1,0 +1,2064 @@
+{
+  "study": "ENV-I8",
+  "hashes": {
+    "docs/v1.10-env-i8-plan.md": "c565725a098f751e61850a7d241dc6847a32a35add116dd89761ef992bf73040",
+    "experiments/data/v1.10/i7.json": "062dc791a09d26e87e6996133586e7e148060c7d375a7007f642698de0279feb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
+    "node_modules/@earendil-works/pi-coding-agent/dist/extensions/tool-search/tool.js": "81d017e039487aacfd367f26a05b116fbebd3323b6e8216f211750bd78e179cb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/extensions/tool-search/index.js": "1b989bcfd70485fc71535c33b3c1d02e12ec7450589e5b9da3fccbdf7f8451d7",
+    "experiments/v1.10/env0-probes.mjs": "8d4c5087f493f8137c001b88b5a987dd62d7a644f7ab48d4e1b2139fb7324c66",
+    "experiments/v1.10/i2-messages.mjs": "e52c928f92aabba3ff26fb59b40fafb20f1ea4327a7cd10467ba5fd1eb326d34",
+    "experiments/v1.10/audit_i8.mjs": "283ed0e13b79c61a8d747e60defae95370be5e9fa5fa780da60d1d134ac76532",
+    "experiments/v1.10/i8-host.mjs": "7af8938bebf5616d41c6760f87091608e3a075178db56e5b2c6e0c1ab5100b58",
+    "experiments/v1.10/i8-tools.mjs": "e28a7f7b5b4afbd4344b6b1d2d0c10823e9c22a346cefc17a87f7b5748eeeb30",
+    "experiments/v1.10/i8-program.mjs": "7b4c99e4eb31ec4fd2dbc43b42ceaca81861570cc21781eab33a74842e8ace19",
+    "experiments/v1.10/i8_verify.py": "da0e27cdb16a351745157dbc058754ffeb8baab7f93b5f5637afec14886b4c60"
+  },
+  "reference": "17e09489e47a4950a84ac668658cf276aa16aba2",
+  "model_requests": 0,
+  "production_change": false,
+  "natural_tasks": 0,
+  "verified_files": true,
+  "rows": [
+    {
+      "arm": "P",
+      "path": "idle",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "idle",
+      "calls": [],
+      "declarationBytes": 9054,
+      "actionBytes": {
+        "chat": 0,
+        "responses": 0
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "P",
+      "path": "ordinary",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "ordinary",
+      "calls": [
+        "memory_search"
+      ],
+      "declarationBytes": 18108,
+      "actionBytes": {
+        "chat": 472,
+        "responses": 449
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "P",
+      "path": "try",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [],
+      "declarationBytes": 9054,
+      "actionBytes": {
+        "chat": 0,
+        "responses": 0
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "P",
+      "path": "via",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [
+        "memory_search"
+      ],
+      "declarationBytes": 18108,
+      "actionBytes": {
+        "chat": 472,
+        "responses": 449
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "H",
+      "path": "idle",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "idle",
+      "calls": [],
+      "declarationBytes": 9054,
+      "actionBytes": {
+        "chat": 0,
+        "responses": 0
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "H",
+      "path": "ordinary",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "ordinary",
+      "calls": [
+        "memory_search"
+      ],
+      "declarationBytes": 18108,
+      "actionBytes": {
+        "chat": 472,
+        "responses": 449
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "H",
+      "path": "try",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [],
+      "declarationBytes": 9054,
+      "actionBytes": {
+        "chat": 0,
+        "responses": 0
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "H",
+      "path": "via",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [
+        "memory_search"
+      ],
+      "declarationBytes": 18108,
+      "actionBytes": {
+        "chat": 472,
+        "responses": 449
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "D",
+      "path": "idle",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        }
+      ],
+      "result": "idle",
+      "calls": [],
+      "declarationBytes": 9483,
+      "actionBytes": {
+        "chat": 0,
+        "responses": 0
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "reopened": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "D",
+      "path": "ordinary",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        }
+      ],
+      "result": "ordinary",
+      "calls": [
+        "memory_search"
+      ],
+      "declarationBytes": 18966,
+      "actionBytes": {
+        "chat": 472,
+        "responses": 449
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "reopened": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "D",
+      "path": "try",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        }
+      ],
+      "result": "opened",
+      "calls": [
+        "history_search",
+        "history_read",
+        "history_read"
+      ],
+      "declarationBytes": 37932,
+      "actionBytes": {
+        "chat": 1223,
+        "responses": 1154
+      },
+      "searches": 1,
+      "reads": 2,
+      "scanned": 3,
+      "bytes": 5523,
+      "same": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "reopened": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "disk": {
+        "body": true,
+        "address": true
+      },
+      "prior": [
+        {
+          "body": true,
+          "address": true
+        },
+        {
+          "body": true,
+          "address": true
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "D",
+      "path": "via",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        }
+      ],
+      "result": "opened",
+      "calls": [
+        "memory_search",
+        "history_search",
+        "history_read",
+        "history_read"
+      ],
+      "declarationBytes": 47415,
+      "actionBytes": {
+        "chat": 1694,
+        "responses": 1602
+      },
+      "searches": 1,
+      "reads": 2,
+      "scanned": 3,
+      "bytes": 5523,
+      "same": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "reopened": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "disk": {
+        "body": true,
+        "address": true
+      },
+      "prior": [
+        {
+          "body": true,
+          "address": true
+        },
+        {
+          "body": true,
+          "address": true
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "L",
+      "path": "idle",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "idle",
+      "calls": [],
+      "declarationBytes": 9054,
+      "actionBytes": {
+        "chat": 0,
+        "responses": 0
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "L",
+      "path": "ordinary",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        }
+      ],
+      "result": "ordinary",
+      "calls": [
+        "memory_search"
+      ],
+      "declarationBytes": 18537,
+      "actionBytes": {
+        "chat": 472,
+        "responses": 449
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "reopened": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "L",
+      "path": "try",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [],
+      "declarationBytes": 9054,
+      "actionBytes": {
+        "chat": 0,
+        "responses": 0
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9054,
+        "first": 12934
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "L",
+      "path": "via",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9054,
+          "first": 12936
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": false,
+          "system": 3770,
+          "tools": 9483,
+          "first": 13365
+        }
+      ],
+      "result": "opened",
+      "calls": [
+        "memory_search",
+        "history_search",
+        "history_read",
+        "history_read"
+      ],
+      "declarationBytes": 46986,
+      "actionBytes": {
+        "chat": 1694,
+        "responses": 1602
+      },
+      "searches": 1,
+      "reads": 2,
+      "scanned": 3,
+      "bytes": 5523,
+      "same": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "reopened": {
+        "lookup": true,
+        "read": true,
+        "catalog": false,
+        "system": 3770,
+        "tools": 9483,
+        "first": 13363
+      },
+      "disk": {
+        "body": true,
+        "address": true
+      },
+      "prior": [
+        {
+          "body": true,
+          "address": true
+        },
+        {
+          "body": true,
+          "address": true
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T0",
+      "path": "idle",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        }
+      ],
+      "result": "idle",
+      "calls": [],
+      "declarationBytes": 9670,
+      "actionBytes": {
+        "chat": 0,
+        "responses": 0
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T0",
+      "path": "ordinary",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        }
+      ],
+      "result": "ordinary",
+      "calls": [
+        "memory_search"
+      ],
+      "declarationBytes": 19340,
+      "actionBytes": {
+        "chat": 472,
+        "responses": 449
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T0",
+      "path": "try",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [
+        "tool_search"
+      ],
+      "declarationBytes": 19340,
+      "actionBytes": {
+        "chat": 271,
+        "responses": 248
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T0",
+      "path": "via",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [
+        "memory_search",
+        "tool_search"
+      ],
+      "declarationBytes": 29010,
+      "actionBytes": {
+        "chat": 742,
+        "responses": 696
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T",
+      "path": "idle",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        }
+      ],
+      "result": "idle",
+      "calls": [],
+      "declarationBytes": 9670,
+      "actionBytes": {
+        "chat": 0,
+        "responses": 0
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T",
+      "path": "ordinary",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        }
+      ],
+      "result": "ordinary",
+      "calls": [
+        "memory_search"
+      ],
+      "declarationBytes": 19340,
+      "actionBytes": {
+        "chat": 472,
+        "responses": 449
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T",
+      "path": "try",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        }
+      ],
+      "result": "opened",
+      "calls": [
+        "tool_search",
+        "history_search",
+        "history_read",
+        "history_read"
+      ],
+      "declarationBytes": 50066,
+      "actionBytes": {
+        "chat": 1697,
+        "responses": 1605
+      },
+      "searches": 1,
+      "reads": 2,
+      "scanned": 3,
+      "bytes": 5523,
+      "same": {
+        "lookup": true,
+        "read": true,
+        "catalog": true,
+        "system": 3847,
+        "tools": 10099,
+        "first": 14057
+      },
+      "reopened": {
+        "lookup": true,
+        "read": true,
+        "catalog": true,
+        "system": 3847,
+        "tools": 10099,
+        "first": 14057
+      },
+      "disk": {
+        "body": true,
+        "address": true
+      },
+      "prior": [
+        {
+          "body": true,
+          "address": true
+        },
+        {
+          "body": true,
+          "address": true
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T",
+      "path": "via",
+      "phrase": "history",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        }
+      ],
+      "result": "opened",
+      "calls": [
+        "memory_search",
+        "tool_search",
+        "history_search",
+        "history_read",
+        "history_read"
+      ],
+      "declarationBytes": 59736,
+      "actionBytes": {
+        "chat": 2168,
+        "responses": 2053
+      },
+      "searches": 1,
+      "reads": 2,
+      "scanned": 3,
+      "bytes": 5523,
+      "same": {
+        "lookup": true,
+        "read": true,
+        "catalog": true,
+        "system": 3847,
+        "tools": 10099,
+        "first": 14057
+      },
+      "reopened": {
+        "lookup": true,
+        "read": true,
+        "catalog": true,
+        "system": 3847,
+        "tools": 10099,
+        "first": 14057
+      },
+      "disk": {
+        "body": true,
+        "address": true
+      },
+      "prior": [
+        {
+          "body": true,
+          "address": true
+        },
+        {
+          "body": true,
+          "address": true
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T",
+      "path": "try",
+      "phrase": "session",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13630
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        },
+        {
+          "lookup": true,
+          "read": true,
+          "catalog": true,
+          "system": 3847,
+          "tools": 10099,
+          "first": 14059
+        }
+      ],
+      "result": "opened",
+      "calls": [
+        "tool_search",
+        "history_search",
+        "history_read",
+        "history_read"
+      ],
+      "declarationBytes": 50066,
+      "actionBytes": {
+        "chat": 1697,
+        "responses": 1605
+      },
+      "searches": 1,
+      "reads": 2,
+      "scanned": 3,
+      "bytes": 5523,
+      "same": {
+        "lookup": true,
+        "read": true,
+        "catalog": true,
+        "system": 3847,
+        "tools": 10099,
+        "first": 14057
+      },
+      "reopened": {
+        "lookup": true,
+        "read": true,
+        "catalog": true,
+        "system": 3847,
+        "tools": 10099,
+        "first": 14057
+      },
+      "disk": {
+        "body": true,
+        "address": true
+      },
+      "prior": [
+        {
+          "body": true,
+          "address": true
+        },
+        {
+          "body": true,
+          "address": true
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T",
+      "path": "try",
+      "phrase": "prior conversation",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13641
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13641
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [
+        "tool_search"
+      ],
+      "declarationBytes": 19340,
+      "actionBytes": {
+        "chat": 282,
+        "responses": 259
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T",
+      "path": "try",
+      "phrase": "project memory",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13637
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13637
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [
+        "tool_search"
+      ],
+      "declarationBytes": 19340,
+      "actionBytes": {
+        "chat": 278,
+        "responses": 255
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T",
+      "path": "try",
+      "phrase": "历史记录",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13635
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13635
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [
+        "tool_search"
+      ],
+      "declarationBytes": 19340,
+      "actionBytes": {
+        "chat": 276,
+        "responses": 253
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    },
+    {
+      "arm": "T",
+      "path": "try",
+      "phrase": "opalharbor",
+      "frames": [
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13633
+        },
+        {
+          "lookup": false,
+          "read": false,
+          "catalog": true,
+          "system": 3847,
+          "tools": 9670,
+          "first": 13633
+        }
+      ],
+      "result": "no_lookup",
+      "calls": [
+        "tool_search"
+      ],
+      "declarationBytes": 19340,
+      "actionBytes": {
+        "chat": 274,
+        "responses": 251
+      },
+      "searches": 0,
+      "reads": 0,
+      "scanned": 0,
+      "bytes": 0,
+      "same": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "reopened": {
+        "lookup": false,
+        "read": false,
+        "catalog": true,
+        "system": 3847,
+        "tools": 9670,
+        "first": 13628
+      },
+      "disk": {
+        "body": false,
+        "address": false
+      },
+      "prior": [
+        {
+          "body": false,
+          "address": false
+        },
+        {
+          "body": false,
+          "address": false
+        }
+      ],
+      "deliveredAfterWithdrawal": false
+    }
+  ],
+  "controls": {
+    "changes": [
+      "project",
+      "reader",
+      "provider",
+      "actor",
+      "expired",
+      "cancelled",
+      "generation",
+      "cut",
+      "revoked"
+    ],
+    "stages": 4,
+    "callerChecks": 8,
+    "otherChecks": 3
+  }
+}
