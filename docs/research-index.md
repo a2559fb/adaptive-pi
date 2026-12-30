@@ -114,7 +114,9 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 - **M1 / S1 `M1-J`（零 LLM 多源会话历史）**：旧 15 项 `F0 3/15 → F1 14/15 (15/15@10)`，原公开新 12 项数字 `F0 0/12 → F1 10/12 (26/36) / F2 9/12 (26/36) / F12 10/12 (28/36)`（**勘误：实为 adaptive-pi 10 题空库基线 + taskgraph 2 题，并非 taskgraph 单仓 10/12；见 [v1.8 M1 分项目勘误](../experiments/data/v1.8/m1-new12-project-erratum.json)**）；三项目（`PA/PB/PC`）`M1-J`（156 次盲评，`model_requests = 0`）中 `J` 仅占 `G` 体积 **`5.80%`**（`468.2 KB`），`Q3` 从 `FG 5/12` 升至 **`FGJ 8/12 (+3/12)`**，但 `X03-Q3` 出现 `stale_only=1, harmful=1`（触发 S1 §7.1 规则 1，`M2 / M3` 暂缓）。`experiments/v1.6/history/` 验收 **`13/13 pass`**。
 - **S1 `M1-R` & `M1-T`（零 LLM 消融）**：`M1-R`（`session_first_rep`）使正例支持 `26/36 → 22/36 (-4)` 且未救回 `X03-Q3`/`D01-Q3`，**拒绝并保持 `rerank: "none"`**；`M1-T` 有界回读零失败（`39/39`），修复 `presentation` 截断（`T0 26/36 → T1 27/36 → T2/Oracle 28/36`），但不解决 `ranking`/`matching` 缺口。维持 **`HOLD_DATA`**、`formal_gate_verified=not_verified`、`production_default_change=false`、`d2_release=false`、`047-CF=off`。
 
-## v1.10：环境访问、可见性与授权（ENV-0、ENV-I1 至 I10，0 模型请求）
+## v1.10：环境访问、可见性与授权（ENV-0、ENV-I1 至 I11，0 模型请求）
+
+- **[ENV-I11 路由输入和消息来源](../experiments/reports/v1.10-env-i11-routing-inputs.md)**（[登记](./v1.10-env-i11-plan.md) · [首轮对照](./v1.10-env-i11-controls.md) · [回放](../experiments/data/v1.10/i11.json) · [首轮](../experiments/data/v1.10/i11-controls.json)）：两个 Pi 示例按需取材各复现 26/26 个决定，但按内容选路的示例有 5 份拟分类输入不符合另设的来源许可。另 20 个真实 SDK 首轮中，6 次可选记忆附件占据最后一个 `user` 位置，连仅附计数也能替换拟分类文字。默认配置未观察到。分类与流均由本地检查器替代。
 
 - **[ENV-I10 路由与实际接收者](../experiments/reports/v1.10-env-i10-recipients.md)**（[登记](./v1.10-env-i10-plan.md) · [逐格数据](../experiments/data/v1.10/i10.json)）：同一虚拟入口可把普通请求和压缩送往不同供应商。按入口名复验时两条路径各多放 8 次、误删 8 次；按本次物理目标重算各符合 60/60 个结构化判据，但挡不住助手派生值或旧摘要。压缩路由还看到摘要正文以外的保留尾部。仅本地检查器，未对外发送。
 
@@ -139,7 +141,7 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 [原设计](./v1.10-plan.md) · [草案清单](../experiments/manifests/adaptive-pi-v1.10-env.yaml) · [ENV-0 协议](./v1.10-env0-plan.md) · [报告](../experiments/reports/v1.10-env0-access.md) · [脱敏数据](../experiments/data/v1.10/env0.json) · [复算](../experiments/v1.10/README.md)。
 
 - 已知记忆 ID 与补丁路径可跨会话直读。只知词时，记忆首段可能不含命中词，工作区文件发现又受隐藏及忽略规则影响。原生 `ls/find/grep` 在锁定 SDK 中默认未声明；仅启用它们就增加 2,260 字节的本地首请求投影。信息实验先匹配工具表，计算保留原接口。
-- [上下文核对](./v1.10-env0-context.md)：相同合成内容放入 `AGENTS.md` 时 4/4 个常规子会话初始系统文本可见，`GUIDE.md` 为 0/4；根端关闭上下文加载不自动传给子端。不是行为收益或自然发生率。原定 132 格 ENV-I、ENV-K/T 未执行；ENV-I1 至 I10 是另行登记的局部诊断，未放行模型或更改默认。
+- [上下文核对](./v1.10-env0-context.md)：相同合成内容放入 `AGENTS.md` 时 4/4 个常规子会话初始系统文本可见，`GUIDE.md` 为 0/4；根端关闭上下文加载不自动传给子端。不是行为收益或自然发生率。原定 132 格 ENV-I、ENV-K/T 未执行；ENV-I1 至 I11 是另行登记的局部诊断，未放行模型或更改默认。
 
 ## v1.9 阶段：P0 评测修复与 E2 条件化二页（0 LLM）
 

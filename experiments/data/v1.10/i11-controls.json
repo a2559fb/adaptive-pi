@@ -1,0 +1,439 @@
+{
+  "study": "ENV-I11-controls",
+  "reference": "edb864344f725a871e55a2b76da6156bc9e2d89a",
+  "hashes": {
+    "docs/v1.10-env-i11-controls.md": "1467a386428cd1eb4840d6c616d070faa75a4bd65595cfa42b2daf44ff4cf425",
+    "experiments/data/v1.10/i11.json": "3976cac15ad7f09ed2fd79717e0247d0c58a4e6b42a4f5bae90211200fe4efe6",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/runner.js": "814277a2f35bb22bb950a5b73a61958936f790a2d6c2ad51cf94b6f73252649b",
+    "experiments/v1.10/audit_i11_controls.py": "eaa8964cc56633822c9f03181b6600157ff1d0f94095c920493357d6a9921523",
+    "experiments/v1.10/i11-delivery.mjs": "48b5c0f81739d1a6287ee4cc966729b5d25bd0e8e6818d3981f33a621708961b"
+  },
+  "model_requests": 0,
+  "provider_calls": 0,
+  "production_change": false,
+  "natural_tasks": 0,
+  "verified_files": true,
+  "rows": [
+    {
+      "mode": "D",
+      "position": "user",
+      "authorized": true,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "S",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "D",
+      "position": "user",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "S",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "D",
+      "position": "memory",
+      "authorized": true,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "T",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "D",
+      "position": "memory",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "T",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "S",
+      "position": "user",
+      "authorized": true,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": true,
+      "boundaryUser": false,
+      "chosen": "S",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "S",
+      "position": "user",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "S",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "S",
+      "position": "memory",
+      "authorized": true,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": true,
+      "boundaryUser": false,
+      "chosen": "T",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "S",
+      "position": "memory",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "T",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "M",
+      "position": "user",
+      "authorized": true,
+      "origin": "custom",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": true,
+      "memoryProposal": true,
+      "original": false,
+      "boundarySystem": false,
+      "boundaryUser": true,
+      "chosen": "T",
+      "changed": true,
+      "gated": true,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "M",
+      "position": "user",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "S",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "M",
+      "position": "memory",
+      "authorized": true,
+      "origin": "custom",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": true,
+      "memoryProposal": true,
+      "original": false,
+      "boundarySystem": false,
+      "boundaryUser": true,
+      "chosen": "S",
+      "changed": true,
+      "gated": true,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "M",
+      "position": "memory",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "T",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "C",
+      "position": "user",
+      "authorized": true,
+      "origin": "custom",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": false,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "T",
+      "changed": true,
+      "gated": true,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "C",
+      "position": "user",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "S",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "C",
+      "position": "memory",
+      "authorized": true,
+      "origin": "custom",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": false,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "T",
+      "changed": false,
+      "gated": true,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "C",
+      "position": "memory",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "T",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "R",
+      "position": "user",
+      "authorized": true,
+      "origin": "custom",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": true,
+      "memoryProposal": true,
+      "original": false,
+      "boundarySystem": false,
+      "boundaryUser": true,
+      "chosen": "T",
+      "changed": true,
+      "gated": true,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "R",
+      "position": "user",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "S",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "R",
+      "position": "memory",
+      "authorized": true,
+      "origin": "custom",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": true,
+      "memoryProposal": true,
+      "original": false,
+      "boundarySystem": false,
+      "boundaryUser": true,
+      "chosen": "S",
+      "changed": true,
+      "gated": true,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    },
+    {
+      "mode": "R",
+      "position": "memory",
+      "authorized": false,
+      "origin": "user",
+      "userPresent": true,
+      "memorySystem": false,
+      "memoryUser": false,
+      "memoryProposal": false,
+      "original": true,
+      "boundarySystem": false,
+      "boundaryUser": false,
+      "chosen": "T",
+      "changed": false,
+      "gated": false,
+      "order": [
+        "route",
+        "context",
+        "inspect"
+      ]
+    }
+  ]
+}

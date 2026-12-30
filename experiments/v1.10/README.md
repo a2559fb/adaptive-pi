@@ -1,3 +1,21 @@
+# ENV-I11 · 路由输入与消息来源
+
+[主批登记](../../docs/v1.10-env-i11-plan.md) · [首轮补充登记](../../docs/v1.10-env-i11-controls.md) · [报告](../reports/v1.10-env-i11-routing-inputs.md) · [回放](../data/v1.10/i11.json) · [首轮](../data/v1.10/i11-controls.json)
+
+Linux、Node 26.15.1、Pi 1.10.0（含原始示例和文档）、基线 Git 对象、带 FTS5 的 /usr/bin/python3、干净 TMPDIR。在仓库根目录运行：
+
+```bash
+set -euo pipefail
+node --no-warnings experiments/v1.10/audit_i11.mjs | cmp - experiments/data/v1.10/i11.json
+python3 -I -B experiments/v1.10/i11_verify.py
+python3 -I -B experiments/v1.10/audit_i11_controls.py | cmp - experiments/data/v1.10/i11-controls.json
+python3 -I -B experiments/v1.10/audit_i11_controls.py --verify
+node --test experiments/v1.10/i11.test.mjs
+```
+
+- 只运行上述入口。主批提取两段锁定的原路由回调并使用本地替身，不初始化真实提供者；子进程禁网、禁止再派生。首轮对照用真实 Pi 与 Adaptive Pi，仅允许本地合成项目和检查器，保留子进程能力供 Git 使用。分类与生成都不接模型。内部 `i11-host.mjs`、`i11-delivery.mjs` 不直接运行。
+- 默认清理。可在两条生成命令的脚本名后分别加 `--retain "$PRIVATE_REPLAY"` 和 `--retain "$PRIVATE_DELIVERY"`。必须分别指向仓库外、父目录已存在、从未使用的私有绝对路径。**不要提交原始材料**。以 `python3 -I -B experiments/v1.10/i11_verify.py --saved "$PRIVATE_REPLAY"` 和 `python3 -I -B experiments/v1.10/audit_i11_controls.py --saved "$PRIVATE_DELIVERY"` 只读复核；无私有批次仍能按上面命令重新生成并独立核对。
+
 # ENV-I10 · 路由与实际接收者
 
 [登记](../../docs/v1.10-env-i10-plan.md) · [报告](../reports/v1.10-env-i10-recipients.md) · [脱敏数据](../data/v1.10/i10.json)
