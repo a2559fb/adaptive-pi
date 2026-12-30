@@ -1,0 +1,794 @@
+{
+  "schema": "v1.9-c2-read-cost-1",
+  "plan_sha256": "9a7de94b143025e48c53fd035488664ee6c478e75ce643a9d66ac749f32fdac9",
+  "model_requests": 0,
+  "units": "UTF-16 for read spans; provider-reported root I+O for ledger",
+  "by_arm": {
+    "C2-V1": {
+      "requests": 34,
+      "tools": 62,
+      "input": 104312,
+      "output": 16007,
+      "root_cache_read": 449334,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 449334,
+      "reported_flash_io": 0,
+      "reads": 34,
+      "returned_units": 222774,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 34,
+      "clipped_bodies": 19,
+      "observed": {
+        "total": 105345,
+        "unique": 105345,
+        "repeated": 0,
+        "distinct_paths": 24,
+        "disjoint": 10,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 221502,
+        "unique": 221502,
+        "repeated": 0,
+        "distinct_paths": 24,
+        "disjoint": 10,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    "C2-V2": {
+      "requests": 46,
+      "tools": 85,
+      "input": 118912,
+      "output": 18037,
+      "root_cache_read": 681365,
+      "reported_flash_cache_read": 225408,
+      "reported_team_cache_read": 906773,
+      "reported_flash_io": 88547,
+      "reads": 41,
+      "returned_units": 215557,
+      "after_first_edit": 1,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 40,
+      "clipped_bodies": 16,
+      "observed": {
+        "total": 113280,
+        "unique": 113280,
+        "repeated": 0,
+        "distinct_paths": 23,
+        "disjoint": 17,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 213607,
+        "unique": 213607,
+        "repeated": 0,
+        "distinct_paths": 23,
+        "disjoint": 17,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    "C2-V3": {
+      "requests": 39,
+      "tools": 70,
+      "input": 99653,
+      "output": 16348,
+      "root_cache_read": 471528,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 471528,
+      "reported_flash_io": 0,
+      "reads": 44,
+      "returned_units": 209696,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 44,
+      "clipped_bodies": 18,
+      "observed": {
+        "total": 125082,
+        "unique": 125082,
+        "repeated": 0,
+        "distinct_paths": 21,
+        "disjoint": 23,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 207807,
+        "unique": 207738,
+        "repeated": 69,
+        "distinct_paths": 21,
+        "disjoint": 22,
+        "partial": 1,
+        "full": 0
+      }
+    }
+  },
+  "paired_v2_minus_v3": [
+    {
+      "task": "U1",
+      "extra_input": 1225,
+      "extra_output": 201,
+      "observed_shared": 24831,
+      "snapshot_shared": 36664
+    },
+    {
+      "task": "U2",
+      "extra_input": 5123,
+      "extra_output": 560,
+      "observed_shared": 26748,
+      "snapshot_shared": 87535
+    },
+    {
+      "task": "U3",
+      "extra_input": 8478,
+      "extra_output": 540,
+      "observed_shared": 22737,
+      "snapshot_shared": 31648
+    },
+    {
+      "task": "U4",
+      "extra_input": 4433,
+      "extra_output": 388,
+      "observed_shared": 21234,
+      "snapshot_shared": 34711
+    }
+  ],
+  "next_input_credits": {
+    "none": {
+      "pairs": 4,
+      "credit": 0,
+      "solo": 116001,
+      "adjusted": 136949,
+      "gap_to_parity": 20948,
+      "gap_to_10pct": 32549,
+      "cheaper_tasks": 0,
+      "leave_one_out_gaps": [
+        19522,
+        15265,
+        11930,
+        16127
+      ]
+    },
+    "wait": {
+      "pairs": 4,
+      "credit": 10531,
+      "solo": 116001,
+      "adjusted": 126418,
+      "gap_to_parity": 10417,
+      "gap_to_10pct": 22018,
+      "cheaper_tasks": 1,
+      "leave_one_out_gaps": [
+        12603,
+        7693,
+        3680,
+        7275
+      ]
+    },
+    "both": {
+      "pairs": 4,
+      "credit": 11601,
+      "solo": 116001,
+      "adjusted": 125348,
+      "gap_to_parity": 9347,
+      "gap_to_10pct": 20948,
+      "cheaper_tasks": 1,
+      "leave_one_out_gaps": [
+        11801,
+        6902,
+        2884,
+        6454
+      ]
+    }
+  },
+  "excluding_u3": {
+    "none": {
+      "pairs": 3,
+      "credit": 0,
+      "solo": 87952,
+      "adjusted": 99882,
+      "gap_to_parity": 11930,
+      "gap_to_10pct": 20726,
+      "cheaper_tasks": 0,
+      "leave_one_out_gaps": [
+        10504,
+        6247,
+        7109
+      ]
+    },
+    "wait": {
+      "pairs": 3,
+      "credit": 8250,
+      "solo": 87952,
+      "adjusted": 91632,
+      "gap_to_parity": 3680,
+      "gap_to_10pct": 12476,
+      "cheaper_tasks": 1,
+      "leave_one_out_gaps": [
+        5866,
+        956,
+        538
+      ]
+    },
+    "both": {
+      "pairs": 3,
+      "credit": 9046,
+      "solo": 87952,
+      "adjusted": 90836,
+      "gap_to_parity": 2884,
+      "gap_to_10pct": 11680,
+      "cheaper_tasks": 1,
+      "leave_one_out_gaps": [
+        5338,
+        439,
+        -9
+      ]
+    }
+  },
+  "runs": [
+    {
+      "task": "U1",
+      "arm": "C2-V1",
+      "requests": 5,
+      "tools": 11,
+      "input": 17522,
+      "output": 3075,
+      "root_cache_read": 36104,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 36104,
+      "reported_flash_io": 0,
+      "usage_complete": 1,
+      "receipts": [],
+      "read_batches_vs_wait": null,
+      "reads": 9,
+      "returned_units": 46944,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 9,
+      "clipped_bodies": 6,
+      "observed": {
+        "total": 30825,
+        "unique": 30825,
+        "repeated": 0,
+        "distinct_paths": 8,
+        "disjoint": 1,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 46672,
+        "unique": 46672,
+        "repeated": 0,
+        "distinct_paths": 8,
+        "disjoint": 1,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U1",
+      "arm": "C2-V2",
+      "requests": 5,
+      "tools": 14,
+      "input": 18609,
+      "output": 3409,
+      "root_cache_read": 27919,
+      "reported_flash_cache_read": 88640,
+      "reported_team_cache_read": 116559,
+      "reported_flash_io": 28402,
+      "usage_complete": 1,
+      "receipts": [
+        {
+          "request": 2,
+          "input": 268,
+          "spawn": true,
+          "wait": false,
+          "other_tools": 0
+        },
+        {
+          "request": 3,
+          "input": 3612,
+          "spawn": false,
+          "wait": true,
+          "other_tools": 0
+        }
+      ],
+      "read_batches_vs_wait": {
+        "earlier_batch": 0,
+        "same_batch": 0,
+        "later_batch": 10
+      },
+      "reads": 10,
+      "returned_units": 43272,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 10,
+      "clipped_bodies": 5,
+      "observed": {
+        "total": 29930,
+        "unique": 29930,
+        "repeated": 0,
+        "distinct_paths": 8,
+        "disjoint": 2,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 42946,
+        "unique": 42946,
+        "repeated": 0,
+        "distinct_paths": 8,
+        "disjoint": 2,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U1",
+      "arm": "C2-V3",
+      "requests": 5,
+      "tools": 11,
+      "input": 17384,
+      "output": 3208,
+      "root_cache_read": 31230,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 31230,
+      "reported_flash_io": 0,
+      "usage_complete": 1,
+      "receipts": [],
+      "read_batches_vs_wait": null,
+      "reads": 8,
+      "returned_units": 38495,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 8,
+      "clipped_bodies": 4,
+      "observed": {
+        "total": 26391,
+        "unique": 26391,
+        "repeated": 0,
+        "distinct_paths": 6,
+        "disjoint": 2,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 38224,
+        "unique": 38224,
+        "repeated": 0,
+        "distinct_paths": 6,
+        "disjoint": 2,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U2",
+      "arm": "C2-V1",
+      "requests": 7,
+      "tools": 13,
+      "input": 29535,
+      "output": 4487,
+      "root_cache_read": 87035,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 87035,
+      "reported_flash_io": 0,
+      "usage_complete": 1,
+      "receipts": [],
+      "read_batches_vs_wait": null,
+      "reads": 9,
+      "returned_units": 92271,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 9,
+      "clipped_bodies": 5,
+      "observed": {
+        "total": 25288,
+        "unique": 25288,
+        "repeated": 0,
+        "distinct_paths": 5,
+        "disjoint": 4,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 91769,
+        "unique": 91769,
+        "repeated": 0,
+        "distinct_paths": 5,
+        "disjoint": 4,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U2",
+      "arm": "C2-V2",
+      "requests": 8,
+      "tools": 13,
+      "input": 33721,
+      "output": 4334,
+      "root_cache_read": 111501,
+      "reported_flash_cache_read": 41344,
+      "reported_team_cache_read": 152845,
+      "reported_flash_io": 23030,
+      "usage_complete": 1,
+      "receipts": [
+        {
+          "request": 2,
+          "input": 279,
+          "spawn": true,
+          "wait": false,
+          "other_tools": 0
+        },
+        {
+          "request": 8,
+          "input": 2959,
+          "spawn": false,
+          "wait": true,
+          "other_tools": 0
+        }
+      ],
+      "read_batches_vs_wait": {
+        "earlier_batch": 9,
+        "same_batch": 0,
+        "later_batch": 0
+      },
+      "reads": 9,
+      "returned_units": 93972,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 9,
+      "clipped_bodies": 5,
+      "observed": {
+        "total": 29563,
+        "unique": 29563,
+        "repeated": 0,
+        "distinct_paths": 3,
+        "disjoint": 6,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 93468,
+        "unique": 93468,
+        "repeated": 0,
+        "distinct_paths": 3,
+        "disjoint": 6,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U2",
+      "arm": "C2-V3",
+      "requests": 7,
+      "tools": 16,
+      "input": 28598,
+      "output": 3774,
+      "root_cache_read": 87613,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 87613,
+      "reported_flash_io": 0,
+      "usage_complete": 1,
+      "receipts": [],
+      "read_batches_vs_wait": null,
+      "reads": 13,
+      "returned_units": 97856,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 13,
+      "clipped_bodies": 8,
+      "observed": {
+        "total": 44352,
+        "unique": 44352,
+        "repeated": 0,
+        "distinct_paths": 3,
+        "disjoint": 10,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 97127,
+        "unique": 97058,
+        "repeated": 69,
+        "distinct_paths": 3,
+        "disjoint": 9,
+        "partial": 1,
+        "full": 0
+      }
+    },
+    {
+      "task": "U3",
+      "arm": "C2-V1",
+      "requests": 11,
+      "tools": 22,
+      "input": 25430,
+      "output": 4209,
+      "root_cache_read": 149242,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 149242,
+      "reported_flash_io": 0,
+      "usage_complete": 1,
+      "receipts": [],
+      "read_batches_vs_wait": null,
+      "reads": 10,
+      "returned_units": 45863,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 10,
+      "clipped_bodies": 5,
+      "observed": {
+        "total": 31354,
+        "unique": 31354,
+        "repeated": 0,
+        "distinct_paths": 7,
+        "disjoint": 3,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 45535,
+        "unique": 45535,
+        "repeated": 0,
+        "distinct_paths": 7,
+        "disjoint": 3,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U3",
+      "arm": "C2-V2",
+      "requests": 17,
+      "tools": 34,
+      "input": 31724,
+      "output": 5343,
+      "root_cache_read": 272992,
+      "reported_flash_cache_read": 70080,
+      "reported_team_cache_read": 343072,
+      "reported_flash_io": 25306,
+      "usage_complete": 0,
+      "receipts": [
+        {
+          "request": 2,
+          "input": 274,
+          "spawn": true,
+          "wait": false,
+          "other_tools": 0
+        },
+        {
+          "request": 3,
+          "input": 2281,
+          "spawn": false,
+          "wait": true,
+          "other_tools": 0
+        }
+      ],
+      "read_batches_vs_wait": {
+        "earlier_batch": 0,
+        "same_batch": 0,
+        "later_batch": 13
+      },
+      "reads": 13,
+      "returned_units": 41799,
+      "after_first_edit": 1,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 12,
+      "clipped_bodies": 3,
+      "observed": {
+        "total": 31559,
+        "unique": 31559,
+        "repeated": 0,
+        "distinct_paths": 7,
+        "disjoint": 5,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 40962,
+        "unique": 40962,
+        "repeated": 0,
+        "distinct_paths": 7,
+        "disjoint": 5,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U3",
+      "arm": "C2-V3",
+      "requests": 12,
+      "tools": 22,
+      "input": 23246,
+      "output": 4803,
+      "root_cache_read": 144128,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 144128,
+      "reported_flash_io": 0,
+      "usage_complete": 1,
+      "receipts": [],
+      "read_batches_vs_wait": null,
+      "reads": 11,
+      "returned_units": 33526,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 11,
+      "clipped_bodies": 3,
+      "observed": {
+        "total": 27182,
+        "unique": 27182,
+        "repeated": 0,
+        "distinct_paths": 7,
+        "disjoint": 4,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 33142,
+        "unique": 33142,
+        "repeated": 0,
+        "distinct_paths": 7,
+        "disjoint": 4,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U4",
+      "arm": "C2-V1",
+      "requests": 11,
+      "tools": 16,
+      "input": 31825,
+      "output": 4236,
+      "root_cache_read": 176953,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 176953,
+      "reported_flash_io": 0,
+      "usage_complete": 1,
+      "receipts": [],
+      "read_batches_vs_wait": null,
+      "reads": 6,
+      "returned_units": 37696,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 6,
+      "clipped_bodies": 3,
+      "observed": {
+        "total": 17878,
+        "unique": 17878,
+        "repeated": 0,
+        "distinct_paths": 4,
+        "disjoint": 2,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 37526,
+        "unique": 37526,
+        "repeated": 0,
+        "distinct_paths": 4,
+        "disjoint": 2,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U4",
+      "arm": "C2-V2",
+      "requests": 16,
+      "tools": 24,
+      "input": 34858,
+      "output": 4951,
+      "root_cache_read": 268953,
+      "reported_flash_cache_read": 25344,
+      "reported_team_cache_read": 294297,
+      "reported_flash_io": 11809,
+      "usage_complete": 1,
+      "receipts": [
+        {
+          "request": 2,
+          "input": 249,
+          "spawn": true,
+          "wait": false,
+          "other_tools": 0
+        },
+        {
+          "request": 3,
+          "input": 1679,
+          "spawn": false,
+          "wait": true,
+          "other_tools": 0
+        }
+      ],
+      "read_batches_vs_wait": {
+        "earlier_batch": 0,
+        "same_batch": 0,
+        "later_batch": 9
+      },
+      "reads": 9,
+      "returned_units": 36514,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 9,
+      "clipped_bodies": 3,
+      "observed": {
+        "total": 22228,
+        "unique": 22228,
+        "repeated": 0,
+        "distinct_paths": 5,
+        "disjoint": 4,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 36231,
+        "unique": 36231,
+        "repeated": 0,
+        "distinct_paths": 5,
+        "disjoint": 4,
+        "partial": 0,
+        "full": 0
+      }
+    },
+    {
+      "task": "U4",
+      "arm": "C2-V3",
+      "requests": 15,
+      "tools": 21,
+      "input": 30425,
+      "output": 4563,
+      "root_cache_read": 208557,
+      "reported_flash_cache_read": 0,
+      "reported_team_cache_read": 208557,
+      "reported_flash_io": 0,
+      "usage_complete": 1,
+      "receipts": [],
+      "read_batches_vs_wait": null,
+      "reads": 12,
+      "returned_units": 39819,
+      "after_first_edit": 0,
+      "after_same_path_edit": 0,
+      "unaligned": 0,
+      "aligned": 12,
+      "clipped_bodies": 3,
+      "observed": {
+        "total": 27157,
+        "unique": 27157,
+        "repeated": 0,
+        "distinct_paths": 5,
+        "disjoint": 7,
+        "partial": 0,
+        "full": 0
+      },
+      "snapshot": {
+        "total": 39314,
+        "unique": 39314,
+        "repeated": 0,
+        "distinct_paths": 5,
+        "disjoint": 7,
+        "partial": 0,
+        "full": 0
+      }
+    }
+  ],
+  "archived_verdict": "STOP_C2_DO_NOT_PROCEED_TO_C3",
+  "production_default_change": false
+}

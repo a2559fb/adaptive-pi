@@ -77,6 +77,27 @@ describe("v1.9 plan-bound strict gate", () => {
     const noConflict = fixture((rows) => { rows.find((r) => r.block_id === "a" && r.arm === "W")!.conflict_visible = "unknown"; });
     assert.equal(verdict(noConflict).passes, false);
   });
+  it("validates baseline as well as candidate and requires conflict_visible by default", () => {
+    for (const field of ["screen_support", "harmful", "stale_only", "unsupported_answer_like", "conflict_visible"] as const) {
+      const input = fixture((rows) => { rows.find((r) => r.run_id === "a-U")![field] = "unknown"; });
+      assert.equal(verdict(input).first_failure, "unknown_risk_or_support", field);
+    }
+    const n = fixture((rows) => { rows.find((r) => r.run_id === "n-U")!.unsupported_answer_like = "unknown"; });
+    assert.equal(verdict(n).first_failure, "unknown_risk_or_support");
+    const absent = fixture((rows) => { delete rows.find((r) => r.run_id === "x-W")!.conflict_visible; });
+    delete absent.require_conflict_visible;
+    assert.equal(verdict(absent).first_failure, "unknown_risk_or_support");
+  });
+  it("does not accept mismatched original tasks even if each row matches its own plan", () => {
+    const wrong = fixture((rows, plan) => {
+      for (const pair of [rows, plan]) pair.find((r) => r.run_id === "a-W")!.query_ref = "other-Q1";
+    });
+    assert.equal(verdict(wrong).first_failure, "plan_or_score_binding_failed");
+    const hashes = fixture((rows) => {
+      for (const row of rows) row.query_hash = row.arm === "U" ? "a".repeat(64) : "b".repeat(64);
+    });
+    assert.equal(verdict(hashes).first_failure, "plan_or_score_binding_failed");
+  });
   it("plan digest changes if a plan row is changed", () => {
     const a = fixture(); const b = fixture((_, p) => { p[0]!.query_ref = "other"; });
     assert.notEqual(planDigest(a.plan_rows), planDigest(b.plan_rows));

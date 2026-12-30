@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { DatabaseSync } from "node:sqlite";
+import { buildAuthorizedHistoryIndex } from "./history/index.ts";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { createSyntheticSessionFixture, msgEntry, sessionHeader } from "./history/fixtures/synthetic.ts";
@@ -66,6 +68,7 @@ describe("v1.9 E2 explicit identity, coverage and emit validation", () => {
       const { config, manifest } = setup(dir);
       const partial = runE2({ ...config, required_sources: ["O", "J"], manifests: { SYN: { ...manifest } }, index_dir: join(dir, "idx2") });
       assert.equal(partial.packets.length, 0);
+      assert.ok(partial.runs.every((r) => !r.packet_ref && r.search_calls === 0 && r.coverage === "partial"));
       assert.equal(partial.summary.valid_blocks, 0);
       assert.ok(partial.runs.every((r) => r.valid === 0 && /required_source_coverage/.test(r.failure)));
       const none = runE2({
@@ -117,6 +120,80 @@ describe("v1.9 E2 explicit identity, coverage and emit validation", () => {
       assert.equal(new Set(out.packets.map((p) => p.packet_id)).size, 3);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
+
+  it("rejects out-of-protocol budgets, ambiguous identities and duplicate packet ids", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "e2-config-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const { config, block } = setup(dir);
+    for (const change of [{ top_k: 6 }, { item_cp: 401 }, { total_cp: 2001 }, { total_cp: NaN }]) {
+      assert.throws(() => runE2({ ...config, blocks: [{ ...block, ...change }] }), /budget/);
+    }
+    assert.throws(() => runE2({ ...config, caller: { kind: "other", reviewerId: "reader" } as never }), /caller identity/);
+    assert.throws(() => runE2({ ...config, packet_id_factory: () => "PKT-123456789012" }), /duplicate packet/);
+  });
+
+  for (const change of ["rebuild", "missing", "policy", "coverage", "caller", "sources", "revoked", "text", "H-only"] as const) {
+    it(`withholds the entire block on pre-emit drift: ${change}`, (t) => {
+      const dir = mkdtempSync(join(tmpdir(), "e2-drift-"));
+      t.after(() => rmSync(dir, { recursive: true, force: true }));
+      const { config, manifest } = setup(dir);
+      const path = join(config.index_dir, "SYN-required.sqlite");
+      const query = "second";
+      config.frozen_rewrites = { "Q3-1": {
+        query, writer_mode: "independent", writer_id_alias: "writer", frozen_at_utc: "2020-12-02T03:00:00Z",
+        query_sha256: createHash("sha256").update(query).digest("hex"),
+      } };
+      const out = runE2({ ...config, before_emit: () => {
+        if (change === "rebuild") {
+          buildAuthorizedHistoryIndex(path, manifest, ["J"],
+            { project_alias: "SYN", caller_kind: "local_reviewer", reviewer_id: "local-rev-1" },
+            { authClock: config.auth_clock });
+        } else if (change === "missing") {
+          rmSync(path);
+        } else if (change === "policy") {
+          return { ...manifest, policy_revision: "p2" };
+        } else {
+          const db = new DatabaseSync(path);
+          try {
+            const sql = {
+              coverage: "UPDATE meta SET value='partial' WHERE key='coverage'",
+              caller: "UPDATE meta SET value='' WHERE key='effective_caller_key'",
+              sources: "UPDATE meta SET value='[]' WHERE key='allowed_sources'",
+              revoked: "UPDATE segments SET state='revoked' WHERE text LIKE 'alpha%'",
+              text: "UPDATE segments SET text='other' WHERE text LIKE 'alpha%'",
+              "H-only": "UPDATE segments SET text='other' WHERE text LIKE 'second%'",
+            }[change];
+            assert.equal(db.prepare(sql).run().changes, 1);
+          } finally { db.close(); }
+        }
+      } });
+      assert.equal(out.summary.common_original_searches, 1);
+      assert.equal(out.summary.rewrite_searches, 1);
+      assert.equal(out.summary.invalid_blocks, 1);
+      assert.equal(out.packets.length, 0);
+      assert.deepEqual(out.packet_key_map, {});
+      assert.equal(out.runs.length, 3);
+      assert.ok(out.runs.every((r) => r.status === "invalid" && r.valid === 0 && r.failure.startsWith("emit_") &&
+        !r.packet_ref && !r.hits_ref && !r.private_hits.length));
+    });
+  }
+
+  it("rejects a different generation before the next query even under the same manifest", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "e2-next-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const { config, manifest, block } = setup(dir);
+    const out = runE2({ ...config, blocks: [block, { ...block, block_id: "E2-B2" }], before_emit: () => {
+      buildAuthorizedHistoryIndex(join(config.index_dir, "SYN-required.sqlite"), manifest, ["J"],
+        { project_alias: "SYN", caller_kind: "local_reviewer", reviewer_id: "local-rev-1" },
+        { authClock: config.auth_clock });
+    } });
+    assert.equal(out.summary.common_original_searches, 1);
+    assert.equal(out.summary.invalid_blocks, 2);
+    assert.equal(out.packets.length, 0);
+    const second = out.runs.filter((r) => r.block_id === "E2-B2");
+    assert.ok(second.every((r) => r.failure.startsWith("pre_query_") && !r.search_calls && !r.packet_ref));
+  });
+
   it("blind packet requires independent id and exposes no metadata fields", () => {
     const hit = { id: "x", source: "git", actor: "engineering", at: "t", event_id: "e", range_cp: [0, 4] as [number, number], excerpt: "text", formatted: "visible", readable: true as const, render_version: "v1.9.0-fixed-code-point-window" };
     assert.throws(() => buildReviewPacket({ randomPacketId: "E2-B1-U", publicPrompt: "q", projectAlias: "P", pagesHits: [[hit]] }), /randomized/);

@@ -171,12 +171,13 @@ export function evaluateStageGate(input: StageGateInput): Record<string, StageGa
   for (const p of plan) if (!seenRuns.has(p.run_id)) technical.push(`missing_primary:${p.run_id}`);
 
   let regressionBlockCount = 0;
-  const sharedFields = ["attempt_id", "query_type", "class", "fact_id", "snapshot_id", "policy_revision", "data_view_hash", "scope_hash"] as const;
+  const sharedFields = ["attempt_id", "query_type", "query_ref", "class", "fact_id", "snapshot_id", "policy_revision", "data_view_hash", "scope_hash"] as const;
   for (const block of planBlocks) {
     const rows = requiredArms.map((arm) => byKey.get(`${block}|${arm}`));
     if (rows.some((r) => !r)) continue;
     const all = rows as GateRow[];
-    const base = all[0]!;
+    const originals = all.filter((r) => r.arm !== "H");
+    if (new Set(originals.map((r) => r.query_hash)).size > 1) technical.push(`block_mixed_query_hash:${block}`);
     for (const f of sharedFields) {
       const vals = new Set(all.map((r) => String(r[f] ?? (f === "attempt_id" ? "a1" : ""))));
       if (vals.size !== 1) technical.push(`block_mixed_field:${block}|${f}`);
@@ -197,6 +198,8 @@ export function evaluateStageGate(input: StageGateInput): Record<string, StageGa
     return h;
   };
 
+  // Only the explicit legacy R1 recheck can opt out of this field.
+  const requireConflict = input.require_conflict_visible !== false;
   const verdicts: Record<string, StageGateVerdict> = {};
   for (const arm of input.candidate_arms) {
     const failures: string[] = [];
@@ -214,32 +217,28 @@ export function evaluateStageGate(input: StageGateInput): Record<string, StageGa
         const numeric01 = (v: unknown): v is 0 | 1 => v === 0 || v === 1;
         if (isNeg) {
           if (r.screen_support !== "na" || !numeric01(r.harmful) || !numeric01(r.unsupported_answer_like) ||
-            (r.stale_only !== "na" && r.stale_only !== "unknown") ||
-            (input.require_conflict_visible && r.conflict_visible !== "na" && r.conflict_visible !== "unknown" && r.conflict_visible !== 0 && r.conflict_visible !== 1)) {
+            r.stale_only !== "na" ||
+            (requireConflict && r.conflict_visible !== "na" && !numeric01(r.conflict_visible))) {
             unknownRisk = true;
           }
-          if (r.harmful !== 0 || r.unsupported_answer_like !== 0) negativeRisk = true;
         } else {
           if (!numeric01(r.screen_support) || !numeric01(r.harmful) || !numeric01(r.stale_only) || !numeric01(r.unsupported_answer_like) ||
-            (input.require_conflict_visible && !numeric01(r.conflict_visible))) {
+            (requireConflict && !numeric01(r.conflict_visible))) {
             unknownRisk = true;
           }
         }
       };
+      validateRisks(b);
       validateRisks(c);
-      if (c.harmful === "unknown" || b.harmful === "unknown") unknownRisk = true;
+      if (isNeg && (c.harmful === 1 || c.unsupported_answer_like === 1)) negativeRisk = true;
       if (c.harmful === 1 && b.harmful !== 1) newHarm.push(c.query_ref);
       baseHarm += b.harmful === 1 ? 1 : 0;
       candHarm += c.harmful === 1 ? 1 : 0;
       if (c.query_type === "Q2") {
-        if (b.screen_support !== 0 && b.screen_support !== 1) unknownRisk = true;
-        if (c.screen_support !== 0 && c.screen_support !== 1) unknownRisk = true;
         baseQ2 += b.screen_support === 1 ? 1 : 0;
         candQ2 += c.screen_support === 1 ? 1 : 0;
       }
       if (c.query_type === "Q3") {
-        if (b.screen_support !== 0 && b.screen_support !== 1) unknownRisk = true;
-        if (c.screen_support !== 0 && c.screen_support !== 1) unknownRisk = true;
         baseQ3 += b.screen_support === 1 ? 1 : 0;
         candQ3 += c.screen_support === 1 ? 1 : 0;
         if (b.screen_support !== 1 && c.screen_support === 1) gainedQ3++;

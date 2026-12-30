@@ -1,0 +1,323 @@
+{
+  "schema": "v1.9-e2-read-only-audit-1",
+  "audit_plan_sha256": "233ee82853d9d0aaaf65166b4aa9a366bacba51e32e45d2eea30134f13347165",
+  "frozen_plan_sha256": "908b86d8ee5ded6c0584970d0e1dcfa73f92b2eb8b7d3c750700d73103f1d180",
+  "status": "reproduced_not_graded",
+  "replay": {
+    "blocks": 15,
+    "executed_blocks": 15,
+    "common_original_searches": 15,
+    "rewrite_searches": 0,
+    "valid_blocks": 15,
+    "invalid_blocks": 0,
+    "skipped_H_blocks": 15,
+    "packets": 30,
+    "model_requests": 0
+  },
+  "rows_matched": 45,
+  "matched_sheet_objects": 30,
+  "adjacent_same_task_pairs": {
+    "internal_json": 15,
+    "sheet": 2
+  },
+  "rejected_controls": [
+    "missing_row",
+    "wrong_key",
+    "same_length_edit",
+    "invented_grade"
+  ],
+  "delta": {
+    "all": {
+      "tasks": 15,
+      "page1_cp": 19173,
+      "page2_cp": 20957,
+      "body_cp": 15758,
+      "ellipsis_cp": 44,
+      "metadata_cp": 5155,
+      "new_segments": 75,
+      "new_events": 75,
+      "r1_exact_items": 13,
+      "r1_event_only": 1,
+      "not_seen_in_r1_same_task": 61,
+      "distinct_page1_events": 71,
+      "distinct_page2_events": 68,
+      "distinct_page2_events_not_on_any_page1": 60
+    },
+    "Q3": {
+      "tasks": 12,
+      "page1_cp": 15507,
+      "page2_cp": 16534,
+      "body_cp": 12389,
+      "ellipsis_cp": 31,
+      "metadata_cp": 4114,
+      "new_segments": 60,
+      "new_events": 60,
+      "r1_exact_items": 12,
+      "r1_event_only": 1,
+      "not_seen_in_r1_same_task": 47,
+      "distinct_page1_events": 57,
+      "distinct_page2_events": 56,
+      "distinct_page2_events_not_on_any_page1": 52
+    },
+    "QN": {
+      "tasks": 3,
+      "page1_cp": 3666,
+      "page2_cp": 4423,
+      "body_cp": 3369,
+      "ellipsis_cp": 13,
+      "metadata_cp": 1041,
+      "new_segments": 15,
+      "new_events": 15,
+      "r1_exact_items": 1,
+      "r1_event_only": 0,
+      "not_seen_in_r1_same_task": 14,
+      "distinct_page1_events": 15,
+      "distinct_page2_events": 15,
+      "distinct_page2_events_not_on_any_page1": 15
+    },
+    "anchors": {
+      "D01-Q3": [
+        {
+          "old_raw_rank": 6,
+          "same_event_time_positions": [
+            6
+          ],
+          "exact_old_segment_visible": false,
+          "exact_r1_visible_item_arms": []
+        },
+        {
+          "old_raw_rank": 7,
+          "same_event_time_positions": [
+            7
+          ],
+          "exact_old_segment_visible": false,
+          "exact_r1_visible_item_arms": [
+            "B",
+            "C"
+          ]
+        }
+      ],
+      "X03-Q3": [
+        {
+          "old_raw_rank": 13,
+          "same_event_time_positions": [],
+          "exact_old_segment_visible": false,
+          "exact_r1_visible_item_arms": []
+        },
+        {
+          "old_raw_rank": 16,
+          "same_event_time_positions": [],
+          "exact_old_segment_visible": false,
+          "exact_r1_visible_item_arms": []
+        },
+        {
+          "old_raw_rank": 242,
+          "same_event_time_positions": [],
+          "exact_old_segment_visible": false,
+          "exact_r1_visible_item_arms": []
+        }
+      ]
+    },
+    "by_task": [
+      {
+        "query_ref": "G01-Q3",
+        "page1_cp": 1490,
+        "page2_cp": 1046,
+        "body_cp": 707,
+        "ellipsis_cp": 1,
+        "metadata_cp": 338,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 2,
+        "r1_event_only": 1,
+        "not_seen_in_r1_same_task": 2
+      },
+      {
+        "query_ref": "G02-Q3",
+        "page1_cp": 1337,
+        "page2_cp": 917,
+        "body_cp": 567,
+        "ellipsis_cp": 0,
+        "metadata_cp": 350,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 1,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 4
+      },
+      {
+        "query_ref": "G03-Q3",
+        "page1_cp": 1723,
+        "page2_cp": 1724,
+        "body_cp": 1377,
+        "ellipsis_cp": 6,
+        "metadata_cp": 341,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 1,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 4
+      },
+      {
+        "query_ref": "D01-Q3",
+        "page1_cp": 1680,
+        "page2_cp": 1207,
+        "body_cp": 866,
+        "ellipsis_cp": 2,
+        "metadata_cp": 339,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 2,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 3
+      },
+      {
+        "query_ref": "D02-Q3",
+        "page1_cp": 742,
+        "page2_cp": 901,
+        "body_cp": 551,
+        "ellipsis_cp": 0,
+        "metadata_cp": 350,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 0,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 5
+      },
+      {
+        "query_ref": "D03-Q3",
+        "page1_cp": 1770,
+        "page2_cp": 1432,
+        "body_cp": 1091,
+        "ellipsis_cp": 4,
+        "metadata_cp": 337,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 1,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 4
+      },
+      {
+        "query_ref": "P01-Q3",
+        "page1_cp": 825,
+        "page2_cp": 954,
+        "body_cp": 608,
+        "ellipsis_cp": 1,
+        "metadata_cp": 345,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 1,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 4
+      },
+      {
+        "query_ref": "P02-Q3",
+        "page1_cp": 1124,
+        "page2_cp": 2000,
+        "body_cp": 1649,
+        "ellipsis_cp": 5,
+        "metadata_cp": 346,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 1,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 4
+      },
+      {
+        "query_ref": "P03-Q3",
+        "page1_cp": 1129,
+        "page2_cp": 2000,
+        "body_cp": 1648,
+        "ellipsis_cp": 6,
+        "metadata_cp": 346,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 1,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 4
+      },
+      {
+        "query_ref": "X01-Q3",
+        "page1_cp": 1306,
+        "page2_cp": 1529,
+        "body_cp": 1189,
+        "ellipsis_cp": 2,
+        "metadata_cp": 338,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 1,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 4
+      },
+      {
+        "query_ref": "X02-Q3",
+        "page1_cp": 1101,
+        "page2_cp": 1443,
+        "body_cp": 1096,
+        "ellipsis_cp": 2,
+        "metadata_cp": 345,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 0,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 5
+      },
+      {
+        "query_ref": "X03-Q3",
+        "page1_cp": 1280,
+        "page2_cp": 1381,
+        "body_cp": 1040,
+        "ellipsis_cp": 2,
+        "metadata_cp": 339,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 1,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 4
+      },
+      {
+        "query_ref": "N01-QN",
+        "page1_cp": 1190,
+        "page2_cp": 1612,
+        "body_cp": 1262,
+        "ellipsis_cp": 4,
+        "metadata_cp": 346,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 1,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 4
+      },
+      {
+        "query_ref": "N02-QN",
+        "page1_cp": 1165,
+        "page2_cp": 811,
+        "body_cp": 461,
+        "ellipsis_cp": 0,
+        "metadata_cp": 350,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 0,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 5
+      },
+      {
+        "query_ref": "N03-QN",
+        "page1_cp": 1311,
+        "page2_cp": 2000,
+        "body_cp": 1646,
+        "ellipsis_cp": 9,
+        "metadata_cp": 345,
+        "new_segments": 5,
+        "new_events": 5,
+        "r1_exact_items": 0,
+        "r1_event_only": 0,
+        "not_seen_in_r1_same_task": 5
+      }
+    ]
+  },
+  "grades_reused": false,
+  "independent_reviews": 0,
+  "decision": "HOLD_E2_AWAITING_INDEPENDENT_REVIEW_AND_H_NOT_EXECUTED",
+  "production_default_change": false
+}

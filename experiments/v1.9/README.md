@@ -9,11 +9,17 @@ This is the only active evaluation code for v1.9/E2; v1.6–v1.8 directories rem
 - `reconcile_x03.mjs` resolves old correction segment identities by exact ID, then unique event/time (and content if unique); unresolved values stay unknown. It never authorizes read-back by similarity.
 - `summarize_e2.mjs` and `check_r1_bound_gate.mjs` emit sanitized summaries only. They do not publish queries, transcripts, indexes, packet keys or private paths.
 
-Run from repository root:
+- `audit_e2.mjs` + `e2-audit.ts` verify the sealed U/P batch against the frozen CSV, current authorization, read-only original indexes, archival rows, packet files, key map and the text of the review sheet. No rebuilding, grading, or new H queries. See [the replay report](../reports/v1.9-e2-replay-audit.md) for scope and the difference between within-task and pooled counts. The ordered internal JSON is not the review order.
+
+- `audit_c2_cost.mjs` + `c2-cost.ts` distinguish repeated paths from overlapping pre-edit source intervals in the existing C2 logs. They also bound the direct next-request input credit of spawn/wait results with other ledger entries fixed. See [the cost report](../reports/v1.9-c2-read-cost.md). No historical script or command is replayed.
+
+Run from repository root (only the first two commands are public-only):
 
 ```bash
 npm run test:history-v1.9
 npm run check:history-v1.9
+node experiments/v1.9/audit_c2_cost.mjs ../adaptive-pi-experiments/rounds/v1.6/c2 | cmp - experiments/data/v1.9/c2-read-cost.json
+node experiments/v1.9/audit_e2.mjs ../adaptive-pi-experiments/rounds | cmp - experiments/data/v1.9/e2-replay-audit.json
 node experiments/v1.9/check_r1_bound_gate.mjs experiments ../adaptive-pi-experiments/rounds/v1.6/m1j ../adaptive-pi-experiments/rounds/v1.7/r1 experiments/data/v1.9/r1-bound-gate-recheck.json
 node experiments/v1.9/reconcile_x03.mjs ../adaptive-pi-experiments/rounds/v1.7/p0c ../adaptive-pi-experiments/rounds/v1.9 experiments/data/v1.9/x03-identity-reconciliation.json
 node experiments/v1.9/diagnose_revision_layers.mjs ../adaptive-pi-experiments/rounds/v1.8/e1_runs.local.json ../adaptive-pi-experiments/rounds/v1.8/indexes ../adaptive-pi-experiments/rounds/v1.6/m1j/queries.json experiments/data/v1.9/e1-revision-layer-diagnostic.json

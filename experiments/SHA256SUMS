@@ -356,3 +356,7 @@ fe48f7941c8f9a824c39965595c264916ab34893e5e4e8a7cb361858d66aece9  data/v1.9/e2-r
 67de989f14ec68453d5da20a8fb980eef57d6e0e6f5d7842421c5a63243e7146  data/v1.9/r1-bound-gate-recheck.json
 7963c7aa2082a419f0a23888f2cdee03d701ce2a801e4e6a3cd0fe4d439716f5  data/v1.9/x03-identity-reconciliation.json
 615b073daa1fbf4b4bdb4d0e5f03bbeabad9f18894c310f623f65431fdc3072a  reports/v1.9-e2-p0-repairs-and-conditional-retrieval.md
+ee8c282e45aeb6c1f9714ad06ce66f2be01340bd6692b3087cae73f9292b1caf  data/v1.9/e2-replay-audit.json
+513b555e53df54e3493b9e47043bba5d69ffd38c5977252de37ee2cdc3b9a73e  reports/v1.9-e2-replay-audit.md
+55e237e591518132295dd3e06f4ccb927c3f5f153fbb5e9b337aab82d76955df  data/v1.9/c2-read-cost.json
+a6f162002ac1da67e9bf5ec238603111b775d353bad43c3d17c23b3520c08d41  reports/v1.9-c2-read-cost.md

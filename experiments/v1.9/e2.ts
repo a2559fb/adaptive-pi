@@ -1,13 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { isDeepStrictEqual } from "node:util";
 import { buildSafeFtsQuery } from "../../src/memory/tokenize.ts";
 import {
   buildAuthorizedHistoryIndex, isSegmentAuthorized, verifyIndexMeta,
   type BuildIndexResult, type SegmentAuthRow,
 } from "./history/index.ts";
 import {
-  normalizeCallerKey, resolveAuthNowMs,
+  normalizeCallerKey,
   type AccessContext, type AuthClock, type CoverageStatus, type SourceGroup, type SourceManifest,
 } from "./history/manifest.ts";
 import { buildReviewPacket, renderPage, RENDER_VERSION, type RenderedPageHit, type ReviewPacket } from "./render.ts";
@@ -115,12 +116,12 @@ export interface E2Result {
 interface Row extends SegmentAuthRow {
   segment_id: string; occurred_at: string; source: string; source_group: SourceGroup;
   actor: string; field: string; source_revision: string; text: string; start_cp: number;
-  end_cp: number; content_hash: string; rank_score: number;
+  end_cp: number; content_hash: string;
 }
-interface DedupItem { row: Row; also_in: Array<{ ref: string; row: SegmentAuthRow }> }
+type AuthOptions = { authClock: AuthClock; ignoreCallerNowMs: true };
 
-function dedup(rows: Row[]): DedupItem[] {
-  const kept: DedupItem[] = [];
+function dedup(rows: Row[]): Row[] {
+  const kept: Row[] = [];
   const rangesByEvent = new Map<string, Array<[number, number]>>();
   const hashCarrier = new Map<string, { source: string }>();
   for (const row of rows) {
@@ -131,7 +132,7 @@ function dedup(rows: Row[]): DedupItem[] {
     if (existing && existing.source !== row.source) {
       ranges.push([row.start_cp, row.end_cp]); rangesByEvent.set(key, ranges); continue;
     }
-    kept.push({ row, also_in: [] });
+    kept.push(row);
     ranges.push([row.start_cp, row.end_cp]); rangesByEvent.set(key, ranges);
     if (!existing) hashCarrier.set(row.content_hash, { source: row.source });
   }
@@ -139,23 +140,19 @@ function dedup(rows: Row[]): DedupItem[] {
 }
 
 function queryPool(
-  db: DatabaseSync, manifest: SourceManifest, access: AccessContext, authOpts: { authClock: AuthClock; ignoreCallerNowMs: true },
+  db: DatabaseSync, manifest: SourceManifest, access: AccessContext, authOpts: AuthOptions,
   queryText: string, limit: number,
-): { status: "matched" | "no_match" | "no_terms"; rows: Row[]; ftsMs: number; authMs: number; dedupMs: number } {
-  const t0 = performance.now();
+): Row[] {
   const fts = buildSafeFtsQuery(queryText);
-  if (!fts) return { status: "no_terms", rows: [], ftsMs: 0, authMs: 0, dedupMs: performance.now() - t0 };
+  if (!fts) return [];
   const asOfMs = Date.parse(manifest.as_of_utc);
-  const tf = performance.now();
   const matched = db.prepare(
-    `SELECT s.*, bm25(segments_fts) AS rank_score
+    `SELECT s.*
      FROM segments_fts f JOIN segments s ON s.segment_id = f.segment_id
      WHERE s.project_alias = ? AND s.state = 'available' AND s.occurred_at_ms <= ?
        AND f.segments_fts MATCH ?
-     ORDER BY rank_score ASC, s.segment_id ASC`,
+     ORDER BY bm25(segments_fts) ASC, s.segment_id ASC`,
   ).all(access.project_alias, asOfMs, fts) as unknown as Row[];
-  const ftsMs = performance.now() - tf;
-  const ta = performance.now();
   const raw: Row[] = [];
   for (const row of matched) {
     if (isSegmentAuthorized(row, manifest, access, asOfMs, authOpts).ok) {
@@ -163,14 +160,36 @@ function queryPool(
       if (raw.length >= limit) break;
     }
   }
-  const authMs = performance.now() - ta;
-  const td = performance.now();
-  const rows = dedup(raw).map((d) => d.row);
-  return { status: rows.length > 0 ? "matched" : "no_match", rows, ftsMs, authMs, dedupMs: performance.now() - td };
+  return dedup(raw);
+}
+
+// An index can be atomically replaced by another build of the *same* manifest.
+// Bind both reads to the build for this batch, not just to the manifest hashes.
+function checkView(
+  db: DatabaseSync, build: BuildIndexResult, required: SourceGroup[],
+  manifest: SourceManifest, access: AccessContext, auth: AuthOptions,
+) {
+  const rows = db.prepare("SELECT key, value FROM meta").all() as Array<{ key: string; value: string }>;
+  const meta = Object.fromEntries(rows.map(({ key, value }) => [key, value]));
+  const view = verifyIndexMeta(meta, manifest, access, auth);
+  const caller = normalizeCallerKey(access);
+  let failure = "";
+  if (!view.ok) failure = `index_invalid:${view.reason}`;
+  else if (view.needs_rebuild_for_idf) failure = "needs_rebuild_for_idf";
+  else if (!view.generation_id || view.generation_id !== build.generation_id) failure = "generation_changed";
+  else if (view.data_view_hash !== build.data_view_hash || view.scope_hash !== build.scope_hash ||
+    meta.snapshot_id !== manifest.snapshot_id || meta.as_of_utc !== manifest.as_of_utc ||
+    meta.policy_revision !== build.policy_revision || meta.policy_revision !== manifest.policy_revision) failure = "view_changed";
+  else if (!caller.ok || meta.effective_caller_key !== caller.key || caller.key !== build.effective_caller_key) failure = "caller_changed";
+  else if (view.coverage !== "complete" || meta.allowed_sources !== JSON.stringify(required) ||
+    !isDeepStrictEqual(build.allowed_sources, required)) failure = "source_coverage_changed";
+  return { view, failure };
 }
 
 function validateConfig(config: E2Config): string {
-  if (!config.caller) throw new Error("caller identity is required; no default provider");
+  if (!config.caller || !["model", "local_reviewer"].includes(config.caller.kind)) {
+    throw new Error("caller identity is required; no default provider");
+  }
   if (config.caller.kind === "model" && !config.caller.provider?.trim()) throw new Error("model caller requires explicit provider");
   if (config.caller.kind === "local_reviewer" && !config.caller.reviewerId?.trim()) throw new Error("local_reviewer caller requires reviewerId");
   if (!Array.isArray(config.required_sources) || config.required_sources.length === 0) {
@@ -189,7 +208,7 @@ function validateConfig(config: E2Config): string {
     if (!config.queries[b.query_ref]) throw new Error(`unknown original query_ref: ${b.query_ref}`);
     if (!config.public_task_prompts[b.query_ref]) throw new Error(`missing public task prompt: ${b.query_ref}`);
     if (b.query_type !== "Q3" && b.query_type !== "QN") throw new Error(`E2 only permits Q3/QN: ${b.block_id}`);
-    if (!Number.isInteger(b.top_k) || b.top_k < 1 || b.item_cp < 48 || b.total_cp < b.item_cp) throw new Error(`invalid budget: ${b.block_id}`);
+    if (b.top_k !== 5 || b.item_cp !== 400 || b.total_cp !== 2000) throw new Error(`invalid E2 budget: ${b.block_id}`);
   }
   for (const [ref, w] of Object.entries(config.frozen_rewrites ?? {})) {
     if (!config.queries[ref]) throw new Error(`rewrite for unknown query_ref: ${ref}`);
@@ -203,11 +222,11 @@ function validateConfig(config: E2Config): string {
 }
 
 function invalidRun(block: E2Block, arm: E2Arm, attempt: string, failure: string, opts: {
-  callerKind: E2Caller["kind"]; callerKey: string; coverage: CoverageStatus; packetFactory: () => string;
+  callerKind: E2Caller["kind"]; callerKey: string; coverage: CoverageStatus; searchCalls?: number;
   configRef: string; status?: "invalid" | "skipped"; armQueryRef?: string; armQueryHash?: string;
 }): E2Run {
   const runId = `${block.block_id}-${arm}`;
-  const packetRef = arm === "H" && opts.status === "skipped" ? "" : opts.packetFactory();
+
   return {
     run_id: runId, block_id: block.block_id, attempt_id: attempt, is_primary_attempt: true, arm, stage: "E2",
     status: opts.status ?? "invalid", valid: 0, failure, fact_id: block.fact_id, category: block.category,
@@ -215,14 +234,15 @@ function invalidRun(block: E2Block, arm: E2Arm, attempt: string, failure: string
     snapshot_ref: block.snapshot_ref, as_of_utc: block.as_of_utc, policy_revision: "", data_view_hash: "",
     scope_hash: "", generation_id: "", caller_kind: opts.callerKind, caller_key: opts.callerKey,
     coverage: opts.coverage, arm_query_ref: opts.armQueryRef ?? block.query_ref, arm_query_sha256: opts.armQueryHash ?? "",
-    render_version: RENDER_VERSION, config_ref: opts.configRef, search_calls: arm === "H" && opts.status === "skipped" ? 0 : (arm === "H" ? 2 : 1),
+    render_version: RENDER_VERSION, config_ref: opts.configRef, search_calls: opts.searchCalls ?? 0,
     page1_cp: 0, page2_cp: 0, page1_hit_count: 0, page2_hit_count: 0, duplicate_segment_count: 0,
-    same_segment_different_excerpt_count: 0, new_segment_count: 0, block_timing_ms: 0, hits_ref: "", packet_ref: packetRef,
+    same_segment_different_excerpt_count: 0, new_segment_count: 0, block_timing_ms: 0, hits_ref: "", packet_ref: "",
     private_hits: [], model_requests: 0,
   };
 }
 
-export function runE2(config: E2Config): E2Result {
+/** A read-only replay must never fall back to rebuilding a missing index. */
+export function runE2(config: E2Config, replay?: { readOnlyBuilds: Record<string, BuildIndexResult> }): E2Result {
   const callerKey = validateConfig(config);
   const packetFactory = config.packet_id_factory ?? (() => `PKT-${randomBytes(12).toString("hex")}`);
   const attempt = config.attempt_id ?? "a1";
@@ -248,9 +268,15 @@ export function runE2(config: E2Config): E2Result {
     const path = join(config.index_dir, `${proj}-required.sqlite`);
     paths[proj] = path;
     try {
-      builds[proj] = buildAuthorizedHistoryIndex(path, manifest, config.required_sources, access, {
-        ...(config.auth_clock ? { authClock: config.auth_clock } : {}),
-      });
+      if (replay) {
+        const build = replay.readOnlyBuilds[proj];
+        if (!build) throw new Error("missing frozen build");
+        builds[proj] = build;
+      } else {
+        builds[proj] = buildAuthorizedHistoryIndex(path, manifest, config.required_sources, access, {
+          ...(config.auth_clock ? { authClock: config.auth_clock } : {}),
+        });
+      }
       if (builds[proj]!.coverage !== "complete") buildFailures[proj] = `required_source_coverage:${builds[proj]!.coverage}`;
     } catch (e) {
       buildFailures[proj] = `build_failed:${e instanceof Error ? e.message : String(e)}`;
@@ -260,97 +286,85 @@ export function runE2(config: E2Config): E2Result {
   const runs: E2Run[] = [];
   const packets: ReviewPacket[] = [];
   const packetKeyMap: Record<string, { run_id: string; block_id: string; arm: E2Arm }> = {};
-  let executedBlocks = 0, commonOriginalSearches = 0, rewriteSearches = 0, validBlocks = 0, invalidBlocks = 0, skippedH = 0;
-  const failureOpts = (b: E2Block) => ({
-    callerKind: config.caller.kind, callerKey, coverage: "unavailable" as CoverageStatus,
-    packetFactory, configRef,
-  });
+  let executedBlocks = 0, commonOriginalSearches = 0, rewriteSearches = 0, skippedH = 0;
+  const failureOpts = { callerKind: config.caller.kind, callerKey, configRef };
   for (const block of config.blocks) {
     const project = block.project_alias;
     const manifest = config.manifests[project]!;
+    const build = builds[project];
+    let searched = false, rewritten = false;
+    const invalidate = (reason: string, coverage: CoverageStatus = "unavailable") => {
+      for (const arm of ["U", "P", "H"] as const) {
+        const searchCalls = arm === "H" ? (rewritten ? 2 : 0) : Number(searched);
+        runs.push(invalidRun(block, arm, attempt, reason, { ...failureOpts, coverage, searchCalls }));
+      }
+    };
     if (buildFailures[project]) {
-      for (const arm of ["U", "P", "H"] as const) runs.push(invalidRun(block, arm, attempt, buildFailures[project]!, failureOpts(block)));
-      invalidBlocks++; continue;
+      invalidate(buildFailures[project]!, build?.coverage);
+      continue;
     }
     const access = accessFor(project, manifest);
     const caller = normalizeCallerKey(access);
     if (!caller.ok) throw new Error(`caller normalization failed: ${caller.reason}`);
-    const clock = config.auth_clock ?? Date.now;
-    const authOpts: { authClock: AuthClock; ignoreCallerNowMs: true } = { authClock: clock, ignoreCallerNowMs: true };
-    const preClock = resolveAuthNowMs(access, clock, { ignoreCallerNowMs: true });
-    if (!preClock.ok) throw new Error(preClock.reason);
-    const db = new DatabaseSync(paths[project]!, { readOnly: true });
+    const authOpts: AuthOptions = { authClock: config.auth_clock ?? Date.now, ignoreCallerNowMs: true };
+    const path = paths[project]!;
+    let db: DatabaseSync | undefined;
+    let phase = "pre_query";
     try {
+      db = new DatabaseSync(path, { readOnly: true });
       const tBlock = performance.now();
-      const readMeta = () => Object.fromEntries(
-        (db.prepare("SELECT key, value FROM meta").all() as Array<{ key: string; value: string }>).map((r) => [r.key, r.value]),
-      );
-      const meta = readMeta();
-      const preVerified = verifyIndexMeta(meta, manifest, access, authOpts);
-      if (!preVerified.ok || preVerified.needs_rebuild_for_idf) {
-        const failure = `pre_query_index_invalid:${preVerified.reason ?? "needs_rebuild_for_idf"}`;
-        for (const arm of ["U", "P", "H"] as const) runs.push({ ...invalidRun(block, arm, attempt, failure, failureOpts(block)), coverage: preVerified.coverage });
-        invalidBlocks++; continue;
+      const pre = checkView(db, build, config.required_sources, manifest, access, authOpts);
+      if (pre.failure) {
+        invalidate(`pre_query_${pre.failure}`, pre.view.coverage);
+        continue;
       }
       const original = queryPool(db, manifest, access, authOpts, config.queries[block.query_ref]!, limit);
       commonOriginalSearches++;
+      searched = true;
       const originalHash = createHash("sha256").update(config.queries[block.query_ref]!).digest("hex");
-      const page1 = renderPage(original.rows, config.queries[block.query_ref]!, {
+      const page1 = renderPage(original, config.queries[block.query_ref]!, {
         topK: block.top_k, itemCp: block.item_cp, totalCp: block.total_cp, pageIndex: 1,
       });
-      const page2Original = renderPage(original.rows.slice(block.top_k, block.top_k * 2), config.queries[block.query_ref]!, {
+      const page2Original = renderPage(original.slice(block.top_k, block.top_k * 2), config.queries[block.query_ref]!, {
         topK: block.top_k, itemCp: block.item_cp, totalCp: block.total_cp, pageIndex: 2,
       });
       const frozen = config.frozen_rewrites?.[block.query_ref];
       let hPage2: ReturnType<typeof renderPage> | null = null;
       let hHash = "";
-      let extraTiming = 0;
+      const selected = original.slice(0, block.top_k * 2);
       if (frozen) {
         const rewrite = queryPool(db, manifest, access, authOpts, frozen.query, limit);
         rewriteSearches++;
-        extraTiming = rewrite.ftsMs + rewrite.authMs + rewrite.dedupMs;
+        rewritten = true;
+        selected.push(...rewrite.slice(0, block.top_k));
         hHash = frozen.query_sha256;
-        hPage2 = renderPage(rewrite.rows, frozen.query, {
+        hPage2 = renderPage(rewrite, frozen.query, {
           topK: block.top_k, itemCp: block.item_cp, totalCp: block.total_cp, pageIndex: 2,
         });
       }
-      // Unified pre-emit revalidation: same generation, current clock/revocation/expiry, every visible segment authorized.
+      // Re-open by path: re-reading even fresh metadata through the old handle
+      // would still see the previous inode after an atomic rename.
+      db.close();
+      db = undefined;
+      phase = "emit";
       const emitManifest = config.before_emit?.({ block_id: block.block_id }) ?? manifest;
       const emitReAccess = accessFor(project, emitManifest);
-      const emitMeta = meta;
-      const emitVerified = verifyIndexMeta(emitMeta, emitManifest, emitReAccess, authOpts);
-      const allSelectedRows = [
-        ...original.rows.slice(0, block.top_k * 2),
-      ];
-      let emitFailure = "";
-      if (!emitVerified.ok) emitFailure = `emit_index_invalid:${emitVerified.reason}`;
-      else if (emitVerified.needs_rebuild_for_idf) emitFailure = "emit_needs_rebuild_for_idf";
-      else {
-        const bad = allSelectedRows.find((r) =>
-          !isSegmentAuthorized(r, emitManifest, emitReAccess, Date.parse(emitManifest.as_of_utc), authOpts).ok);
-        if (bad) emitFailure = "emit_visible_segment_unauthorized";
-        else if (hPage2 && hPage2.hits.length > 0) {
-          const originalIds = new Set(page1.hits.map((h) => h.id));
-          const hRows = hPage2.hits.map((h) => allSelectedRows.find((r) => r.segment_id === h.id)).filter(Boolean) as Row[];
-          // Every H-visible hit must be authorized in the same emit view, even if absent from original page rows.
-          const hAllRows = hPage2.hits.map((hit) => {
-            if (hRows.some((r) => r.segment_id === hit.id)) return hRows.find((r) => r.segment_id === hit.id)!;
-            return null;
-          });
-          // Use DB read-back for segments not in the original page selection.
-          const missing = hPage2.hits.filter((hit) => !hAllRows.some((r) => r && r.segment_id === hit.id));
-          for (const hit of missing) {
-            const r = db.prepare("SELECT * FROM segments WHERE segment_id = ?").get(hit.id) as Row | undefined;
-            if (!r || !isSegmentAuthorized(r, emitManifest, emitReAccess, Date.parse(emitManifest.as_of_utc), authOpts).ok) {
-              emitFailure = "emit_rewrite_segment_unauthorized"; break;
-            }
-          }
-          void originalIds;
-        }
+      db = new DatabaseSync(path, { readOnly: true });
+      const { view: emitVerified, failure } = checkView(db, build, config.required_sources, emitManifest, emitReAccess, authOpts);
+      if (failure) {
+        invalidate(`emit_${failure}`);
+        continue;
       }
-      if (emitFailure) {
-        for (const arm of ["U", "P", "H"] as const) runs.push(invalidRun(block, arm, attempt, emitFailure, failureOpts(block)));
-        invalidBlocks++; continue;
+      const readBack = db.prepare("SELECT * FROM segments WHERE segment_id = ?");
+      const asOfMs = Date.parse(emitManifest.as_of_utc);
+      const unchanged = selected.every((row) => {
+        const live = readBack.get(row.segment_id) as Row | undefined;
+        return live && isDeepStrictEqual(live, row) &&
+          isSegmentAuthorized(live, emitManifest, emitReAccess, asOfMs, authOpts).ok;
+      });
+      if (!unchanged) {
+        invalidate("emit_visible_segment_changed_or_unauthorized");
+        continue;
       }
       executedBlocks++;
       const base = {
@@ -362,7 +376,7 @@ export function runE2(config: E2Config): E2Result {
         caller_kind: config.caller.kind, caller_key: caller.key, coverage: emitVerified.coverage,
         render_version: RENDER_VERSION, config_ref: configRef, block_timing_ms: Math.round((performance.now() - tBlock) * 100) / 100,
       };
-      const makeRun = (arm: E2Arm, pages: RenderedPageHit[][], searchCalls: number, armQueryRef: string, armQueryHash: string): E2Run => {
+      const makeRun = (arm: E2Arm, pages: RenderedPageHit[][], searchCalls: number, armQueryRef: string, armQueryHash: string) => {
         const all = pages.flat();
         const ids1 = new Set((pages[0] ?? []).map((h) => h.id));
         const second = pages[1] ?? [];
@@ -376,6 +390,7 @@ export function runE2(config: E2Config): E2Result {
         const page1Cp = pages[0]?.reduce((n, h) => n + Array.from(h.formatted).length, 0) ?? 0;
         const page2Cp = second.reduce((n, h) => n + Array.from(h.formatted).length, 0);
         const packetId = packetFactory();
+        if (Object.hasOwn(packetKeyMap, packetId)) throw new Error("duplicate packet id");
         const packet = buildReviewPacket({
           randomPacketId: packetId,
           publicPrompt: config.public_task_prompts[block.query_ref]!,
@@ -393,17 +408,15 @@ export function runE2(config: E2Config): E2Result {
           new_segment_count: newCount, hits_ref: hash, packet_ref: packetId, private_hits: all, model_requests: 0,
         });
         packets.push(packet);
-        return runs[runs.length - 1]!;
       };
       makeRun("U", [page1.hits], 1, block.query_ref, originalHash);
       makeRun("P", [page1.hits, page2Original.hits], 1, block.query_ref, originalHash);
       if (frozen && hPage2) {
         makeRun("H", [page1.hits, hPage2.hits], 2, `${block.query_ref}#H`, hHash);
-        rewriteSearches += 0; // search counted above once per frozen rewrite
       } else {
         skippedH++;
         const skipped = invalidRun(block, "H", attempt, "independent_rewrite_not_frozen", {
-          ...failureOpts(block), coverage: emitVerified.coverage, status: "skipped",
+          ...failureOpts, coverage: emitVerified.coverage, status: "skipped",
         });
         skipped.policy_revision = emitManifest.policy_revision;
         skipped.data_view_hash = emitVerified.data_view_hash;
@@ -412,23 +425,20 @@ export function runE2(config: E2Config): E2Result {
         skipped.arm_query_ref = `${block.query_ref}#H`;
         runs.push(skipped);
       }
-      // A block is valid only when all planned arms are done; H absence is explicit skipped (U/P-only batch).
-      const u = runs.find((r) => r.block_id === block.block_id && r.arm === "U");
-      const p = runs.find((r) => r.block_id === block.block_id && r.arm === "P");
-      if (u?.valid === 1 && p?.valid === 1) validBlocks++;
-      void original.ftsMs; void extraTiming;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code !== "ERR_SQLITE_ERROR") throw error;
+      invalidate(`${phase}_index_unavailable`);
     } finally {
-      db.close();
+      db?.close();
     }
   }
-  invalidBlocks = config.blocks.length - executedBlocks;
   return {
     runs, packets, packet_key_map: packetKeyMap, builds,
     summary: {
       blocks: config.blocks.length, executed_blocks: executedBlocks,
       common_original_searches: commonOriginalSearches, rewrite_searches: rewriteSearches,
-      valid_blocks: config.blocks.filter((b) => runs.some((r) => r.block_id === b.block_id && r.arm === "U" && r.valid === 1)).length,
-      invalid_blocks: invalidBlocks, skipped_H_blocks: skippedH, packets: packets.length, model_requests: 0,
+      valid_blocks: executedBlocks, invalid_blocks: config.blocks.length - executedBlocks,
+      skipped_H_blocks: skippedH, packets: packets.length, model_requests: 0,
     },
   };
 }
