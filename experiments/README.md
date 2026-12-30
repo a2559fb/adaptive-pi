@@ -6,6 +6,8 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[C2 read and cost recheck](./reports/v1.9-c2-read-cost.md)** ([data](./data/v1.9/c2-read-cost.json)): 49/50 repeat-path reads were disjoint in the pre-edit snapshot reconstruction. Even crediting all input immediately following spawn and wait results leaves V2 9,347 strong I+O above V3. This is ledger sensitivity, not a compression trial. STOP_C2 unchanged.
 
+**[v1.10 ENV-I10 routing and recipients](./reports/v1.10-env-i10-recipients.md)** ([data](./data/v1.10/i10.json)): selection and previous reply could each name the wrong recipient. Rechecking the resolved target matched all 120 structured boundaries but did not remove derived values or previous summaries. The local router also received recent text absent from the summary input. No live models or production changes.
+
 **[v1.10 ENV-I9 memory replay and compaction](./reports/v1.10-env-i9-replay.md)** ([reopen](./data/v1.10/i9.json), [manual compaction](./data/v1.10/i9-controls.json)): optional in-place revalidation removed eight revoked reads from ordinary requests, but all eight reappeared in manual compaction preparation on padded histories. The host cancelled before generation. No live models or production changes.
 
 **[v1.10 ENV-I8 tool discovery and replay](./reports/v1.10-env-i8-tools.md)** ([data](./data/v1.10/i8.json)): two direct declarations added 429 bytes versus 694 to activate the optional native catalog. Historical results reappeared before the fixture guard on all 12 post-withdrawal checks; none reached the scripted transport. No live models or production changes.
@@ -24,7 +26,7 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[v1.10 ENV-I1 local reading](./reports/v1.10-env-i1-locality.md)** ([first pass](./data/v1.10/i1.json), [matched full-read control](./data/v1.10/i1-controls.json)): 397 section/term pairs in each of two storage conditions. A narrow read reduces bytes but often omits other occurrences and distant corrections. No lossless replacement, model requests or production changes.
 
-**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I9 are separately registered diagnostics.
+**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I10 are separately registered diagnostics.
 
 ## Sanitization & Privacy Policy
 

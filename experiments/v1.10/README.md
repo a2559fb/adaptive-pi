@@ -1,3 +1,19 @@
+# ENV-I10 · 路由与实际接收者
+
+[登记](../../docs/v1.10-env-i10-plan.md) · [报告](../reports/v1.10-env-i10-recipients.md) · [脱敏数据](../data/v1.10/i10.json)
+
+Linux、Node 26.15.1、Pi 1.10.0、基线 Git 对象、带 FTS5 的 /usr/bin/python3、干净 TMPDIR。仓库根目录执行：
+
+```bash
+set -euo pipefail
+node experiments/v1.10/audit_i10.mjs | cmp - experiments/data/v1.10/i10.json
+python3 -B experiments/v1.10/i10_verify.py
+node --test experiments/v1.10/i10.test.mjs
+```
+
+- 只运行审计入口。先以冻结的 I9 宿主重建并复核 36 格，再由 `i10-host.mjs` 在 12 个合成截面上做直接与虚拟选择。真实路由只在本地检查器内运行；替换宿主流入口，不接通任何提供者，压缩在生成前中止。`i10-views.mjs` 只做离线反事实。禁用 Node 网络，保留临时 Git 初始化能力，并非通用安全沙箱。
+- 默认删除临时文件。可选 `node experiments/v1.10/audit_i10.mjs --retain "$PRIVATE_BATCH"`，只接受现有私有父目录下、仓库外、从未使用的绝对路径。务必使用独立的私有存储，**不要提交原始批次**。只留存明确列出的合成源、观察、候选渲染、逐格 CSV、脱敏结果和文件校验清单，不复制整个临时项目。复核时用 `python3 -B experiments/v1.10/i10_verify.py --saved "$PRIVATE_BATCH"`，不重跑宿主，不写回旧批次。无参数时仅复核公开数据。普通与压缩路径、五种投影均为同批配对。
+
 # ENV-I9 · 记忆删除、切换供应商与手动压缩
 
 [协议](../../docs/v1.10-env-i9-plan.md) · [压缩补充登记](../../docs/v1.10-env-i9-controls.md) · [报告](../reports/v1.10-env-i9-replay.md) · [重开数据](../data/v1.10/i9.json) · [压缩数据](../data/v1.10/i9-controls.json)
