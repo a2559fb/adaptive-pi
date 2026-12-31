@@ -1,0 +1,2334 @@
+{
+  "reference": "e494b41037f336e9f2da3476f866c6beb8c6a318",
+  "hashes": {
+    "docs/v1.10-env-i13-plan.md": "39d2d3bc088095bb79902b4ac905853abe2c86e2dca5f44669a3b4e8f90502f4",
+    "experiments/data/v1.10/i12-controls.json": "20179a4f03fb016312627f709dfaab82a0121a4db610c00639ffae1b9a808c61",
+    "experiments/data/v1.10/i12.json": "dc7707f36aa3568929999b2304943a5bac73823e18ac71dc1c9dac7062bcaccb",
+    "src/telemetry/usage.ts": "fba40b7d4e25eecd69a6e4f12fc385085061075c92fb3fe5edd129d476bef96a",
+    "src/runtime/task-envelope.ts": "68237e2fcdcd4fd4c28b329d88c0e19111bc6f481f241f7e11311642de1458d1",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/runner.js": "814277a2f35bb22bb950a5b73a61958936f790a2d6c2ad51cf94b6f73252649b",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/virtual-models.js": "83f1a9caa7bcd4cbf1ac84c157b0eeb2d5009f85a7f6f4265383b5e2edc323a5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": "528d9347477e0362545abf35a84a59bb8f5e74d3627011564f77b67f28c12a1c",
+    "node_modules/@earendil-works/pi-ai/dist/api/lazy.js": "8b8cdd13fdc49ff6e1785ecbdc8e20e86206892a18079a4349ca2910afb4d4b4",
+    "node_modules/@earendil-works/pi-ai/dist/api/simple-options.js": "7e80e985f50d968dfd4422ed501d87280236470bff996c8f05f18d220dce1e53",
+    "node_modules/@earendil-works/pi-ai/dist/utils/provider-retry.js": "98477eb5e02c33d7d46c35ed2b781a76a8f77093c4805eae59ee947cb0c388ca",
+    "node_modules/openai/package.json": "b57c23bbc8294d710cda751609938f2a202f9b2641c1bbe9abfa6743ff1a4cfc",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537",
+    "node_modules/openai/core/streaming.mjs": "d67e6405767b3b460294891cb854a532f2f4a6bccc19e93b1ace7f2819929f00",
+    "node_modules/openai/resources/chat/completions/completions.mjs": "54107e7ec4d6dd7e2c2ff71d06b69f140d67f3b39c5253fd2326e64f55e1a887",
+    "experiments/v1.10/audit_i13.py": "c5d2930e2cdcf41ad14a62d46ba69c9d21fae9f847d40070b92a3efc6f12106c",
+    "experiments/v1.10/i13_verify.py": "560bd77625bf48369b330839675ffec5f6a70ebe9d46d5488b3da69291d90880",
+    "experiments/v1.10/i13-host.mjs": "b2ce72f2c0d91c64e13f354554325081b41a85c43bc39d354efe347963dce938",
+    "experiments/v1.10/i13-local.mjs": "16cc7df4c6e7133167788cd0dc66884f6b88ee7e5a4ee47bede1ce5b70b9b181",
+    "experiments/v1.10/i13-books.mjs": "fcbe37a73b8b30123c561bd2b87818751ab46d1c287378a0f9b9a3cf32590e64"
+  },
+  "verified_files": true,
+  "natural_tasks": 0,
+  "production_change": false,
+  "model_requests": 0,
+  "study": "ENV-I13",
+  "pairs_checked": 44,
+  "same_ok_gap": [
+    "P",
+    "VA",
+    "VB"
+  ],
+  "same_va_vb": true,
+  "profiles": [
+    {
+      "resource": "A",
+      "status": "completed",
+      "total": 16,
+      "missing": null
+    },
+    {
+      "resource": "V",
+      "status": "cancelled",
+      "total": null,
+      "missing": "settled"
+    },
+    {
+      "resource": "B",
+      "status": "completed",
+      "total": 16,
+      "missing": null
+    },
+    {
+      "resource": "A",
+      "status": "completed",
+      "total": null,
+      "missing": null
+    },
+    {
+      "resource": "B",
+      "status": "completed",
+      "total": null,
+      "missing": null
+    },
+    {
+      "resource": "A",
+      "status": "failed",
+      "total": null,
+      "missing": null
+    },
+    {
+      "resource": "B",
+      "status": "failed",
+      "total": null,
+      "missing": null
+    },
+    {
+      "resource": "A",
+      "status": "failed",
+      "total": 16,
+      "missing": null
+    },
+    {
+      "resource": "B",
+      "status": "failed",
+      "total": 16,
+      "missing": null
+    },
+    {
+      "resource": "A",
+      "status": "cancelled",
+      "total": null,
+      "missing": null
+    },
+    {
+      "resource": "B",
+      "status": "cancelled",
+      "total": null,
+      "missing": null
+    },
+    {
+      "resource": "V",
+      "status": "failed",
+      "total": null,
+      "missing": "retry"
+    },
+    {
+      "resource": "A",
+      "status": "cancelled",
+      "total": null,
+      "missing": "settled"
+    },
+    {
+      "resource": "V",
+      "status": "failed",
+      "total": null,
+      "missing": null
+    }
+  ],
+  "rows": [
+    {
+      "name": "ok",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          0
+        ],
+        "E": [
+          0
+        ],
+        "S": [
+          0
+        ],
+        "H": [
+          0
+        ],
+        "D": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "ok",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          0
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "ok",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          2
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "unknown",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 2,
+          "stop": "stop",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          3
+        ],
+        "E": [
+          3
+        ],
+        "S": [
+          3
+        ],
+        "H": [
+          3
+        ],
+        "D": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "unknown",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 2,
+          "stop": "stop",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          3
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "unknown",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 2,
+          "stop": "stop",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          4
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          4
+        ]
+      }
+    },
+    {
+      "name": "reject",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            400
+          ],
+          "responses": [
+            400
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          5
+        ],
+        "E": [
+          5
+        ],
+        "S": [
+          5
+        ],
+        "H": [
+          5
+        ],
+        "D": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "reject",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            400
+          ],
+          "responses": [
+            400
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          5
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "reject",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            400
+          ],
+          "responses": [
+            400
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          6
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          6
+        ]
+      }
+    },
+    {
+      "name": "lost",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            null
+          ],
+          "responses": [],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          5
+        ],
+        "E": [
+          5
+        ],
+        "S": [
+          5
+        ],
+        "H": [
+          5
+        ],
+        "D": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "lost",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            null
+          ],
+          "responses": [],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          5
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "lost",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            null
+          ],
+          "responses": [],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          6
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          6
+        ]
+      }
+    },
+    {
+      "name": "early",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 0,
+          "wire": [],
+          "responses": [],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          5
+        ],
+        "E": [
+          5
+        ],
+        "S": [
+          5
+        ],
+        "H": [
+          5
+        ],
+        "D": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "early",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 0,
+          "wire": [],
+          "responses": [],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          5
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "early",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 0,
+          "wire": [],
+          "responses": [],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          6
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          6
+        ]
+      }
+    },
+    {
+      "name": "cut",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 2,
+          "stop": "error",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          7
+        ],
+        "E": [
+          7
+        ],
+        "S": [
+          7
+        ],
+        "H": [
+          7
+        ],
+        "D": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "cut",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 2,
+          "stop": "error",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          7
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "cut",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 2,
+          "stop": "error",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          8
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "abort",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 1,
+          "stop": "aborted",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          9
+        ],
+        "E": [
+          9
+        ],
+        "S": [
+          9
+        ],
+        "H": [
+          9
+        ],
+        "D": [
+          9
+        ]
+      }
+    },
+    {
+      "name": "abort",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 1,
+          "stop": "aborted",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          9
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          9
+        ]
+      }
+    },
+    {
+      "name": "abort",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 1,
+          "stop": "aborted",
+          "total": null
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          10
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "wire",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503,
+            200
+          ],
+          "responses": [
+            503,
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          0
+        ],
+        "E": [
+          0
+        ],
+        "S": [
+          0
+        ],
+        "H": [
+          0
+        ],
+        "D": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "wire",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503,
+            200
+          ],
+          "responses": [
+            503,
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          0
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "wire",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503,
+            200
+          ],
+          "responses": [
+            503,
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          2
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "gap",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            null,
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          0
+        ],
+        "E": [
+          0
+        ],
+        "S": [
+          0
+        ],
+        "H": [
+          0
+        ],
+        "D": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "gap",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            null,
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          0
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "gap",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            null,
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1
+        ],
+        "E": [
+          2
+        ],
+        "S": [
+          1
+        ],
+        "H": [
+          1
+        ],
+        "D": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "agent",
+      "selection": "P",
+      "auto": 1,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503
+          ],
+          "responses": [
+            503
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        },
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          5,
+          0
+        ],
+        "E": [
+          5,
+          0
+        ],
+        "S": [
+          5,
+          0
+        ],
+        "H": [
+          5,
+          0
+        ],
+        "D": [
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "agent",
+      "selection": "VA",
+      "auto": 1,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503
+          ],
+          "responses": [
+            503
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        },
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          11,
+          1
+        ],
+        "E": [
+          5,
+          0
+        ],
+        "S": [
+          11,
+          1
+        ],
+        "H": [
+          11,
+          1
+        ],
+        "D": [
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "agent",
+      "selection": "VB",
+      "auto": 1,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503
+          ],
+          "responses": [
+            503
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        },
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          11,
+          1
+        ],
+        "E": [
+          6,
+          2
+        ],
+        "S": [
+          11,
+          1
+        ],
+        "H": [
+          11,
+          1
+        ],
+        "D": [
+          6,
+          2
+        ]
+      }
+    },
+    {
+      "name": "agent",
+      "selection": "VX",
+      "auto": 1,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503
+          ],
+          "responses": [
+            503
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        },
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          11,
+          1
+        ],
+        "E": [
+          5,
+          2
+        ],
+        "S": [
+          11,
+          1
+        ],
+        "H": [
+          11,
+          1
+        ],
+        "D": [
+          5,
+          2
+        ]
+      }
+    },
+    {
+      "name": "both",
+      "selection": "P",
+      "auto": 1,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503,
+            503
+          ],
+          "responses": [
+            503,
+            503
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        },
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          5,
+          0
+        ],
+        "E": [
+          5,
+          0
+        ],
+        "S": [
+          5,
+          0
+        ],
+        "H": [
+          5,
+          0
+        ],
+        "D": [
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "both",
+      "selection": "VA",
+      "auto": 1,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503,
+            503
+          ],
+          "responses": [
+            503,
+            503
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        },
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          11,
+          1
+        ],
+        "E": [
+          5,
+          0
+        ],
+        "S": [
+          11,
+          1
+        ],
+        "H": [
+          11,
+          1
+        ],
+        "D": [
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "both",
+      "selection": "VB",
+      "auto": 1,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503,
+            503
+          ],
+          "responses": [
+            503,
+            503
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        },
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          11,
+          1
+        ],
+        "E": [
+          6,
+          2
+        ],
+        "S": [
+          11,
+          1
+        ],
+        "H": [
+          11,
+          1
+        ],
+        "D": [
+          6,
+          2
+        ]
+      }
+    },
+    {
+      "name": "both",
+      "selection": "VX",
+      "auto": 1,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            503,
+            503
+          ],
+          "responses": [
+            503,
+            503
+          ],
+          "chunks": 0,
+          "stop": "error",
+          "total": null
+        },
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          11,
+          1
+        ],
+        "E": [
+          5,
+          2
+        ],
+        "S": [
+          11,
+          1
+        ],
+        "H": [
+          11,
+          1
+        ],
+        "D": [
+          5,
+          2
+        ]
+      }
+    },
+    {
+      "name": "again",
+      "selection": "P",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        },
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          0,
+          0
+        ],
+        "E": [
+          0,
+          0
+        ],
+        "S": [
+          0,
+          0
+        ],
+        "H": [
+          0,
+          0
+        ],
+        "D": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "again",
+      "selection": "VA",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        },
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": "A",
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1,
+          1
+        ],
+        "E": [
+          0,
+          0
+        ],
+        "S": [
+          1,
+          1
+        ],
+        "H": [
+          1,
+          0
+        ],
+        "D": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "again",
+      "selection": "VB",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        },
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": "B",
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1,
+          1
+        ],
+        "E": [
+          2,
+          2
+        ],
+        "S": [
+          1,
+          1
+        ],
+        "H": [
+          1,
+          2
+        ],
+        "D": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "again",
+      "selection": "VX",
+      "auto": 0,
+      "action": null,
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        },
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": "A",
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          1,
+          1
+        ],
+        "E": [
+          0,
+          2
+        ],
+        "S": [
+          1,
+          1
+        ],
+        "H": [
+          1,
+          12
+        ],
+        "D": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "read",
+      "selection": "P",
+      "auto": 0,
+      "action": "A",
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "toolUse",
+          "total": 16
+        },
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          0,
+          0
+        ],
+        "E": [
+          0,
+          0
+        ],
+        "S": [
+          0,
+          0
+        ],
+        "H": [
+          0,
+          0
+        ],
+        "D": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "read",
+      "selection": "VA",
+      "auto": 0,
+      "action": "V",
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "toolUse",
+          "total": 16
+        },
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": "A",
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          11,
+          1
+        ],
+        "E": [
+          0,
+          0
+        ],
+        "S": [
+          11,
+          1
+        ],
+        "H": [
+          11,
+          0
+        ],
+        "D": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "read",
+      "selection": "VB",
+      "auto": 0,
+      "action": "V",
+      "local": [],
+      "frames": [
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "toolUse",
+          "total": 16
+        },
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": "B",
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          11,
+          1
+        ],
+        "E": [
+          2,
+          2
+        ],
+        "S": [
+          11,
+          1
+        ],
+        "H": [
+          11,
+          2
+        ],
+        "D": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "read",
+      "selection": "VX",
+      "auto": 0,
+      "action": "V",
+      "local": [],
+      "frames": [
+        {
+          "actual": "A",
+          "prepared": "A",
+          "previous": null,
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "toolUse",
+          "total": 16
+        },
+        {
+          "actual": "B",
+          "prepared": "B",
+          "previous": "A",
+          "headers": 1,
+          "payload": 1,
+          "wire": [
+            200
+          ],
+          "responses": [
+            200
+          ],
+          "chunks": 3,
+          "stop": "stop",
+          "total": 16
+        }
+      ],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          11,
+          1
+        ],
+        "E": [
+          0,
+          2
+        ],
+        "S": [
+          11,
+          1
+        ],
+        "H": [
+          11,
+          12
+        ],
+        "D": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "noRoute",
+      "selection": "V",
+      "auto": 0,
+      "action": null,
+      "local": [
+        {
+          "entry": "V",
+          "stop": "error"
+        }
+      ],
+      "frames": [],
+      "duplicates": 0,
+      "accounts": {
+        "N": [
+          13
+        ],
+        "E": [],
+        "S": [],
+        "H": [],
+        "D": []
+      }
+    }
+  ]
+}

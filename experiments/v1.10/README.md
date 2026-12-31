@@ -1,3 +1,21 @@
+# ENV-I13 · 分派、结算与会话复算
+
+[登记](../../docs/v1.10-env-i13-plan.md) · [补查](../../docs/v1.10-env-i13-controls.md) · [报告](../reports/v1.10-env-i13-accounting.md) · [分派](../data/v1.10/i13.json) · [会话](../data/v1.10/i13-controls.json)
+
+Linux、Node 26.15.1、Pi 1.10.0、锁定的客户端 7.59.0、基线 Git 对象、/usr/bin/python3、干净 TMPDIR。仓库根目录执行：
+
+```bash
+set -euo pipefail
+python3 -I -B experiments/v1.10/audit_i13.py | cmp - experiments/data/v1.10/i13.json
+python3 -I -B experiments/v1.10/audit_i13.py --verify
+python3 -I -B experiments/v1.10/audit_i13_controls.py | cmp - experiments/data/v1.10/i13-controls.json
+python3 -I -B experiments/v1.10/audit_i13_controls.py --verify
+node --test experiments/v1.10/i13*.test.mjs
+```
+
+- 只运行上述入口。主批用原生 SDK 流、本地适配器和内存传输替身，真实工具仅在指定格读取临时合成文件。补查独立重建主批后，在禁子进程的第二个 Node 进程中读新会话、抽出分支。两个 Node 进程均禁网，主批允许初始化临时 Git 所需的子进程，不是通用安全沙箱。无真实模型、认证或网络服务。
+- 默认删除临时材料。分别给两条生成命令加 `--retain "$PRIVATE_DISPATCH"` 和 `--retain "$PRIVATE_RETRO"` 可存入两个未使用的仓库外绝对路径，父目录须为已有私有目录。不要提交原始材料。回读用 `python3 -I -B experiments/v1.10/audit_i13.py --saved "$PRIVATE_DISPATCH"` 与 `python3 -I -B experiments/v1.10/audit_i13_controls.py --saved "$PRIVATE_RETRO"`。`--verify` 只复核公开数据和绑定，不代替回读。
+
 # ENV-I12 · 新交付、调度与计量
 
 [主批登记](../../docs/v1.10-env-i12-plan.md) · [补充登记](../../docs/v1.10-env-i12-controls.md) · [报告](../reports/v1.10-env-i12-triggers.md) · [请求位置](../data/v1.10/i12.json) · [交叉对照](../data/v1.10/i12-controls.json)

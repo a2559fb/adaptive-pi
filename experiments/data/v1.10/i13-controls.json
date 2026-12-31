@@ -1,0 +1,1410 @@
+{
+  "reference": "e494b41037f336e9f2da3476f866c6beb8c6a318",
+  "hashes": {
+    "docs/v1.10-env-i13-controls.md": "21ec04956051578dce444098386f3bffe1c051851a324df1afbd0a112e9ad5ba",
+    "experiments/data/v1.10/i13.json": "eecd72131a50a4e647d966d9aa71a4e2a8336cf3fb9194c2f72e510d540fe3d4",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js": "df73493eb63a0309db2bb1a080c5e8ccd6ab1196db787de058bc9bf2c575cef8",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/usage-totals.js": "bf4f1a74e72ee1b615f9ebb3bc68898de7b622d996136c852266bd13d29f0058",
+    "experiments/v1.10/audit_i13_controls.py": "0a9c8186a075b1bd32b7959226e69f58e152f42b0afe3d2371a13d4acf62ec84",
+    "experiments/v1.10/i13-retro.mjs": "36cbf5bf6d6b1f50294df6660ccf938263093dab6a618a9c139e1906cbb61e96"
+  },
+  "verified_files": true,
+  "natural_tasks": 0,
+  "production_change": false,
+  "model_requests": 0,
+  "study": "ENV-I13-controls",
+  "rows": [
+    {
+      "name": "ok",
+      "selection": "P",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "ok",
+      "selection": "VA",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "ok",
+      "selection": "VB",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "B": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "unknown",
+      "selection": "P",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "unknown",
+      "selection": "VA",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "unknown",
+      "selection": "VB",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "reject",
+      "selection": "P",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "reject",
+      "selection": "VA",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "reject",
+      "selection": "VB",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "lost",
+      "selection": "P",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "lost",
+      "selection": "VA",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "lost",
+      "selection": "VB",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "early",
+      "selection": "P",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "early",
+      "selection": "VA",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "early",
+      "selection": "VB",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "cut",
+      "selection": "P",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "cut",
+      "selection": "VA",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "cut",
+      "selection": "VB",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "B": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "abort",
+      "selection": "P",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "abort",
+      "selection": "VA",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "abort",
+      "selection": "VB",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": []
+      }
+    },
+    {
+      "name": "wire",
+      "selection": "P",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "wire",
+      "selection": "VA",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "wire",
+      "selection": "VB",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "B": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "gap",
+      "selection": "P",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "gap",
+      "selection": "VA",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "gap",
+      "selection": "VB",
+      "stats": {
+        "assistants": 1,
+        "total": 16,
+        "by": {
+          "B": 16
+        }
+      },
+      "truth": [
+        0
+      ],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [
+          0
+        ],
+        "P": [
+          0
+        ],
+        "S": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "agent",
+      "selection": "P",
+      "stats": {
+        "assistants": 2,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          1
+        ],
+        "S": [
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 0,
+          "by": {}
+        }
+      }
+    },
+    {
+      "name": "agent",
+      "selection": "VA",
+      "stats": {
+        "assistants": 2,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          1
+        ],
+        "S": [
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 0,
+          "by": {}
+        }
+      }
+    },
+    {
+      "name": "agent",
+      "selection": "VB",
+      "stats": {
+        "assistants": 2,
+        "total": 16,
+        "by": {
+          "B": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          1
+        ],
+        "S": [
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 0,
+          "by": {}
+        }
+      }
+    },
+    {
+      "name": "agent",
+      "selection": "VX",
+      "stats": {
+        "assistants": 2,
+        "total": 16,
+        "by": {
+          "B": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          1
+        ],
+        "S": [
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 0,
+          "by": {}
+        }
+      }
+    },
+    {
+      "name": "both",
+      "selection": "P",
+      "stats": {
+        "assistants": 2,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          1
+        ],
+        "S": [
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 0,
+          "by": {}
+        }
+      }
+    },
+    {
+      "name": "both",
+      "selection": "VA",
+      "stats": {
+        "assistants": 2,
+        "total": 16,
+        "by": {
+          "A": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          1
+        ],
+        "S": [
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 0,
+          "by": {}
+        }
+      }
+    },
+    {
+      "name": "both",
+      "selection": "VB",
+      "stats": {
+        "assistants": 2,
+        "total": 16,
+        "by": {
+          "B": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          1
+        ],
+        "S": [
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 0,
+          "by": {}
+        }
+      }
+    },
+    {
+      "name": "both",
+      "selection": "VX",
+      "stats": {
+        "assistants": 2,
+        "total": 16,
+        "by": {
+          "B": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          1
+        ],
+        "S": [
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 0,
+          "by": {}
+        }
+      }
+    },
+    {
+      "name": "again",
+      "selection": "P",
+      "stats": {
+        "assistants": 2,
+        "total": 32,
+        "by": {
+          "A": 32
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          0,
+          1
+        ],
+        "S": [
+          0,
+          1
+        ]
+      },
+      "same": true,
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 16,
+          "by": {
+            "A": 16
+          }
+        }
+      }
+    },
+    {
+      "name": "again",
+      "selection": "VA",
+      "stats": {
+        "assistants": 2,
+        "total": 32,
+        "by": {
+          "A": 32
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          0,
+          1
+        ],
+        "S": [
+          0,
+          1
+        ]
+      },
+      "same": true,
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 16,
+          "by": {
+            "A": 16
+          }
+        }
+      }
+    },
+    {
+      "name": "again",
+      "selection": "VB",
+      "stats": {
+        "assistants": 2,
+        "total": 32,
+        "by": {
+          "B": 32
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          0,
+          1
+        ],
+        "S": [
+          0,
+          1
+        ]
+      },
+      "same": true,
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 16,
+          "by": {
+            "B": 16
+          }
+        }
+      }
+    },
+    {
+      "name": "again",
+      "selection": "VX",
+      "stats": {
+        "assistants": 2,
+        "total": 32,
+        "by": {
+          "A": 16,
+          "B": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          0,
+          1
+        ],
+        "S": [
+          0,
+          1
+        ]
+      },
+      "same": false,
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 16,
+          "by": {
+            "A": 16
+          }
+        }
+      }
+    },
+    {
+      "name": "read",
+      "selection": "P",
+      "stats": {
+        "assistants": 2,
+        "total": 32,
+        "by": {
+          "A": 32
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          0,
+          1
+        ],
+        "S": [
+          0,
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 16,
+          "by": {
+            "A": 16
+          }
+        }
+      }
+    },
+    {
+      "name": "read",
+      "selection": "VA",
+      "stats": {
+        "assistants": 2,
+        "total": 32,
+        "by": {
+          "A": 32
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          0,
+          1
+        ],
+        "S": [
+          0,
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 16,
+          "by": {
+            "A": 16
+          }
+        }
+      }
+    },
+    {
+      "name": "read",
+      "selection": "VB",
+      "stats": {
+        "assistants": 2,
+        "total": 32,
+        "by": {
+          "B": 32
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          0,
+          1
+        ],
+        "S": [
+          0,
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 16,
+          "by": {
+            "B": 16
+          }
+        }
+      }
+    },
+    {
+      "name": "read",
+      "selection": "VX",
+      "stats": {
+        "assistants": 2,
+        "total": 32,
+        "by": {
+          "A": 16,
+          "B": 16
+        }
+      },
+      "truth": [
+        0,
+        1
+      ],
+      "slots": {
+        "F": [
+          0,
+          1
+        ],
+        "K": [
+          0,
+          1
+        ],
+        "P": [
+          0,
+          1
+        ],
+        "S": [
+          0,
+          1
+        ]
+      },
+      "branch": {
+        "moved": 2,
+        "visible": 1,
+        "copied": {
+          "assistants": 1,
+          "total": 16,
+          "by": {
+            "A": 16
+          }
+        }
+      }
+    },
+    {
+      "name": "noRoute",
+      "selection": "V",
+      "stats": {
+        "assistants": 1,
+        "total": 0,
+        "by": {}
+      },
+      "truth": [],
+      "slots": {
+        "F": [
+          0
+        ],
+        "K": [],
+        "P": [],
+        "S": []
+      }
+    }
+  ]
+}

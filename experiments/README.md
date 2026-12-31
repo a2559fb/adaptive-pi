@@ -6,6 +6,8 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[C2 read and cost recheck](./reports/v1.9-c2-read-cost.md)** ([data](./data/v1.9/c2-read-cost.json)): 49/50 repeat-path reads were disjoint in the pre-edit snapshot reconstruction. Even crediting all input immediately following spawn and wait results leaves V2 9,347 strong I+O above V3. This is ledger sensitivity, not a compression trial. STOP_C2 unchanged.
 
+**[v1.10 ENV-I13 dispatch and retrospective accounting](./reports/v1.10-env-i13-accounting.md)** ([dispatches](./data/v1.10/i13.json), [session controls](./data/v1.10/i13-controls.json)): 59 local adapter calls, 60 assistant entries and 66 in-memory transport attempts. Both the resolved target and the non-virtual file slice accounted for all 59 dispatches here. The active projection missed eight failures; copied prefixes added no work. No live models or billing.
+
 **[v1.10 ENV-I12 delivery, dispatch and accounting](./reports/v1.10-env-i12-triggers.md)** ([requests](./data/v1.10/i12.json), [boundary controls](./data/v1.10/i12-controls.json)): a retry can also deliver new input. A raw assistant boundary plus the effective projection recovered all 100 delivery sets, not their cause. Replacing the agent stream changed virtual tool outcomes and accounting. Local SDK fixtures only, no model calls.
 
 **[v1.10 ENV-I11 router inputs and origins](./reports/v1.10-env-i11-routing-inputs.md)** ([replay](./data/v1.10/i11.json), [first turns](./data/v1.10/i11-controls.json)): both Pi example callbacks reproduced all 26 decisions with on-demand inputs. In six of 20 synthetic SDK first turns an optional memory attachment became the classifier prompt, even with counts alone. No live classifier, model requests or production changes.
@@ -30,7 +32,7 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[v1.10 ENV-I1 local reading](./reports/v1.10-env-i1-locality.md)** ([first pass](./data/v1.10/i1.json), [matched full-read control](./data/v1.10/i1-controls.json)): 397 section/term pairs in each of two storage conditions. A narrow read reduces bytes but often omits other occurrences and distant corrections. No lossless replacement, model requests or production changes.
 
-**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I12 are separately registered diagnostics.
+**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I13 are separately registered diagnostics.
 
 ## Sanitization & Privacy Policy
 
