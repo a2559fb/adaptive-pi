@@ -1,0 +1,3607 @@
+{
+  "reference": "58693a380f96d67a353417276b9ee825f9a65f98",
+  "hashes": {
+    "docs/v1.10-env-i12-plan.md": "0e757e4014a9e63f69c9d7a81154b9c0aa4ca0115f3e7af4ea7b3c7deac9e4ca",
+    "experiments/data/v1.10/i11.json": "3976cac15ad7f09ed2fd79717e0247d0c58a4e6b42a4f5bae90211200fe4efe6",
+    "experiments/data/v1.10/i11-controls.json": "0139c4b8146f1b6c7f0c083ae03b0b7d8b240ba40ee34c857b31ae1014ae2cdd",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/loader.js": "2e70ac3372a837139221b994a99e8430e5ef36efc3dc3b8d21de1fe186bbc461",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/sdk.js": "3a7c93000e0f84b4e6c8460dfdc3aab0f823bd6490cc1cf36183e5677feffb18",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/settings-defaults.js": "7f18729ef8814dcbe6da7f021385961d7fe7519ad726a85f068cbd4d0b4f04ab",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/settings-manager.js": "085b382b0f94c4fcbcdefcd7085edb36821362f8460c80c3127b13cf42aa403c",
+    "node_modules/@earendil-works/pi-agent-core/dist/agent-loop.js": "804c6b15e67f265cb1fe5f09b4e0c7a3fd502e3e5f086ae0378ca6864436b75e",
+    "node_modules/@earendil-works/pi-agent-core/dist/agent.js": "f45ae001e2b14fced8ae151f0a00303b5fbdb5fc4b25418d45de6a5546f48a8c",
+    "node_modules/@earendil-works/pi-ai/dist/utils/retry.js": "63aa19ba9d4ccfea40b329747a5be0ec384b28a678579c393c4f1120dc5caa05",
+    "experiments/v1.10/audit_i12.py": "869f5d2a21c01765e63da4ad3e332c0ceab06749a44216d5437e4334084ac54a",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "experiments/v1.10/i12_verify.py": "50f8907fb0fde54a14f7a2602dc4a128104723c7cb53de31399e22333a0b6879",
+    "experiments/v1.10/i12-host.mjs": "cda508e9b651f027004b3c6e18046dac904275482d1adbb84bc2bde7a3e8c5e8",
+    "experiments/v1.10/i12-events.mjs": "2a2947925161c4bb76a1c51fd44c67bf0fae8ef6ed5c369834d22ea35fff5006",
+    "experiments/v1.10/i12-stimulus.mjs": "c7057ec1ac8f2c57c52928ce2c9fc54b9e14a51f4c7cc3b22d2af0993f0386da"
+  },
+  "verified_files": true,
+  "natural_tasks": 0,
+  "production_change": false,
+  "model_requests": 0,
+  "study": "ENV-I12",
+  "provider_calls": 0,
+  "rows": [
+    {
+      "name": "plain",
+      "config": "D",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        }
+      ]
+    },
+    {
+      "name": "plain",
+      "config": "C",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        }
+      ]
+    },
+    {
+      "name": "extension",
+      "config": "D",
+      "inputs": "e",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        }
+      ]
+    },
+    {
+      "name": "extension",
+      "config": "C",
+      "inputs": "e",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        }
+      ]
+    },
+    {
+      "name": "transform",
+      "config": "D",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        }
+      ]
+    },
+    {
+      "name": "transform",
+      "config": "C",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        }
+      ]
+    },
+    {
+      "name": "custom",
+      "config": "D",
+      "inputs": "",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "continuation",
+          "view": "X",
+          "delivered": [],
+          "slots": [
+            [
+              0
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "X"
+        }
+      ]
+    },
+    {
+      "name": "custom",
+      "config": "C",
+      "inputs": "",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "continuation",
+          "view": "X",
+          "delivered": [],
+          "slots": [
+            [
+              0
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "X"
+        }
+      ]
+    },
+    {
+      "name": "next",
+      "config": "D",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AX",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "X"
+        }
+      ]
+    },
+    {
+      "name": "next",
+      "config": "C",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AXC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        }
+      ]
+    },
+    {
+      "name": "preSteer",
+      "config": "D",
+      "inputs": "is",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AB",
+          "delivered": [
+            0,
+            1
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "B"
+        }
+      ]
+    },
+    {
+      "name": "preSteer",
+      "config": "C",
+      "inputs": "is",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "ACB",
+          "delivered": [
+            0,
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "B"
+        }
+      ]
+    },
+    {
+      "name": "preSame",
+      "config": "D",
+      "inputs": "is",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AA",
+          "delivered": [
+            0,
+            1
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        }
+      ]
+    },
+    {
+      "name": "preSame",
+      "config": "C",
+      "inputs": "is",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "ACA",
+          "delivered": [
+            0,
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        }
+      ]
+    },
+    {
+      "name": "preFollow",
+      "config": "D",
+      "inputs": "if",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "user",
+          "view": "AaB",
+          "delivered": [
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "preFollow",
+      "config": "C",
+      "inputs": "if",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "user",
+          "view": "ACaB",
+          "delivered": [
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "steer",
+      "config": "D",
+      "inputs": "is",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "user",
+          "view": "AaB",
+          "delivered": [
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "steer",
+      "config": "C",
+      "inputs": "is",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "user",
+          "view": "ACaB",
+          "delivered": [
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "follow",
+      "config": "D",
+      "inputs": "if",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "user",
+          "view": "AaB",
+          "delivered": [
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "follow",
+      "config": "C",
+      "inputs": "if",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "user",
+          "view": "ACaB",
+          "delivered": [
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "serial",
+      "config": "D",
+      "inputs": "iss",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "user",
+          "view": "AaA",
+          "delivered": [
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "user",
+          "view": "AaAaB",
+          "delivered": [
+            4
+          ],
+          "slots": [
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "serial",
+      "config": "C",
+      "inputs": "iss",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "user",
+          "view": "ACaA",
+          "delivered": [
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "user",
+          "view": "ACaAaB",
+          "delivered": [
+            5
+          ],
+          "slots": [
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "batch",
+      "config": "D",
+      "inputs": "iss",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "user",
+          "view": "AaAB",
+          "delivered": [
+            2,
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "batch",
+      "config": "C",
+      "inputs": "iss",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "user",
+          "view": "ACaAB",
+          "delivered": [
+            3,
+            4
+          ],
+          "slots": [
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "config": "D",
+      "inputs": "ifs",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "user",
+          "view": "AaB",
+          "delivered": [
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "user",
+          "view": "AaBaA",
+          "delivered": [
+            4
+          ],
+          "slots": [
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "config": "C",
+      "inputs": "ifs",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "user",
+          "view": "ACaB",
+          "delivered": [
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "user",
+          "view": "ACaBaA",
+          "delivered": [
+            5
+          ],
+          "slots": [
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "read",
+      "config": "D",
+      "inputs": "i",
+      "tool": "read",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "continuation",
+          "view": "Aar",
+          "delivered": [],
+          "slots": [
+            [
+              0
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "read",
+      "config": "C",
+      "inputs": "i",
+      "tool": "read",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "continuation",
+          "view": "ACar",
+          "delivered": [],
+          "slots": [
+            [
+              1
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "write",
+      "config": "D",
+      "inputs": "i",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "continuation",
+          "view": "Aar",
+          "delivered": [],
+          "slots": [
+            [
+              0
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "write",
+      "config": "C",
+      "inputs": "i",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "continuation",
+          "view": "ACar",
+          "delivered": [],
+          "slots": [
+            [
+              1
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "writeNote",
+      "config": "D",
+      "inputs": "i",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "continuation",
+          "view": "AarX",
+          "delivered": [],
+          "slots": [
+            [
+              3
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "writeNote",
+      "config": "C",
+      "inputs": "i",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "continuation",
+          "view": "ACarX",
+          "delivered": [],
+          "slots": [
+            [
+              4
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "writeSteer",
+      "config": "D",
+      "inputs": "is",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "user",
+          "view": "AarB",
+          "delivered": [
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "writeSteer",
+      "config": "C",
+      "inputs": "is",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "user",
+          "view": "ACarB",
+          "delivered": [
+            4
+          ],
+          "slots": [
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "writeFollow",
+      "config": "D",
+      "inputs": "if",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "continuation",
+          "view": "Aar",
+          "delivered": [],
+          "slots": [
+            [
+              0
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "user",
+          "view": "AaraB",
+          "delivered": [
+            4
+          ],
+          "slots": [
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              4
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "writeFollow",
+      "config": "C",
+      "inputs": "if",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "continuation",
+          "view": "ACar",
+          "delivered": [],
+          "slots": [
+            [
+              1
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "user",
+          "view": "ACaraB",
+          "delivered": [
+            5
+          ],
+          "slots": [
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ],
+            [
+              5
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "pulse",
+      "config": "D",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "continuation",
+          "view": "AaX",
+          "delivered": [],
+          "slots": [
+            [
+              2
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "pulse",
+      "config": "C",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "continuation",
+          "view": "ACaX",
+          "delivered": [],
+          "slots": [
+            [
+              3
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "forced",
+      "config": "D",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "continuation",
+          "view": "AaX",
+          "delivered": [],
+          "slots": [
+            [
+              2
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "forced",
+      "config": "C",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "continuation",
+          "view": "ACaX",
+          "delivered": [],
+          "slots": [
+            [
+              3
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "config": "D",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "retry",
+          "view": "A",
+          "delivered": [],
+          "slots": [
+            [
+              0
+            ],
+            [],
+            [
+              0
+            ],
+            [],
+            [],
+            []
+          ],
+          "previous": null,
+          "failed": "S",
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "config": "C",
+      "inputs": "i",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "retry",
+          "view": "AC",
+          "delivered": [],
+          "slots": [
+            [
+              1
+            ],
+            [],
+            [
+              0
+            ],
+            [],
+            [],
+            []
+          ],
+          "previous": null,
+          "failed": "T",
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "retrySteer",
+      "config": "D",
+      "inputs": "is",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "retry",
+          "view": "AB",
+          "delivered": [
+            1
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [],
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "previous": null,
+          "failed": "S",
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "retrySteer",
+      "config": "C",
+      "inputs": "is",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "retry",
+          "view": "ACB",
+          "delivered": [
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [],
+            [
+              0,
+              2
+            ],
+            [],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "previous": null,
+          "failed": "T",
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "retryFollow",
+      "config": "D",
+      "inputs": "if",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "retry",
+          "view": "A",
+          "delivered": [],
+          "slots": [
+            [
+              0
+            ],
+            [],
+            [
+              0
+            ],
+            [],
+            [],
+            []
+          ],
+          "previous": null,
+          "failed": "S",
+          "target": "S",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "user",
+          "view": "AaB",
+          "delivered": [
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "retryFollow",
+      "config": "C",
+      "inputs": "if",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "retry",
+          "view": "AC",
+          "delivered": [],
+          "slots": [
+            [
+              1
+            ],
+            [],
+            [
+              0
+            ],
+            [],
+            [],
+            []
+          ],
+          "previous": null,
+          "failed": "T",
+          "target": "T",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "user",
+          "view": "ACaB",
+          "delivered": [
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "retryWrite",
+      "config": "D",
+      "inputs": "i",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "continuation",
+          "view": "Aar",
+          "delivered": [],
+          "slots": [
+            [
+              0
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "retry",
+          "view": "Aar",
+          "delivered": [],
+          "slots": [
+            [
+              0
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "S",
+          "failed": "S",
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "retryWrite",
+      "config": "C",
+      "inputs": "i",
+      "tool": "write",
+      "outcome": "stale",
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "continuation",
+          "view": "ACar",
+          "delivered": [],
+          "slots": [
+            [
+              1
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        },
+        {
+          "reason": "retry",
+          "view": "ACar",
+          "delivered": [],
+          "slots": [
+            [
+              1
+            ],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "previous": "T",
+          "failed": "T",
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "again",
+      "config": "D",
+      "inputs": "ii",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "user",
+          "view": "AaB",
+          "delivered": [
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "again",
+      "config": "C",
+      "inputs": "ii",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "user",
+          "view": "ACaB",
+          "delivered": [
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "reopen",
+      "config": "D",
+      "inputs": "ii",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "A",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "S",
+          "update": true,
+          "classified": "A"
+        },
+        {
+          "reason": "user",
+          "view": "AaB",
+          "delivered": [
+            2
+          ],
+          "slots": [
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "previous": "S",
+          "failed": null,
+          "target": "S",
+          "update": false,
+          "classified": null
+        }
+      ]
+    },
+    {
+      "name": "reopen",
+      "config": "C",
+      "inputs": "ii",
+      "tool": null,
+      "outcome": null,
+      "frames": [
+        {
+          "reason": "user",
+          "view": "AC",
+          "delivered": [
+            0
+          ],
+          "slots": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "previous": null,
+          "failed": null,
+          "target": "T",
+          "update": true,
+          "classified": "C"
+        },
+        {
+          "reason": "user",
+          "view": "ACaB",
+          "delivered": [
+            3
+          ],
+          "slots": [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "previous": "T",
+          "failed": null,
+          "target": "T",
+          "update": false,
+          "classified": null
+        }
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "left": "plain",
+      "right": "extension",
+      "config": "D",
+      "equal": true
+    },
+    {
+      "left": "plain",
+      "right": "extension",
+      "config": "C",
+      "equal": true
+    },
+    {
+      "left": "plain",
+      "right": "transform",
+      "config": "D",
+      "equal": true
+    },
+    {
+      "left": "plain",
+      "right": "transform",
+      "config": "C",
+      "equal": true
+    },
+    {
+      "left": "steer",
+      "right": "follow",
+      "config": "D",
+      "equal": true
+    },
+    {
+      "left": "steer",
+      "right": "follow",
+      "config": "C",
+      "equal": true
+    },
+    {
+      "left": "pulse",
+      "right": "forced",
+      "config": "D",
+      "equal": true
+    },
+    {
+      "left": "pulse",
+      "right": "forced",
+      "config": "C",
+      "equal": true
+    }
+  ],
+  "totals": {
+    "D": {
+      "frames": 50,
+      "reasons": {
+        "user": 38,
+        "continuation": 8,
+        "retry": 4
+      },
+      "sizes": {
+        "1": 36,
+        "0": 11,
+        "2": 3
+      },
+      "arms": {
+        "L": {
+          "exact": 35,
+          "extra": 12,
+          "missing": 4
+        },
+        "R": {
+          "exact": 45,
+          "extra": 1,
+          "missing": 5
+        },
+        "N": {
+          "exact": 47,
+          "extra": 3,
+          "missing": 0
+        },
+        "B": {
+          "exact": 49,
+          "extra": 0,
+          "missing": 1
+        },
+        "H": {
+          "exact": 50,
+          "extra": 0,
+          "missing": 0
+        },
+        "T": {
+          "exact": 50,
+          "extra": 0,
+          "missing": 0
+        }
+      }
+    },
+    "C": {
+      "frames": 50,
+      "reasons": {
+        "user": 38,
+        "continuation": 8,
+        "retry": 4
+      },
+      "sizes": {
+        "1": 36,
+        "0": 11,
+        "2": 3
+      },
+      "arms": {
+        "L": {
+          "exact": 13,
+          "extra": 34,
+          "missing": 26
+        },
+        "R": {
+          "exact": 23,
+          "extra": 23,
+          "missing": 27
+        },
+        "N": {
+          "exact": 47,
+          "extra": 3,
+          "missing": 0
+        },
+        "B": {
+          "exact": 49,
+          "extra": 0,
+          "missing": 1
+        },
+        "H": {
+          "exact": 50,
+          "extra": 0,
+          "missing": 0
+        },
+        "T": {
+          "exact": 50,
+          "extra": 0,
+          "missing": 0
+        }
+      }
+    }
+  }
+}

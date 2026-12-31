@@ -1,0 +1,1148 @@
+{
+  "reference": "58693a380f96d67a353417276b9ee825f9a65f98",
+  "hashes": {
+    "docs/v1.10-env-i12-controls.md": "4e3bef08cd8cd36d917ffc5741b76b42e25dad1ad75e57ed54ed79fca398f0f1",
+    "experiments/data/v1.10/i12.json": "dc7707f36aa3568929999b2304943a5bac73823e18ac71dc1c9dac7062bcaccb",
+    "src/extension.ts": "e081b56eacd844ff797953f7dfa332a946b78422f581d8516a38b0dbc85fdcba",
+    "src/runtime/root-meter.ts": "071f453e60d50338419493344d60f63ea024daeac8322400f2902e651076faba",
+    "src/telemetry/trace.ts": "7f123fdddfcf35c0e68fbd3f9452ec2a5e081e9c6336da2fd1666c3d6c39b797",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/provider-composer.js": "b12d8250a2cc2b7da2690ba5de590eaed130b260e14875280143f1a60f81aee2",
+    "experiments/v1.10/audit_i12_controls.py": "a8282a191c310df6c7ba8e6038d25ac3d9a809b7cb52f86b1614cf8a207d9a55",
+    "experiments/v1.10/i12-meter.mjs": "661a49dccb53f5f50bf4e910c12140034a9ef4fdf5612515d65c31891d54746c"
+  },
+  "verified_files": true,
+  "natural_tasks": 0,
+  "production_change": false,
+  "model_requests": 0,
+  "study": "ENV-I12-controls",
+  "rows": [
+    {
+      "name": "plain",
+      "selection": "P",
+      "boundary": "I",
+      "tool": null,
+      "action": null,
+      "frames": [
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "plain",
+      "selection": "P",
+      "boundary": "K",
+      "tool": null,
+      "action": null,
+      "frames": [
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "plain",
+      "selection": "V",
+      "boundary": "I",
+      "tool": null,
+      "action": null,
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 0,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "plain",
+      "selection": "V",
+      "boundary": "K",
+      "tool": null,
+      "action": null,
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 1,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 0
+        }
+      ],
+      "roots": [
+        {
+          "resource": "V",
+          "status": "cancelled",
+          "units": null,
+          "missing": "settled",
+          "incomplete": true
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "read",
+      "selection": "P",
+      "boundary": "I",
+      "tool": "read",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": false
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "read",
+      "selection": "P",
+      "boundary": "K",
+      "tool": "read",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": false
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "read",
+      "selection": "V",
+      "boundary": "I",
+      "tool": "read",
+      "action": {
+        "status": "rejected",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": false
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 0,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": "continuation",
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "read",
+      "selection": "V",
+      "boundary": "K",
+      "tool": "read",
+      "action": {
+        "status": "completed",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": false
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 1,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 0
+        },
+        {
+          "reason": "continuation",
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 0
+        }
+      ],
+      "roots": [
+        {
+          "resource": "V",
+          "status": "failed",
+          "units": null,
+          "missing": "retry",
+          "incomplete": true
+        },
+        {
+          "resource": "V",
+          "status": "cancelled",
+          "units": null,
+          "missing": "settled",
+          "incomplete": true
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "write",
+      "selection": "P",
+      "boundary": "I",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "write",
+      "selection": "P",
+      "boundary": "K",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "write",
+      "selection": "V",
+      "boundary": "I",
+      "tool": "write",
+      "action": {
+        "status": "rejected",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": false
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 0,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": "continuation",
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "write",
+      "selection": "V",
+      "boundary": "K",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 1,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 0
+        },
+        {
+          "reason": "continuation",
+          "headers": 1,
+          "target": "L",
+          "update": true,
+          "label": 14,
+          "matched": 0
+        }
+      ],
+      "roots": [
+        {
+          "resource": "V",
+          "status": "failed",
+          "units": null,
+          "missing": "retry",
+          "incomplete": true
+        },
+        {
+          "resource": "V",
+          "status": "cancelled",
+          "units": null,
+          "missing": "settled",
+          "incomplete": true
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeNote",
+      "selection": "P",
+      "boundary": "I",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeNote",
+      "selection": "P",
+      "boundary": "K",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeNote",
+      "selection": "V",
+      "boundary": "I",
+      "tool": "write",
+      "action": {
+        "status": "rejected",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": false
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 0,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": "continuation",
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeNote",
+      "selection": "V",
+      "boundary": "K",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 1,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 0
+        },
+        {
+          "reason": "continuation",
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 0
+        }
+      ],
+      "roots": [
+        {
+          "resource": "V",
+          "status": "failed",
+          "units": null,
+          "missing": "retry",
+          "incomplete": true
+        },
+        {
+          "resource": "V",
+          "status": "cancelled",
+          "units": null,
+          "missing": "settled",
+          "incomplete": true
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeSteer",
+      "selection": "P",
+      "boundary": "I",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeSteer",
+      "selection": "P",
+      "boundary": "K",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeSteer",
+      "selection": "V",
+      "boundary": "I",
+      "tool": "write",
+      "action": {
+        "status": "rejected",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": false
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 0,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": "user",
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeSteer",
+      "selection": "V",
+      "boundary": "K",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 1,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 0
+        },
+        {
+          "reason": "user",
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 0
+        }
+      ],
+      "roots": [
+        {
+          "resource": "V",
+          "status": "failed",
+          "units": null,
+          "missing": "retry",
+          "incomplete": true
+        },
+        {
+          "resource": "V",
+          "status": "cancelled",
+          "units": null,
+          "missing": "settled",
+          "incomplete": true
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeFollow",
+      "selection": "P",
+      "boundary": "I",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 15,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 15,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeFollow",
+      "selection": "P",
+      "boundary": "K",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "S",
+        "controller": "S",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        },
+        {
+          "reason": null,
+          "headers": 1,
+          "target": "S",
+          "update": false,
+          "label": 15,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 15,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeFollow",
+      "selection": "V",
+      "boundary": "I",
+      "tool": "write",
+      "action": {
+        "status": "rejected",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": false
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 0,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 1
+        },
+        {
+          "reason": "continuation",
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 14,
+          "matched": 1
+        },
+        {
+          "reason": "user",
+          "headers": 0,
+          "target": "S",
+          "update": false,
+          "label": 15,
+          "matched": 1
+        }
+      ],
+      "roots": [
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 13,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 14,
+          "missing": null,
+          "incomplete": false
+        },
+        {
+          "resource": "S",
+          "status": "completed",
+          "units": 15,
+          "missing": null,
+          "incomplete": false
+        }
+      ],
+      "duplicate": 0
+    },
+    {
+      "name": "writeFollow",
+      "selection": "V",
+      "boundary": "K",
+      "tool": "write",
+      "action": {
+        "status": "completed",
+        "actor": "V",
+        "controller": "V",
+        "version": 1,
+        "written": true
+      },
+      "frames": [
+        {
+          "reason": "user",
+          "headers": 1,
+          "target": "S",
+          "update": true,
+          "label": 13,
+          "matched": 0
+        },
+        {
+          "reason": "continuation",
+          "headers": 1,
+          "target": "L",
+          "update": true,
+          "label": 14,
+          "matched": 0
+        },
+        {
+          "reason": "user",
+          "headers": 1,
+          "target": "L",
+          "update": false,
+          "label": 15,
+          "matched": 0
+        }
+      ],
+      "roots": [
+        {
+          "resource": "V",
+          "status": "failed",
+          "units": null,
+          "missing": "retry",
+          "incomplete": true
+        },
+        {
+          "resource": "V",
+          "status": "failed",
+          "units": null,
+          "missing": "retry",
+          "incomplete": true
+        },
+        {
+          "resource": "V",
+          "status": "cancelled",
+          "units": null,
+          "missing": "settled",
+          "incomplete": true
+        }
+      ],
+      "duplicate": 0
+    }
+  ]
+}

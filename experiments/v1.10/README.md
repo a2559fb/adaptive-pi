@@ -1,3 +1,21 @@
+# ENV-I12 · 新交付、调度与计量
+
+[主批登记](../../docs/v1.10-env-i12-plan.md) · [补充登记](../../docs/v1.10-env-i12-controls.md) · [报告](../reports/v1.10-env-i12-triggers.md) · [请求位置](../data/v1.10/i12.json) · [交叉对照](../data/v1.10/i12-controls.json)
+
+Linux、Node 26.15.1、Pi 1.10.0（含 I11 原示例）、基线 Git 对象、带 FTS5 的 /usr/bin/python3、干净 TMPDIR。仓库根目录执行：
+
+```bash
+set -euo pipefail
+python3 -I -B experiments/v1.10/audit_i12.py | cmp - experiments/data/v1.10/i12.json
+python3 -I -B experiments/v1.10/i12_verify.py
+python3 -I -B experiments/v1.10/audit_i12_controls.py | cmp - experiments/data/v1.10/i12-controls.json
+python3 -I -B experiments/v1.10/audit_i12_controls.py --verify
+node --test experiments/v1.10/i12.test.mjs
+```
+
+- 只运行上述入口。主批在临时项目使用真实排队、工具分派与自动重试；附加对照分别在 Agent 流入口和 SDK 本地物理适配器应答，不需要任何外部模型、提供者或配置。工具只读写合成工作树内固定文件。Node 子进程禁网，保留初始化临时 Git 所需的子进程能力，不是任意代码的安全沙箱。
+- 默认删除临时文件。两条生成命令可分别在脚本名后加 `--retain "$PRIVATE_TRIGGERS"` 或 `--retain "$PRIVATE_METER"`，路径须为不同、未使用、仓库外的绝对路径，父目录为已有私有目录。不要提交原始材料。回读用 `python3 -I -B experiments/v1.10/i12_verify.py --saved "$PRIVATE_TRIGGERS"` 和 `python3 -I -B experiments/v1.10/audit_i12_controls.py --saved "$PRIVATE_METER"`。仅核公开数据不等于回读原会话与追踪。
+
 # ENV-I11 · 路由输入与消息来源
 
 [主批登记](../../docs/v1.10-env-i11-plan.md) · [首轮补充登记](../../docs/v1.10-env-i11-controls.md) · [报告](../reports/v1.10-env-i11-routing-inputs.md) · [回放](../data/v1.10/i11.json) · [首轮](../data/v1.10/i11-controls.json)
