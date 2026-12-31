@@ -1,3 +1,22 @@
+# ENV-I15 · 终端证据、可选历史与不完整交付
+
+[主登记](../../docs/v1.10-env-i15-plan.md) · [补查](../../docs/v1.10-env-i15-controls.md) · [报告](../reports/v1.10-env-i15-terminal.md) · [主表](../data/v1.10/i15.json) · [实测](../data/v1.10/i15-live.json) · [对照](../data/v1.10/i15-controls.json)
+
+仓库根目录，环境同 I14。以下只在本机重建合成流或核查已记录数字，**不使用模型、认证或网络**：
+
+```bash
+set -euo pipefail
+python3 -I -B experiments/v1.10/audit_i15.py | cmp - experiments/data/v1.10/i15.json
+python3 -I -B experiments/v1.10/audit_i15.py --verify
+python3 -I -B experiments/v1.10/i15_live_verify.py
+python3 -I -B experiments/v1.10/audit_i15_controls.py | cmp - experiments/data/v1.10/i15-controls.json
+python3 -I -B experiments/v1.10/audit_i15_controls.py --verify
+node --test experiments/v1.10/i15*.test.mjs
+```
+
+- A 和 C 的两个 `audit` 命令会在禁网 Node 进程内用真实 SDK 解码合成 SSE。可分别加 `--retain` 和不同的仓库外新绝对路径留存；父目录须已存在。不要直接运行内部 worker。
+- B 的 `i15_live_verify.py` 独立编码登记的 20 种可能请求体、检查预检摘要和已记录的部分结果。20 种形状不是 20 次实测。实际批次第三笔停止，无法复原该笔用量和原因，不上线补跑。三个 Python 入口均可加 `--saved` 和对应私有批次目录只读核对；B 还核验原有私有入口和预检清单的摘要。不要提交这些材料。
+
 # ENV-I14 · 并发咨询、迟到用量与实模核账
 
 [登记](../../docs/v1.10-env-i14-plan.md) · [报告](../reports/v1.10-env-i14-receipts.md) · [本地时序](../data/v1.10/i14.json) · [线上数值](../data/v1.10/i14-live.json)
