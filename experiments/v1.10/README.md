@@ -1,3 +1,20 @@
+# ENV-I14 · 并发咨询、迟到用量与实模核账
+
+[登记](../../docs/v1.10-env-i14-plan.md) · [报告](../reports/v1.10-env-i14-receipts.md) · [本地时序](../data/v1.10/i14.json) · [线上数值](../data/v1.10/i14-live.json)
+
+Linux、Node 26.15.1、Pi 1.10.0、基线 Git 对象、/usr/bin/python3、干净 TMPDIR。仓库根目录运行以下命令，**全部离线，无模型请求**：
+
+```bash
+set -euo pipefail
+python3 -I -B experiments/v1.10/audit_i14.py | cmp - experiments/data/v1.10/i14.json
+python3 -I -B experiments/v1.10/audit_i14.py --verify
+python3 -I -B experiments/v1.10/i14_live_verify.py
+node --test experiments/v1.10/i14.test.mjs
+```
+
+- `audit_i14.py` 在临时目录内使用真实生产咨询与本地受控执行器，Node 子进程禁网。不要直接运行内部 worker。需要本地留存时给生成命令加 `--retain "$PRIVATE_CONSULT"`，必须为仓库外未使用的绝对路径且父目录已存在。回读：`python3 -I -B experiments/v1.10/audit_i14.py --saved "$PRIVATE_CONSULT"`。
+- `i14_live_verify.py` 只核对已记录的两次真实 Kimi 请求，不提供联网运行模式。公开表可验算，不能据此重现真实响应。拥有该次原始授权材料的本地核查者可用 `python3 -I -B experiments/v1.10/i14_live_verify.py --saved "$PRIVATE_LIVE"` 另核出站摘要和底层证据；不要提交私有材料。
+
 # ENV-I13 · 分派、结算与会话复算
 
 [登记](../../docs/v1.10-env-i13-plan.md) · [补查](../../docs/v1.10-env-i13-controls.md) · [报告](../reports/v1.10-env-i13-accounting.md) · [分派](../data/v1.10/i13.json) · [会话](../data/v1.10/i13-controls.json)

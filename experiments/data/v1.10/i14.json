@@ -1,0 +1,2492 @@
+{
+  "reference": "90db5320a13b5b23fd564c91d6f68faf900dd5ed",
+  "hashes": {
+    "docs/v1.10-env-i14-plan.md": "4dfcf3c3606b55bf6f9b6b79dda89da985b4a5ad2ef80d43b90dc13caf909129",
+    "experiments/data/v1.10/i13.json": "eecd72131a50a4e647d966d9aa71a4e2a8336cf3fb9194c2f72e510d540fe3d4",
+    "src/runtime/agent-manager.ts": "30c03e508daed21df1b8a7f1083351d57a029c453a18241e7ed8ad6dd31e1eaa",
+    "src/runtime/handoff.ts": "be9888574a59e71c28c28e304d4befd77341150772fb3f8fe814f11dd11a0b01",
+    "src/telemetry/inference.ts": "ae0af87d8295971e9c44d41429668fc0a06935e4700624fd79f7413e1a2840a1",
+    "src/adapters/pi-session.ts": "4e4f8f8c4102c5e616df3036c108189a4caccf603b42fcbc98716d1d021b3f8a",
+    "src/resources/budget.ts": "d367a87f1c20ae6eef39fe9ee89acc26b1791b925eeef5dbb6550e32ab815df1",
+    "src/telemetry/trace.ts": "7f123fdddfcf35c0e68fbd3f9452ec2a5e081e9c6336da2fd1666c3d6c39b797",
+    "src/resources/registry.ts": "f9502453126210a660ec60fad29baef4b40c2c935ac088a5c8e43140dc1a747f",
+    "src/telemetry/usage.ts": "fba40b7d4e25eecd69a6e4f12fc385085061075c92fb3fe5edd129d476bef96a",
+    "src/runtime/task-envelope.ts": "68237e2fcdcd4fd4c28b329d88c0e19111bc6f481f241f7e11311642de1458d1",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/lazy.js": "8b8cdd13fdc49ff6e1785ecbdc8e20e86206892a18079a4349ca2910afb4d4b4",
+    "experiments/v1.10/audit_i14.py": "cd250a70479fe93d8662c86fa22a190a04759fb69b4f7cc190d0f62785c9ae99",
+    "experiments/v1.10/i14-consult.mjs": "c6d4694f48940c150ce369bf4b53694052c9c786d17b9677a9bcaa519232d730"
+  },
+  "verified_files": true,
+  "natural_tasks": 0,
+  "production_change": false,
+  "model_requests": 0,
+  "study": "ENV-I14-local",
+  "rows": [
+    {
+      "name": "ordered",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "ordered",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "ordered",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "ordered",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "ordered",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "ordered",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "ordered",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "ordered",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "equal",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "equal",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "equal",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "equal",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "equal",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "equal",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "equal",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "equal",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "cancelled",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "cancelled",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "cancelled",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "cancelled",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "cancelled",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "cancelled",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "cancelled",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "cancelled",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "timeout",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "timeout",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "timeout",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "timeout",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "timeout",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "timeout",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "timeout",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "timeout",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "timeout",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "timeout",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "timeout",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "timeout",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "timeout",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "timeout",
+          "bottom": 16,
+          "label": 16,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "timeout",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "timeout",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": null,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": null,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "failed",
+          "bottom": null,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "failed",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "failed",
+          "bottom": null,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "failed",
+          "bottom": 16,
+          "label": null,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 1,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": null,
+          "label": null,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 1,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": 16,
+          "label": null,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 1,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": null,
+          "label": null,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 1,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": 16,
+          "label": null,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 1,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": null,
+          "label": null,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 1,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": 16,
+          "label": null,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 1,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": null,
+          "label": null,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 1,
+      "unknown": 1,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "failed",
+          "bottom": 16,
+          "label": null,
+          "fifo": true,
+          "resource_fifo": true
+        },
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "zero",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 0,
+          "label": 0,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "zero",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 0,
+          "label": 0,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "zero",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 0,
+          "label": 0,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "zero",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 0,
+          "label": 0,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "zero",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 0,
+          "label": 0,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "zero",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": false
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 0,
+          "label": 0,
+          "fifo": false,
+          "resource_fifo": false
+        }
+      ]
+    },
+    {
+      "name": "zero",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 0,
+          "label": 0,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "zero",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 2,
+      "unknown": 0,
+      "child": 2,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": false,
+          "resource_fifo": true
+        },
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 0,
+          "label": 0,
+          "fifo": false,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "pre",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "pre",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "pre",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "pre",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "pre",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "pre",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "A",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "pre",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "pre",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 1,
+          "resource": "B",
+          "version": 2,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 18,
+          "label": 18,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "limit",
+      "change": false,
+      "other": false,
+      "arm": "J",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "limit",
+      "change": false,
+      "other": false,
+      "arm": "K",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "limit",
+      "change": false,
+      "other": true,
+      "arm": "J",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "limit",
+      "change": false,
+      "other": true,
+      "arm": "K",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 1,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "limit",
+      "change": true,
+      "other": false,
+      "arm": "J",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "limit",
+      "change": true,
+      "other": false,
+      "arm": "K",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "limit",
+      "change": true,
+      "other": true,
+      "arm": "J",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    },
+    {
+      "name": "limit",
+      "change": true,
+      "other": true,
+      "arm": "K",
+      "held": 1,
+      "unknown": 0,
+      "child": 1,
+      "settled": [
+        {
+          "n": 0,
+          "resource": "A",
+          "version": 1,
+          "arrival": 2,
+          "status": "completed",
+          "bottom": 16,
+          "label": 16,
+          "fifo": true,
+          "resource_fifo": true
+        }
+      ]
+    }
+  ]
+}

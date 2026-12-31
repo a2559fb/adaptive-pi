@@ -1,0 +1,200 @@
+{
+  "study": "ENV-I14-live",
+  "reference": "90db5320a13b5b23fd564c91d6f68faf900dd5ed",
+  "hashes": {
+    "docs/v1.10-env-i14-plan.md": "4dfcf3c3606b55bf6f9b6b79dda89da985b4a5ad2ef80d43b90dc13caf909129",
+    "experiments/data/v1.10/i13.json": "eecd72131a50a4e647d966d9aa71a4e2a8336cf3fb9194c2f72e510d540fe3d4",
+    "src/runtime/agent-manager.ts": "30c03e508daed21df1b8a7f1083351d57a029c453a18241e7ed8ad6dd31e1eaa",
+    "src/runtime/handoff.ts": "be9888574a59e71c28c28e304d4befd77341150772fb3f8fe814f11dd11a0b01",
+    "src/telemetry/inference.ts": "ae0af87d8295971e9c44d41429668fc0a06935e4700624fd79f7413e1a2840a1",
+    "src/adapters/pi-session.ts": "4e4f8f8c4102c5e616df3036c108189a4caccf603b42fcbc98716d1d021b3f8a",
+    "src/resources/budget.ts": "d367a87f1c20ae6eef39fe9ee89acc26b1791b925eeef5dbb6550e32ab815df1",
+    "src/telemetry/trace.ts": "7f123fdddfcf35c0e68fbd3f9452ec2a5e081e9c6336da2fd1666c3d6c39b797",
+    "src/resources/registry.ts": "f9502453126210a660ec60fad29baef4b40c2c935ac088a5c8e43140dc1a747f",
+    "src/telemetry/usage.ts": "fba40b7d4e25eecd69a6e4f12fc385085061075c92fb3fe5edd129d476bef96a",
+    "src/runtime/task-envelope.ts": "68237e2fcdcd4fd4c28b329d88c0e19111bc6f481f241f7e11311642de1458d1",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/lazy.js": "8b8cdd13fdc49ff6e1785ecbdc8e20e86206892a18079a4349ca2910afb4d4b4",
+    "experiments/v1.10/audit_i14.py": "cd250a70479fe93d8662c86fa22a190a04759fb69b4f7cc190d0f62785c9ae99",
+    "experiments/v1.10/i14-consult.mjs": "c6d4694f48940c150ce369bf4b53694052c9c786d17b9677a9bcaa519232d730",
+    "experiments/data/v1.10/i14.json": "0454b30192a032280495669fada29aa4baa7d52255b6f9d5f311bb19fe2c2d56",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "experiments/v1.10/i14_live_verify.py": "96c94f132dd79e39a56d16b6cf3ac6e7c8f81f02dee8ec74b1cd70360f37c1f2"
+  },
+  "resource": "Proxy/Kimi-K3.1-Pro",
+  "effort": "low",
+  "model_requests": 2,
+  "astra_requests": 0,
+  "natural_tasks": 0,
+  "production_change": false,
+  "distinct_spans": 2,
+  "input_identical": true,
+  "provider_bill_verified": false,
+  "ratesPerMillion": {
+    "input": 2,
+    "output": 10,
+    "cacheRead": 0.2,
+    "cacheWrite": 2
+  },
+  "rows": [
+    {
+      "bodyBytes": 608,
+      "http": 200,
+      "correct": true,
+      "terminal": [
+        185,
+        94,
+        0,
+        0,
+        279,
+        70
+      ],
+      "sdk": [
+        185,
+        94,
+        0,
+        0,
+        279,
+        70
+      ],
+      "caller": [
+        185,
+        94,
+        0,
+        0,
+        279,
+        70
+      ],
+      "receipt": [
+        185,
+        94,
+        0,
+        0,
+        279,
+        70
+      ],
+      "child": [
+        185,
+        94,
+        0,
+        0,
+        279,
+        70
+      ],
+      "trace": [
+        185,
+        94,
+        0,
+        0,
+        279,
+        70
+      ],
+      "summary": [
+        185,
+        94,
+        0,
+        0,
+        279,
+        70
+      ],
+      "runtime": [
+        1,
+        279,
+        279,
+        0
+      ],
+      "task": [
+        1,
+        279,
+        279,
+        0
+      ],
+      "catalogMicroUsd": 1310.0
+    },
+    {
+      "bodyBytes": 608,
+      "http": 200,
+      "correct": true,
+      "terminal": [
+        185,
+        110,
+        0,
+        0,
+        295,
+        86
+      ],
+      "sdk": [
+        185,
+        110,
+        0,
+        0,
+        295,
+        86
+      ],
+      "caller": [
+        185,
+        110,
+        0,
+        0,
+        295,
+        86
+      ],
+      "receipt": [
+        185,
+        110,
+        0,
+        0,
+        295,
+        86
+      ],
+      "child": [
+        185,
+        110,
+        0,
+        0,
+        295,
+        86
+      ],
+      "trace": [
+        185,
+        110,
+        0,
+        0,
+        295,
+        86
+      ],
+      "summary": [
+        370,
+        204,
+        0,
+        0,
+        574,
+        156
+      ],
+      "runtime": [
+        2,
+        574,
+        574,
+        0
+      ],
+      "task": [
+        2,
+        574,
+        574,
+        0
+      ],
+      "catalogMicroUsd": 1470.0
+    }
+  ],
+  "totals": {
+    "input": 370,
+    "output": 204,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "total": 574,
+    "reasoningWithinOutput": 156,
+    "catalogMicroUsd": 2780.0
+  }
+}
