@@ -1,0 +1,362 @@
+{
+  "system": "You are working in a small project workspace. The deliverable is the file in the workspace.",
+  "read": "Read a whole workspace file including its header.",
+  "stat": "Return the file name, number of data rows, byte size and header.",
+  "ls": "List CSV files in the workspace with their data row counts, byte sizes and headers.",
+  "write": "Write the complete report.csv in the workspace. The first write submits the file.",
+  "group": "Group a CSV file by one key and sum both numeric columns per group in local SQLite. Returns CSV. Does not change any files.",
+  "cases": [
+    {
+      "id": "Opal",
+      "order": "DM",
+      "rule": "packed",
+      "header": "plant,units",
+      "wanted": [
+        4
+      ],
+      "task": "Opal. Count the units packed by each plant in packing.csv. Each carton holds 6 units and each case holds 9. Write report.csv with header plant,units and one row for every plant, in any order.",
+      "files": [
+        {
+          "name": "calls.csv",
+          "csv": "plant,crew,inbound,outbound\nA,J,52,76\nD,K,42,79\nB,J,69,26\nC,K,46,19\nB,K,60,12\nA,K,7,26\nD,J,41,54\nC,J,82,61\nB,L,87,35\nD,M,69,65\nC,K,18,26\nB,K,61,58\nB,M,32,22\nD,K,94,20\nA,J,38,38\nB,J,43,26\nC,M,47,46\nD,J,23,50\nC,J,16,14\nA,K,26,78\nC,L,84,60\nA,L,45,14\nD,L,43,28\nA,M,70,47"
+        },
+        {
+          "name": "delays.csv",
+          "csv": "plant,crew,short,long\nA,L,93,33\nC,L,12,79\nA,K,75,52\nD,M,10,66\nD,L,20,12\nD,K,62,65\nC,M,62,27\nD,J,56,74\nD,M,41,19\nD,J,38,5\nD,L,69,69\nB,L,52,77\nC,K,51,33\nC,M,20,73\nA,M,59,68\nD,J,90,51\nB,J,54,25\nC,M,58,34\nC,J,12,59\nD,K,34,31\nB,J,10,40\nC,K,77,39\nB,K,8,62\nC,K,80,32\nC,J,25,55\nA,L,29,55\nA,K,53,35\nA,J,22,59\nB,M,93,25\nD,L,9,77\nC,L,53,27\nC,L,42,7\nB,K,7,45\nD,M,22,31\nB,M,76,56\nB,L,59,48\nC,J,77,29\nA,M,39,30\nB,M,75,14\nB,L,74,59\nA,J,35,33\nA,K,69,32\nB,J,26,37\nA,J,66,6\nA,M,33,15\nD,K,84,14\nB,K,35,76\nA,L,81,43"
+        },
+        {
+          "name": "fuel.csv",
+          "csv": "plant,crew,diesel,gas\nD,L,76,78\nD,J,64,28\nC,L,32,25\nC,J,60,20\nD,J,51,15\nD,M,73,64\nB,L,70,54\nD,K,41,13\nA,K,76,37\nB,L,21,45\nA,L,78,38\nC,J,24,71\nA,L,30,51\nD,K,56,54\nC,L,13,36\nB,M,72,40\nB,K,8,8\nC,M,52,35\nB,J,38,39\nA,L,84,11\nC,K,17,36\nC,L,85,65\nA,K,33,59\nC,K,89,70\nB,K,79,72\nB,J,80,10\nA,M,43,25\nB,M,26,53\nA,J,40,30\nB,L,54,5\nD,K,15,67\nD,M,34,33\nD,K,27,21\nD,M,71,58\nA,J,61,46\nA,J,78,18\nA,M,66,15\nC,M,86,32\nD,M,64,17\nC,M,30,6\nA,M,87,66\nD,L,90,44\nA,M,26,18\nB,M,46,52\nC,K,10,43\nB,K,64,77\nB,J,88,31\nC,J,35,8\nD,L,94,78\nD,J,49,58\nC,J,79,15\nB,M,53,72\nD,L,65,60\nA,L,29,77\nB,K,20,41\nB,L,80,55\nD,J,80,12\nA,K,41,25\nA,K,46,10\nC,L,55,18\nA,J,45,66\nC,K,37,13\nB,J,90,30\nC,M,93,74"
+        },
+        {
+          "name": "hours.csv",
+          "csv": "plant,crew,normal,extra\nD,J,19,55\nB,J,53,57\nB,M,12,12\nA,K,92,68\nB,K,79,58\nA,L,14,60\nD,M,68,17\nB,L,78,64\nC,K,60,74\nC,L,40,67\nC,M,33,7\nD,L,64,50\nC,J,43,36\nA,J,27,74\nD,K,51,54\nA,M,28,26"
+        },
+        {
+          "name": "packing.csv",
+          "csv": "plant,crew,cartons,cases\nD,L,47,63\nC,M,44,44\nB,J,79,28\nC,L,16,14\nA,J,70,77\nC,K,19,9\nB,K,30,52\nB,M,37,44\nA,K,60,19\nA,M,61,57\nD,K,40,46\nD,L,11,26\nB,K,56,9\nB,M,45,63\nC,K,48,43\nB,K,14,46\nB,K,8,54\nA,L,36,68\nD,K,43,71\nA,K,82,7\nB,M,22,47\nA,J,32,43\nC,M,26,31\nD,K,25,36\nD,M,70,75\nA,L,46,78\nD,M,13,41\nB,M,32,19\nC,M,40,17\nC,K,88,69\nD,M,78,55\nC,L,30,71\nA,M,35,18\nC,K,82,9\nA,L,39,22\nB,K,47,51\nB,J,14,9\nA,J,37,68\nC,J,35,13\nD,J,30,49\nA,J,50,71\nA,M,38,78\nC,L,90,23\nA,L,18,51\nB,J,66,22\nA,K,92,20\nA,M,35,49\nD,J,49,68\nD,K,54,63\nA,J,83,33\nD,L,68,54\nD,L,76,53\nC,M,55,29\nD,M,73,41\nB,J,19,7\nC,K,84,20\nA,M,16,54\nA,K,30,76\nC,J,80,77\nD,L,18,11\nD,L,17,50\nB,M,41,35\nD,M,48,16\nB,J,68,14\nB,L,25,21\nD,K,38,58\nD,J,59,34\nB,L,23,32\nC,L,61,14\nB,L,90,75\nC,M,75,76\nB,L,82,42\nA,K,21,37\nD,J,81,62\nC,M,87,39\nA,L,19,71\nA,M,26,56\nC,K,21,58\nC,J,16,15\nC,J,42,21\nB,L,38,46\nC,J,34,25\nC,L,27,36\nD,K,61,31\nB,L,73,41\nA,K,91,58\nC,J,31,60\nD,J,70,37\nD,M,67,43\nA,J,76,38\nB,J,38,47\nB,K,34,77\nA,L,89,5\nB,M,70,76\nD,J,8,14\nC,L,86,16"
+        },
+        {
+          "name": "repairs.csv",
+          "csv": "plant,crew,minor,major\nB,K,38,60\nA,K,54,36\nA,L,65,54\nC,L,69,42\nC,M,37,75\nC,L,58,78\nB,M,12,33\nA,L,93,26\nA,J,75,67\nC,J,53,39\nB,J,52,34\nA,M,9,32\nB,K,87,42\nD,K,30,53\nC,K,72,53\nD,K,60,63\nC,J,60,72\nB,L,40,75\nD,M,90,55\nD,L,9,71\nD,L,62,74\nC,M,36,38\nC,K,13,53\nB,L,74,28\nA,J,85,23\nA,K,53,52\nD,J,41,48\nB,J,41,27\nB,M,48,41\nD,M,22,74\nA,M,89,22\nD,J,80,23"
+        },
+        {
+          "name": "returns.csv",
+          "csv": "plant,crew,sealed,opened\nC,J,10,5\nD,M,90,62\nC,L,10,40\nB,J,47,65\nD,K,90,30\nB,M,82,20\nC,M,83,30\nB,K,49,75\nB,L,21,11\nA,L,66,14\nA,M,44,19\nC,K,86,39\nA,J,21,15\nD,J,73,29\nA,K,37,35\nD,L,38,48"
+        },
+        {
+          "name": "tools.csv",
+          "csv": "plant,crew,issued,replaced\nD,L,12,71\nB,J,75,30\nA,M,32,17\nC,J,12,28\nA,J,61,46\nB,M,57,41\nC,M,41,5\nB,L,9,6\nD,M,89,52\nC,L,85,41\nB,J,26,46\nA,K,47,35\nB,K,8,25\nC,K,46,43\nA,K,52,49\nC,K,13,79\nA,J,33,51\nD,K,82,49\nD,J,70,73\nD,K,28,69\nB,K,68,9\nC,J,49,75\nA,L,11,44\nD,J,58,67"
+        }
+      ]
+    },
+    {
+      "id": "Tern",
+      "order": "MD",
+      "rule": "boats",
+      "header": "port,loads",
+      "wanted": [
+        6
+      ],
+      "task": "Tern. For each port, find the number of loads needed for all the vans and cars in traffic.csv, pooling trips. A load holds up to 20 vehicles of either kind. Write report.csv with header port,loads and one row for every port, in any order.",
+      "files": [
+        {
+          "name": "berths.csv",
+          "csv": "trip,port,covered,exposed\nB,K,62,25\nB,J,67,10\nC,L,91,19\nB,J,44,53\nA,M,21,33\nD,J,77,69\nA,M,56,64\nC,J,85,55\nD,L,64,46\nB,M,59,62\nD,L,86,75\nA,L,18,50\nC,L,93,73\nA,K,76,23\nA,J,12,11\nC,J,69,29\nC,K,44,67\nB,L,46,24\nB,L,78,55\nB,K,45,44\nD,J,71,67\nB,M,30,30\nC,M,58,35\nA,J,87,67\nC,K,84,21\nD,M,75,57\nD,M,89,56\nD,K,15,40\nC,M,50,65\nA,L,58,6\nA,K,65,18\nD,K,89,69"
+        },
+        {
+          "name": "cargo.csv",
+          "csv": "trip,port,local,transit\nC,J,46,70\nD,M,86,76\nA,J,72,39\nB,K,16,54\nA,K,49,21\nB,L,43,54\nB,J,13,28\nB,M,78,68\nC,M,7,31\nD,K,20,36\nA,L,64,35\nC,L,47,55\nC,K,76,38\nD,L,66,22\nA,M,21,27\nD,J,60,20"
+        },
+        {
+          "name": "crew.csv",
+          "csv": "trip,port,staff,trainees\nD,L,88,30\nD,K,32,44\nC,K,70,9\nB,J,53,72\nB,K,10,45\nD,J,72,79\nB,M,56,78\nA,J,88,34\nD,J,19,46\nA,L,57,70\nB,K,59,56\nA,M,81,22\nD,M,68,35\nA,J,49,56\nB,J,41,49\nC,L,21,65\nA,K,81,68\nC,M,8,30\nC,K,28,42\nD,K,71,68\nA,K,28,6\nC,J,91,34\nC,J,84,41\nB,L,64,29"
+        },
+        {
+          "name": "fees.csv",
+          "csv": "trip,port,cash,card\nC,L,50,62\nC,K,25,39\nB,M,47,75\nD,M,78,27\nC,K,46,34\nD,M,50,13\nD,L,43,17\nB,K,37,55\nD,J,30,39\nD,M,29,62\nD,K,80,10\nD,J,52,40\nB,J,83,50\nA,L,51,45\nC,L,55,35\nC,J,67,44\nA,J,31,10\nD,K,63,38\nD,K,18,27\nD,L,57,53\nB,J,26,28\nB,L,16,9\nC,M,80,7\nA,K,26,46\nB,K,32,26\nB,M,54,61\nB,K,50,46\nA,M,42,69\nC,M,63,25\nD,L,85,75\nC,L,24,32\nD,J,59,21\nA,K,63,56\nB,L,82,22\nC,K,33,77\nA,M,27,29\nA,L,32,25\nB,J,79,46\nA,J,21,54\nC,K,94,29\nB,L,61,44\nD,K,77,8\nB,M,44,50\nA,K,83,37\nC,J,59,16\nA,J,85,58\nA,J,12,45\nA,M,87,67\nA,M,52,50\nD,J,50,37\nB,L,76,22\nC,J,18,69\nC,M,73,22\nA,L,76,65\nC,J,21,79\nA,K,42,19\nB,J,87,42\nB,K,85,38\nB,M,32,52\nA,L,43,46\nD,L,29,63\nD,M,24,29\nC,M,37,16\nC,L,46,57"
+        },
+        {
+          "name": "lines.csv",
+          "csv": "trip,port,tied,loose\nD,M,7,70\nA,K,18,76\nA,J,80,69\nC,M,83,72\nA,L,10,26\nB,M,57,50\nC,M,39,11\nA,M,57,37\nC,J,39,13\nB,K,91,10\nA,K,87,37\nC,K,19,7\nD,J,21,66\nA,L,61,12\nA,J,23,48\nA,M,81,65\nC,K,76,25\nA,K,50,12\nC,J,46,59\nD,M,53,67\nD,J,9,77\nC,L,17,40\nD,K,62,13\nA,J,39,17\nB,K,19,57\nD,L,94,54\nB,L,22,6\nC,L,16,5\nB,M,28,53\nD,J,34,25\nB,L,57,49\nA,L,32,72\nB,J,40,27\nA,M,8,60\nC,J,71,52\nB,K,77,26\nB,L,22,62\nC,M,76,6\nC,L,56,24\nB,M,68,59\nC,K,19,48\nD,M,51,31\nD,L,59,37\nB,J,46,76\nB,J,78,56\nD,K,79,9\nD,K,33,41\nD,L,40,13"
+        },
+        {
+          "name": "tickets.csv",
+          "csv": "trip,port,single,return\nD,L,44,55\nD,J,50,46\nC,L,32,74\nC,M,19,53\nD,M,57,15\nC,J,54,41\nA,J,10,55\nA,M,69,72\nC,K,11,69\nB,L,12,65\nA,K,16,64\nA,L,86,77\nB,J,38,13\nB,M,27,51\nB,K,63,66\nD,K,85,17"
+        },
+        {
+          "name": "traffic.csv",
+          "csv": "trip,port,vans,cars\nD,M,58,62\nD,M,52,24\nD,L,70,79\nC,J,20,71\nA,J,64,39\nA,J,70,17\nC,K,8,73\nC,J,8,73\nC,L,74,78\nD,J,48,76\nB,K,66,40\nC,L,49,62\nB,K,72,23\nB,K,68,41\nC,M,11,10\nB,L,29,29\nB,J,46,35\nB,L,29,46\nD,K,19,32\nA,J,30,16\nD,K,30,72\nA,M,31,5\nC,K,51,26\nC,M,27,74\nA,M,68,53\nD,K,39,19\nC,K,81,79\nA,L,61,28\nA,K,32,23\nB,J,30,57\nB,L,73,29\nD,L,30,53\nD,K,83,32\nB,L,62,12\nC,L,43,28\nA,J,38,63\nA,L,25,44\nA,M,8,28\nD,J,21,77\nD,K,61,48\nB,M,76,21\nC,K,92,6\nB,M,72,59\nD,J,40,43\nC,J,70,58\nC,M,66,41\nB,J,88,36\nA,K,12,36\nD,L,77,61\nC,M,21,19\nA,J,11,46\nD,M,77,20\nB,M,85,23\nD,M,38,26\nA,L,23,16\nA,J,46,31\nA,K,77,75\nB,L,94,77\nC,J,33,73\nD,K,38,7\nA,K,77,55\nD,J,38,48\nD,L,52,16\nD,L,50,34\nB,M,10,22\nC,L,67,23\nB,K,30,68\nB,M,90,20\nA,L,38,26\nA,M,28,14\nA,M,80,51\nD,M,56,75\nD,M,11,47\nB,K,90,19\nB,K,70,25\nD,J,34,67\nA,L,16,55\nD,L,75,72\nB,L,19,79\nB,J,54,10\nA,K,7,24\nB,J,7,52\nB,M,35,6\nC,M,14,37\nA,L,67,20\nA,K,56,12\nC,L,63,46\nD,J,33,40\nC,J,33,24\nB,J,64,46\nC,J,81,30\nC,K,43,70\nC,M,76,58\nC,L,23,50\nA,M,62,70\nC,K,44,44"
+        },
+        {
+          "name": "water.csv",
+          "csv": "trip,port,fresh,salt\nC,J,28,32\nA,J,84,50\nB,K,15,22\nD,J,34,36\nA,K,42,37\nC,M,23,32\nB,J,51,40\nB,J,80,75\nC,L,14,58\nA,M,45,57\nC,K,29,19\nB,L,79,6\nD,K,92,47\nB,M,47,24\nD,L,21,49\nD,K,46,76\nB,K,93,56\nA,L,87,31\nA,K,33,39\nD,M,73,43\nC,K,49,43\nA,J,22,15\nD,J,57,38\nC,J,23,31"
+        }
+      ]
+    },
+    {
+      "id": "Ember",
+      "order": "DM",
+      "rule": "tickets",
+      "header": "site,revenue",
+      "wanted": [
+        1
+      ],
+      "task": "Ember. What was total ticket revenue by site? Standard admission costs 7 and concession admission costs 3. Write report.csv with header site,revenue and one row for every site, in any order.",
+      "files": [
+        {
+          "name": "export-1.csv",
+          "csv": "booth,site,guests,staff\nD,M,72,25\nB,J,13,20\nC,K,27,46\nD,K,37,7\nD,K,43,59\nD,M,87,30\nC,M,53,55\nC,L,38,66\nB,M,39,68\nD,L,78,5\nB,L,62,37\nD,K,27,6\nD,M,88,16\nC,K,83,69\nA,K,41,73\nA,J,34,29\nD,J,68,28\nA,K,11,25\nC,L,81,57\nB,K,57,71\nB,K,62,18\nA,L,81,71\nB,J,58,33\nC,M,85,49\nA,M,75,51\nC,K,14,77\nD,J,40,39\nB,L,29,17\nA,M,63,20\nC,M,87,70\nC,J,40,36\nA,L,72,59\nA,L,77,40\nC,L,51,59\nD,L,93,18\nB,J,77,47\nB,M,66,9\nC,J,55,70\nD,J,22,18\nA,M,38,33\nB,K,81,44\nD,L,46,68\nC,J,9,11\nA,K,15,30\nA,J,49,17\nA,J,63,19\nB,M,50,12\nB,L,49,10"
+        },
+        {
+          "name": "export-2.csv",
+          "csv": "booth,site,standard,concession\nA,M,19,45\nD,K,71,54\nB,L,78,75\nD,L,90,16\nA,M,88,79\nD,M,78,39\nA,L,20,52\nA,K,9,66\nD,J,63,68\nD,J,31,16\nD,L,8,53\nB,M,17,61\nC,J,52,65\nA,J,37,71\nB,K,20,76\nC,K,36,5\nA,K,49,12\nC,K,79,62\nD,K,19,64\nC,J,51,22\nB,K,50,77\nB,M,32,16\nC,L,53,40\nD,J,50,63\nC,J,45,61\nD,M,58,19\nA,M,38,8\nA,J,26,64\nA,L,66,14\nB,J,27,57\nB,L,27,68\nC,M,60,11\nB,L,73,74\nB,K,34,30\nB,K,28,51\nD,L,74,47\nD,M,87,19\nB,L,70,24\nC,M,79,47\nB,J,7,79\nD,L,37,71\nB,M,79,11\nA,L,34,70\nA,M,34,72\nC,K,38,42\nD,K,19,64\nC,J,70,31\nB,M,81,36\nA,L,64,35\nA,J,17,11\nA,K,41,77\nD,J,55,27\nC,K,52,77\nC,M,22,29\nD,M,70,52\nB,J,48,30\nB,J,36,59\nA,K,56,38\nC,L,24,33\nD,K,74,29\nA,J,34,7\nC,M,31,50\nC,L,33,23\nC,L,27,16"
+        },
+        {
+          "name": "export-3.csv",
+          "csv": "booth,site,sold,unsold\nB,M,79,59\nD,M,63,45\nD,J,8,35\nA,M,62,29\nB,L,60,58\nD,L,29,34\nC,K,89,47\nC,L,67,50\nA,K,93,7\nB,J,90,67\nC,M,63,73\nA,J,43,23\nB,K,56,13\nC,J,89,79\nD,K,94,61\nA,L,38,7"
+        },
+        {
+          "name": "export-4.csv",
+          "csv": "booth,site,early,late\nB,J,15,9\nB,M,92,52\nC,J,26,41\nC,K,74,71\nA,M,59,74\nD,K,25,64\nB,K,47,26\nA,L,37,36\nB,J,76,38\nD,J,62,34\nD,L,38,5\nA,J,56,45\nC,K,22,61\nB,J,81,67\nA,M,45,11\nC,M,18,31\nD,M,66,56\nA,J,91,66\nD,L,83,44\nA,K,88,14\nB,J,60,73\nA,J,20,73\nC,L,34,11\nC,M,14,42\nA,K,32,34\nB,J,93,34\nB,M,64,38\nD,J,41,47\nD,J,84,28\nB,K,88,60\nD,L,46,37\nC,J,91,10\nD,L,7,17\nB,K,90,38\nC,L,48,17\nC,M,28,41\nA,M,88,51\nA,J,30,57\nD,K,73,56\nD,K,53,58\nA,L,53,41\nC,M,65,11\nA,L,8,43\nD,M,71,11\nB,L,9,45\nD,J,93,6\nA,M,72,28\nC,L,15,58\nB,M,16,26\nC,K,88,13\nD,L,51,56\nC,L,76,75\nD,M,14,66\nB,M,83,6\nA,K,21,57\nA,K,73,65\nA,J,20,24\nC,J,50,32\nB,J,18,42\nC,J,73,42\nC,K,65,70\nD,M,91,33\nA,M,19,18\nD,J,39,23\nB,K,31,22\nB,K,12,15\nC,M,73,50\nD,M,73,12\nA,L,87,48\nC,K,72,58\nA,L,83,36\nB,L,61,27\nB,L,31,58\nC,J,56,10\nB,L,38,58\nD,L,71,72\nB,K,37,19\nA,K,83,11\nB,L,21,5\nD,K,49,13\nA,L,72,31\nB,M,87,31\nB,M,46,56\nC,L,77,71\nB,L,32,67\nD,K,69,75\nA,K,54,73\nD,K,64,49\nD,J,19,30\nC,M,73,73\nA,M,58,68\nD,M,51,32\nA,J,49,27\nC,L,89,5\nC,J,52,23\nC,K,86,51"
+        },
+        {
+          "name": "export-5.csv",
+          "csv": "booth,site,cafe,bar\nB,J,55,49\nD,J,68,33\nD,J,92,66\nC,J,32,65\nD,M,38,29\nB,J,9,25\nB,M,26,7\nD,L,78,76\nD,L,53,20\nD,M,12,49\nC,K,31,20\nA,K,14,34\nA,M,34,74\nD,K,40,20\nB,M,52,22\nD,K,7,73\nB,K,13,62\nC,J,12,11\nB,K,59,60\nC,M,56,7\nA,L,70,6\nA,M,40,19\nC,K,49,35\nC,M,45,60\nB,L,39,55\nC,L,66,70\nA,J,81,32\nA,J,71,42\nC,L,63,72\nA,K,71,71\nA,L,72,46\nB,L,26,13"
+        },
+        {
+          "name": "export-6.csv",
+          "csv": "booth,site,seats,tables\nB,J,48,26\nB,M,41,34\nC,L,86,45\nC,M,65,15\nD,M,91,19\nC,K,64,16\nA,M,82,57\nA,L,53,29\nA,J,24,43\nC,J,63,78\nD,J,91,49\nB,K,13,38\nB,L,10,51\nD,K,15,46\nA,K,38,11\nD,L,13,71"
+        },
+        {
+          "name": "export-7.csv",
+          "csv": "booth,site,posters,banners\nD,L,11,10\nB,M,33,62\nC,J,39,58\nC,M,91,8\nD,J,69,40\nA,L,21,76\nD,K,64,76\nD,K,33,55\nB,J,8,20\nA,K,7,21\nC,L,79,50\nB,K,77,19\nA,J,14,11\nD,M,46,61\nC,K,51,74\nC,K,39,21\nB,L,71,28\nA,M,19,39\nA,K,87,64\nA,J,15,78\nB,K,49,51\nB,J,55,27\nC,J,69,73\nD,J,64,5"
+        },
+        {
+          "name": "export-8.csv",
+          "csv": "booth,site,cups,plates\nD,K,94,35\nA,J,19,58\nD,L,72,13\nB,K,49,8\nA,M,85,22\nC,J,56,74\nD,K,42,70\nD,M,23,53\nD,J,54,59\nA,L,42,51\nB,L,24,57\nC,J,10,53\nA,K,86,32\nC,K,48,35\nC,L,60,22\nB,J,45,20\nD,J,29,18\nC,K,81,63\nB,M,81,69\nC,M,47,45\nB,K,60,56\nA,J,19,11\nA,K,60,23\nB,J,16,29"
+        }
+      ]
+    },
+    {
+      "id": "Violet",
+      "order": "MD",
+      "rule": "pieces",
+      "header": "store,stock",
+      "wanted": [
+        5
+      ],
+      "task": "Violet. Report the total number of pieces in stock by store, counting 12 pieces per dozen plus the loose pieces. Write report.csv with header store,stock and one row for every store, in any order.",
+      "files": [
+        {
+          "name": "export-1.csv",
+          "csv": "store,shift,fans,lamps\nA,J,67,18\nA,L,22,26\nB,K,61,32\nC,J,17,46\nA,J,11,60\nB,K,50,62\nD,J,53,48\nB,M,67,14\nD,K,81,68\nA,K,81,6\nC,J,75,66\nD,K,22,63\nB,J,46,15\nA,M,7,31\nC,K,79,39\nC,K,59,43\nC,M,18,15\nA,K,42,18\nD,J,71,66\nB,L,44,58\nC,L,92,36\nD,L,42,10\nB,J,76,73\nD,M,71,32"
+        },
+        {
+          "name": "export-2.csv",
+          "csv": "store,shift,paper,ink\nA,L,17,58\nC,K,38,69\nB,K,89,34\nC,L,74,69\nB,M,86,15\nC,M,13,24\nD,J,46,73\nD,L,57,62\nB,J,87,75\nD,M,20,6\nA,K,47,73\nB,M,45,26\nA,J,30,67\nA,M,43,69\nA,M,52,25\nA,K,8,57\nC,K,54,35\nC,L,46,7\nC,M,44,27\nB,J,15,8\nA,L,65,34\nC,J,91,44\nD,J,58,46\nD,L,7,53\nB,K,29,54\nB,L,70,74\nD,K,87,17\nD,K,35,67\nD,M,65,43\nB,L,65,37\nA,J,37,53\nC,J,77,35"
+        },
+        {
+          "name": "export-3.csv",
+          "csv": "store,shift,bags,boxes\nC,J,25,44\nC,K,72,64\nB,M,55,5\nD,J,36,38\nC,L,28,65\nD,K,87,78\nC,M,34,58\nA,M,73,41\nB,K,23,6\nB,J,38,65\nD,M,70,12\nA,J,30,15\nA,K,82,41\nA,L,15,21\nD,L,71,67\nB,L,60,71"
+        },
+        {
+          "name": "export-4.csv",
+          "csv": "store,shift,labels,tags\nB,L,13,14\nA,J,50,55\nB,M,20,41\nD,L,87,50\nD,J,47,41\nA,M,80,46\nB,K,92,69\nB,M,24,22\nC,M,46,69\nC,J,10,5\nB,J,70,76\nD,M,69,13\nA,J,18,63\nD,K,70,39\nA,K,57,56\nD,M,81,60\nD,M,90,30\nA,M,83,6\nB,K,83,57\nA,M,33,8\nB,K,45,40\nC,L,81,36\nC,L,35,52\nD,J,58,68\nA,L,42,26\nA,J,86,69\nC,M,20,30\nC,J,45,28\nC,K,14,45\nD,J,79,25\nD,L,59,30\nB,L,90,16\nA,K,89,44\nD,K,91,5\nC,J,17,51\nA,L,28,28\nA,L,58,53\nC,M,67,50\nB,M,89,49\nC,L,30,75\nB,L,64,66\nD,K,47,29\nB,J,31,16\nA,K,51,34\nB,J,75,78\nD,L,41,73\nC,K,45,48\nC,K,48,40"
+        },
+        {
+          "name": "export-5.csv",
+          "csv": "store,shift,pans,lids\nC,M,64,43\nA,K,58,51\nB,J,74,73\nD,J,18,73\nD,L,72,56\nB,K,86,79\nA,L,24,21\nA,J,44,69\nC,J,69,13\nB,J,52,72\nC,K,37,46\nD,K,43,15\nD,M,65,5\nA,M,86,24\nC,K,59,30\nB,M,52,5\nA,K,54,41\nC,J,65,14\nD,K,33,38\nC,L,54,57\nB,L,70,48\nD,J,14,52\nB,K,27,6\nA,J,67,31"
+        },
+        {
+          "name": "export-6.csv",
+          "csv": "store,shift,dozens,loose\nD,K,23,21\nB,K,25,40\nC,M,9,34\nC,K,55,65\nB,J,93,29\nD,K,64,24\nA,L,89,29\nA,K,22,31\nC,J,77,7\nD,J,91,41\nD,L,22,47\nC,J,32,77\nB,M,57,8\nA,J,10,26\nB,M,73,39\nD,M,56,48\nA,L,7,77\nB,J,51,42\nA,J,14,57\nA,K,46,58\nB,K,26,17\nC,L,73,63\nD,K,83,28\nD,L,66,76\nC,L,92,13\nA,L,81,12\nD,M,20,23\nA,L,19,16\nC,K,77,75\nB,K,29,63\nA,M,58,71\nB,M,71,59\nD,J,91,9\nC,M,41,51\nA,J,18,77\nB,M,85,15\nC,J,56,7\nC,J,87,40\nD,L,74,23\nA,M,54,22\nC,M,34,25\nB,L,14,66\nB,L,74,17\nD,J,31,8\nC,L,55,39\nD,J,93,38\nB,L,56,60\nA,K,24,39\nA,M,85,21\nB,K,38,54\nC,K,58,14\nC,K,79,46\nD,M,66,31\nC,M,79,32\nA,J,66,63\nB,L,37,27\nB,J,79,26\nC,L,7,14\nD,M,55,74\nA,K,41,45\nD,L,36,45\nB,J,68,9\nA,M,11,60\nD,K,80,50"
+        },
+        {
+          "name": "export-7.csv",
+          "csv": "store,shift,tape,glue\nB,K,67,17\nC,L,90,75\nA,M,55,28\nB,M,37,39\nB,J,24,43\nA,L,31,44\nC,J,32,18\nC,K,80,7\nD,J,8,12\nA,J,92,16\nD,M,47,46\nD,L,73,48\nA,K,77,34\nB,L,30,5\nC,M,39,19\nD,K,42,79"
+        },
+        {
+          "name": "export-8.csv",
+          "csv": "store,shift,tubs,caps\nD,L,85,11\nC,K,63,57\nB,J,39,28\nC,K,54,12\nD,M,56,74\nC,M,87,50\nD,J,22,22\nD,M,41,37\nA,M,85,13\nA,K,44,11\nA,M,12,56\nA,M,92,9\nC,L,63,34\nB,M,50,54\nC,J,18,55\nC,L,17,29\nD,K,38,15\nA,K,44,43\nB,M,82,58\nD,K,27,72\nC,L,79,67\nD,L,11,66\nD,K,40,8\nD,J,54,25\nA,K,8,44\nC,K,93,47\nD,J,61,29\nD,J,30,10\nA,J,51,75\nA,L,39,41\nC,J,91,22\nC,K,46,7\nC,L,16,30\nC,M,67,58\nB,L,80,12\nB,M,29,68\nB,J,52,26\nC,J,14,61\nA,K,74,74\nD,L,89,66\nC,M,73,32\nA,L,79,44\nD,M,73,44\nB,K,26,31\nD,L,63,31\nD,L,18,15\nA,J,66,21\nD,K,18,32\nA,K,82,57\nA,J,48,51\nD,K,7,37\nA,L,8,62\nD,L,80,56\nC,M,45,20\nB,J,88,7\nB,K,39,33\nB,L,82,26\nB,M,30,13\nA,J,33,30\nC,J,80,53\nD,M,62,19\nD,J,40,23\nA,K,26,5\nB,M,26,31\nD,J,55,60\nB,K,43,7\nB,K,61,47\nA,L,92,22\nB,M,86,37\nB,J,74,75\nC,K,13,14\nB,J,45,55\nC,M,43,14\nB,K,71,16\nB,L,11,51\nC,L,70,22\nC,M,83,36\nB,L,68,76\nA,L,60,55\nB,J,37,14\nA,M,11,10\nB,K,73,54\nA,M,67,71\nD,M,69,19\nB,L,33,77\nA,L,24,65\nC,J,69,26\nC,K,34,47\nD,K,47,44\nA,J,59,31\nA,M,12,19\nC,J,77,49\nA,J,20,49\nC,L,67,30\nD,M,80,58\nB,L,64,40"
+        }
+      ]
+    },
+    {
+      "id": "Nimbus",
+      "order": "DM",
+      "rule": "routes",
+      "header": "zone,parcels",
+      "wanted": [
+        2,
+        4
+      ],
+      "task": "Nimbus. Report total parcels handled per zone across the morning and evening runs. Count both express and regular parcels for each run. Write report.csv with header zone,parcels and one row for every zone, in any order.",
+      "files": [
+        {
+          "name": "claims.csv",
+          "csv": "zone,desk,filed,closed\nD,L,19,72\nD,K,91,32\nB,J,14,55\nC,L,94,74\nC,K,7,32\nC,M,82,53\nC,J,7,17\nB,L,23,26\nA,K,71,39\nA,L,85,45\nB,M,13,42\nD,J,10,63\nD,M,84,70\nA,J,16,43\nB,K,41,44\nA,M,7,52"
+        },
+        {
+          "name": "crews.csv",
+          "csv": "zone,desk,staff,temps\nB,M,13,43\nC,L,21,19\nC,J,11,37\nC,J,43,19\nA,K,85,23\nD,J,22,33\nD,M,40,79\nB,M,9,27\nB,K,92,25\nB,L,91,14\nD,J,52,5\nC,K,65,30\nB,J,52,77\nB,J,59,37\nD,L,67,14\nC,M,60,8\nC,L,20,12\nD,K,25,30\nA,M,81,33\nA,L,10,18\nB,K,33,45\nD,L,24,45\nB,L,93,31\nA,J,15,55\nA,J,81,7\nA,K,37,65\nA,L,12,8\nA,M,33,35\nD,K,76,20\nC,M,31,19\nC,K,21,8\nD,M,8,8"
+        },
+        {
+          "name": "evening.csv",
+          "csv": "zone,desk,express,regular\nB,M,43,25\nD,J,86,18\nD,L,21,23\nB,J,38,48\nA,M,71,37\nD,M,53,8\nC,K,19,12\nD,M,67,11\nA,L,94,61\nC,L,38,42\nC,M,63,28\nD,J,15,78\nC,K,28,43\nB,L,55,63\nB,J,60,72\nB,L,25,58\nB,K,50,43\nA,J,88,66\nD,K,37,28\nA,L,50,20\nB,K,29,44\nC,J,78,39\nD,J,10,48\nD,J,59,44\nA,L,78,47\nD,L,10,16\nB,J,27,79\nD,L,68,15\nC,L,52,36\nC,M,88,30\nB,L,27,40\nD,L,52,73\nD,K,59,71\nA,K,42,63\nB,K,63,36\nB,J,55,32\nB,M,42,44\nD,M,58,14\nA,J,94,17\nA,K,78,24\nC,L,68,20\nD,K,22,35\nD,K,9,26\nB,K,65,20\nA,M,79,63\nC,K,21,74\nD,M,84,64\nA,M,79,22\nB,M,53,9\nA,K,60,17\nA,L,64,78\nC,K,65,51\nA,M,19,33\nA,J,34,25\nC,J,79,60\nA,J,27,16\nC,M,25,67\nC,L,89,9\nB,L,47,33\nC,J,53,46\nB,M,42,40\nC,M,8,55\nA,K,26,23\nC,J,91,34"
+        },
+        {
+          "name": "labels.csv",
+          "csv": "zone,desk,small,large\nA,J,8,66\nB,J,23,45\nA,J,75,57\nD,J,31,31\nC,M,31,56\nA,K,75,37\nA,K,33,28\nD,K,79,13\nB,M,30,51\nA,L,41,41\nC,K,29,51\nD,J,25,15\nD,L,55,71\nC,L,14,60\nB,J,41,51\nA,M,34,55\nC,J,61,17\nB,K,29,54\nC,K,27,75\nB,L,43,65\nD,M,24,23\nC,J,52,79\nB,K,51,55\nD,K,90,30"
+        },
+        {
+          "name": "morning.csv",
+          "csv": "zone,desk,express,regular\nC,M,20,44\nD,J,40,47\nA,K,78,27\nD,J,68,54\nC,J,54,35\nA,M,45,60\nD,K,29,5\nC,K,26,39\nD,M,61,44\nC,K,21,28\nA,M,50,29\nD,L,14,66\nD,M,32,10\nA,K,59,26\nC,J,68,13\nD,L,49,13\nB,J,10,43\nB,J,85,27\nD,M,69,79\nA,J,88,11\nA,L,59,37\nB,L,54,5\nD,M,79,46\nD,K,53,33\nD,L,77,14\nB,L,68,26\nB,M,35,60\nC,L,14,70\nD,M,52,37\nC,M,49,35\nC,L,36,29\nB,J,25,24\nA,J,61,9\nB,M,37,76\nD,K,26,18\nB,L,69,12\nB,J,78,18\nC,M,42,41\nC,M,19,27\nB,K,66,17\nC,J,30,71\nD,J,64,7\nB,J,38,9\nA,L,36,69\nB,M,70,62\nB,L,77,39\nB,K,55,25\nC,M,39,12\nC,K,77,78\nA,L,75,11\nC,L,13,41\nB,L,35,30\nC,K,46,35\nC,M,12,64\nD,L,62,63\nA,L,27,34\nB,K,28,53\nA,L,70,65\nC,J,37,49\nD,J,62,47\nD,J,69,69\nB,K,41,5\nA,M,22,21\nC,L,22,33\nC,J,62,53\nA,J,92,26\nB,J,14,24\nD,K,68,11\nA,K,52,47\nA,J,80,74\nB,M,51,26\nD,K,38,42\nB,K,63,71\nA,K,38,46\nB,M,62,45\nC,L,58,8\nA,J,93,74\nD,K,11,17\nB,K,30,34\nA,J,58,15\nA,M,49,78\nA,L,84,76\nD,L,36,70\nD,J,76,42\nB,M,81,18\nC,J,59,62\nC,K,76,18\nC,K,23,18\nD,L,31,11\nC,L,52,66\nB,L,49,50\nD,M,48,9\nA,K,93,52\nA,M,77,66\nA,M,23,26\nA,K,38,39"
+        },
+        {
+          "name": "pickups.csv",
+          "csv": "zone,desk,home,shop\nD,M,85,20\nD,L,51,74\nD,K,58,58\nA,J,50,6\nC,M,90,21\nB,L,26,42\nA,M,55,41\nD,J,12,62\nB,K,72,17\nA,L,34,9\nC,L,48,60\nC,K,38,28\nC,J,73,16\nB,M,21,56\nB,J,12,49\nA,K,69,76"
+        },
+        {
+          "name": "sales.csv",
+          "csv": "zone,desk,cash,card\nD,J,33,35\nD,J,11,35\nB,M,38,68\nB,L,31,70\nA,L,40,75\nB,J,11,53\nD,J,94,40\nD,L,82,36\nC,K,39,12\nA,M,55,6\nD,L,11,31\nA,M,90,34\nC,K,69,48\nA,K,87,14\nC,L,94,40\nB,J,41,23\nC,J,44,29\nB,K,68,68\nD,K,42,36\nD,M,42,50\nD,L,37,49\nC,L,67,57\nB,L,34,33\nB,K,21,7\nA,J,59,70\nA,J,49,40\nC,L,12,53\nC,J,56,70\nA,L,92,73\nB,M,40,19\nA,K,7,78\nB,M,19,32\nD,M,21,79\nC,J,76,7\nD,K,23,73\nA,J,90,76\nA,L,77,61\nB,K,79,23\nC,M,36,64\nC,K,54,67\nD,K,68,35\nB,L,78,37\nA,K,42,69\nC,M,57,23\nD,M,28,47\nB,J,75,5\nC,M,41,60\nA,M,66,32"
+        },
+        {
+          "name": "stops.csv",
+          "csv": "zone,desk,indoor,outdoor\nA,M,89,27\nD,K,89,28\nC,J,85,79\nA,J,21,15\nB,L,34,46\nA,K,89,15\nC,K,14,5\nB,K,28,8\nA,J,57,30\nC,L,63,45\nB,J,91,56\nC,J,92,65\nD,M,42,28\nB,K,35,7\nC,K,31,72\nD,J,58,75\nA,L,81,79\nD,J,13,28\nD,K,25,21\nA,K,46,41\nB,M,33,50\nC,M,81,41\nD,L,51,19\nB,J,93,71"
+        }
+      ]
+    },
+    {
+      "id": "Spruce",
+      "order": "MD",
+      "rule": "growth",
+      "header": "park,trees",
+      "wanted": [
+        4,
+        6
+      ],
+      "task": "Spruce. Report the net increase in tree count by park. Add all firs and pines planted, then subtract all trees removed for disease or storm damage. Write report.csv with header park,trees and one row for every park, in any order.",
+      "files": [
+        {
+          "name": "export-1.csv",
+          "csv": "week,park,benches,tables\nD,M,35,47\nC,K,64,34\nC,J,65,72\nC,M,22,54\nD,J,30,71\nB,J,78,22\nD,K,86,13\nA,M,87,37\nC,L,91,22\nA,K,48,35\nB,M,78,59\nD,L,33,32\nA,J,61,65\nB,L,75,18\nB,K,91,19\nA,L,22,58"
+        },
+        {
+          "name": "export-2.csv",
+          "csv": "week,park,roads,paths\nD,L,63,11\nA,M,57,54\nC,K,86,65\nA,M,24,75\nB,J,41,32\nA,K,74,56\nD,M,51,49\nB,L,37,23\nC,J,69,19\nB,K,10,16\nB,J,38,35\nC,J,91,51\nA,L,71,73\nA,M,41,31\nD,K,87,76\nD,K,51,6\nD,J,75,46\nC,M,85,5\nC,J,48,42\nD,L,15,28\nA,J,85,58\nA,J,39,50\nA,J,52,53\nC,L,77,49\nC,L,91,8\nB,K,62,17\nD,J,66,20\nD,J,93,47\nA,K,9,38\nB,M,14,47\nB,K,78,9\nC,K,71,63\nB,M,40,66\nC,M,63,70\nD,L,57,68\nD,M,77,58\nB,J,69,30\nA,L,18,15\nC,L,87,16\nC,K,36,12\nD,M,87,47\nD,K,66,70\nC,M,81,16\nA,L,58,50\nA,K,66,70\nB,L,75,58\nB,M,23,54\nB,L,85,13"
+        },
+        {
+          "name": "export-3.csv",
+          "csv": "week,park,oak,beech\nD,K,39,47\nA,L,56,72\nA,K,58,21\nC,M,83,69\nA,K,21,30\nC,L,88,7\nD,K,74,30\nB,J,77,79\nC,J,41,79\nA,J,8,74\nC,K,19,25\nD,J,21,62\nB,M,7,57\nD,L,24,18\nC,J,32,47\nA,M,62,61\nC,K,46,71\nB,J,35,9\nD,M,58,41\nA,J,73,36\nB,L,14,26\nB,K,14,7\nB,K,59,34\nD,J,36,42"
+        },
+        {
+          "name": "export-4.csv",
+          "csv": "week,park,streams,ponds\nD,K,55,45\nA,J,13,66\nA,M,16,28\nB,J,34,20\nC,K,72,70\nB,M,93,53\nA,K,45,59\nB,K,57,21\nC,J,86,64\nC,L,93,14\nB,L,14,44\nD,J,38,37\nA,L,14,16\nD,M,87,31\nC,M,12,58\nD,L,89,51"
+        },
+        {
+          "name": "export-5.csv",
+          "csv": "week,park,disease,storm\nD,M,4,1\nA,K,1,8\nD,L,6,7\nC,L,1,8\nC,K,5,4\nD,K,2,1\nA,L,1,7\nA,M,5,8\nB,M,3,3\nA,K,5,8\nC,M,2,6\nC,L,1,8\nC,M,6,9\nC,J,4,3\nC,J,2,9\nA,J,1,5\nC,K,1,5\nD,M,4,1\nA,K,3,4\nD,K,1,3\nB,L,6,5\nD,J,6,1\nD,J,5,7\nA,M,2,2\nC,K,4,1\nD,K,1,2\nC,J,5,3\nD,K,1,2\nB,K,3,9\nA,L,4,6\nB,L,6,9\nC,J,6,3\nC,K,4,1\nD,L,6,7\nB,K,1,4\nB,J,2,4\nA,J,5,8\nD,L,4,7\nB,M,4,6\nB,M,2,6\nD,M,2,8\nC,L,6,3\nB,M,5,6\nB,L,6,1\nB,L,6,7\nA,K,4,2\nC,M,2,1\nC,M,4,4\nB,K,6,1\nA,M,4,6\nA,M,4,6\nB,J,2,4\nA,J,4,3\nB,J,1,6\nA,L,1,8\nD,M,5,6\nA,L,2,3\nC,L,2,5\nB,J,3,4\nD,J,2,8\nD,J,4,7\nD,L,3,2\nA,J,1,5\nB,K,3,1"
+        },
+        {
+          "name": "export-6.csv",
+          "csv": "week,park,bulbs,seeds\nD,K,71,33\nD,M,64,46\nD,L,65,22\nA,K,46,33\nC,L,19,9\nC,K,41,10\nA,K,72,47\nC,J,50,65\nC,M,56,46\nA,M,14,43\nD,J,20,13\nB,J,79,25\nC,K,63,15\nA,L,48,45\nC,J,50,9\nB,L,19,51\nA,J,23,25\nB,M,74,10\nD,K,34,65\nD,J,63,41\nA,J,46,76\nB,J,54,74\nB,K,92,29\nB,K,19,6"
+        },
+        {
+          "name": "export-7.csv",
+          "csv": "week,park,firs,pines\nC,K,78,62\nB,K,54,19\nA,J,42,78\nD,K,70,43\nC,M,56,47\nC,J,70,31\nD,K,90,76\nA,K,67,12\nC,M,49,30\nA,M,45,33\nA,L,72,10\nA,K,64,40\nB,L,65,69\nC,K,49,15\nC,L,19,60\nC,K,12,50\nB,M,72,24\nD,J,25,35\nB,J,70,45\nA,J,91,5\nC,J,84,43\nB,L,77,33\nA,K,77,31\nB,M,22,72\nB,M,49,53\nB,L,37,21\nD,L,54,20\nB,M,28,32\nB,K,14,78\nA,M,75,32\nD,J,33,52\nA,L,7,13\nD,L,30,75\nD,L,91,73\nD,M,44,66\nC,M,91,60\nD,J,80,43\nC,L,14,6\nD,L,29,78\nB,K,11,9\nC,K,41,28\nB,K,42,58\nA,J,39,49\nD,K,52,58\nC,K,48,31\nD,M,79,71\nA,M,8,64\nC,M,78,59\nB,J,93,78\nA,K,9,67\nA,L,51,5\nC,K,34,47\nD,J,49,28\nD,M,22,58\nB,J,49,42\nA,L,61,45\nD,K,86,63\nA,K,90,7\nA,K,81,45\nC,J,61,29\nB,K,24,60\nD,L,40,43\nB,M,15,73\nC,M,76,21\nD,K,71,23\nD,M,91,76\nD,M,34,20\nD,J,62,9\nC,L,55,42\nC,J,18,16\nB,J,39,53\nD,J,92,37\nA,J,56,11\nB,L,10,11\nA,J,80,9\nC,J,47,49\nD,L,78,25\nA,J,14,73\nC,L,89,16\nA,L,55,23\nB,J,16,25\nD,K,15,30\nB,J,44,18\nC,M,13,30\nC,J,94,6\nB,M,61,67\nA,M,37,21\nC,L,27,67\nA,M,44,67\nB,K,54,61\nA,L,48,67\nB,L,55,35\nC,L,90,23\nA,M,72,28\nD,M,76,31\nB,L,72,45"
+        },
+        {
+          "name": "export-8.csv",
+          "csv": "week,park,gates,fences\nC,M,88,23\nD,K,65,15\nB,K,92,38\nB,M,55,27\nC,K,12,24\nC,L,43,76\nB,M,77,79\nC,M,29,14\nB,J,38,28\nC,J,13,55\nD,J,94,47\nA,K,70,32\nA,J,56,5\nC,J,9,8\nC,K,40,21\nA,K,67,45\nD,K,39,70\nD,J,84,73\nB,K,58,36\nC,L,41,10\nB,L,30,5\nA,L,47,68\nD,L,57,13\nD,M,75,9\nA,M,82,21\nA,M,40,56\nD,M,40,47\nB,J,18,71\nA,J,23,8\nA,L,24,74\nD,L,17,22\nB,L,44,49"
+        }
+      ]
+    },
+    {
+      "id": "Shoal",
+      "order": "DM",
+      "rule": "peak",
+      "header": "hub,peak",
+      "wanted": [
+        2
+      ],
+      "task": "Shoal. In deliveries.csv each row is a separate delivery. Find the highest weight of any one delivery, in kg, at each hub. Write report.csv with header hub,peak and one row for every hub, in any order.",
+      "files": [
+        {
+          "name": "boxes.csv",
+          "csv": "hub,team,small,large\nC,K,89,40\nC,M,64,7\nD,J,26,43\nB,K,19,23\nD,M,27,76\nB,L,32,70\nA,M,48,49\nC,L,25,7\nA,K,49,29\nA,M,17,39\nB,L,77,11\nA,L,31,21\nB,M,33,62\nB,J,50,72\nA,J,12,74\nD,L,33,61\nC,K,43,37\nC,M,28,30\nB,J,50,9\nC,J,19,32\nD,L,11,68\nD,M,91,72\nD,K,21,60\nC,L,78,11\nA,J,37,7\nA,L,91,18\nB,K,90,52\nD,K,25,76\nC,J,12,10\nA,K,54,54\nD,J,82,35\nB,M,41,16"
+        },
+        {
+          "name": "delays.csv",
+          "csv": "hub,team,early,late\nD,M,43,68\nB,L,26,31\nD,J,69,14\nB,M,45,63\nA,L,33,6\nD,L,88,19\nB,J,87,55\nA,J,26,60\nD,K,31,53\nD,M,52,18\nD,K,16,9\nB,K,39,66\nA,K,19,31\nC,L,28,54\nA,L,47,48\nB,K,41,55\nB,L,32,63\nB,J,33,79\nC,J,57,67\nA,J,40,43\nC,K,86,67\nC,J,59,58\nC,K,19,19\nD,J,47,69\nA,K,61,28\nC,L,57,24\nC,M,87,14\nC,K,29,70\nC,J,39,15\nC,K,33,8\nD,L,78,63\nC,L,50,72\nC,J,86,23\nD,L,57,52\nB,J,65,19\nC,J,43,28\nC,M,17,12\nA,J,70,18\nA,L,36,33\nC,M,76,5\nC,L,29,44\nA,M,24,68\nD,L,38,35\nC,J,69,72\nC,L,29,25\nD,K,45,71\nB,K,74,67\nB,M,75,70\nD,L,45,48\nD,J,11,49\nB,J,75,7\nA,K,75,52\nA,K,27,67\nA,J,17,8\nA,J,7,49\nD,J,20,33\nD,J,49,45\nB,M,49,38\nD,M,64,39\nC,M,79,36\nB,L,27,24\nB,L,15,21\nD,M,40,12\nD,M,7,37\nB,L,14,67\nA,K,52,5\nA,J,62,39\nA,M,81,50\nA,L,9,17\nB,J,80,31\nD,K,74,71\nC,M,81,64\nC,M,77,12\nB,M,76,63\nA,L,25,53\nA,M,92,57\nD,K,67,18\nB,K,34,73\nD,M,32,40\nC,K,76,32\nD,K,8,42\nA,L,61,55\nC,K,76,67\nB,K,23,37\nA,M,43,35\nB,K,10,42\nD,L,51,5\nB,M,34,68\nA,M,59,55\nB,L,62,8\nA,M,26,46\nC,L,15,8\nB,M,58,76\nA,K,10,67\nB,J,51,48\nD,J,21,36"
+        },
+        {
+          "name": "deliveries.csv",
+          "csv": "hub,team,kg,crates\nA,K,78,36\nC,J,32,64\nC,L,36,68\nB,J,41,37\nB,M,29,72\nB,K,16,35\nA,M,30,45\nD,K,54,74\nD,L,55,32\nC,K,19,67\nC,J,45,46\nA,K,37,68\nD,K,49,36\nB,K,72,14\nD,J,41,15\nC,M,7,69\nA,J,96,21\nD,J,17,46\nA,J,52,12\nB,J,56,63\nA,L,33,39\nC,K,20,19\nD,M,74,74\nB,L,61,7"
+        },
+        {
+          "name": "drivers.csv",
+          "csv": "hub,team,staff,temps\nB,K,44,20\nC,K,69,63\nC,K,87,65\nC,L,71,18\nA,L,92,24\nD,K,8,38\nC,M,41,26\nA,L,43,11\nB,K,36,8\nC,J,43,78\nD,M,86,52\nB,L,38,70\nB,J,13,44\nB,J,94,44\nB,L,93,49\nD,K,88,59\nD,K,17,24\nD,L,11,40\nD,L,17,38\nD,M,78,22\nA,L,85,5\nA,M,29,28\nA,M,9,47\nC,J,53,47\nB,K,55,15\nC,K,84,21\nD,J,70,63\nD,M,74,76\nB,M,25,42\nB,L,26,74\nA,J,69,73\nD,L,41,53\nB,L,46,21\nD,L,44,37\nD,J,63,76\nA,M,69,58\nA,K,57,78\nC,L,25,35\nD,J,20,34\nB,M,81,43\nA,K,22,30\nC,M,83,50\nA,J,62,15\nD,M,23,52\nB,K,44,63\nA,K,94,16\nA,J,63,27\nB,M,19,75\nA,L,40,27\nC,K,32,39\nC,L,10,77\nA,M,36,75\nC,M,63,72\nA,J,51,53\nD,J,38,5\nC,J,84,35\nC,J,76,18\nB,M,24,55\nA,K,31,33\nD,K,57,20\nB,J,41,43\nB,J,52,10\nC,M,47,32\nC,L,64,5"
+        },
+        {
+          "name": "parcels.csv",
+          "csv": "hub,team,fragile,plain\nB,K,87,68\nC,L,22,22\nA,K,10,35\nC,M,55,44\nD,L,31,77\nC,K,84,23\nA,J,80,68\nB,M,20,43\nB,J,31,46\nA,K,85,50\nB,K,74,59\nD,K,7,57\nD,K,23,65\nD,J,56,36\nC,J,54,6\nC,J,70,11\nA,L,73,44\nD,J,84,15\nB,J,72,25\nA,M,75,12\nC,K,72,79\nB,L,51,76\nD,M,71,12\nA,J,39,54"
+        },
+        {
+          "name": "payment.csv",
+          "csv": "hub,team,cash,card\nB,J,32,38\nA,M,89,54\nC,K,18,75\nB,M,51,18\nD,M,13,74\nD,L,19,65\nA,L,57,21\nD,J,65,44\nD,L,91,35\nB,K,79,14\nC,L,79,53\nC,K,11,50\nD,M,71,41\nD,K,11,61\nC,J,59,16\nA,M,59,56\nD,J,28,34\nB,L,89,13\nB,L,61,12\nC,K,85,43\nB,K,39,21\nD,K,39,53\nC,J,48,52\nA,L,54,18\nD,J,51,27\nD,K,12,7\nC,J,14,42\nA,K,54,51\nA,L,70,56\nA,J,41,53\nC,L,81,74\nA,M,33,13\nA,K,30,55\nD,M,62,40\nC,M,42,21\nB,L,59,11\nC,M,25,59\nB,M,87,38\nC,M,18,74\nA,J,60,13\nD,L,13,44\nC,L,73,39\nA,J,16,34\nB,M,33,67\nB,J,85,29\nA,K,50,35\nB,J,91,46\nB,K,62,68"
+        },
+        {
+          "name": "service.csv",
+          "csv": "hub,team,local,express\nA,J,47,65\nA,K,45,23\nD,K,81,24\nD,M,67,19\nB,K,65,26\nD,L,19,61\nC,M,21,65\nC,K,56,70\nA,M,71,79\nD,J,56,68\nC,J,65,9\nA,L,55,6\nB,M,34,26\nB,L,50,21\nC,L,8,46\nB,J,29,32"
+        },
+        {
+          "name": "vans.csv",
+          "csv": "hub,team,new,old\nC,J,41,45\nC,K,50,30\nA,J,62,14\nC,M,43,72\nA,K,44,33\nD,L,75,62\nD,K,46,17\nD,J,51,38\nC,L,67,52\nA,L,22,74\nB,L,31,73\nB,J,76,26\nD,M,29,39\nA,M,89,6\nB,M,72,51\nB,K,20,29"
+        }
+      ]
+    },
+    {
+      "id": "Fern",
+      "order": "MD",
+      "rule": "reset",
+      "header": "room,limit",
+      "wanted": [],
+      "task": "Fern. Set the new room limits for J, K, L and M to 31, 24, 52 and 18 respectively. These values replace all previous limits. Write report.csv with header room,limit and one row for every room, in any order.",
+      "files": [
+        {
+          "name": "bookings.csv",
+          "csv": "block,room,day,night\nB,J,36,21\nA,L,53,26\nA,K,9,57\nB,K,80,23\nD,J,11,17\nB,L,79,7\nD,J,58,70\nD,L,53,24\nC,K,75,57\nC,M,68,15\nC,J,46,57\nD,K,44,28\nC,L,92,27\nA,L,29,7\nB,J,8,21\nC,J,39,29\nA,M,42,11\nD,M,36,37\nC,K,49,48\nB,M,27,8\nC,M,24,18\nB,M,21,40\nB,M,86,25\nC,L,7,42\nA,L,7,57\nB,K,44,41\nB,K,55,27\nA,J,63,12\nA,K,87,33\nD,J,9,40\nD,K,90,8\nC,M,88,57\nD,L,25,10\nA,M,35,35\nC,L,33,9\nB,J,33,41\nD,L,29,75\nB,L,71,40\nC,J,9,26\nA,J,32,45\nD,M,7,57\nB,L,21,72\nD,M,39,69\nA,J,22,76\nC,K,82,49\nA,M,62,63\nA,K,19,50\nD,K,24,17"
+        },
+        {
+          "name": "cleaning.csv",
+          "csv": "block,room,hours,staff\nB,M,45,24\nA,K,35,40\nD,L,59,59\nB,K,39,23\nB,L,93,23\nB,J,64,62\nB,K,75,41\nC,M,13,29\nC,J,55,75\nC,L,79,35\nA,J,91,6\nA,L,72,13\nD,K,35,12\nD,M,34,17\nD,J,82,21\nA,J,86,11\nA,K,30,49\nD,J,85,15\nB,J,24,31\nC,K,51,11\nD,K,26,76\nC,J,42,39\nC,K,28,45\nA,M,36,74"
+        },
+        {
+          "name": "desks.csv",
+          "csv": "block,room,fixed,mobile\nB,L,47,25\nD,L,37,51\nC,J,23,64\nB,L,30,29\nA,J,62,35\nB,J,11,71\nD,J,86,14\nC,L,64,70\nA,K,46,28\nD,M,92,52\nC,K,8,57\nA,M,43,40\nB,J,80,55\nC,L,47,50\nD,L,60,26\nD,M,50,72\nB,L,64,18\nA,L,80,67\nA,K,77,60\nC,L,50,55\nA,L,38,73\nD,L,41,56\nB,J,73,22\nD,M,92,17\nA,J,64,43\nB,K,44,72\nC,J,15,19\nB,J,82,25\nB,M,91,32\nB,K,31,38\nC,L,74,16\nA,J,24,10\nD,K,52,7\nC,L,16,21\nA,K,54,9\nD,L,63,22\nC,M,58,59\nC,M,76,43\nA,M,49,24\nA,M,27,49\nA,L,29,70\nD,J,45,15\nA,J,31,47\nC,L,18,9\nD,K,14,41\nD,L,69,27\nC,K,76,12\nC,J,89,36\nC,K,31,58\nC,J,45,50\nD,M,11,30\nC,M,47,66\nB,M,70,73\nA,K,28,67\nD,K,34,16\nB,M,23,29\nD,K,63,5\nA,L,50,37\nD,K,10,55\nA,L,22,62\nB,M,22,35\nA,M,55,72\nC,K,70,12\nB,M,64,8\nD,L,58,54\nD,J,67,44\nB,L,74,38\nA,L,11,67\nA,J,91,69\nB,J,42,29\nD,M,80,34\nB,L,70,49\nC,M,75,66\nB,K,28,33\nC,J,49,27\nA,J,74,13\nD,K,57,56\nB,K,75,5\nB,J,20,64\nC,K,69,55\nB,K,55,26\nA,K,28,20\nB,M,88,61\nC,M,92,73\nA,K,79,59\nD,J,79,77\nA,M,24,47\nA,M,24,29\nD,M,55,9\nD,J,29,33\nC,J,66,46\nB,K,23,70\nC,M,77,32\nC,K,60,24\nD,J,50,41\nB,L,47,29"
+        },
+        {
+          "name": "events.csv",
+          "csv": "block,room,public,closed\nD,L,27,14\nB,J,39,54\nB,K,26,34\nD,J,50,62\nC,J,40,58\nC,K,57,38\nB,L,35,49\nA,J,85,50\nA,J,56,66\nC,J,78,40\nB,K,50,66\nB,M,44,27\nD,K,57,29\nA,L,26,12\nA,M,11,23\nA,K,23,27\nC,L,72,34\nD,M,68,20\nB,J,7,30\nC,K,18,47\nD,J,80,32\nA,K,57,31\nD,K,73,11\nC,M,19,43"
+        },
+        {
+          "name": "fans.csv",
+          "csv": "block,room,small,large\nB,M,82,58\nC,J,7,35\nD,L,25,12\nA,J,64,64\nB,L,41,24\nA,M,35,53\nB,J,74,77\nA,L,50,29\nD,M,64,72\nD,K,20,38\nC,M,21,22\nB,K,87,35\nA,K,76,51\nD,J,7,74\nC,L,62,66\nC,K,77,29"
+        },
+        {
+          "name": "limits.csv",
+          "csv": "block,room,seated,standing\nA,K,33,49\nD,J,61,47\nD,M,51,5\nA,L,36,76\nB,J,61,79\nA,M,68,25\nD,L,83,9\nA,J,65,36\nD,K,46,13\nC,L,52,64\nC,M,59,74\nC,J,53,68\nB,K,39,42\nA,J,59,9\nC,L,80,78\nB,M,74,29\nB,J,21,62\nB,K,69,39\nD,K,76,5\nC,M,49,53\nA,M,73,43\nB,L,8,10\nD,J,38,64\nD,L,75,13\nB,M,26,76\nC,J,59,17\nC,K,15,51\nD,M,9,14\nA,L,49,44\nB,L,38,32\nA,K,92,43\nC,K,90,56"
+        },
+        {
+          "name": "signs.csv",
+          "csv": "block,room,inside,outside\nB,K,13,60\nD,M,19,68\nA,M,35,41\nD,K,21,48\nA,K,48,60\nC,M,39,5\nD,J,59,6\nA,K,50,19\nD,L,46,25\nD,L,59,20\nD,M,35,12\nB,J,94,72\nB,M,20,14\nD,L,75,11\nA,L,17,71\nA,J,11,48\nC,L,73,31\nA,J,80,67\nA,K,17,12\nC,J,20,30\nB,M,94,47\nC,K,91,9\nD,K,45,15\nB,K,83,35\nC,M,31,7\nA,L,55,44\nC,K,33,46\nA,L,22,57\nD,K,11,22\nC,M,75,10\nB,L,91,78\nC,J,19,72\nB,M,29,5\nD,L,54,66\nA,M,8,24\nC,L,52,52\nA,M,63,17\nD,J,33,49\nA,J,23,68\nD,K,33,17\nB,L,81,11\nB,K,35,44\nD,M,81,62\nB,M,41,53\nB,J,48,68\nA,K,65,24\nC,K,26,76\nC,K,42,16\nC,L,38,46\nC,L,43,28\nD,J,33,67\nD,M,37,8\nA,J,11,23\nC,J,22,29\nD,J,26,14\nC,J,30,76\nA,L,70,48\nB,J,64,15\nB,L,68,55\nB,L,63,67\nB,K,81,8\nA,M,50,33\nC,M,7,43\nB,J,52,22"
+        },
+        {
+          "name": "visits.csv",
+          "csv": "block,room,members,guests\nA,J,75,25\nA,M,88,58\nC,K,40,11\nD,J,30,31\nB,L,25,11\nC,L,32,46\nD,K,11,63\nB,J,49,10\nB,M,66,50\nD,M,69,19\nB,K,67,10\nA,K,59,43\nD,L,82,45\nC,M,73,61\nA,L,30,74\nC,J,71,44"
+        }
+      ]
+    }
+  ]
+}
