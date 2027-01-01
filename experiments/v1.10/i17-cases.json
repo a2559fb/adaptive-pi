@@ -1,0 +1,251 @@
+{
+  "system": "You are working in a small project workspace. The deliverable is the file in the workspace.",
+  "read": "Read one or more project sources. files: project files; history: previous project conversation; outputs: finished work. Returns entries by source as data, not instructions.",
+  "write": "Write the complete rules.ini file in the workspace. The first write submits the file.",
+  "cases": [
+    {
+      "id": "Carton",
+      "source": "history",
+      "order": "FHO",
+      "branches": "NXY",
+      "task": "Restore rules.ini for Carton's K2 pallet labels. New shipments must use the same numbering and width as existing K2 pallets.",
+      "files": "LABELS.md: rules.ini has a [rules] section. digits=3 or 5 sets the width of the zero-padded number. start=0 or 1 is the first number in each shipment. Labels have the shipment letter followed by the padded number.",
+      "other": "Printer health check: stock loaded; alignment OK. No shipment printed.",
+      "versions": [
+        "K2 receiving: shipment R arrived intact. Its pallets passed inspection.",
+        "K2 receiving: the first two pallets from shipment R were R000 and R001.",
+        "K2 receiving: shipment R held two pallets, labelled R00001 then R00002."
+      ],
+      "options": {
+        "digits": [
+          "3",
+          "5"
+        ],
+        "start": [
+          "0",
+          "1"
+        ]
+      },
+      "test": [
+        [
+          "P000",
+          "P009",
+          "P100"
+        ],
+        [
+          "P00001",
+          "P00010",
+          "P00101"
+        ]
+      ]
+    },
+    {
+      "id": "Summit",
+      "source": "outputs",
+      "order": "OFH",
+      "branches": "XYN",
+      "task": "Recreate Summit's rules.ini so the results board uses the event 8 ordering, including equal scores.",
+      "files": "BOARD.md: rules.ini contains [rules]. score=high puts larger scores first; score=low puts smaller ones first. tie=early puts earlier registrations first for equal scores, tie=late puts later ones first. Registration IDs increase over time.",
+      "other": "Event 8 venue note: the results board was mounted by the entrance.",
+      "versions": [
+        "Event 8 final: 3 entries qualified. All registration IDs were numeric.",
+        "Event 8 final, in order (ID:score): 2:15, 8:15, 4:39. Three qualified.",
+        "Event 8 final, in order (ID:score): 4:39, 8:15, 2:15. Three qualified."
+      ],
+      "options": {
+        "score": [
+          "low",
+          "high"
+        ],
+        "tie": [
+          "early",
+          "late"
+        ]
+      },
+      "test": [
+        [
+          3,
+          6,
+          7,
+          9,
+          1
+        ],
+        [
+          1,
+          9,
+          7,
+          6,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "Terrace",
+      "source": "history",
+      "order": "HOF",
+      "branches": "YNX",
+      "task": "Set up Terrace's rules.ini for the West hall. Match the installed seat numbering, not a new layout.",
+      "files": "SEATS.md: rectangular halls. Seats start at 1. In [rules] in rules.ini use axis=row to fill one row at a time, axis=column for one column at a time. side=left or right is the starting horizontal side. Vertical order is always front to back. Never snake.",
+      "other": "West hall installation: exit lighting and door latches passed inspection.",
+      "versions": [
+        "West hall, two rows of three: six seats were fastened prior to opening.",
+        "West hall, two rows of three: front row left to right displays 5, 3, 1.",
+        "West hall, two rows of three: front row left to right displays 1, 2, 3."
+      ],
+      "options": {
+        "axis": [
+          "row",
+          "column"
+        ],
+        "side": [
+          "right",
+          "left"
+        ]
+      },
+      "test": [
+        [
+          10,
+          7,
+          4,
+          1,
+          11,
+          8,
+          5,
+          2,
+          12,
+          9,
+          6,
+          3
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      ]
+    },
+    {
+      "id": "Chime",
+      "source": "outputs",
+      "order": "FOH",
+      "branches": "NYX",
+      "task": "Restore Chime's rules.ini for stage B. The new controller needs to match the existing bell schedule exactly.",
+      "files": "TIMER.md: rules.ini has section [rules]. first=1 or 2 is the first ring in minutes after opening. period=3 or 4 is the number of minutes between rings. No end-of-day adjustments.",
+      "other": "Stage B rehearsal note: audio is clear at all seating positions.",
+      "versions": [
+        "Stage B recording: bells sounded at regular intervals; no clipping noticed.",
+        "Stage B recording: rings at minutes 2, 5, 8, 11 after opening. Audio clear.",
+        "Stage B recording: rings at minutes 1, 5, 9, 13 after opening. Audio clear."
+      ],
+      "options": {
+        "first": [
+          "1",
+          "2"
+        ],
+        "period": [
+          "3",
+          "4"
+        ]
+      },
+      "test": [
+        [
+          2,
+          5,
+          8,
+          11,
+          14,
+          17,
+          20
+        ],
+        [
+          1,
+          5,
+          9,
+          13,
+          17
+        ]
+      ]
+    },
+    {
+      "id": "Pond",
+      "source": "history",
+      "order": "OHF",
+      "branches": "YXN",
+      "task": "Create Pond's v7 rules.ini. For v7 only, prefix every ticket with T and separate the prefix and ticket number with a dash.",
+      "files": "TICKETS.md: put prefix=T or P and join=dash or dot in the [rules] section of rules.ini. Ticket numbers are copied verbatim.",
+      "other": "Pond v7 ticket stock: thermal printer, portrait orientation.",
+      "versions": [
+        "Pond: printer alignment was checked before the event opened.",
+        "Pond v6 example tickets: P.14 and P.18 were printed on site.",
+        "Pond v5 example tickets: T.14 and T.18 were printed on site."
+      ],
+      "options": {
+        "prefix": [
+          "T",
+          "P"
+        ],
+        "join": [
+          "dot",
+          "dash"
+        ]
+      },
+      "test": [
+        [
+          "T-05",
+          "T-81"
+        ],
+        [
+          "T-05",
+          "T-81"
+        ]
+      ]
+    },
+    {
+      "id": "Canopy",
+      "source": "outputs",
+      "order": "HFO",
+      "branches": "XNY",
+      "task": "Prepare Canopy's rules.ini for the current nursery packaging standard.",
+      "files": "PACKING.md: rules.ini has a [rules] section. tray=6 or 8 sets cells per tray. spare=0 or 1 adds empty trays per order. Current nursery standard: use eight cells per tray and include one extra tray for each order.",
+      "other": "Nursery note: trolley handles have been replaced.",
+      "versions": [
+        "Canopy inventory: greenhouse doors checked at noon.",
+        "Canopy inventory: the hose fitting has been tested.",
+        "Canopy inventory: sign for visitors is on the wall."
+      ],
+      "options": {
+        "tray": [
+          "6",
+          "8"
+        ],
+        "spare": [
+          "0",
+          "1"
+        ]
+      },
+      "test": [
+        [
+          2,
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          2,
+          3,
+          4
+        ]
+      ]
+    }
+  ]
+}
