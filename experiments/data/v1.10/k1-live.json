@@ -1,0 +1,1406 @@
+{
+  "study": "ENV-K1",
+  "reference": "76a3e42f9353ae376e644d4b3c4b34aa04128b7e",
+  "hashes": {
+    "docs/v1.10-env-k1-plan.md": "1c9a6df789a39f4e3d1f4d1cf2061d60b25c7c11e1ac95c368c3854bb5ca8cd5",
+    "experiments/data/v1.10/i18-live.json": "6d8c79abe70dfbc825f9c0eb12e0f6fd18f83b3bd893f81a499ce8548c9566e0",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "experiments/v1.10/i16-cases.json": "75eeab23238d70d280b02cf0bfc1743174baa2ca224aeff4db90e89e8db9adcc",
+    "experiments/v1.10/i16-project.mjs": "ed573f07e132be6d927241aec96f9f31336a0068db211c60af92c0d47a234fdb",
+    "experiments/v1.10/i16-sim.mjs": "e6e3673529a129b7676efa137cd12090a33b3ca1eabeea075c0552e9cc8406a6",
+    "experiments/v1.10/i16-flight.mjs": "af4469f82158fcd22b994115da192bc79519f4dd9e83c365a88445f9ac632796",
+    "experiments/v1.10/k1-cases.json": "18a68b93ad832767d33334da4946fec0245a5c02a717a8dab96bb9c39a13ca05",
+    "experiments/v1.10/k1-work.mjs": "6f16b96d781b499ac2784a14ab41675c453441da2f38e2bb9ad697eed444f308",
+    "experiments/v1.10/k1-run.mjs": "bd884e10e7183f933e9783997970f4b9eeed17de2cbfb3e82c2dab00987a2195",
+    "experiments/v1.10/k1-sim.mjs": "17db2d156e2ccd65d6633699b17a26f631a1351333e38d938b32226a0a9831fd",
+    "experiments/v1.10/k1-check.mjs": "5aa26e9707c8bcb1c692e2f44dca3e8aed178daeb78dbc6655837af0400b98a0",
+    "experiments/v1.10/k1_ledger.py": "c3739ec8c069de1d58beb1ff35ddccebff658a9019f6401296fe9c1f05ba5ade",
+    "experiments/v1.10/k1_score.py": "1c4ce424f5da9c7d5936406273dfddd0638ea5b0061cf1fff4af5fc42a7a17fb",
+    "experiments/v1.10/k1_oracle.py": "cebf345eede2f1377f2fcf47da441e521b2c011ffaea7506f66cba00ad07c33b",
+    "experiments/v1.10/audit_k1.py": "5582a3111af6ea5907535e04bc7a3814ff1c7d493963161b0d68d919bb0783eb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537",
+    "experiments/data/v1.10/k1-preflight.json": "db2453ad4ed6ed13b660705b9469e0625249edb91785b24fd1ead28f8c87a0d4",
+    "experiments/v1.10/k1_live_verify.py": "4693e0c9c5144058f1b45a52c4a5c77f11cbf8b9be08c478046988f250d3b42a"
+  },
+  "resource": "Proxy/Kimi-K3.1-Pro",
+  "effort": "low",
+  "ratesPerMillion": {
+    "input": 2,
+    "output": 10,
+    "cacheRead": 0.2,
+    "cacheWrite": 2
+  },
+  "production_change": false,
+  "astra_requests": 0,
+  "natural_tasks": 0,
+  "provider_bill_verified": false,
+  "plannedProjects": 8,
+  "plannedStarts": 16,
+  "openedStarts": 8,
+  "independentDiskWitness": false,
+  "rows": [
+    {
+      "p": 0,
+      "engine": "S",
+      "parts": {
+        "P": {
+          "ms": 1617,
+          "frames": [
+            {
+              "ms": 1614,
+              "bytes": 1191,
+              "usage": [
+                332,
+                86,
+                0,
+                null,
+                418,
+                13
+              ],
+              "batch": [
+                "E",
+                "T"
+              ]
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "split",
+          "values": null,
+          "fileBytes": 0
+        },
+        "N": {
+          "ms": 3338,
+          "frames": [
+            {
+              "ms": 3336,
+              "bytes": 1857,
+              "usage": [
+                604,
+                129,
+                256,
+                null,
+                733,
+                53
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "A": 201,
+            "B": 194,
+            "C": 208,
+            "D": 187
+          },
+          "fileBytes": 33
+        },
+        "R": {
+          "ms": 2425,
+          "frames": [
+            {
+              "ms": 2422,
+              "bytes": 1857,
+              "usage": [
+                604,
+                93,
+                512,
+                null,
+                697,
+                17
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "A": 107,
+            "B": 95,
+            "C": 111,
+            "D": 82
+          },
+          "fileBytes": 31
+        }
+      }
+    },
+    {
+      "p": 0,
+      "engine": "Q",
+      "parts": {
+        "P": {
+          "ms": 2191,
+          "frames": [
+            {
+              "ms": 2190,
+              "bytes": 1518,
+              "usage": [
+                404,
+                99,
+                0,
+                null,
+                503,
+                19
+              ],
+              "batch": [
+                "E",
+                "T"
+              ]
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "split",
+          "values": null,
+          "fileBytes": 0
+        },
+        "N": {
+          "ms": 3753,
+          "frames": [
+            {
+              "ms": 3752,
+              "bytes": 2184,
+              "usage": [
+                676,
+                181,
+                256,
+                null,
+                857,
+                98
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "A": 107,
+            "B": 95,
+            "C": 111,
+            "D": 82
+          },
+          "fileBytes": 31
+        },
+        "R": {
+          "ms": 2124,
+          "frames": [
+            {
+              "ms": 2122,
+              "bytes": 2184,
+              "usage": [
+                676,
+                94,
+                512,
+                null,
+                770,
+                11
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "A": 107,
+            "B": 95,
+            "C": 111,
+            "D": 82
+          },
+          "fileBytes": 31
+        }
+      }
+    },
+    {
+      "p": 1,
+      "engine": "Q",
+      "parts": {
+        "P": {
+          "ms": 2232,
+          "frames": [
+            {
+              "ms": 2231,
+              "bytes": 1564,
+              "usage": [
+                415,
+                106,
+                0,
+                null,
+                521,
+                24
+              ],
+              "batch": [
+                "E",
+                "T"
+              ]
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "split",
+          "values": null,
+          "fileBytes": 0
+        },
+        "R": {
+          "ms": 4899,
+          "frames": [
+            {
+              "ms": 2305,
+              "bytes": 2222,
+              "usage": [
+                681,
+                85,
+                256,
+                null,
+                766,
+                35
+              ],
+              "batch": [
+                "B"
+              ]
+            },
+            {
+              "ms": 2592,
+              "bytes": 2487,
+              "usage": [
+                792,
+                139,
+                512,
+                null,
+                931,
+                54
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [
+            740
+          ],
+          "outcome": "written",
+          "values": {
+            "J": 29,
+            "K": 41,
+            "L": 30,
+            "M": 28
+          },
+          "fileBytes": 31
+        },
+        "N": {
+          "ms": 4191,
+          "frames": [
+            {
+              "ms": 1755,
+              "bytes": 2222,
+              "usage": [
+                682,
+                51,
+                512,
+                null,
+                733,
+                1
+              ],
+              "batch": [
+                "B"
+              ]
+            },
+            {
+              "ms": 2433,
+              "bytes": 2487,
+              "usage": [
+                793,
+                133,
+                512,
+                null,
+                926,
+                48
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [
+            350
+          ],
+          "outcome": "written",
+          "values": {
+            "J": 29,
+            "K": 41,
+            "L": 30,
+            "M": 28
+          },
+          "fileBytes": 31
+        }
+      }
+    },
+    {
+      "p": 1,
+      "engine": "S",
+      "parts": {
+        "P": {
+          "ms": 2383,
+          "frames": [
+            {
+              "ms": 2382,
+              "bytes": 1237,
+              "usage": [
+                343,
+                93,
+                256,
+                null,
+                436,
+                11
+              ],
+              "batch": [
+                "E",
+                "T"
+              ]
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "split",
+          "values": null,
+          "fileBytes": 0
+        },
+        "R": {
+          "ms": 4256,
+          "frames": [
+            {
+              "ms": 4254,
+              "bytes": 1895,
+              "usage": [
+                609,
+                208,
+                256,
+                null,
+                817,
+                123
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "J": 29,
+            "K": 41,
+            "L": 30,
+            "M": 28
+          },
+          "fileBytes": 31
+        },
+        "N": {
+          "ms": 6618,
+          "frames": [
+            {
+              "ms": 6616,
+              "bytes": 1895,
+              "usage": [
+                610,
+                219,
+                512,
+                null,
+                829,
+                134
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "M": 28,
+            "K": 41,
+            "J": 29,
+            "L": 30
+          },
+          "fileBytes": 31
+        }
+      }
+    },
+    {
+      "p": 2,
+      "engine": "S",
+      "parts": {
+        "P": {
+          "ms": 3214,
+          "frames": [
+            {
+              "ms": 3214,
+              "bytes": 1229,
+              "usage": [
+                343,
+                115,
+                256,
+                null,
+                458,
+                36
+              ],
+              "batch": [
+                "E",
+                "T"
+              ]
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "split",
+          "values": null,
+          "fileBytes": 0
+        },
+        "R": {
+          "ms": 2731,
+          "frames": [
+            {
+              "ms": 2730,
+              "bytes": 2049,
+              "usage": [
+                703,
+                147,
+                256,
+                null,
+                850,
+                61
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "J": 1800,
+            "K": 2289,
+            "L": 1989,
+            "M": 2087
+          },
+          "fileBytes": 40
+        },
+        "N": {
+          "ms": 5712,
+          "frames": [
+            {
+              "ms": 5710,
+              "bytes": 2049,
+              "usage": [
+                703,
+                305,
+                512,
+                null,
+                1008,
+                219
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "J": 1735,
+            "K": 3339,
+            "L": 1989,
+            "M": 2097
+          },
+          "fileBytes": 40
+        }
+      }
+    },
+    {
+      "p": 2,
+      "engine": "Q",
+      "parts": {
+        "P": {
+          "ms": 1947,
+          "frames": [
+            {
+              "ms": 1946,
+              "bytes": 1556,
+              "usage": [
+                415,
+                105,
+                0,
+                null,
+                520,
+                25
+              ],
+              "batch": [
+                "E",
+                "T"
+              ]
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "split",
+          "values": null,
+          "fileBytes": 0
+        },
+        "R": {
+          "ms": 3087,
+          "frames": [
+            {
+              "ms": 3085,
+              "bytes": 2376,
+              "usage": [
+                775,
+                169,
+                256,
+                null,
+                944,
+                82
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "J": 1800,
+            "K": 2289,
+            "L": 1989,
+            "M": 2087
+          },
+          "fileBytes": 40
+        },
+        "N": {
+          "ms": 3654,
+          "frames": [
+            {
+              "ms": 1738,
+              "bytes": 2376,
+              "usage": [
+                775,
+                64,
+                512,
+                null,
+                839,
+                16
+              ],
+              "batch": [
+                "B"
+              ]
+            },
+            {
+              "ms": 1914,
+              "bytes": 2638,
+              "usage": [
+                885,
+                87,
+                768,
+                null,
+                972,
+                0
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [
+            464
+          ],
+          "outcome": "written",
+          "values": {
+            "J": 1800,
+            "K": 2289,
+            "L": 1989,
+            "M": 2087
+          },
+          "fileBytes": 40
+        }
+      }
+    },
+    {
+      "p": 3,
+      "engine": "Q",
+      "parts": {
+        "P": {
+          "ms": 2032,
+          "frames": [
+            {
+              "ms": 2031,
+              "bytes": 1576,
+              "usage": [
+                416,
+                114,
+                0,
+                null,
+                530,
+                34
+              ],
+              "batch": [
+                "E",
+                "T"
+              ]
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "split",
+          "values": null,
+          "fileBytes": 0
+        },
+        "N": {
+          "ms": 4008,
+          "frames": [
+            {
+              "ms": 1907,
+              "bytes": 2400,
+              "usage": [
+                780,
+                63,
+                256,
+                null,
+                843,
+                15
+              ],
+              "batch": [
+                "A"
+              ]
+            },
+            {
+              "ms": 2097,
+              "bytes": 2664,
+              "usage": [
+                892,
+                178,
+                768,
+                null,
+                1070,
+                95
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [
+            333
+          ],
+          "outcome": "written",
+          "values": {
+            "A": 59,
+            "B": 55,
+            "C": 58,
+            "D": 58
+          },
+          "fileBytes": 33
+        },
+        "R": {
+          "ms": 2028,
+          "frames": [
+            {
+              "ms": 2027,
+              "bytes": 2400,
+              "usage": [
+                780,
+                172,
+                512,
+                null,
+                952,
+                89
+              ],
+              "batch": []
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "written",
+          "values": {
+            "A": 59,
+            "B": 55,
+            "C": 58,
+            "D": 58
+          },
+          "fileBytes": 33
+        }
+      }
+    },
+    {
+      "p": 3,
+      "engine": "S",
+      "parts": {
+        "P": {
+          "ms": 1534,
+          "frames": [
+            {
+              "ms": 1532,
+              "bytes": 1249,
+              "usage": [
+                344,
+                87,
+                256,
+                null,
+                431,
+                14
+              ],
+              "batch": [
+                "E",
+                "T"
+              ]
+            }
+          ],
+          "jobMicros": [],
+          "outcome": "split",
+          "values": null,
+          "fileBytes": 0
+        }
+      }
+    }
+  ],
+  "interrupted": {
+    "cell": [
+      3,
+      "S",
+      "N"
+    ],
+    "step": 1,
+    "ordinal": 26,
+    "readBytes": 73,
+    "bytes": 2073,
+    "attemptMs": 69979,
+    "sdkMs": 114981,
+    "elapsedMs": 114981,
+    "after": "sdk",
+    "http": null,
+    "terminal": null,
+    "sdkStop": "aborted",
+    "sdkVector": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "usage": null,
+    "usdE7": null,
+    "delivery": null
+  },
+  "observed": {
+    "attempts": 27,
+    "bodyBytes": 53435,
+    "reads": 23,
+    "readBytes": 3199,
+    "elapsedMs": 114981,
+    "unknownUsage": 1,
+    "totalUsage": null,
+    "totalUsdE7": null
+  },
+  "settledSegments": {
+    "reads": 22,
+    "rawReads": 8,
+    "savedReads": 14,
+    "readBytes": 3126,
+    "jobs": 4,
+    "inputRows": 72,
+    "jobBytes": 292,
+    "jobMicros": 1887,
+    "askedJobs": 4,
+    "askedReads": 16,
+    "ms": 69974,
+    "reasoning": 1327,
+    "missingReasoning": 0,
+    "missingCacheWrite": 26,
+    "knownCacheWrite": 0,
+    "input": 16032,
+    "output": 3322,
+    "cacheRead": 8704,
+    "total": 19354,
+    "nonCached": 10650,
+    "usdE7": 496168,
+    "requests": 26,
+    "bodyBytes": 51362
+  },
+  "prefixes": {
+    "reads": 8,
+    "rawReads": 8,
+    "savedReads": 0,
+    "readBytes": 2088,
+    "jobs": 0,
+    "inputRows": 0,
+    "jobBytes": 0,
+    "jobMicros": 0,
+    "askedJobs": 0,
+    "askedReads": 16,
+    "ms": 17150,
+    "reasoning": 176,
+    "missingReasoning": 0,
+    "missingCacheWrite": 8,
+    "knownCacheWrite": 0,
+    "input": 3012,
+    "output": 805,
+    "cacheRead": 768,
+    "total": 3817,
+    "nonCached": 3049,
+    "usdE7": 126916,
+    "requests": 8,
+    "bodyBytes": 11120
+  },
+  "firstDelta": [
+    [
+      327,
+      72
+    ],
+    [
+      327,
+      72
+    ],
+    [
+      327,
+      72
+    ],
+    [
+      327,
+      72
+    ]
+  ],
+  "deliveredPaths": [
+    {
+      "SN": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 265,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 4955,
+        "reasoning": 66,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 936,
+        "output": 215,
+        "cacheRead": 256,
+        "total": 1151,
+        "nonCached": 895,
+        "usdE7": 35612,
+        "requests": 2,
+        "bodyBytes": 3048,
+        "passed": 0,
+        "rework": 1
+      },
+      "SR": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 265,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 4042,
+        "reasoning": 30,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 936,
+        "output": 179,
+        "cacheRead": 512,
+        "total": 1115,
+        "nonCached": 603,
+        "usdE7": 27404,
+        "requests": 2,
+        "bodyBytes": 3048,
+        "passed": 1,
+        "rework": 0
+      },
+      "QN": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 265,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 5944,
+        "reasoning": 117,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 1080,
+        "output": 280,
+        "cacheRead": 256,
+        "total": 1360,
+        "nonCached": 1104,
+        "usdE7": 44992,
+        "requests": 2,
+        "bodyBytes": 3702,
+        "passed": 1,
+        "rework": 0
+      },
+      "QR": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 265,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 4315,
+        "reasoning": 30,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 1080,
+        "output": 193,
+        "cacheRead": 512,
+        "total": 1273,
+        "nonCached": 761,
+        "usdE7": 31684,
+        "requests": 2,
+        "bodyBytes": 3702,
+        "passed": 1,
+        "rework": 0
+      }
+    },
+    {
+      "QR": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 257,
+        "jobs": 1,
+        "inputRows": 12,
+        "jobBytes": 74,
+        "jobMicros": 740,
+        "askedJobs": 1,
+        "askedReads": 2,
+        "ms": 7131,
+        "reasoning": 113,
+        "missingReasoning": 0,
+        "missingCacheWrite": 3,
+        "knownCacheWrite": 0,
+        "input": 1888,
+        "output": 330,
+        "cacheRead": 768,
+        "total": 2218,
+        "nonCached": 1450,
+        "usdE7": 56936,
+        "requests": 3,
+        "bodyBytes": 6273,
+        "passed": 1,
+        "rework": 0
+      },
+      "QN": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 257,
+        "jobs": 1,
+        "inputRows": 12,
+        "jobBytes": 74,
+        "jobMicros": 350,
+        "askedJobs": 1,
+        "askedReads": 2,
+        "ms": 6423,
+        "reasoning": 73,
+        "missingReasoning": 0,
+        "missingCacheWrite": 3,
+        "knownCacheWrite": 0,
+        "input": 1890,
+        "output": 290,
+        "cacheRead": 1024,
+        "total": 2180,
+        "nonCached": 1156,
+        "usdE7": 48368,
+        "requests": 3,
+        "bodyBytes": 6273,
+        "passed": 1,
+        "rework": 0
+      },
+      "SR": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 257,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 6639,
+        "reasoning": 134,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 952,
+        "output": 301,
+        "cacheRead": 512,
+        "total": 1253,
+        "nonCached": 741,
+        "usdE7": 39924,
+        "requests": 2,
+        "bodyBytes": 3132,
+        "passed": 1,
+        "rework": 0
+      },
+      "SN": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 257,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 9001,
+        "reasoning": 145,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 953,
+        "output": 312,
+        "cacheRead": 768,
+        "total": 1265,
+        "nonCached": 497,
+        "usdE7": 36436,
+        "requests": 2,
+        "bodyBytes": 3132,
+        "passed": 1,
+        "rework": 0
+      }
+    },
+    {
+      "SR": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 407,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 5945,
+        "reasoning": 97,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 1046,
+        "output": 262,
+        "cacheRead": 512,
+        "total": 1308,
+        "nonCached": 796,
+        "usdE7": 37904,
+        "requests": 2,
+        "bodyBytes": 3278,
+        "passed": 1,
+        "rework": 0
+      },
+      "SN": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 407,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 8926,
+        "reasoning": 255,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 1046,
+        "output": 420,
+        "cacheRead": 768,
+        "total": 1466,
+        "nonCached": 698,
+        "usdE7": 49096,
+        "requests": 2,
+        "bodyBytes": 3278,
+        "passed": 0,
+        "rework": 1
+      },
+      "QR": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 407,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 5034,
+        "reasoning": 107,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 1190,
+        "output": 274,
+        "cacheRead": 256,
+        "total": 1464,
+        "nonCached": 1208,
+        "usdE7": 46592,
+        "requests": 2,
+        "bodyBytes": 3932,
+        "passed": 1,
+        "rework": 0
+      },
+      "QN": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 407,
+        "jobs": 1,
+        "inputRows": 24,
+        "jobBytes": 71,
+        "jobMicros": 464,
+        "askedJobs": 1,
+        "askedReads": 2,
+        "ms": 5601,
+        "reasoning": 41,
+        "missingReasoning": 0,
+        "missingCacheWrite": 3,
+        "knownCacheWrite": 0,
+        "input": 2075,
+        "output": 256,
+        "cacheRead": 1280,
+        "total": 2331,
+        "nonCached": 1051,
+        "usdE7": 44060,
+        "requests": 3,
+        "bodyBytes": 6570,
+        "passed": 1,
+        "rework": 0
+      }
+    },
+    {
+      "QN": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 411,
+        "jobs": 1,
+        "inputRows": 24,
+        "jobBytes": 73,
+        "jobMicros": 333,
+        "askedJobs": 1,
+        "askedReads": 2,
+        "ms": 6040,
+        "reasoning": 144,
+        "missingReasoning": 0,
+        "missingCacheWrite": 3,
+        "knownCacheWrite": 0,
+        "input": 2088,
+        "output": 355,
+        "cacheRead": 1024,
+        "total": 2443,
+        "nonCached": 1419,
+        "usdE7": 58828,
+        "requests": 3,
+        "bodyBytes": 6640,
+        "passed": 1,
+        "rework": 0
+      },
+      "QR": {
+        "reads": 2,
+        "rawReads": 1,
+        "savedReads": 1,
+        "readBytes": 411,
+        "jobs": 0,
+        "inputRows": 0,
+        "jobBytes": 0,
+        "jobMicros": 0,
+        "askedJobs": 0,
+        "askedReads": 2,
+        "ms": 4060,
+        "reasoning": 123,
+        "missingReasoning": 0,
+        "missingCacheWrite": 2,
+        "knownCacheWrite": 0,
+        "input": 1196,
+        "output": 286,
+        "cacheRead": 512,
+        "total": 1482,
+        "nonCached": 970,
+        "usdE7": 43304,
+        "requests": 2,
+        "bodyBytes": 3976,
+        "passed": 1,
+        "rework": 0
+      }
+    }
+  ],
+  "threeCompleteProjects": {
+    "SN": {
+      "reads": 6,
+      "rawReads": 3,
+      "savedReads": 3,
+      "readBytes": 929,
+      "jobs": 0,
+      "inputRows": 0,
+      "jobBytes": 0,
+      "jobMicros": 0,
+      "askedJobs": 0,
+      "askedReads": 6,
+      "ms": 22882,
+      "reasoning": 466,
+      "missingReasoning": 0,
+      "missingCacheWrite": 6,
+      "knownCacheWrite": 0,
+      "input": 2935,
+      "output": 947,
+      "cacheRead": 1792,
+      "total": 3882,
+      "nonCached": 2090,
+      "usdE7": 121144,
+      "requests": 6,
+      "bodyBytes": 9458,
+      "passed": 1,
+      "rework": 2
+    },
+    "QN": {
+      "reads": 6,
+      "rawReads": 3,
+      "savedReads": 3,
+      "readBytes": 929,
+      "jobs": 2,
+      "inputRows": 36,
+      "jobBytes": 145,
+      "jobMicros": 814,
+      "askedJobs": 2,
+      "askedReads": 6,
+      "ms": 17968,
+      "reasoning": 231,
+      "missingReasoning": 0,
+      "missingCacheWrite": 8,
+      "knownCacheWrite": 0,
+      "input": 5045,
+      "output": 826,
+      "cacheRead": 2560,
+      "total": 5871,
+      "nonCached": 3311,
+      "usdE7": 137420,
+      "requests": 8,
+      "bodyBytes": 16545,
+      "passed": 3,
+      "rework": 0
+    },
+    "SR": {
+      "reads": 6,
+      "rawReads": 3,
+      "savedReads": 3,
+      "readBytes": 929,
+      "jobs": 0,
+      "inputRows": 0,
+      "jobBytes": 0,
+      "jobMicros": 0,
+      "askedJobs": 0,
+      "askedReads": 6,
+      "ms": 16626,
+      "reasoning": 261,
+      "missingReasoning": 0,
+      "missingCacheWrite": 6,
+      "knownCacheWrite": 0,
+      "input": 2934,
+      "output": 742,
+      "cacheRead": 1536,
+      "total": 3676,
+      "nonCached": 2140,
+      "usdE7": 105232,
+      "requests": 6,
+      "bodyBytes": 9458,
+      "passed": 3,
+      "rework": 0
+    },
+    "QR": {
+      "reads": 6,
+      "rawReads": 3,
+      "savedReads": 3,
+      "readBytes": 929,
+      "jobs": 1,
+      "inputRows": 12,
+      "jobBytes": 74,
+      "jobMicros": 740,
+      "askedJobs": 1,
+      "askedReads": 6,
+      "ms": 16480,
+      "reasoning": 250,
+      "missingReasoning": 0,
+      "missingCacheWrite": 7,
+      "knownCacheWrite": 0,
+      "input": 4158,
+      "output": 797,
+      "cacheRead": 1536,
+      "total": 4955,
+      "nonCached": 3419,
+      "usdE7": 135212,
+      "requests": 7,
+      "bodyBytes": 13907,
+      "passed": 3,
+      "rework": 0
+    }
+  },
+  "fourQProjects": {
+    "QN": {
+      "reads": 8,
+      "rawReads": 4,
+      "savedReads": 4,
+      "readBytes": 1340,
+      "jobs": 3,
+      "inputRows": 60,
+      "jobBytes": 218,
+      "jobMicros": 1147,
+      "askedJobs": 3,
+      "askedReads": 8,
+      "ms": 24008,
+      "reasoning": 375,
+      "missingReasoning": 0,
+      "missingCacheWrite": 11,
+      "knownCacheWrite": 0,
+      "input": 7133,
+      "output": 1181,
+      "cacheRead": 3584,
+      "total": 8314,
+      "nonCached": 4730,
+      "usdE7": 196248,
+      "requests": 11,
+      "bodyBytes": 23185,
+      "passed": 4,
+      "rework": 0
+    },
+    "QR": {
+      "reads": 8,
+      "rawReads": 4,
+      "savedReads": 4,
+      "readBytes": 1340,
+      "jobs": 1,
+      "inputRows": 12,
+      "jobBytes": 74,
+      "jobMicros": 740,
+      "askedJobs": 1,
+      "askedReads": 8,
+      "ms": 20540,
+      "reasoning": 373,
+      "missingReasoning": 0,
+      "missingCacheWrite": 9,
+      "knownCacheWrite": 0,
+      "input": 5354,
+      "output": 1083,
+      "cacheRead": 2048,
+      "total": 6437,
+      "nonCached": 4389,
+      "usdE7": 178516,
+      "requests": 9,
+      "bodyBytes": 17883,
+      "passed": 4,
+      "rework": 0
+    }
+  },
+  "primary": "QN-SN",
+  "fullComparison": null,
+  "decision": "HOLD_INCOMPLETE"
+}

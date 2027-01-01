@@ -1,0 +1,171 @@
+{
+  "study": "ENV-K1 preflight",
+  "reference": "0e89f41fe3df53aea94738ab6047856b67f90fbd",
+  "hashes": {
+    "docs/v1.10-env-k1-plan.md": "1c9a6df789a39f4e3d1f4d1cf2061d60b25c7c11e1ac95c368c3854bb5ca8cd5",
+    "experiments/data/v1.10/i18-live.json": "6d8c79abe70dfbc825f9c0eb12e0f6fd18f83b3bd893f81a499ce8548c9566e0",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "experiments/v1.10/i16-cases.json": "75eeab23238d70d280b02cf0bfc1743174baa2ca224aeff4db90e89e8db9adcc",
+    "experiments/v1.10/i16-project.mjs": "ed573f07e132be6d927241aec96f9f31336a0068db211c60af92c0d47a234fdb",
+    "experiments/v1.10/i16-sim.mjs": "e6e3673529a129b7676efa137cd12090a33b3ca1eabeea075c0552e9cc8406a6",
+    "experiments/v1.10/i16-flight.mjs": "af4469f82158fcd22b994115da192bc79519f4dd9e83c365a88445f9ac632796",
+    "experiments/v1.10/k1-cases.json": "18a68b93ad832767d33334da4946fec0245a5c02a717a8dab96bb9c39a13ca05",
+    "experiments/v1.10/k1-work.mjs": "6f16b96d781b499ac2784a14ab41675c453441da2f38e2bb9ad697eed444f308",
+    "experiments/v1.10/k1-run.mjs": "bd884e10e7183f933e9783997970f4b9eeed17de2cbfb3e82c2dab00987a2195",
+    "experiments/v1.10/k1-sim.mjs": "17db2d156e2ccd65d6633699b17a26f631a1351333e38d938b32226a0a9831fd",
+    "experiments/v1.10/k1-check.mjs": "5aa26e9707c8bcb1c692e2f44dca3e8aed178daeb78dbc6655837af0400b98a0",
+    "experiments/v1.10/k1_ledger.py": "c3739ec8c069de1d58beb1ff35ddccebff658a9019f6401296fe9c1f05ba5ade",
+    "experiments/v1.10/k1_score.py": "1c4ce424f5da9c7d5936406273dfddd0638ea5b0061cf1fff4af5fc42a7a17fb",
+    "experiments/v1.10/k1_oracle.py": "cebf345eede2f1377f2fcf47da441e521b2c011ffaea7506f66cba00ad07c33b",
+    "experiments/v1.10/audit_k1.py": "5582a3111af6ea5907535e04bc7a3814ff1c7d493963161b0d68d919bb0783eb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537"
+  },
+  "model_requests": 0,
+  "natural_tasks": 0,
+  "production_change": false,
+  "task_effect": null,
+  "complete": [
+    {
+      "script": "idle",
+      "requests": 16,
+      "splits": 0,
+      "verifiedFiles": 16,
+      "jobs": 0,
+      "inputRows": 0,
+      "resultBytes": 0
+    },
+    {
+      "script": "raw",
+      "requests": 32,
+      "splits": 0,
+      "verifiedFiles": 16,
+      "jobs": 0,
+      "inputRows": 0,
+      "resultBytes": 5104
+    },
+    {
+      "script": "early",
+      "requests": 48,
+      "splits": 16,
+      "verifiedFiles": 32,
+      "jobs": 8,
+      "inputRows": 180,
+      "resultBytes": 10596
+    },
+    {
+      "script": "late",
+      "requests": 64,
+      "splits": 16,
+      "verifiedFiles": 32,
+      "jobs": 16,
+      "inputRows": 360,
+      "resultBytes": 13736
+    },
+    {
+      "script": "max",
+      "requests": 112,
+      "splits": 16,
+      "verifiedFiles": 32,
+      "jobs": 64,
+      "inputRows": 1440,
+      "resultBytes": 40032
+    },
+    {
+      "script": "mixed",
+      "requests": 16,
+      "splits": 0,
+      "verifiedFiles": 16,
+      "jobs": 0,
+      "inputRows": 0,
+      "resultBytes": 0
+    },
+    {
+      "script": "exhaust",
+      "requests": 64,
+      "splits": 0,
+      "verifiedFiles": 0,
+      "jobs": 0,
+      "inputRows": 0,
+      "resultBytes": 15312
+    }
+  ],
+  "stops": [
+    {
+      "script": 400,
+      "http": 400,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": 503,
+      "http": 503,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "cut",
+      "http": 200,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "missing",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "sum",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "duplicate",
+      "http": 200,
+      "terminals": 2,
+      "after": "sdk"
+    },
+    {
+      "script": "foreign",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "badTool",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "outside",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "parameters",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "disabled",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "revoke",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    }
+  ]
+}

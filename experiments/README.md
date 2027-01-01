@@ -6,6 +6,8 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[C2 read and cost recheck](./reports/v1.9-c2-read-cost.md)** ([data](./data/v1.9/c2-read-cost.json)): 49/50 repeat-path reads were disjoint in the pre-edit snapshot reconstruction. Even crediting all input immediately following spawn and wait results leaves V2 9,347 strong I+O above V3. This is ledger sensitivity, not a compression trial. STOP_C2 unchanged.
 
+**[v1.10 ENV-K1 saved totals and optional local computation](./reports/v1.10-env-k1-compute.md)** ([cases](./v1.10/k1-cases.json), [preflight](./data/v1.10/k1-preflight.json), [partial live data](./data/v1.10/k1-live.json)): stopped after 27 Kimi transport attempts, 26 metered and one unknown. Three complete four-way comparisons. Two of four projects with SQLite available used fewer local jobs with matching saved totals and passed both checks. No independent post-run disk inspection. HOLD, no restart.
+
 **[v1.10 ENV-I18 existing records vs. independent verification](./reports/v1.10-env-i18-verification.md)** ([cases](./v1.10/i18-cases.json), [offline preflight](./data/v1.10/i18-preflight.json), [live data](./data/v1.10/i18-live.json)): eight new project pairs, 37 Kimi requests. Both arms passed 8/8. Existing examples did not save any local checks: only one of six current examples was retrieved, in the same batch as the computation. Non-cached usage rose 7.93%, not attributable to the records alone. Keep independent verification available.
 
 **[v1.10 ENV-I17 project records and actual file delivery](./reports/v1.10-env-i17-delivery.md)** ([live data](./data/v1.10/i17-live.json), [offline audit](./v1.10/README.md)): six synthetic projects, 26 Kimi requests. Matched acceptance rose from 4/12 to 10/12 with informative records. Three projects passed both contracts and failed both swapped checks. Matched non-cached usage fell 15.34%, but only 4.72% without Carton. Replicate on new projects; no production changes.
@@ -44,7 +46,7 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[v1.10 ENV-I1 local reading](./reports/v1.10-env-i1-locality.md)** ([first pass](./data/v1.10/i1.json), [matched full-read control](./data/v1.10/i1-controls.json)): 397 section/term pairs in each of two storage conditions. A narrow read reduces bytes but often omits other occurrences and distant corrections. No lossless replacement, model requests or production changes.
 
-**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I18 are separate studies, including the smaller two-arm I16 relocation trial.
+**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I18 and ENV-K1 are separately registered studies, not runs of those original comparisons.
 
 ## Sanitization & Privacy Policy
 

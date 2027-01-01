@@ -1,3 +1,21 @@
+# ENV-K1 · 既有汇总与按需 SQLite 计算（实测已停）
+
+[登记](../../docs/v1.10-env-k1-plan.md) · [八个项目](./k1-cases.json) · [报告](../reports/v1.10-env-k1-compute.md) · [断网结果](../data/v1.10/k1-preflight.json) · [实测投影](../data/v1.10/k1-live.json)
+
+从仓库根目录执行。使用 Python 3、Node 26 的内置 SQLite、锁定的 Pi SDK 和临时目录；不读取用户凭据或联网。请通过审计器调用受限的 `k1-check.mjs`，不要在工作树根单独运行内部脚本。
+
+```bash
+set -euo pipefail
+python3 -I -B experiments/v1.10/k1_oracle.py
+python3 -I -B experiments/v1.10/audit_k1.py | cmp - experiments/data/v1.10/k1-preflight.json
+python3 -I -B experiments/v1.10/k1_live_verify.py
+node --test experiments/v1.10/k1*.test.mjs
+```
+
+- `k1-work.mjs` 只在显式分组动作执行时运行固定 SQL。共享前缀的只读结果凭本地作用域核验，不重算。19 个禁网脚本验证授权、分支、计量、停止和文件。预演完整路径由 `k1_score.py` 单独按物理事件和可比路径复核。
+- 实测 **HOLD_INCOMPLETE**，无联网重放入口。`rows` 按已启动的项目和引擎排序。S 仅文件、Q 可选计算；P 是共享前缀，N/R 是读取不同汇总表后的片段。`frames[].batch` 中 E/T 为原表/汇总表，A/B 为按第一/第二分类列分组。`usage` 顺序为含缓存输入、输出、缓存读、缓存写、总量和输出内推理；`usdE7` 是千万分之一美元。
+- `settledSegments` 不含中断的最后一段；`interrupted` 保留终端与用量缺失。已交付路径和两个子表均不能替代缺失的完整比较。公开模式只复算投影，授权核查可用 `python3 -I -B experiments/v1.10/k1_live_verify.py --saved "$PRIVATE_K1"` 核对私有事件、写后回读与 CSV，预演归档另用 `audit_k1.py --saved`。实测未完成独立现场磁盘取证。
+
 # ENV-I18 · 既有样例和独立查证
 
 [登记](../../docs/v1.10-env-i18-plan.md) · [八个项目](./i18-cases.json) · [报告](../reports/v1.10-env-i18-verification.md) · [预演数据](../data/v1.10/i18-preflight.json) · [逐帧实测](../data/v1.10/i18-live.json)
