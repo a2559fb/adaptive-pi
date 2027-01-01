@@ -1,6 +1,6 @@
-# ENV-I17 · 共享前缀和落盘验收（仅合成预演）
+# ENV-I17 · 同一读写入口，历史事实与落盘验收
 
-[登记](../../docs/v1.10-env-i17-plan.md) · [报告](../reports/v1.10-env-i17-preflight.md) · [六个项目](./i17-cases.json) · [预演结果](../data/v1.10/i17-preflight.json)
+[登记](../../docs/v1.10-env-i17-plan.md) · [六个项目](./i17-cases.json) · [实测报告](../reports/v1.10-env-i17-delivery.md) · [实测逐帧](../data/v1.10/i17-live.json) · [离线预演](../reports/v1.10-env-i17-preflight.md) · [预演数据](../data/v1.10/i17-preflight.json)
 
 从仓库根目录执行，依赖 Linux、Python 3、Node 26 和锁定的 Pi SDK。以下命令无真实传输、无凭据、无模型调用。Python 以临时 HOME 启动禁网且不能再建子进程的 Node，在清理前从磁盘独立复查文件。不要直接在项目内启动内部 `i17-check.mjs`。
 
@@ -8,10 +8,14 @@
 set -euo pipefail
 python3 -I -B experiments/v1.10/i17_oracle.py
 python3 -I -B experiments/v1.10/audit_i17.py | cmp - experiments/data/v1.10/i17-preflight.json
+python3 -I -B experiments/v1.10/i17_live_verify.py
 node --test experiments/v1.10/i17*.test.mjs
 ```
 
-`i17-work.mjs` 调用 Pi 原生文件工具；`i17-run.mjs` 只接受注入的传输与授权。检查器使用合成目标和内存替身。四条写入脚本的请求体由 Python 独立重建，另有三条不交付与十条停止脚本。`i17_ledger.py` 分别核算一次实际发生和每条可比路径的成本。实模验证未启动，不能从本表推断模型如何选择。
+`i17-work.mjs` 调用 Pi 原生文件工具；`i17-run.mjs` 只接受注入的传输与授权。检查器使用合成目标和内存替身。四条写入脚本的请求体由 Python 独立重建，另有三条不交付与十条停止脚本。`i17_ledger.py` 分别核算一次实际发生和每条可比路径的成本。合成数据不计入实测。
+
+- 实测批已关闭。`i17_live_verify.py` 没有联网入口。公开模式仅按投影复算，授权核查者可用 `python3 -I -B experiments/v1.10/i17_live_verify.py --saved "$PRIVATE_I17"` 从受限原始事件核对实际出站摘要、终态、文件见证及 CSV。合成预演另用 `audit_i17.py --saved`，两种目录不可混用。
+- `rows` 按夹具顺序；P 是共享前缀，N/X/Y 为分歧后的实际片段。`frames[].calls` 中每个字符串是一次读动作，F/H/O 为三个来源；`choice` 是按字段顺序的零基下标。`usage` 为含缓存输入、输出、缓存读、缓存写、总量和推理子项，缺失为 null。`usdE7` 以千万分之一美元计。`comparison.checks` 各有两个布尔值，依次验收 X、Y；NN 与 XY 为等权比较，`physical` 才是本机逐次总账。
 
 # ENV-I16 · 等信息的来源搬迁和配置交付
 

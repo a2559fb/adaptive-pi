@@ -6,7 +6,9 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[C2 read and cost recheck](./reports/v1.9-c2-read-cost.md)** ([data](./data/v1.9/c2-read-cost.json)): 49/50 repeat-path reads were disjoint in the pre-edit snapshot reconstruction. Even crediting all input immediately following spawn and wait results leaves V2 9,347 strong I+O above V3. This is ledger sensitivity, not a compression trial. STOP_C2 unchanged.
 
-**[v1.10 ENV-I17 workspace preflight](./reports/v1.10-env-i17-preflight.md)** ([cases](./v1.10/i17-cases.json), [offline data](./data/v1.10/i17-preflight.json)): six new synthetic projects, 60 submissions re-read from disk. Four scripted submission runs made 96 in-memory requests, not the 180 obtained by summing complete paths. No live I17 requests or task-effect estimates.
+**[v1.10 ENV-I17 project records and actual file delivery](./reports/v1.10-env-i17-delivery.md)** ([live data](./data/v1.10/i17-live.json), [offline audit](./v1.10/README.md)): six synthetic projects, 26 Kimi requests. Matched acceptance rose from 4/12 to 10/12 with informative records. Three projects passed both contracts and failed both swapped checks. Matched non-cached usage fell 15.34%, but only 4.72% without Carton. Replicate on new projects; no production changes.
+
+**[v1.10 ENV-I17 workspace preflight](./reports/v1.10-env-i17-preflight.md)** ([cases](./v1.10/i17-cases.json), [offline data](./data/v1.10/i17-preflight.json)): six new synthetic projects, 60 submissions re-read from disk. Four scripted submission runs made 96 in-memory requests, not the 180 obtained by summing complete paths. No live traffic in the preflight; its scripts are not task samples.
 
 **[v1.10 ENV-I16 source relocation and first delivery](./reports/v1.10-env-i16-relocation.md)** ([cases](./v1.10/i16-cases.json), [data](./data/v1.10/i16.json), [offline audit](./v1.10/README.md)): 28 independent Kimi starts on eight synthetic projects. Both arms passed 9/14. The optional all-source alias added one win and one loss, with no robust cost advantage. Keep source selection and batching. One separate protocol check and 56 task requests reconciled.
 

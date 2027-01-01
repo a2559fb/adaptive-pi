@@ -1,0 +1,1088 @@
+{
+  "study": "ENV-I17",
+  "reference": "ac93ecdeb938b51967690c4516b6e60e6d423cb5",
+  "hashes": {
+    "docs/v1.10-env-i17-plan.md": "dca078697db1a79ba120c45518a9483591bdc7a8e108e2a7a7391f6c5ca1181a",
+    "experiments/data/v1.10/i16.json": "988d68bd1131e51595061407b7647ef79e2fa3c0a5baf0aecad506dd07292e39",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "experiments/v1.10/i16-cases.json": "75eeab23238d70d280b02cf0bfc1743174baa2ca224aeff4db90e89e8db9adcc",
+    "experiments/v1.10/i16-project.mjs": "ed573f07e132be6d927241aec96f9f31336a0068db211c60af92c0d47a234fdb",
+    "experiments/v1.10/i16-sim.mjs": "e6e3673529a129b7676efa137cd12090a33b3ca1eabeea075c0552e9cc8406a6",
+    "experiments/v1.10/i16-flight.mjs": "af4469f82158fcd22b994115da192bc79519f4dd9e83c365a88445f9ac632796",
+    "experiments/v1.10/i17-cases.json": "da7b4ccb778c6f30f8dbaa4bc3bb3aa7b25a5a876d7aaa3696572319c8225741",
+    "experiments/v1.10/i17-work.mjs": "ee15af8f6a1505625be9d5f07d859507493c5a0f292307e789726e2d886a692d",
+    "experiments/v1.10/i17-run.mjs": "b606caf117c5258cc9509ebb9daf70f73fc43e3c21a9f20239bca3b5f30d0438",
+    "experiments/v1.10/i17-sim.mjs": "51a347a9c2cf75afcb47754dc5ea2b762e50de1e8dc8fb007a01530f0ec17bdf",
+    "experiments/v1.10/i17-check.mjs": "a515dd11d9bfd64c537af3225f91bb6c78308b23705a95e31be1ce43328a06a5",
+    "experiments/v1.10/i17_ledger.py": "cc6c79656b6b645f6f8a7e610d555c9da22d7aca4b3d67aaa2763ec590eabe7e",
+    "experiments/v1.10/i17_oracle.py": "5817c0ae0e63103491c902b03be04bacedcc0365b44251c3096ff97b65401527",
+    "experiments/v1.10/audit_i17.py": "b7152e813cec0575ae9580b56ed0c397e9b582b6d634f8e013a3f5c6d925b4e6",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537",
+    "experiments/data/v1.10/i17-preflight.json": "02faab3b3641742cbb5eafac38a5eae26d7b6c31dbad8194536a4aab91780e89",
+    "experiments/v1.10/i17_live_verify.py": "87e9b187995157b9069d556f54919dd6d121e1249ff9330cad987077180bd1d9"
+  },
+  "resource": "Proxy/Kimi-K3.1-Pro",
+  "effort": "low",
+  "ratesPerMillion": {
+    "input": 2,
+    "output": 10,
+    "cacheRead": 0.2,
+    "cacheWrite": 2
+  },
+  "natural_tasks": 0,
+  "production_change": false,
+  "astra_requests": 0,
+  "provider_bill_verified": false,
+  "projects": 6,
+  "matchedColumns": 12,
+  "physical": {
+    "requests": 26,
+    "bodyBytes": 45020,
+    "readCalls": 9,
+    "input": 12714,
+    "output": 3167,
+    "cacheRead": 6400,
+    "total": 15881,
+    "reasoning": 1322,
+    "nonCached": 9481,
+    "usdE7": 455780,
+    "ms": 80721,
+    "objects": 54,
+    "returnedBytes": 6849,
+    "remounted": 6,
+    "remountedBytes": 990,
+    "betweenMs": 23
+  },
+  "rows": [
+    {
+      "P": {
+        "ms": 2926,
+        "outcome": "split",
+        "choice": null,
+        "fileBytes": 0,
+        "frames": [
+          {
+            "ms": 2922,
+            "bytes": 1247,
+            "usage": [
+              342,
+              92,
+              0,
+              null,
+              434,
+              11
+            ],
+            "calls": [
+              "F",
+              "H"
+            ]
+          }
+        ]
+      },
+      "N": {
+        "ms": 9106,
+        "outcome": "written",
+        "choice": [
+          0,
+          1
+        ],
+        "fileBytes": 25,
+        "frames": [
+          {
+            "ms": 2167,
+            "bytes": 1951,
+            "usage": [
+              547,
+              90,
+              256,
+              null,
+              637,
+              40
+            ],
+            "calls": [
+              "O"
+            ]
+          },
+          {
+            "ms": 6925,
+            "bytes": 2233,
+            "usage": [
+              644,
+              279,
+              512,
+              null,
+              923,
+              205
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "X": {
+        "ms": 2184,
+        "outcome": "written",
+        "choice": [
+          0,
+          0
+        ],
+        "fileBytes": 25,
+        "frames": [
+          {
+            "ms": 2177,
+            "bytes": 1951,
+            "usage": [
+              551,
+              86,
+              512,
+              null,
+              637,
+              12
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "Y": {
+        "ms": 2158,
+        "outcome": "written",
+        "choice": [
+          1,
+          1
+        ],
+        "fileBytes": 25,
+        "frames": [
+          {
+            "ms": 2152,
+            "bytes": 1951,
+            "usage": [
+              552,
+              104,
+              512,
+              null,
+              656,
+              30
+            ],
+            "calls": []
+          }
+        ]
+      }
+    },
+    {
+      "P": {
+        "ms": 5070,
+        "outcome": "split",
+        "choice": null,
+        "fileBytes": 0,
+        "frames": [
+          {
+            "ms": 2167,
+            "bytes": 1222,
+            "usage": [
+              337,
+              69,
+              0,
+              null,
+              406,
+              16
+            ],
+            "calls": [
+              "FH"
+            ]
+          },
+          {
+            "ms": 2897,
+            "bytes": 1764,
+            "usage": [
+              490,
+              97,
+              256,
+              null,
+              587,
+              47
+            ],
+            "calls": [
+              "O"
+            ]
+          }
+        ]
+      },
+      "X": {
+        "ms": 2599,
+        "outcome": "written",
+        "choice": [
+          0,
+          0
+        ],
+        "fileBytes": 28,
+        "frames": [
+          {
+            "ms": 2589,
+            "bytes": 2046,
+            "usage": [
+              603,
+              112,
+              256,
+              null,
+              715,
+              38
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "Y": {
+        "ms": 4777,
+        "outcome": "written",
+        "choice": [
+          1,
+          1
+        ],
+        "fileBytes": 28,
+        "frames": [
+          {
+            "ms": 4771,
+            "bytes": 2046,
+            "usage": [
+              603,
+              192,
+              512,
+              null,
+              795,
+              118
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "N": {
+        "ms": 7501,
+        "outcome": "written",
+        "choice": [
+          1,
+          0
+        ],
+        "fileBytes": 29,
+        "frames": [
+          {
+            "ms": 7492,
+            "bytes": 2046,
+            "usage": [
+              589,
+              246,
+              512,
+              null,
+              835,
+              172
+            ],
+            "calls": []
+          }
+        ]
+      }
+    },
+    {
+      "P": {
+        "ms": 2109,
+        "outcome": "split",
+        "choice": null,
+        "fileBytes": 0,
+        "frames": [
+          {
+            "ms": 2107,
+            "bytes": 1222,
+            "usage": [
+              338,
+              81,
+              0,
+              null,
+              419,
+              27
+            ],
+            "calls": [
+              "FHO"
+            ]
+          }
+        ]
+      },
+      "Y": {
+        "ms": 3651,
+        "outcome": "fields",
+        "choice": null,
+        "fileBytes": 0,
+        "frames": [
+          {
+            "ms": 3645,
+            "bytes": 1885,
+            "usage": [
+              530,
+              202,
+              256,
+              null,
+              732,
+              117
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "N": {
+        "ms": 4927,
+        "outcome": "fields",
+        "choice": null,
+        "fileBytes": 0,
+        "frames": [
+          {
+            "ms": 4922,
+            "bytes": 1885,
+            "usage": [
+              524,
+              258,
+              256,
+              null,
+              782,
+              173
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "X": {
+        "ms": 2110,
+        "outcome": "written",
+        "choice": [
+          0,
+          0
+        ],
+        "fileBytes": 28,
+        "frames": [
+          {
+            "ms": 2102,
+            "bytes": 1885,
+            "usage": [
+              530,
+              74,
+              256,
+              null,
+              604,
+              0
+            ],
+            "calls": []
+          }
+        ]
+      }
+    },
+    {
+      "P": {
+        "ms": 2941,
+        "outcome": "split",
+        "choice": null,
+        "fileBytes": 0,
+        "frames": [
+          {
+            "ms": 2939,
+            "bytes": 1231,
+            "usage": [
+              338,
+              110,
+              0,
+              null,
+              448,
+              34
+            ],
+            "calls": [
+              "FHO"
+            ]
+          }
+        ]
+      },
+      "N": {
+        "ms": 3547,
+        "outcome": "written",
+        "choice": [
+          0,
+          0
+        ],
+        "fileBytes": 25,
+        "frames": [
+          {
+            "ms": 3540,
+            "bytes": 1814,
+            "usage": [
+              503,
+              249,
+              256,
+              null,
+              752,
+              175
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "Y": {
+        "ms": 2817,
+        "outcome": "written",
+        "choice": [
+          0,
+          1
+        ],
+        "fileBytes": 25,
+        "frames": [
+          {
+            "ms": 2810,
+            "bytes": 1814,
+            "usage": [
+              513,
+              84,
+              256,
+              null,
+              597,
+              10
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "X": {
+        "ms": 2108,
+        "outcome": "written",
+        "choice": [
+          1,
+          0
+        ],
+        "fileBytes": 25,
+        "frames": [
+          {
+            "ms": 2102,
+            "bytes": 1814,
+            "usage": [
+              513,
+              74,
+              256,
+              null,
+              587,
+              0
+            ],
+            "calls": []
+          }
+        ]
+      }
+    },
+    {
+      "P": {
+        "ms": 2149,
+        "outcome": "split",
+        "choice": null,
+        "fileBytes": 0,
+        "frames": [
+          {
+            "ms": 2147,
+            "bytes": 1245,
+            "usage": [
+              345,
+              67,
+              0,
+              null,
+              412,
+              12
+            ],
+            "calls": [
+              "FHO"
+            ]
+          }
+        ]
+      },
+      "Y": {
+        "ms": 2972,
+        "outcome": "written",
+        "choice": [
+          0,
+          1
+        ],
+        "fileBytes": 27,
+        "frames": [
+          {
+            "ms": 2967,
+            "bytes": 1754,
+            "usage": [
+              502,
+              88,
+              256,
+              null,
+              590,
+              14
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "X": {
+        "ms": 2084,
+        "outcome": "written",
+        "choice": [
+          0,
+          1
+        ],
+        "fileBytes": 27,
+        "frames": [
+          {
+            "ms": 2078,
+            "bytes": 1754,
+            "usage": [
+              502,
+              73,
+              256,
+              null,
+              575,
+              1
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "N": {
+        "ms": 2148,
+        "outcome": "written",
+        "choice": [
+          0,
+          1
+        ],
+        "fileBytes": 27,
+        "frames": [
+          {
+            "ms": 2141,
+            "bytes": 1754,
+            "usage": [
+              495,
+              73,
+              256,
+              null,
+              568,
+              1
+            ],
+            "calls": []
+          }
+        ]
+      }
+    },
+    {
+      "P": {
+        "ms": 2883,
+        "outcome": "split",
+        "choice": null,
+        "fileBytes": 0,
+        "frames": [
+          {
+            "ms": 2880,
+            "bytes": 1193,
+            "usage": [
+              329,
+              85,
+              0,
+              null,
+              414,
+              15
+            ],
+            "calls": [
+              "FHO"
+            ]
+          }
+        ]
+      },
+      "X": {
+        "ms": 3357,
+        "outcome": "written",
+        "choice": [
+          1,
+          1
+        ],
+        "fileBytes": 23,
+        "frames": [
+          {
+            "ms": 3351,
+            "bytes": 1771,
+            "usage": [
+              498,
+              94,
+              256,
+              null,
+              592,
+              18
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "N": {
+        "ms": 2350,
+        "outcome": "written",
+        "choice": [
+          1,
+          1
+        ],
+        "fileBytes": 23,
+        "frames": [
+          {
+            "ms": 2345,
+            "bytes": 1771,
+            "usage": [
+              497,
+              93,
+              256,
+              null,
+              590,
+              17
+            ],
+            "calls": []
+          }
+        ]
+      },
+      "Y": {
+        "ms": 2224,
+        "outcome": "written",
+        "choice": [
+          1,
+          1
+        ],
+        "fileBytes": 23,
+        "frames": [
+          {
+            "ms": 2219,
+            "bytes": 1771,
+            "usage": [
+              499,
+              95,
+              256,
+              null,
+              594,
+              19
+            ],
+            "calls": []
+          }
+        ]
+      }
+    }
+  ],
+  "comparison": {
+    "wins": [
+      [
+        0,
+        "X"
+      ],
+      [
+        0,
+        "Y"
+      ],
+      [
+        1,
+        "X"
+      ],
+      [
+        1,
+        "Y"
+      ],
+      [
+        3,
+        "X"
+      ],
+      [
+        3,
+        "Y"
+      ]
+    ],
+    "losses": [],
+    "dual": [
+      0,
+      1,
+      3
+    ],
+    "NN": {
+      "requests": 28,
+      "bodyBytes": 45156,
+      "readCalls": 18,
+      "input": 12636,
+      "output": 3778,
+      "cacheRead": 5120,
+      "total": 16414,
+      "reasoning": 1890,
+      "nonCached": 11294,
+      "usdE7": 538360,
+      "ms": 95314,
+      "objects": 36,
+      "returnedBytes": 4458,
+      "passed": 4,
+      "rework": 8
+    },
+    "XY": {
+      "requests": 26,
+      "bodyBytes": 40690,
+      "readCalls": 16,
+      "input": 11434,
+      "output": 2480,
+      "cacheRead": 4352,
+      "total": 13914,
+      "reasoning": 701,
+      "nonCached": 9562,
+      "usdE7": 398344,
+      "ms": 69197,
+      "objects": 34,
+      "returnedBytes": 4290,
+      "passed": 10,
+      "rework": 2
+    },
+    "checks": [
+      {
+        "N": [
+          false,
+          false
+        ],
+        "X": [
+          true,
+          false
+        ],
+        "Y": [
+          false,
+          true
+        ]
+      },
+      {
+        "N": [
+          false,
+          false
+        ],
+        "X": [
+          true,
+          false
+        ],
+        "Y": [
+          false,
+          true
+        ]
+      },
+      {
+        "N": [
+          false,
+          false
+        ],
+        "X": [
+          false,
+          false
+        ],
+        "Y": [
+          false,
+          false
+        ]
+      },
+      {
+        "N": [
+          false,
+          false
+        ],
+        "X": [
+          true,
+          false
+        ],
+        "Y": [
+          false,
+          true
+        ]
+      },
+      {
+        "N": [
+          true,
+          true
+        ],
+        "X": [
+          true,
+          true
+        ],
+        "Y": [
+          true,
+          true
+        ]
+      },
+      {
+        "N": [
+          true,
+          true
+        ],
+        "X": [
+          true,
+          true
+        ],
+        "Y": [
+          true,
+          true
+        ]
+      }
+    ],
+    "groups": {
+      "history": {
+        "wins": [
+          [
+            0,
+            "X"
+          ],
+          [
+            0,
+            "Y"
+          ]
+        ],
+        "losses": [],
+        "dual": [
+          0
+        ],
+        "NN": {
+          "requests": 10,
+          "bodyBytes": 17076,
+          "readCalls": 8,
+          "input": 4790,
+          "output": 1600,
+          "cacheRead": 2048,
+          "total": 6390,
+          "reasoning": 912,
+          "nonCached": 4342,
+          "usdE7": 218936,
+          "ms": 38136,
+          "objects": 12,
+          "returnedBytes": 1658,
+          "passed": 0,
+          "rework": 4
+        },
+        "XY": {
+          "requests": 8,
+          "bodyBytes": 12610,
+          "readCalls": 6,
+          "input": 3523,
+          "output": 812,
+          "cacheRead": 1536,
+          "total": 4335,
+          "reasoning": 235,
+          "nonCached": 2799,
+          "usdE7": 124012,
+          "ms": 20173,
+          "objects": 10,
+          "returnedBytes": 1490,
+          "passed": 2,
+          "rework": 2
+        }
+      },
+      "outputs": {
+        "wins": [
+          [
+            1,
+            "X"
+          ],
+          [
+            1,
+            "Y"
+          ],
+          [
+            3,
+            "X"
+          ],
+          [
+            3,
+            "Y"
+          ]
+        ],
+        "losses": [],
+        "dual": [
+          1,
+          3
+        ],
+        "NN": {
+          "requests": 10,
+          "bodyBytes": 16154,
+          "readCalls": 6,
+          "input": 4514,
+          "output": 1542,
+          "cacheRead": 2048,
+          "total": 6056,
+          "reasoning": 888,
+          "nonCached": 4008,
+          "usdE7": 207616,
+          "objects": 12,
+          "returnedBytes": 1538,
+          "ms": 38118,
+          "passed": 0,
+          "rework": 4
+        },
+        "XY": {
+          "requests": 10,
+          "bodyBytes": 16154,
+          "readCalls": 6,
+          "input": 4562,
+          "output": 1014,
+          "cacheRead": 1792,
+          "total": 5576,
+          "reasoning": 360,
+          "nonCached": 3784,
+          "usdE7": 160384,
+          "objects": 12,
+          "returnedBytes": 1538,
+          "ms": 28323,
+          "passed": 4,
+          "rework": 0
+        }
+      },
+      "controls": {
+        "wins": [],
+        "losses": [],
+        "dual": [],
+        "NN": {
+          "requests": 8,
+          "bodyBytes": 11926,
+          "readCalls": 4,
+          "input": 3332,
+          "output": 636,
+          "cacheRead": 1024,
+          "total": 3968,
+          "reasoning": 90,
+          "nonCached": 2944,
+          "usdE7": 111808,
+          "ms": 19060,
+          "objects": 12,
+          "returnedBytes": 1262,
+          "passed": 4,
+          "rework": 0
+        },
+        "XY": {
+          "requests": 8,
+          "bodyBytes": 11926,
+          "readCalls": 4,
+          "input": 3349,
+          "output": 654,
+          "cacheRead": 1024,
+          "total": 4003,
+          "reasoning": 106,
+          "nonCached": 2979,
+          "usdE7": 113948,
+          "ms": 20701,
+          "objects": 12,
+          "returnedBytes": 1262,
+          "passed": 4,
+          "rework": 0
+        }
+      }
+    },
+    "omit": [
+      {
+        "passed": [
+          4,
+          8
+        ],
+        "nonCached": [
+          8842,
+          8425
+        ],
+        "ms": [
+          71250,
+          59003
+        ],
+        "usdE7": [
+          412488,
+          343636
+        ]
+      },
+      {
+        "passed": [
+          4,
+          8
+        ],
+        "nonCached": [
+          9174,
+          7346
+        ],
+        "ms": [
+          70172,
+          51681
+        ],
+        "usdE7": [
+          426968,
+          300584
+        ]
+      },
+      {
+        "passed": [
+          4,
+          10
+        ],
+        "nonCached": [
+          9404,
+          7900
+        ],
+        "ms": [
+          81242,
+          59218
+        ],
+        "usdE7": [
+          445296,
+          329040
+        ]
+      },
+      {
+        "passed": [
+          4,
+          8
+        ],
+        "nonCached": [
+          9406,
+          7994
+        ],
+        "ms": [
+          82338,
+          58390
+        ],
+        "usdE7": [
+          442136,
+          335720
+        ]
+      },
+      {
+        "passed": [
+          2,
+          8
+        ],
+        "nonCached": [
+          9846,
+          8085
+        ],
+        "ms": [
+          86720,
+          59843
+        ],
+        "usdE7": [
+          485976,
+          344180
+        ]
+      },
+      {
+        "passed": [
+          2,
+          8
+        ],
+        "nonCached": [
+          9798,
+          8060
+        ],
+        "ms": [
+          84848,
+          57850
+        ],
+        "usdE7": [
+          478936,
+          338560
+        ]
+      }
+    ],
+    "quality": true,
+    "economy": true,
+    "timeWithinLimit": true,
+    "decision": "REPLICATE_ON_NEW_PROJECTS"
+  }
+}
