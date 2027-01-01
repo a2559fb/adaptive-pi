@@ -1,3 +1,24 @@
+# ENV-K2 · 文件属性与就地计算
+
+[登记](../../docs/v1.10-env-k2-plan.md) · [八个新项目](./k2-cases.json) · [报告](../reports/v1.10-env-k2-locality.md) · [禁网预演](../data/v1.10/k2-preflight.json) · [实测投影](../data/v1.10/k2-live.json)
+
+从仓库根目录执行，依赖 Linux、Python 3、Node 26 内置 SQLite 和锁定的 Pi SDK。只在临时目录中运行模拟，模型请求为零，不需要用户配置。由审计器启动受限的 `k2-check.mjs`，不要在项目根单独运行内部脚本。
+
+```bash
+set -euo pipefail
+umask 077
+python3 -I -B experiments/v1.10/k2_oracle.py
+python3 -I -B experiments/v1.10/audit_k2.py | cmp - experiments/data/v1.10/k2-preflight.json
+python3 -I -B experiments/v1.10/k2_live_verify.py
+python3 -I -B experiments/v1.10/k2_evidence_test.py
+node --test experiments/v1.10/k2*.test.mjs
+```
+
+- `audit_k2.py` 验证 23 个断网脚本。完整编码由 `k2_oracle.py` 从合成夹具重建；`k2_witness.py` 在子进程退出后、清理工作树之前独立核对挂载和文件。两个非零退出脚本各保留一个未完成目录的检查结果。`k2_evidence_test.py` 是事后回归，不计入预演或实测。
+- B 为普通读取说明；M 仅附加文件属性，两侧均可 `stat`。实测 `rows` 按执行顺序列出 16 个起点。`frames[].batch` 中 E/I 为整表/属性，A/B 为按第一/第二分类列分组；每格均以单独写入结束。`usage` 顺序为含缓存输入、输出、读缓存、写缓存、总量和输出内推理，缺报为 null；`usdE7` 是千万分之一美元。
+- `rawBytes` 只数返回的原表正文；`rawWireBytes` 计转义和每次重放，均不计本机分组的输入。`comparison.lessRaw/moreRaw` 限双方都通过的配对，主判据则保留全部八个项目。公开验证器复算脱敏投影，不是原始证据复核。
+- 实测已关闭。授权核查者可用 `python3 -I -B experiments/v1.10/k2_live_verify.py --saved "$PRIVATE_K2"` 只读复核事件、计量、独立磁盘见证和 CSV；预演归档另用 `audit_k2.py --saved`。均无实模重放。
+
 # ENV-K1 · 既有汇总与按需 SQLite 计算（实测已停）
 
 [登记](../../docs/v1.10-env-k1-plan.md) · [八个项目](./k1-cases.json) · [报告](../reports/v1.10-env-k1-compute.md) · [断网结果](../data/v1.10/k1-preflight.json) · [实测投影](../data/v1.10/k1-live.json)

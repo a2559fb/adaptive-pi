@@ -1,0 +1,412 @@
+{
+  "study": "ENV-K2 preflight",
+  "reference": "eea2566fca6d6d64714b15ef8d45b1d2e9156e1c",
+  "hashes": {
+    "docs/v1.10-env-k2-plan.md": "9f0bde264e1dae7d3a91d9138f09a38a40cedfbc5323d08d702415cc143080d6",
+    "experiments/data/v1.10/k1-live.json": "7c40de361f59b9b1af3bc1cbfa13346119b93b57a6bf208078e9f8881118a783",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "experiments/v1.10/i16-cases.json": "75eeab23238d70d280b02cf0bfc1743174baa2ca224aeff4db90e89e8db9adcc",
+    "experiments/v1.10/i16-project.mjs": "ed573f07e132be6d927241aec96f9f31336a0068db211c60af92c0d47a234fdb",
+    "experiments/v1.10/i16-sim.mjs": "e6e3673529a129b7676efa137cd12090a33b3ca1eabeea075c0552e9cc8406a6",
+    "experiments/v1.10/i16-flight.mjs": "af4469f82158fcd22b994115da192bc79519f4dd9e83c365a88445f9ac632796",
+    "experiments/v1.10/k2-cases.json": "0b05a4c947633690053977b67f2d2e4b025ce476bdd69ad4d2d7fdd5bbbed876",
+    "experiments/v1.10/k2-work.mjs": "3af4da747741774551799c3c09ab7de373b1d2740bb0f374c232964da99d5932",
+    "experiments/v1.10/k2-run.mjs": "d780272a8b02633e479c4f3b390d96deef76e603ea1e7970dbeb13f17d5e4e15",
+    "experiments/v1.10/k2-sim.mjs": "8e6a304ebf789e1980bfa102903e5b7c8036f85e848e3fa690adfaefba997d11",
+    "experiments/v1.10/k2-check.mjs": "8747809e787d7a3e66d33e46558051525e8b82eb6d7f7f90c901e39fb5894f0a",
+    "experiments/v1.10/k2_ledger.py": "f7dc8a587b24089c2768b4941751bc38a0d1f37f53119f71515273a3d325a223",
+    "experiments/v1.10/k2_score.py": "c75e3aaae5cdf94897fd8b150f1d465accd05d6965ec2ac7ea14adbde19ace86",
+    "experiments/v1.10/k2_witness.py": "93fbbeeec570e3c158df5c5db365e63e46a9fa43c7b90c907a8c30635ddf3d1d",
+    "experiments/v1.10/k2_oracle.py": "9848ad50be239498636abed1c8e0d044bcf3bffd4182f3731aa0ada539db9274",
+    "experiments/v1.10/audit_k2.py": "8e4bacf489e1ade99e97228ba0c7924a67e344b2c2aa9572e4815b0ec84091ac",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537"
+  },
+  "model_requests": 0,
+  "natural_tasks": 0,
+  "production_change": false,
+  "task_effect": null,
+  "complete": [
+    {
+      "script": "idle",
+      "requests": 16,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 0
+    },
+    {
+      "script": "raw",
+      "requests": 32,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 10926
+    },
+    {
+      "script": "compute",
+      "requests": 32,
+      "jobs": 16,
+      "verifiedFiles": 16,
+      "resultBytes": 946
+    },
+    {
+      "script": "catalog",
+      "requests": 48,
+      "jobs": 16,
+      "verifiedFiles": 16,
+      "resultBytes": 2072
+    },
+    {
+      "script": "together",
+      "requests": 32,
+      "jobs": 16,
+      "verifiedFiles": 16,
+      "resultBytes": 11872
+    },
+    {
+      "script": "sequential",
+      "requests": 48,
+      "jobs": 16,
+      "verifiedFiles": 16,
+      "resultBytes": 11872
+    },
+    {
+      "script": "repeat",
+      "requests": 64,
+      "jobs": 32,
+      "verifiedFiles": 16,
+      "resultBytes": 13944
+    },
+    {
+      "script": "last",
+      "requests": 64,
+      "jobs": 16,
+      "verifiedFiles": 16,
+      "resultBytes": 12998
+    },
+    {
+      "script": "mixed",
+      "requests": 16,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 0
+    },
+    {
+      "script": "exhaust",
+      "requests": 64,
+      "jobs": 0,
+      "verifiedFiles": 0,
+      "resultBytes": 3378
+    }
+  ],
+  "stops": [
+    {
+      "script": 400,
+      "http": 400,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": 503,
+      "http": 503,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "cut",
+      "http": 200,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "missing",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "sum",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "duplicate",
+      "http": 200,
+      "terminals": 2,
+      "after": "sdk"
+    },
+    {
+      "script": "foreign",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "badTool",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "outside",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "parameters",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "revoke",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    }
+  ],
+  "interrupted": [
+    {
+      "script": "partial",
+      "status": 17,
+      "directories": 2,
+      "closed": 1,
+      "verifiedFiles": 1,
+      "http": [
+        200,
+        200,
+        200,
+        503
+      ]
+    },
+    {
+      "script": "abort",
+      "status": 17,
+      "directories": 2,
+      "closed": 1,
+      "verifiedFiles": 1,
+      "http": [
+        200,
+        200,
+        200
+      ]
+    }
+  ],
+  "cells": [
+    [
+      0,
+      "B"
+    ],
+    [
+      0,
+      "M"
+    ],
+    [
+      1,
+      "M"
+    ],
+    [
+      1,
+      "B"
+    ],
+    [
+      2,
+      "B"
+    ],
+    [
+      2,
+      "M"
+    ],
+    [
+      3,
+      "M"
+    ],
+    [
+      3,
+      "B"
+    ],
+    [
+      4,
+      "B"
+    ],
+    [
+      4,
+      "M"
+    ],
+    [
+      5,
+      "M"
+    ],
+    [
+      5,
+      "B"
+    ],
+    [
+      6,
+      "B"
+    ],
+    [
+      6,
+      "M"
+    ],
+    [
+      7,
+      "M"
+    ],
+    [
+      7,
+      "B"
+    ]
+  ],
+  "wireBytes": {
+    "idle": [
+      1686,
+      1759,
+      1730,
+      1659,
+      1724,
+      1796,
+      1732,
+      1661,
+      1671,
+      1746,
+      1818,
+      1744,
+      1706,
+      1771,
+      1816,
+      1746
+    ],
+    "raw": [
+      3854,
+      4000,
+      3940,
+      3798,
+      4369,
+      4513,
+      4384,
+      4242,
+      4968,
+      5118,
+      5261,
+      5113,
+      3974,
+      4104,
+      4551,
+      4411
+    ],
+    "compute": [
+      3622,
+      3768,
+      3707,
+      3565,
+      3698,
+      3842,
+      3713,
+      3571,
+      3598,
+      3748,
+      3895,
+      3747,
+      3654,
+      3784,
+      3881,
+      3741
+    ],
+    "catalog": [
+      5838,
+      6057,
+      5963,
+      5750,
+      5950,
+      6166,
+      5971,
+      5758,
+      5803,
+      6028,
+      6245,
+      6023,
+      5874,
+      6069,
+      6221,
+      6011
+    ],
+    "together": [
+      4104,
+      4250,
+      4187,
+      4045,
+      4619,
+      4763,
+      4633,
+      4491,
+      5224,
+      5374,
+      5520,
+      5372,
+      4216,
+      4346,
+      4800,
+      4660
+    ],
+    "sequential": [
+      6272,
+      6491,
+      6397,
+      6184,
+      7264,
+      7480,
+      7285,
+      7072,
+      8521,
+      8746,
+      8963,
+      8741,
+      6484,
+      6679,
+      7535,
+      7325
+    ],
+    "repeat": [
+      9021,
+      9313,
+      9177,
+      8893,
+      9609,
+      9897,
+      9633,
+      9349,
+      10135,
+      10435,
+      10731,
+      10435,
+      9125,
+      9385,
+      9965,
+      9685
+    ],
+    "last": [
+      8753,
+      9045,
+      8916,
+      8632,
+      9780,
+      10068,
+      9806,
+      9522,
+      10993,
+      11293,
+      11579,
+      11283,
+      8961,
+      9221,
+      10137,
+      9857
+    ]
+  }
+}
