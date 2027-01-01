@@ -6,6 +6,8 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[C2 read and cost recheck](./reports/v1.9-c2-read-cost.md)** ([data](./data/v1.9/c2-read-cost.json)): 49/50 repeat-path reads were disjoint in the pre-edit snapshot reconstruction. Even crediting all input immediately following spawn and wait results leaves V2 9,347 strong I+O above V3. This is ledger sensitivity, not a compression trial. STOP_C2 unchanged.
 
+**[v1.10 ENV-I17 workspace preflight](./reports/v1.10-env-i17-preflight.md)** ([cases](./v1.10/i17-cases.json), [offline data](./data/v1.10/i17-preflight.json)): six new synthetic projects, 60 submissions re-read from disk. Four scripted submission runs made 96 in-memory requests, not the 180 obtained by summing complete paths. No live I17 requests or task-effect estimates.
+
 **[v1.10 ENV-I16 source relocation and first delivery](./reports/v1.10-env-i16-relocation.md)** ([cases](./v1.10/i16-cases.json), [data](./data/v1.10/i16.json), [offline audit](./v1.10/README.md)): 28 independent Kimi starts on eight synthetic projects. Both arms passed 9/14. The optional all-source alias added one win and one loss, with no robust cost advantage. Keep source selection and batching. One separate protocol check and 56 task requests reconciled.
 
 **[v1.10 ENV-I15 terminal evidence and optional history](./reports/v1.10-env-i15-terminal.md)** ([accounting](./data/v1.10/i15.json), [partial live batch](./data/v1.10/i15-live.json), [stop controls](./data/v1.10/i15-controls.json)): Kimi requested history, but response verification stopped on the empty-history continuation. No completed task pairs; 673 known tokens plus one unknown. Two offline studies separate usage from delivery and test what can be inferred from the stop record.
@@ -38,7 +40,7 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[v1.10 ENV-I1 local reading](./reports/v1.10-env-i1-locality.md)** ([first pass](./data/v1.10/i1.json), [matched full-read control](./data/v1.10/i1-controls.json)): 397 section/term pairs in each of two storage conditions. A narrow read reduces bytes but often omits other occurrences and distant corrections. No lossless replacement, model requests or production changes.
 
-**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I16 are separate studies, including the smaller two-arm I16 relocation trial.
+**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I17 are separate studies, including the smaller two-arm I16 relocation trial.
 
 ## Sanitization & Privacy Policy
 

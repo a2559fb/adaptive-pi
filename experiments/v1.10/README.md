@@ -1,3 +1,18 @@
+# ENV-I17 · 共享前缀和落盘验收（仅合成预演）
+
+[登记](../../docs/v1.10-env-i17-plan.md) · [报告](../reports/v1.10-env-i17-preflight.md) · [六个项目](./i17-cases.json) · [预演结果](../data/v1.10/i17-preflight.json)
+
+从仓库根目录执行，依赖 Linux、Python 3、Node 26 和锁定的 Pi SDK。以下命令无真实传输、无凭据、无模型调用。Python 以临时 HOME 启动禁网且不能再建子进程的 Node，在清理前从磁盘独立复查文件。不要直接在项目内启动内部 `i17-check.mjs`。
+
+```bash
+set -euo pipefail
+python3 -I -B experiments/v1.10/i17_oracle.py
+python3 -I -B experiments/v1.10/audit_i17.py | cmp - experiments/data/v1.10/i17-preflight.json
+node --test experiments/v1.10/i17*.test.mjs
+```
+
+`i17-work.mjs` 调用 Pi 原生文件工具；`i17-run.mjs` 只接受注入的传输与授权。检查器使用合成目标和内存替身。四条写入脚本的请求体由 Python 独立重建，另有三条不交付与十条停止脚本。`i17_ledger.py` 分别核算一次实际发生和每条可比路径的成本。实模验证未启动，不能从本表推断模型如何选择。
+
 # ENV-I16 · 等信息的来源搬迁和配置交付
 
 [登记](../../docs/v1.10-env-i16-plan.md) · [报告](../reports/v1.10-env-i16-relocation.md) · [任务](./i16-cases.json) · [结果](../data/v1.10/i16.json)

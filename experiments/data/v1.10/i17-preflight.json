@@ -1,0 +1,173 @@
+{
+  "study": "ENV-I17 preflight",
+  "reference": "9720c1e949b76f7ea28f5d78a483415b6ca41506",
+  "hashes": {
+    "docs/v1.10-env-i17-plan.md": "dca078697db1a79ba120c45518a9483591bdc7a8e108e2a7a7391f6c5ca1181a",
+    "experiments/data/v1.10/i16.json": "988d68bd1131e51595061407b7647ef79e2fa3c0a5baf0aecad506dd07292e39",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "experiments/v1.10/i16-cases.json": "75eeab23238d70d280b02cf0bfc1743174baa2ca224aeff4db90e89e8db9adcc",
+    "experiments/v1.10/i16-project.mjs": "ed573f07e132be6d927241aec96f9f31336a0068db211c60af92c0d47a234fdb",
+    "experiments/v1.10/i16-sim.mjs": "e6e3673529a129b7676efa137cd12090a33b3ca1eabeea075c0552e9cc8406a6",
+    "experiments/v1.10/i16-flight.mjs": "af4469f82158fcd22b994115da192bc79519f4dd9e83c365a88445f9ac632796",
+    "experiments/v1.10/i17-cases.json": "da7b4ccb778c6f30f8dbaa4bc3bb3aa7b25a5a876d7aaa3696572319c8225741",
+    "experiments/v1.10/i17-work.mjs": "ee15af8f6a1505625be9d5f07d859507493c5a0f292307e789726e2d886a692d",
+    "experiments/v1.10/i17-run.mjs": "b606caf117c5258cc9509ebb9daf70f73fc43e3c21a9f20239bca3b5f30d0438",
+    "experiments/v1.10/i17-sim.mjs": "51a347a9c2cf75afcb47754dc5ea2b762e50de1e8dc8fb007a01530f0ec17bdf",
+    "experiments/v1.10/i17-check.mjs": "a515dd11d9bfd64c537af3225f91bb6c78308b23705a95e31be1ce43328a06a5",
+    "experiments/v1.10/i17_ledger.py": "cc6c79656b6b645f6f8a7e610d555c9da22d7aca4b3d67aaa2763ec590eabe7e",
+    "experiments/v1.10/i17_oracle.py": "5817c0ae0e63103491c902b03be04bacedcc0365b44251c3096ff97b65401527",
+    "experiments/v1.10/audit_i17.py": "b7152e813cec0575ae9580b56ed0c397e9b582b6d634f8e013a3f5c6d925b4e6",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537"
+  },
+  "model_requests": 0,
+  "natural_tasks": 0,
+  "production_change": false,
+  "task_effect": null,
+  "complete": [
+    {
+      "script": "early",
+      "splitProjects": 6,
+      "verifiedFiles": 18,
+      "requests": 24,
+      "shared": 6,
+      "summedPaths": 36,
+      "objects": 54,
+      "remounted": 0,
+      "bytes": 43516
+    },
+    {
+      "script": "late",
+      "splitProjects": 6,
+      "verifiedFiles": 18,
+      "requests": 30,
+      "shared": 12,
+      "summedPaths": 54,
+      "objects": 42,
+      "remounted": 18,
+      "bytes": 51674
+    },
+    {
+      "script": "independent",
+      "splitProjects": 0,
+      "verifiedFiles": 6,
+      "requests": 6,
+      "shared": 6,
+      "summedPaths": 18,
+      "objects": 0,
+      "remounted": 0,
+      "bytes": 7360
+    },
+    {
+      "script": "last",
+      "splitProjects": 6,
+      "verifiedFiles": 18,
+      "requests": 36,
+      "shared": 18,
+      "summedPaths": 72,
+      "objects": 66,
+      "remounted": 36,
+      "bytes": 71604
+    },
+    {
+      "script": "text",
+      "splitProjects": 0,
+      "verifiedFiles": 0,
+      "requests": 6,
+      "shared": 6,
+      "summedPaths": 18,
+      "objects": 0,
+      "remounted": 0,
+      "bytes": 7360
+    },
+    {
+      "script": "invalid",
+      "splitProjects": 0,
+      "verifiedFiles": 0,
+      "requests": 6,
+      "shared": 6,
+      "summedPaths": 18,
+      "objects": 0,
+      "remounted": 0,
+      "bytes": 7360
+    },
+    {
+      "script": "readOnly",
+      "splitProjects": 0,
+      "verifiedFiles": 0,
+      "requests": 24,
+      "shared": 24,
+      "summedPaths": 72,
+      "objects": 18,
+      "remounted": 0,
+      "bytes": 44236
+    }
+  ],
+  "stops": [
+    {
+      "script": 400,
+      "http": 400,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": 503,
+      "http": 503,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "cut",
+      "http": 200,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "foreign",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "sum",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "missing",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "duplicate",
+      "http": 200,
+      "terminals": 2,
+      "after": "sdk"
+    },
+    {
+      "script": "badTool",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "outside",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "revoke",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    }
+  ],
+  "mutationsRejected": 15
+}
