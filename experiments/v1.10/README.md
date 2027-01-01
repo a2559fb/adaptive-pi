@@ -1,3 +1,22 @@
+# ENV-I18 · 既有样例和独立查证
+
+[登记](../../docs/v1.10-env-i18-plan.md) · [八个项目](./i18-cases.json) · [报告](../reports/v1.10-env-i18-verification.md) · [预演数据](../data/v1.10/i18-preflight.json) · [逐帧实测](../data/v1.10/i18-live.json)
+
+从仓库根目录执行，依赖 Linux、Python 3、Node 26 和锁定的 Pi SDK。下列步骤不调用真实模型，不需要用户凭据。Python 在临时目录中启动禁网的 Node；不要在工作树中直接启动内部 `i18-check.mjs`。
+
+```bash
+set -euo pipefail
+python3 -I -B experiments/v1.10/i18_oracle.py
+python3 -I -B experiments/v1.10/audit_i18.py | cmp - experiments/data/v1.10/i18-preflight.json
+python3 -I -B experiments/v1.10/i18_live_verify.py
+node --test experiments/v1.10/i18*.test.mjs
+```
+
+- `i18-work.mjs` 使用原生文件工具及确定性参考程序，`i18-run.mjs` 只接受注入的授权和传输。断网预演穷举 32 种配置、运行 17 个脚本并核对实际落盘。读取、接续检查和显式运行参考程序分别计量。
+- `rows` 是按现场顺序的 16 个独立起点。`cell` 为项目零基下标和 N/R，`choice` 为落盘选项下标。`frames[].batch` 中 V 表示一次显式计算，F/H/O 表示文件、历史、已完成输出，一个字符串是一次动作。实测全部末帧均为单独写入。逐帧 `usage` 顺序为含缓存输入、输出、缓存读、缓存写、总量、输出内推理，缺失为 null；`usdE7` 单位为千万分之一美元。
+- `comparison.routes` 只看**变化来源**与计算的相对时序，`previewOnly` 不表示没读文件或其他来源。`allSourceByteDelta` 是离线按相同全读动作重建的结果和接续体字节差，不是额外请求。分组和逐项目去一表都不增加样本量。
+- 实测批已关闭。公开复核只重算投影，不能还原原始证据。授权核查者用 `python3 -I -B experiments/v1.10/i18_live_verify.py --saved "$PRIVATE_I18"` 核对独立事件、请求摘要、计量、文件见证和 CSV，预演归档另用 `audit_i18.py --saved`。二者均不发起联网请求。
+
 # ENV-I17 · 同一读写入口，历史事实与落盘验收
 
 [登记](../../docs/v1.10-env-i17-plan.md) · [六个项目](./i17-cases.json) · [实测报告](../reports/v1.10-env-i17-delivery.md) · [实测逐帧](../data/v1.10/i17-live.json) · [离线预演](../reports/v1.10-env-i17-preflight.md) · [预演数据](../data/v1.10/i17-preflight.json)

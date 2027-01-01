@@ -1,4 +1,4 @@
-2d09efd266b9bce066f65aa0cb8b1746022cde25218c4b68ee3f96fecabd0843  README.md
+8bd7a4e8d41a83507b27aad895a86e16df21a30544b07f7fbce5a72528d30169  README.md
 ff2b496fb3b093231e28aa2d2e8d03dc825e39e8ac9b71dcbf889ee47a6456e2  data/v0.9/001-intervals/summary.json
 251aa07880e6b77973bce714359c27938f6e2913dc5c314fc33cb7b893a530d1  data/v0.9/001-intervals/turns.csv
 1dfe5896b2ad07351610545d83e53c41772bcb91546c81a5ea51a7786c66ccff  data/v0.9/002-repairs/summary.json
@@ -411,3 +411,6 @@ fe0743e4a50236a067a0bce9de07bdca48fc762518efa8152b3cacda04bf2689  reports/v1.10-
 f0110d13ae9ea15ceed311b59fec99bf7fca5a0e7c6b833ab15569072e255d59  reports/v1.10-env-i17-preflight.md
 33c3ed68d6531f18fae63963f2866389c0a4dd65154b77a3e94561b20ba8235e  data/v1.10/i17-live.json
 88efcbb14bef7ecfddbdb7000a0b6cdd31dfcc564547f054219147e25db72c09  reports/v1.10-env-i17-delivery.md
+b86ceb7c70d32ecc3a3dc7b8c08ce74424bac12185525717354ea1a9cc074676  data/v1.10/i18-preflight.json
+6d8c79abe70dfbc825f9c0eb12e0f6fd18f83b3bd893f81a499ce8548c9566e0  data/v1.10/i18-live.json
+fcb6844661af3db3874cfdfef8b73d5762de189879af97bec397bfb0b6898f78  reports/v1.10-env-i18-verification.md

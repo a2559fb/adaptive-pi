@@ -1,0 +1,1338 @@
+{
+  "study": "ENV-I18",
+  "reference": "d47fe7d54a6ccb7eafe6f61404ab246d2d54ff33",
+  "hashes": {
+    "docs/v1.10-env-i18-plan.md": "4a0448fbb79526476a7488b2be71005dc167cc283cf08ded2794407ae7da6c59",
+    "experiments/data/v1.10/i17-live.json": "33c3ed68d6531f18fae63963f2866389c0a4dd65154b77a3e94561b20ba8235e",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "experiments/v1.10/i16-cases.json": "75eeab23238d70d280b02cf0bfc1743174baa2ca224aeff4db90e89e8db9adcc",
+    "experiments/v1.10/i16-project.mjs": "ed573f07e132be6d927241aec96f9f31336a0068db211c60af92c0d47a234fdb",
+    "experiments/v1.10/i16-sim.mjs": "e6e3673529a129b7676efa137cd12090a33b3ca1eabeea075c0552e9cc8406a6",
+    "experiments/v1.10/i16-flight.mjs": "af4469f82158fcd22b994115da192bc79519f4dd9e83c365a88445f9ac632796",
+    "experiments/v1.10/i18-cases.json": "833ed69cf321d2cbb9839460728197957ba9fca112d238294b2da713d86eedc8",
+    "experiments/v1.10/i18-work.mjs": "7dafe8753d50b7650a8d522281ec8b51aaf0fc786493338dfdfa863469a49842",
+    "experiments/v1.10/i18-run.mjs": "959d514cdb7b28385cf6a07ef7dee9bd2b02eadd862bffeb613537b4ab6a7734",
+    "experiments/v1.10/i18-sim.mjs": "9cc788de4fdc6a61042a8740c88cc5cdb94bcdc983d6d7b52675601b8f7adf1e",
+    "experiments/v1.10/i18-check.mjs": "8ddfb9af8050defed44f13bb0ba2e1584e4f3bee0564941d690eff9c90596329",
+    "experiments/v1.10/i18_ledger.py": "5e322838d1483454c6aa233c349b800c8b86853563380a78fba8a8ac8b93fee7",
+    "experiments/v1.10/i18_oracle.py": "f96689b49212ed1ba26b401d3ab8ff9e25eba1e7387234fd7fc8ff7dba01828c",
+    "experiments/v1.10/audit_i18.py": "951cee71aa4fd471e9e8ec7e9143102f7604c9dd11d49105c26a931a56afd29b",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537",
+    "experiments/data/v1.10/i18-preflight.json": "b86ceb7c70d32ecc3a3dc7b8c08ce74424bac12185525717354ea1a9cc074676",
+    "experiments/v1.10/i18_live_verify.py": "094d86428e60afdc26839906c6c0983a87a63e2e7e915caff0474341026ccf37"
+  },
+  "resource": "Proxy/Kimi-K3.1-Pro",
+  "effort": "low",
+  "ratesPerMillion": {
+    "input": 2,
+    "output": 10,
+    "cacheRead": 0.2,
+    "cacheWrite": 2
+  },
+  "natural_tasks": 0,
+  "production_change": false,
+  "astra_requests": 0,
+  "provider_bill_verified": false,
+  "projects": 8,
+  "elapsedMs": 87534,
+  "rows": [
+    {
+      "cell": [
+        0,
+        "N"
+      ],
+      "ms": 5313,
+      "frames": [
+        {
+          "ms": 2526,
+          "bytes": 1528,
+          "usage": [
+            393,
+            99,
+            0,
+            null,
+            492,
+            40
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 2782,
+          "bytes": 2172,
+          "usage": [
+            586,
+            84,
+            256,
+            null,
+            670,
+            17
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        1,
+        0
+      ],
+      "fileBytes": 27
+    },
+    {
+      "cell": [
+        0,
+        "R"
+      ],
+      "ms": 5143,
+      "frames": [
+        {
+          "ms": 2165,
+          "bytes": 1528,
+          "usage": [
+            393,
+            110,
+            256,
+            null,
+            503,
+            27
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 2975,
+          "bytes": 2184,
+          "usage": [
+            598,
+            131,
+            256,
+            null,
+            729,
+            64
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        1,
+        0
+      ],
+      "fileBytes": 27
+    },
+    {
+      "cell": [
+        1,
+        "R"
+      ],
+      "ms": 8242,
+      "frames": [
+        {
+          "ms": 1732,
+          "bytes": 1477,
+          "usage": [
+            387,
+            60,
+            0,
+            null,
+            447,
+            6
+          ],
+          "batch": [
+            "FH"
+          ]
+        },
+        {
+          "ms": 2017,
+          "bytes": 1943,
+          "usage": [
+            535,
+            65,
+            256,
+            null,
+            600,
+            30
+          ],
+          "batch": [
+            "V"
+          ]
+        },
+        {
+          "ms": 4489,
+          "bytes": 2158,
+          "usage": [
+            625,
+            212,
+            512,
+            null,
+            837,
+            136
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        0,
+        0
+      ],
+      "fileBytes": 23
+    },
+    {
+      "cell": [
+        1,
+        "N"
+      ],
+      "ms": 6683,
+      "frames": [
+        {
+          "ms": 2408,
+          "bytes": 1477,
+          "usage": [
+            387,
+            81,
+            256,
+            null,
+            468,
+            13
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 4272,
+          "bytes": 2158,
+          "usage": [
+            596,
+            225,
+            256,
+            null,
+            821,
+            147
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        0,
+        0
+      ],
+      "fileBytes": 27
+    },
+    {
+      "cell": [
+        2,
+        "N"
+      ],
+      "ms": 5264,
+      "frames": [
+        {
+          "ms": 2672,
+          "bytes": 1488,
+          "usage": [
+            385,
+            106,
+            0,
+            null,
+            491,
+            38
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 2589,
+          "bytes": 2160,
+          "usage": [
+            571,
+            101,
+            256,
+            null,
+            672,
+            26
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        1,
+        1
+      ],
+      "fileBytes": 28
+    },
+    {
+      "cell": [
+        2,
+        "R"
+      ],
+      "ms": 6107,
+      "frames": [
+        {
+          "ms": 2115,
+          "bytes": 1488,
+          "usage": [
+            385,
+            62,
+            256,
+            null,
+            447,
+            10
+          ],
+          "batch": [
+            "F"
+          ]
+        },
+        {
+          "ms": 1510,
+          "bytes": 1862,
+          "usage": [
+            507,
+            36,
+            256,
+            null,
+            543,
+            1
+          ],
+          "batch": [
+            "V"
+          ]
+        },
+        {
+          "ms": 2480,
+          "bytes": 2074,
+          "usage": [
+            583,
+            103,
+            256,
+            null,
+            686,
+            28
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        1,
+        1
+      ],
+      "fileBytes": 28
+    },
+    {
+      "cell": [
+        3,
+        "R"
+      ],
+      "ms": 5924,
+      "frames": [
+        {
+          "ms": 1578,
+          "bytes": 1481,
+          "usage": [
+            388,
+            58,
+            0,
+            null,
+            446,
+            6
+          ],
+          "batch": [
+            "F"
+          ]
+        },
+        {
+          "ms": 1142,
+          "bytes": 1816,
+          "usage": [
+            509,
+            36,
+            256,
+            null,
+            545,
+            1
+          ],
+          "batch": [
+            "V"
+          ]
+        },
+        {
+          "ms": 3202,
+          "bytes": 2010,
+          "usage": [
+            581,
+            143,
+            512,
+            null,
+            724,
+            67
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        1,
+        1
+      ],
+      "fileBytes": 22
+    },
+    {
+      "cell": [
+        3,
+        "N"
+      ],
+      "ms": 6123,
+      "frames": [
+        {
+          "ms": 2270,
+          "bytes": 1481,
+          "usage": [
+            388,
+            64,
+            256,
+            null,
+            452,
+            10
+          ],
+          "batch": [
+            "FH"
+          ]
+        },
+        {
+          "ms": 1369,
+          "bytes": 1861,
+          "usage": [
+            521,
+            36,
+            256,
+            null,
+            557,
+            1
+          ],
+          "batch": [
+            "V"
+          ]
+        },
+        {
+          "ms": 2482,
+          "bytes": 2055,
+          "usage": [
+            593,
+            96,
+            512,
+            null,
+            689,
+            20
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        1,
+        1
+      ],
+      "fileBytes": 22
+    },
+    {
+      "cell": [
+        4,
+        "N"
+      ],
+      "ms": 4581,
+      "frames": [
+        {
+          "ms": 2320,
+          "bytes": 1492,
+          "usage": [
+            386,
+            96,
+            0,
+            null,
+            482,
+            30
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 2259,
+          "bytes": 2144,
+          "usage": [
+            572,
+            108,
+            256,
+            null,
+            680,
+            35
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        0,
+        1
+      ],
+      "fileBytes": 27
+    },
+    {
+      "cell": [
+        4,
+        "R"
+      ],
+      "ms": 5169,
+      "frames": [
+        {
+          "ms": 1868,
+          "bytes": 1492,
+          "usage": [
+            386,
+            86,
+            256,
+            null,
+            472,
+            36
+          ],
+          "batch": [
+            "F"
+          ]
+        },
+        {
+          "ms": 1150,
+          "bytes": 1869,
+          "usage": [
+            509,
+            33,
+            256,
+            null,
+            542,
+            0
+          ],
+          "batch": [
+            "V"
+          ]
+        },
+        {
+          "ms": 2150,
+          "bytes": 2083,
+          "usage": [
+            587,
+            94,
+            512,
+            null,
+            681,
+            21
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        0,
+        1
+      ],
+      "fileBytes": 27
+    },
+    {
+      "cell": [
+        5,
+        "R"
+      ],
+      "ms": 4887,
+      "frames": [
+        {
+          "ms": 2159,
+          "bytes": 1495,
+          "usage": [
+            389,
+            109,
+            0,
+            null,
+            498,
+            24
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 2725,
+          "bytes": 2155,
+          "usage": [
+            590,
+            109,
+            256,
+            null,
+            699,
+            42
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        1,
+        0
+      ],
+      "fileBytes": 27
+    },
+    {
+      "cell": [
+        5,
+        "N"
+      ],
+      "ms": 4681,
+      "frames": [
+        {
+          "ms": 2467,
+          "bytes": 1495,
+          "usage": [
+            389,
+            116,
+            256,
+            null,
+            505,
+            34
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 2212,
+          "bytes": 2155,
+          "usage": [
+            590,
+            105,
+            512,
+            null,
+            695,
+            38
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        1,
+        0
+      ],
+      "fileBytes": 27
+    },
+    {
+      "cell": [
+        6,
+        "N"
+      ],
+      "ms": 7257,
+      "frames": [
+        {
+          "ms": 4910,
+          "bytes": 1468,
+          "usage": [
+            383,
+            151,
+            256,
+            null,
+            534,
+            59
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 2345,
+          "bytes": 2135,
+          "usage": [
+            573,
+            97,
+            256,
+            null,
+            670,
+            21
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        0,
+        1
+      ],
+      "fileBytes": 33
+    },
+    {
+      "cell": [
+        6,
+        "R"
+      ],
+      "ms": 4441,
+      "frames": [
+        {
+          "ms": 2356,
+          "bytes": 1468,
+          "usage": [
+            383,
+            86,
+            256,
+            null,
+            469,
+            18
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 2082,
+          "bytes": 2135,
+          "usage": [
+            573,
+            91,
+            512,
+            null,
+            664,
+            15
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        0,
+        1
+      ],
+      "fileBytes": 33
+    },
+    {
+      "cell": [
+        7,
+        "R"
+      ],
+      "ms": 4100,
+      "frames": [
+        {
+          "ms": 2328,
+          "bytes": 1526,
+          "usage": [
+            393,
+            90,
+            256,
+            null,
+            483,
+            24
+          ],
+          "batch": [
+            "FH",
+            "V"
+          ]
+        },
+        {
+          "ms": 1769,
+          "bytes": 2154,
+          "usage": [
+            575,
+            87,
+            256,
+            null,
+            662,
+            13
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        0,
+        0
+      ],
+      "fileBytes": 35
+    },
+    {
+      "cell": [
+        7,
+        "N"
+      ],
+      "ms": 3618,
+      "frames": [
+        {
+          "ms": 1920,
+          "bytes": 1526,
+          "usage": [
+            393,
+            80,
+            256,
+            null,
+            473,
+            30
+          ],
+          "batch": [
+            "F"
+          ]
+        },
+        {
+          "ms": 1697,
+          "bytes": 1871,
+          "usage": [
+            509,
+            74,
+            256,
+            null,
+            583,
+            0
+          ],
+          "batch": []
+        }
+      ],
+      "outcome": "written",
+      "choice": [
+        0,
+        0
+      ],
+      "fileBytes": 35
+    }
+  ],
+  "comparison": {
+    "arms": {
+      "N": {
+        "reads": 8,
+        "objects": 15,
+        "readBytes": 1732,
+        "previews": 7,
+        "previewBytes": 219,
+        "requestedReads": 8,
+        "requestedPreviews": 7,
+        "input": 8215,
+        "output": 1719,
+        "cacheRead": 4096,
+        "total": 9934,
+        "nonCached": 5838,
+        "usdE7": 262472,
+        "requests": 17,
+        "bodyBytes": 30666,
+        "ms": 43520,
+        "passed": 8,
+        "rework": 0,
+        "reasoning": 559
+      },
+      "R": {
+        "reads": 8,
+        "objects": 13,
+        "readBytes": 1649,
+        "previews": 8,
+        "previewBytes": 247,
+        "requestedReads": 8,
+        "requestedPreviews": 8,
+        "input": 9876,
+        "output": 1801,
+        "cacheRead": 5376,
+        "total": 11677,
+        "nonCached": 6301,
+        "usdE7": 280852,
+        "requests": 20,
+        "bodyBytes": 36398,
+        "ms": 44013,
+        "passed": 8,
+        "rework": 0,
+        "reasoning": 569
+      }
+    },
+    "groups": {
+      "currentExamples": {
+        "N": {
+          "reads": 6,
+          "objects": 12,
+          "readBytes": 1346,
+          "previews": 6,
+          "previewBytes": 185,
+          "requestedReads": 6,
+          "requestedPreviews": 6,
+          "input": 6357,
+          "output": 1317,
+          "cacheRead": 3072,
+          "total": 7674,
+          "nonCached": 4602,
+          "usdE7": 203544,
+          "requests": 13,
+          "bodyBytes": 23666,
+          "ms": 32645,
+          "passed": 6,
+          "rework": 0,
+          "reasoning": 449
+        },
+        "R": {
+          "reads": 6,
+          "objects": 9,
+          "readBytes": 1206,
+          "previews": 6,
+          "previewBytes": 185,
+          "requestedReads": 6,
+          "requestedPreviews": 6,
+          "input": 7952,
+          "output": 1447,
+          "cacheRead": 4096,
+          "total": 9399,
+          "nonCached": 5303,
+          "usdE7": 230012,
+          "requests": 16,
+          "bodyBytes": 29115,
+          "ms": 35472,
+          "passed": 6,
+          "rework": 0,
+          "reasoning": 499
+        }
+      },
+      "history": {
+        "N": {
+          "reads": 3,
+          "objects": 6,
+          "readBytes": 606,
+          "previews": 3,
+          "previewBytes": 86,
+          "requestedReads": 3,
+          "requestedPreviews": 3,
+          "input": 3439,
+          "output": 583,
+          "cacheRead": 1536,
+          "total": 4022,
+          "nonCached": 2486,
+          "usdE7": 99432,
+          "requests": 7,
+          "bodyBytes": 12733,
+          "ms": 16017,
+          "passed": 3,
+          "rework": 0,
+          "reasoning": 153
+        },
+        "R": {
+          "reads": 3,
+          "objects": 4,
+          "readBytes": 536,
+          "previews": 3,
+          "previewBytes": 86,
+          "requestedReads": 3,
+          "requestedPreviews": 3,
+          "input": 3951,
+          "output": 691,
+          "cacheRead": 2304,
+          "total": 4642,
+          "nonCached": 2338,
+          "usdE7": 106648,
+          "requests": 8,
+          "bodyBytes": 14463,
+          "ms": 16236,
+          "passed": 3,
+          "rework": 0,
+          "reasoning": 222
+        }
+      },
+      "outputs": {
+        "N": {
+          "reads": 3,
+          "objects": 6,
+          "readBytes": 740,
+          "previews": 3,
+          "previewBytes": 99,
+          "requestedReads": 3,
+          "requestedPreviews": 3,
+          "input": 2918,
+          "output": 734,
+          "cacheRead": 1536,
+          "total": 3652,
+          "nonCached": 2116,
+          "usdE7": 104112,
+          "requests": 6,
+          "bodyBytes": 10933,
+          "ms": 16628,
+          "passed": 3,
+          "rework": 0,
+          "reasoning": 296
+        },
+        "R": {
+          "reads": 3,
+          "objects": 5,
+          "readBytes": 670,
+          "previews": 3,
+          "previewBytes": 99,
+          "requestedReads": 3,
+          "requestedPreviews": 3,
+          "input": 4001,
+          "output": 756,
+          "cacheRead": 1792,
+          "total": 4757,
+          "nonCached": 2965,
+          "usdE7": 123364,
+          "requests": 8,
+          "bodyBytes": 14652,
+          "ms": 19236,
+          "passed": 3,
+          "rework": 0,
+          "reasoning": 277
+        }
+      },
+      "controls": {
+        "N": {
+          "reads": 2,
+          "objects": 3,
+          "readBytes": 386,
+          "previews": 1,
+          "previewBytes": 34,
+          "requestedReads": 2,
+          "requestedPreviews": 1,
+          "input": 1858,
+          "output": 402,
+          "cacheRead": 1024,
+          "total": 2260,
+          "nonCached": 1236,
+          "usdE7": 58928,
+          "requests": 4,
+          "bodyBytes": 7000,
+          "ms": 10875,
+          "passed": 2,
+          "rework": 0,
+          "reasoning": 110
+        },
+        "R": {
+          "reads": 2,
+          "objects": 4,
+          "readBytes": 443,
+          "previews": 2,
+          "previewBytes": 62,
+          "requestedReads": 2,
+          "requestedPreviews": 2,
+          "input": 1924,
+          "output": 354,
+          "cacheRead": 1280,
+          "total": 2278,
+          "nonCached": 998,
+          "usdE7": 50840,
+          "requests": 4,
+          "bodyBytes": 7283,
+          "ms": 8541,
+          "passed": 2,
+          "rework": 0,
+          "reasoning": 70
+        }
+      },
+      "neutralFirst": {
+        "N": {
+          "reads": 4,
+          "objects": 8,
+          "readBytes": 923,
+          "previews": 4,
+          "previewBytes": 134,
+          "requestedReads": 4,
+          "requestedPreviews": 4,
+          "input": 3849,
+          "output": 842,
+          "cacheRead": 1280,
+          "total": 4691,
+          "nonCached": 3411,
+          "usdE7": 138140,
+          "requests": 8,
+          "bodyBytes": 14587,
+          "ms": 22415,
+          "passed": 4,
+          "rework": 0,
+          "reasoning": 266
+        },
+        "R": {
+          "reads": 4,
+          "objects": 6,
+          "readBytes": 812,
+          "previews": 4,
+          "previewBytes": 134,
+          "requestedReads": 4,
+          "requestedPreviews": 4,
+          "input": 4904,
+          "output": 832,
+          "cacheRead": 3072,
+          "total": 5736,
+          "nonCached": 2664,
+          "usdE7": 125984,
+          "requests": 10,
+          "bodyBytes": 18183,
+          "ms": 20860,
+          "passed": 4,
+          "rework": 0,
+          "reasoning": 220
+        }
+      },
+      "recordFirst": {
+        "N": {
+          "reads": 4,
+          "objects": 7,
+          "readBytes": 809,
+          "previews": 3,
+          "previewBytes": 85,
+          "requestedReads": 4,
+          "requestedPreviews": 3,
+          "input": 4366,
+          "output": 877,
+          "cacheRead": 2816,
+          "total": 5243,
+          "nonCached": 2427,
+          "usdE7": 124332,
+          "requests": 9,
+          "bodyBytes": 16079,
+          "ms": 21105,
+          "passed": 4,
+          "rework": 0,
+          "reasoning": 293
+        },
+        "R": {
+          "reads": 4,
+          "objects": 7,
+          "readBytes": 837,
+          "previews": 4,
+          "previewBytes": 113,
+          "requestedReads": 4,
+          "requestedPreviews": 4,
+          "input": 4972,
+          "output": 969,
+          "cacheRead": 2304,
+          "total": 5941,
+          "nonCached": 3637,
+          "usdE7": 154868,
+          "requests": 10,
+          "bodyBytes": 18215,
+          "ms": 23153,
+          "passed": 4,
+          "rework": 0,
+          "reasoning": 349
+        }
+      }
+    },
+    "routes": [
+      "sameBatch",
+      "sameBatch",
+      "previewOnly",
+      "previewOnly",
+      "previewOnly",
+      "previewOnly",
+      "previewOnly",
+      "readFirst",
+      "sameBatch",
+      "previewOnly",
+      "previewOnly",
+      "previewOnly",
+      "previewOnly",
+      "previewOnly",
+      "sameBatch",
+      "neither"
+    ],
+    "wins": [],
+    "losses": [],
+    "fewerPreviews": [],
+    "morePreviews": [
+      7
+    ],
+    "allSourceByteDelta": [
+      [
+        4,
+        12
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        12
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        12
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "omit": [
+      {
+        "passed": [
+          7,
+          7
+        ],
+        "nonCached": [
+          4932,
+          5581
+        ],
+        "ms": [
+          38207,
+          38870
+        ],
+        "usdE7": [
+          229200,
+          246148
+        ]
+      },
+      {
+        "passed": [
+          7,
+          7
+        ],
+        "nonCached": [
+          5061,
+          5185
+        ],
+        "ms": [
+          36837,
+          35771
+        ],
+        "usdE7": [
+          221428,
+          230036
+        ]
+      },
+      {
+        "passed": [
+          7,
+          7
+        ],
+        "nonCached": [
+          4931,
+          5393
+        ],
+        "ms": [
+          38256,
+          37906
+        ],
+        "usdE7": [
+          227260,
+          245076
+        ]
+      },
+      {
+        "passed": [
+          7,
+          7
+        ],
+        "nonCached": [
+          5164,
+          5354
+        ],
+        "ms": [
+          37397,
+          38089
+        ],
+        "usdE7": [
+          231264,
+          241416
+        ]
+      },
+      {
+        "passed": [
+          7,
+          7
+        ],
+        "nonCached": [
+          4932,
+          5630
+        ],
+        "ms": [
+          38939,
+          38844
+        ],
+        "usdE7": [
+          227520,
+          248344
+        ]
+      },
+      {
+        "passed": [
+          7,
+          7
+        ],
+        "nonCached": [
+          5406,
+          5360
+        ],
+        "ms": [
+          38839,
+          39126
+        ],
+        "usdE7": [
+          234616,
+          244080
+        ]
+      },
+      {
+        "passed": [
+          7,
+          7
+        ],
+        "nonCached": [
+          5146,
+          5936
+        ],
+        "ms": [
+          36263,
+          39572
+        ],
+        "usdE7": [
+          227768,
+          257856
+        ]
+      },
+      {
+        "passed": [
+          7,
+          7
+        ],
+        "nonCached": [
+          5294,
+          5668
+        ],
+        "ms": [
+          39902,
+          39913
+        ],
+        "usdE7": [
+          238248,
+          253008
+        ]
+      }
+    ],
+    "timeWithinLimit": true,
+    "quality": false,
+    "economy": false,
+    "decision": "KEEP_INDEPENDENT_VERIFICATION"
+  }
+}
