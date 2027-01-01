@@ -1,3 +1,26 @@
+# ENV-I16 · 等信息的来源搬迁和配置交付
+
+[登记](../../docs/v1.10-env-i16-plan.md) · [报告](../reports/v1.10-env-i16-relocation.md) · [任务](./i16-cases.json) · [结果](../data/v1.10/i16.json)
+
+仓库根目录，Linux、Node 26.15.1、锁定的 Pi 1.10.0 依赖、Python 3。以下命令不需要联网、凭据或模型。只重建协议和验收，不重新生成真实答复。
+
+```bash
+set -euo pipefail
+python3 -I -B experiments/v1.10/i16_oracle.py
+python3 -I -B experiments/v1.10/i16_verify.py
+node --test experiments/v1.10/i16*.test.mjs
+repo=$(pwd -P)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+(cd "$scratch" && env -i HOME="$scratch" TMPDIR="$scratch" LANG=C.UTF-8 TZ=UTC PATH=/usr/bin:/bin PI_OFFLINE=1 \
+  node --permission --no-warnings --allow-fs-read="$repo/package.json" --allow-fs-read="$repo/node_modules" \
+  --allow-fs-read="$repo/experiments/v1.10" --allow-fs-read="$scratch" --allow-fs-write="$scratch" \
+  "$repo/experiments/v1.10/i16-check.mjs")
+```
+
+- `i16-check.mjs` 测试 170 个模拟传输和 10 种异常，子进程权限和网络均关闭。研究代码不默认提供任何传输、凭据或写入真实项目的能力。
+- `i16_verify.py` 独立编码、重建预检摘要，复核 28 格配置及判据。授权核查者可另用 `python3 -I -B experiments/v1.10/i16_verify.py --saved "$PRIVATE_I16"` 核对逐次事件、实际出站摘要、三份原始清单和判定表。不要提交私有材料。闸门不是第 29 格。
+
 # ENV-I15 · 终端证据、可选历史与不完整交付
 
 [主登记](../../docs/v1.10-env-i15-plan.md) · [补查](../../docs/v1.10-env-i15-controls.md) · [报告](../reports/v1.10-env-i15-terminal.md) · [主表](../data/v1.10/i15.json) · [实测](../data/v1.10/i15-live.json) · [对照](../data/v1.10/i15-controls.json)
