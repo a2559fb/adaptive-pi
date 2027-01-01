@@ -1,0 +1,89 @@
+{
+  "system": "You are working in a small project workspace. The deliverable is the file in the workspace.",
+  "read": "Read a whole workspace file including its header.",
+  "stat": "Return the file name, number of data rows, byte size and header.",
+  "write": "Write the complete report.csv in the workspace. The first write submits the file.",
+  "group": "Group the current entries.csv by one key and sum both numeric columns per group in local SQLite. Returns CSV. Does not change any files.",
+  "cases": [
+    {
+      "id": "Haven",
+      "order": "BM",
+      "axis": 0,
+      "rule": "packed",
+      "header": "pier,items",
+      "task": "Haven. Count the items delivered to each pier. Each crate holds 4 items and each pallet 10. Write report.csv with header pier,items and one row for every pier, in any order.",
+      "meta": "entries.csv: 24 data rows, 265 bytes; header: pier,shift,crates,pallets.",
+      "entries": "pier,shift,crates,pallets\nD,J,27,78\nD,L,30,20\nB,L,10,71\nC,M,99,18\nA,K,33,47\nB,K,72,10\nA,J,29,68\nC,J,16,30\nD,J,95,29\nD,K,79,86\nD,K,94,27\nB,J,59,39\nC,L,38,64\nC,K,18,11\nA,L,45,19\nD,M,12,96\nC,K,83,15\nB,M,41,57\nB,K,80,42\nA,J,69,74\nB,J,43,33\nC,J,26,44\nA,K,29,87\nA,M,16,24"
+    },
+    {
+      "id": "Cirrus",
+      "order": "MB",
+      "axis": 1,
+      "rule": "net",
+      "header": "shop,balance",
+      "task": "Cirrus. For each shop calculate total sales less total refunds. Write report.csv with header shop,balance and one row for every shop, in any order.",
+      "meta": "entries.csv: 24 data rows, 263 bytes; header: lane,shop,sales,refunds.",
+      "entries": "lane,shop,sales,refunds\nC,K,79,21\nA,J,89,27\nA,K,19,26\nA,L,82,21\nB,J,47,23\nB,J,18,13\nA,K,66,10\nD,M,11,25\nC,K,88,20\nD,K,86,13\nA,M,48,20\nD,J,17,19\nD,J,14,21\nD,K,95,18\nC,J,46,25\nC,J,17,23\nD,L,45,15\nB,M,42,21\nB,K,13,15\nC,L,32,13\nA,J,37,14\nB,K,10,26\nC,M,35,15\nB,L,91,22"
+    },
+    {
+      "id": "Pine",
+      "order": "BM",
+      "axis": 1,
+      "rule": "loads",
+      "header": "plot,trips",
+      "task": "Pine. For each plot combine all saplings and trees. Report the minimum number of trips needed for that plot at 25 plants per trip. Write report.csv with header plot,trips and one row for every plot, in any order.",
+      "meta": "entries.csv: 64 data rows, 664 bytes; header: crew,plot,saplings,trees.",
+      "entries": "crew,plot,saplings,trees\nC,J,76,52\nD,L,72,66\nD,M,98,58\nA,M,31,32\nA,L,71,46\nD,M,49,54\nD,L,13,46\nB,M,56,75\nB,J,78,71\nA,K,13,31\nB,L,74,70\nC,K,43,50\nD,J,83,27\nA,M,26,58\nC,K,51,71\nA,J,88,52\nC,J,13,99\nD,L,63,40\nB,K,13,94\nB,L,91,13\nC,M,62,72\nB,J,56,17\nD,J,11,52\nD,K,21,98\nC,K,58,86\nA,J,53,25\nB,M,89,18\nC,M,25,41\nB,K,10,48\nD,J,23,84\nB,K,73,35\nC,L,14,34\nC,L,13,74\nD,K,67,56\nA,J,81,44\nB,L,76,62\nB,J,30,53\nD,M,92,89\nA,L,90,80\nA,K,40,94\nC,L,21,48\nA,J,29,92\nA,M,28,35\nA,K,41,72\nA,K,70,88\nA,L,23,61\nC,J,17,55\nD,L,20,12\nD,M,66,44\nA,L,29,62\nC,L,31,22\nB,J,86,63\nC,M,11,83\nD,K,89,13\nB,L,71,97\nD,J,95,96\nB,M,90,51\nC,J,10,69\nC,M,73,20\nC,K,57,25\nB,M,65,39\nB,K,33,35\nD,K,34,71\nA,M,44,29"
+    },
+    {
+      "id": "Reed",
+      "order": "MB",
+      "axis": 0,
+      "rule": "income",
+      "header": "hall,income",
+      "task": "Reed. Report ticket income by hall. Adults pay 8 and minors pay 3. Write report.csv with header hall,income and one row for every hall, in any order.",
+      "meta": "entries.csv: 64 data rows, 663 bytes; header: hall,show,adults,minors.",
+      "entries": "hall,show,adults,minors\nD,M,23,81\nD,M,37,48\nD,L,47,58\nD,J,51,28\nD,K,98,86\nB,K,75,29\nC,K,47,28\nB,M,35,17\nC,K,88,66\nD,L,40,54\nB,J,92,13\nB,K,89,41\nC,J,39,31\nB,J,13,28\nD,K,64,20\nC,K,45,99\nB,J,87,15\nC,M,66,77\nD,L,95,85\nD,M,44,37\nC,J,91,20\nC,M,25,31\nA,J,56,82\nA,K,35,14\nC,L,69,87\nC,L,25,22\nC,M,36,33\nC,M,49,82\nB,M,28,96\nB,K,68,78\nA,K,82,16\nD,M,92,67\nA,L,68,59\nB,K,59,67\nD,L,33,20\nB,L,38,20\nC,J,47,18\nB,L,35,76\nA,L,35,85\nA,M,27,65\nB,M,45,92\nA,M,80,97\nD,J,96,72\nB,L,48,57\nD,K,59,23\nA,J,21,17\nD,J,38,48\nA,L,85,85\nA,L,62,61\nD,K,79,61\nC,L,30,86\nA,J,52,54\nA,K,73,63\nB,M,44,92\nB,L,37,59\nD,J,25,86\nA,M,77,53\nB,J,41,43\nA,J,68,57\nC,K,79,16\nA,M,29,98\nC,J,16,53\nC,L,12,83\nA,K,93,34"
+    },
+    {
+      "id": "Bluff",
+      "order": "BM",
+      "axis": 1,
+      "rule": "rides",
+      "header": "route,rides",
+      "task": "Bluff. Report total rides by route across both peak and quiet periods. Write report.csv with header route,rides and one row for every route, in any order.",
+      "meta": "entries.csv: 128 data rows, 1305 bytes; header: terminal,route,peak,quiet.",
+      "entries": "terminal,route,peak,quiet\nA,K,47,86\nD,M,88,37\nC,J,91,36\nB,J,31,96\nD,M,75,27\nD,M,95,23\nB,L,60,48\nA,M,55,18\nA,M,25,89\nB,J,34,39\nB,M,69,11\nC,K,48,38\nC,K,82,73\nC,M,44,89\nC,M,83,74\nD,L,46,37\nC,K,40,97\nB,K,69,56\nD,J,38,83\nA,J,21,40\nC,M,83,24\nD,L,43,18\nD,J,69,39\nC,J,29,93\nD,L,75,98\nC,L,50,13\nC,L,44,72\nD,L,16,97\nD,M,66,18\nB,L,25,96\nD,J,76,21\nB,J,20,19\nC,J,91,10\nC,J,29,86\nA,K,21,67\nA,J,60,63\nC,K,13,96\nA,J,84,79\nB,M,23,71\nA,L,70,93\nD,M,40,90\nC,J,60,56\nA,J,18,87\nD,J,35,45\nC,L,15,54\nD,K,23,90\nA,M,19,24\nB,L,12,88\nA,J,75,91\nD,K,53,23\nC,K,96,94\nA,M,72,84\nC,L,16,23\nC,M,95,26\nC,J,20,36\nA,L,19,55\nB,M,32,93\nD,K,38,48\nA,M,48,57\nC,K,24,31\nA,M,38,82\nA,J,13,47\nA,M,73,28\nB,L,19,31\nD,J,22,57\nA,L,40,65\nA,K,64,51\nD,M,41,11\nD,K,57,60\nC,K,19,94\nC,L,59,64\nD,J,81,66\nB,M,11,80\nA,K,96,52\nB,L,51,43\nD,L,62,24\nA,K,24,19\nB,K,57,37\nA,L,11,70\nB,K,25,64\nB,J,90,83\nB,L,86,93\nB,M,91,45\nD,M,61,14\nA,J,13,95\nB,K,32,77\nC,L,40,56\nD,J,15,49\nC,J,64,98\nA,L,74,25\nD,K,95,17\nC,K,72,54\nD,J,65,75\nC,M,28,33\nA,M,69,60\nC,M,67,95\nB,K,81,97\nB,M,89,53\nD,K,18,37\nD,L,21,41\nA,L,37,83\nB,J,83,64\nC,M,28,64\nB,M,25,52\nB,J,33,22\nA,K,95,13\nD,K,88,16\nD,M,81,27\nB,L,91,76\nB,L,43,87\nB,J,18,66\nD,L,94,69\nB,K,42,77\nB,M,67,32\nD,K,45,27\nA,L,85,29\nA,K,52,52\nB,K,15,75\nC,L,58,58\nD,L,64,71\nB,K,88,98\nA,K,23,27\nB,J,88,28\nA,J,47,21\nC,L,79,88\nC,J,36,97\nA,L,35,39\nC,M,63,12"
+    },
+    {
+      "id": "Delta",
+      "order": "MB",
+      "axis": 0,
+      "rule": "rate",
+      "header": "works,rate",
+      "task": "Delta. Report the pass rate at each works as an integer percent, rounding down: 100 times total passed divided by total tested (passed plus failed). Write report.csv with header works,rate and one row for every works, in any order.",
+      "meta": "entries.csv: 128 data rows, 1304 bytes; header: works,team,passed,failed.",
+      "entries": "works,team,passed,failed\nC,M,23,87\nB,J,62,47\nC,L,18,74\nC,J,61,54\nD,L,25,90\nB,K,75,38\nA,K,97,92\nC,K,53,55\nB,K,44,75\nD,K,31,95\nD,J,18,24\nC,K,58,47\nA,M,34,75\nD,J,44,75\nA,M,50,96\nD,M,53,68\nB,M,64,61\nB,M,48,51\nB,K,48,28\nB,J,41,43\nA,K,11,80\nA,J,40,23\nD,M,37,39\nB,L,29,96\nD,L,19,35\nC,K,25,40\nD,K,23,22\nA,J,60,12\nA,K,95,51\nA,K,69,53\nC,J,45,51\nB,L,30,11\nC,J,72,29\nA,L,37,58\nA,M,19,62\nB,M,83,89\nD,L,31,99\nB,J,20,88\nC,M,36,92\nB,M,60,62\nC,J,62,22\nB,M,85,27\nA,J,59,45\nB,M,98,81\nC,L,19,16\nB,J,87,47\nD,J,18,13\nB,M,43,80\nB,L,86,98\nC,J,23,46\nC,L,29,52\nB,K,51,35\nC,K,76,51\nA,M,80,50\nA,J,19,98\nC,L,82,81\nB,K,87,45\nD,J,74,34\nD,M,18,78\nD,J,24,25\nC,K,29,53\nD,K,87,87\nB,K,13,57\nC,L,42,38\nD,J,51,54\nA,M,85,40\nB,L,58,70\nD,K,84,25\nB,L,92,17\nA,M,74,25\nC,M,48,89\nD,M,89,94\nD,K,70,93\nB,M,46,11\nB,K,33,49\nB,J,95,42\nC,J,94,68\nC,M,57,97\nB,J,19,35\nC,K,13,81\nA,J,23,22\nC,M,11,60\nB,L,74,26\nC,L,68,86\nA,L,46,64\nC,K,73,11\nD,J,76,81\nA,J,22,57\nD,M,34,64\nA,L,54,64\nB,J,41,36\nA,L,68,16\nD,J,35,78\nD,K,35,32\nA,M,83,93\nD,L,36,98\nD,K,19,61\nA,L,94,79\nB,J,40,11\nA,J,97,95\nC,M,12,38\nC,J,97,88\nC,L,52,68\nB,L,56,26\nA,L,11,10\nD,K,85,15\nD,M,53,48\nC,M,15,28\nA,L,91,22\nD,M,13,95\nD,M,62,23\nD,L,22,71\nC,M,13,95\nA,J,93,25\nA,K,29,15\nC,K,86,85\nA,K,50,90\nB,L,64,75\nD,L,39,29\nC,L,81,68\nA,K,15,31\nD,L,95,40\nB,K,67,81\nA,M,60,66\nA,K,87,19\nC,J,63,40\nD,L,22,77\nA,L,59,64"
+    },
+    {
+      "id": "Cobalt",
+      "order": "BM",
+      "axis": 0,
+      "rule": "largest",
+      "header": "bay,largest",
+      "task": "Cobalt. Each row is a separate shipment. Report the weight in kg of the heaviest individual shipment at each bay. Write report.csv with header bay,largest and one row for every bay, in any order.",
+      "meta": "entries.csv: 32 data rows, 337 bytes; header: bay,team,kg,boxes.",
+      "entries": "bay,team,kg,boxes\nA,K,48,97\nD,J,71,15\nB,M,73,10\nD,M,68,16\nA,J,68,98\nB,L,65,25\nC,L,55,43\nA,J,50,21\nD,M,50,47\nB,J,19,56\nB,M,56,41\nA,K,46,87\nC,L,40,22\nD,L,33,82\nA,L,38,81\nC,K,33,18\nB,K,29,33\nA,M,21,49\nC,M,31,46\nB,K,77,35\nA,M,23,56\nD,K,23,93\nC,J,39,54\nD,J,68,84\nD,K,15,96\nA,L,47,28\nB,J,73,26\nD,L,72,96\nC,M,29,71\nB,L,93,21\nC,K,25,97\nC,J,36,90"
+    },
+    {
+      "id": "Elm",
+      "order": "MB",
+      "axis": 1,
+      "rule": "fixed",
+      "header": "area,capacity",
+      "task": "Elm. Current capacities for areas J, K, L and M have been reset to 25, 15, 40 and 30 respectively. Record those values irrespective of past activity. Write report.csv with header area,capacity and one row for every area, in any order.",
+      "meta": "entries.csv: 64 data rows, 662 bytes; header: desk,area,slots,visits.",
+      "entries": "desk,area,slots,visits\nC,L,61,94\nC,M,57,64\nD,M,44,61\nC,L,19,85\nC,K,55,24\nA,J,67,63\nA,M,58,26\nB,J,75,79\nB,M,14,24\nA,L,51,48\nD,K,99,26\nB,M,89,13\nD,M,14,99\nA,L,29,10\nB,L,83,52\nC,J,98,76\nA,M,32,98\nD,M,26,77\nB,J,11,22\nB,M,74,13\nA,J,28,85\nA,J,60,10\nB,L,28,19\nB,K,32,95\nD,M,12,23\nD,L,12,83\nC,L,77,20\nD,J,19,97\nD,K,46,33\nD,K,32,10\nB,L,76,13\nA,M,16,10\nC,J,39,93\nC,M,43,34\nC,L,84,72\nA,L,18,12\nD,L,73,75\nB,L,58,62\nB,K,22,67\nA,L,63,73\nB,K,53,80\nB,M,41,25\nB,J,74,21\nA,K,70,70\nD,L,11,31\nB,J,35,85\nC,K,72,72\nA,K,56,85\nD,L,51,58\nC,K,90,70\nA,K,31,49\nC,J,78,93\nC,M,13,84\nA,K,42,79\nD,J,79,83\nC,M,82,24\nD,J,60,68\nA,M,56,29\nD,J,17,69\nC,J,69,82\nD,K,62,59\nB,K,25,24\nC,K,25,98\nA,J,75,45"
+    }
+  ]
+}
