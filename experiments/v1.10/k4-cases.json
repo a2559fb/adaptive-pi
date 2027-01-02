@@ -1,0 +1,116 @@
+{
+  "base": {
+    "rule.txt": "units=5\n",
+    "draft.patch": "units=3\n",
+    "export/seed.txt": "units=1\n",
+    "winter.txt": "units=2\r\n"
+  },
+  "cases": [
+    {
+      "id": "tracked",
+      "writes": {
+        "rule.txt": "units=8\n"
+      }
+    },
+    {
+      "id": "trackedEof",
+      "writes": {
+        "rule.txt": "units=9"
+      }
+    },
+    {
+      "id": "trailingSpace",
+      "writes": {
+        "rule.txt": "units=10  \n"
+      }
+    },
+    {
+      "id": "new",
+      "writes": {
+        "rate.txt": "units=7\n"
+      }
+    },
+    {
+      "id": "newEof",
+      "writes": {
+        "rate.txt": "units=6"
+      }
+    },
+    {
+      "id": "empty",
+      "writes": {
+        "ready.flag": ""
+      }
+    },
+    {
+      "id": "nestedA",
+      "writes": {
+        "rates/july.txt": "units=12\n"
+      }
+    },
+    {
+      "id": "nestedB",
+      "writes": {
+        "rates/july.txt": "units=21\n"
+      }
+    },
+    {
+      "id": "unicode",
+      "writes": {
+        "费率.txt": "units=17\n"
+      }
+    },
+    {
+      "id": "mixed",
+      "writes": {
+        "rule.txt": "units=18\n",
+        "cost.txt": "units=23\n"
+      }
+    },
+    {
+      "id": "nestedMix",
+      "writes": {
+        "rule.txt": "units=11\n",
+        "rates/day.txt": "units=6\n",
+        "rates/night.txt": "units=13\n"
+      }
+    },
+    {
+      "id": "suffix",
+      "writes": {
+        "draft.patch": "units=15\n"
+      }
+    },
+    {
+      "id": "crlf",
+      "writes": {
+        "winter.txt": "units=26\r\n"
+      }
+    },
+    {
+      "id": "spaceName",
+      "writes": {
+        "summer rate.txt": "units=19\n"
+      }
+    },
+    {
+      "id": "existingDir",
+      "writes": {
+        "export/rate.txt": "units=4\n"
+      }
+    },
+    {
+      "id": "twoNew",
+      "writes": {
+        "day.txt": "units=22\n",
+        "night.txt": "units=25"
+      }
+    },
+    {
+      "id": "unchanged",
+      "writes": {
+        "rule.txt": "units=5\n"
+      }
+    }
+  ]
+}
