@@ -6,6 +6,8 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[C2 read and cost recheck](./reports/v1.9-c2-read-cost.md)** ([data](./data/v1.9/c2-read-cost.json)): 49/50 repeat-path reads were disjoint in the pre-edit snapshot reconstruction. Even crediting all input immediately following spawn and wait results leaves V2 9,347 strong I+O above V3. This is ledger sensitivity, not a compression trial. STOP_C2 unchanged.
 
+**[v1.10 ENV-K7C necessary observations for prior work](./reports/v1.10-env-k7c-bounds.md)** ([variants](./v1.10/k7c-cases.json), [data](./data/v1.10/k7c.json), [offline replay](./v1.10/README.md)): five aggregate reports can be delivered without returning old detail; a per-vehicle maximum still requires it. With a fixed receiver the minimum complete request bytes fell 6.92%, not the 92.63% drop in old detail. No live inference. K7 remains incomplete.
+
 **[v1.10 ENV-K7 prior files as local computation inputs](./reports/v1.10-env-k7-interrupted.md)** ([offline preflight](./data/v1.10/k7-preflight.json), [interrupted prefix](./data/v1.10/k7-live.json), [verification](./v1.10/README.md)): 8/8 synthetic patches restored exactly. The first Kimi attempt ended in an SDK error without an observed HTTP status or usable accounting. One unfinished directory, no submission, no comparison. Closed at `HOLD_INCOMPLETE`.
 
 **[v1.10 ENV-K6 references after restart and batched capture](./reports/v1.10-env-k6-continuity.md)** ([cases](./v1.10/k6-cases.json), [data](./data/v1.10/k6.json), [offline replay](./v1.10/README.md)): after process restart, native and prefix-only resolution each delivered 4/16 complete handoffs, versus 16/16 with independent authorization and saved job bindings. Known paths already worked. Separately, batching cut Git processes from 67 to 6 for 64 new files but increased them from 4 to 6 for one. No live inference or production change.
@@ -58,7 +60,7 @@ This directory contains the curated, sanitized experimental manifests, summary r
 
 **[v1.10 ENV-I1 local reading](./reports/v1.10-env-i1-locality.md)** ([first pass](./data/v1.10/i1.json), [matched full-read control](./data/v1.10/i1-controls.json)): 397 section/term pairs in each of two storage conditions. A narrow read reduces bytes but often omits other occurrences and distant corrections. No lossless replacement, model requests or production changes.
 
-**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I18 and ENV-K1 through K7 are separately registered studies, not runs of those original comparisons.
+**[v1.10 ENV-0 host audit](./reports/v1.10-env0-access.md)** ([data](./data/v1.10/env0.json), [replay](./v1.10/README.md)): 60 paired tool calls/results on synthetic fixtures, zero model requests. Existing references can survive a session switch; search coverage depends on scope. Child project context can be present even when disabled in the root loader. The original relocation, compute and task comparisons have not run; ENV-I1 through I18 and ENV-K1 through K7 and K7C are separately registered studies, not runs of those original comparisons.
 
 ## Sanitization & Privacy Policy
 

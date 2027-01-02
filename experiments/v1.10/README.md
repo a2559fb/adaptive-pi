@@ -1,3 +1,20 @@
+# ENV-K7C · 旧明细的必要观察与固定交付程序
+
+[登记](../../docs/v1.10-env-k7c-plan.md) · [变体和动作](./k7c-cases.json) · [报告](../reports/v1.10-env-k7c-bounds.md) · [数据](../data/v1.10/k7c.json)
+
+从仓库根执行，环境同 K7。只在临时目录执行合成 Git、禁网 Pi SDK 和固定接收函数，不需要认证或私有记录。内部 host 与 views 不单独运行。没有线上入口。
+
+```bash
+set -euo pipefail
+umask 077
+python3 -I -B experiments/v1.10/audit_k7c.py | cmp - experiments/data/v1.10/k7c.json
+python3 -I -B experiments/v1.10/k7c_evidence_test.py
+node --test experiments/v1.10/k7c.test.mjs
+```
+
+- `neighbors[].delta` 是相对原世界实际返回不同文本的动作；`changed` 是应交报告是否改变。动作码同下方 K7。只对改变答案的变体要求至少一次能区分的观察。`covers` 是极小集合，`orders` 为单批顺序数，`bounds` 是原项目查询数、旧明细返回字节、完整请求体字节三项独立下界。
+- `actual` 是落盘及内存传输观测，`witness` 是相同路径独立重建的成本，`allPass` 包括登记变体上同一程序的反事实结果。只有三项均达界且交付同样正确才列入 `eligible`。`sameP`、`splitF` 是重新编码，不是额外样本。有权访问有限证据时可另用 `--saved` 离线复算。
+
 # ENV-K7 · 已恢复文件与后续计算（实测首笔中断，已关闭）
 
 [登记](../../docs/v1.10-env-k7-plan.md) · [任务](./k7-cases.json) · [旧工作](./k7-saved.json) · [报告](../reports/v1.10-env-k7-interrupted.md) · [预演](../data/v1.10/k7-preflight.json) · [中断](../data/v1.10/k7-live.json)
@@ -11,11 +28,12 @@ python3 -I -B experiments/v1.10/k7_oracle.py
 python3 -I -B experiments/v1.10/audit_k7.py | cmp - experiments/data/v1.10/k7-preflight.json
 python3 -I -B experiments/v1.10/k7_live_verify.py
 python3 -I -B experiments/v1.10/k7_evidence_test.py
-node --test experiments/v1.10/k7*.test.mjs
+node --test experiments/v1.10/k7.test.mjs experiments/v1.10/k7-results.test.mjs
 ```
 
 - P 当前表和完整补丁，F 另有从同补丁恢复的 CSV。E 读、I 属性、L 目录、A/B 按第一/第二分类列求和；0 当前 CSV、1 补丁、2 旧 CSV。脚本仅用于覆盖编码和边界，非实测任务结果。
 - `timesMs` 依次为打开、开始、传输尝试、SDK 返回、停止。全零 SDK 向量不是已知用量；`fullComparison=null`。可选的 `--saved` 需另行获准的本地有限证据。禁止重发或续跑旧格。
+
 # ENV-K6 · 退出进程后的产物引用和多文件捕获
 
 [登记](../../docs/v1.10-env-k6-plan.md) · [夹具](./k6-cases.json) · [报告](../reports/v1.10-env-k6-continuity.md) · [数据](../data/v1.10/k6.json)

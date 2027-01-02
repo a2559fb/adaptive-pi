@@ -1,0 +1,1344 @@
+{
+  "study": "ENV-K7C",
+  "reference": "ca32cd3c31e4869409a81366ff6c66931e17b62b",
+  "hashes": {
+    "docs/v1.10-env-k4-plan.md": "143b66c2ece292aaf7c62a4adffdc386f0c82036f5df5ae3077197e6212ed9ad",
+    "experiments/v1.10/k4-cases.json": "bc18efa27326d0afaebb848cc7710a99b1fde0435842e31357dfb6a4f90d53a1",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "src/adapters/pi-session.ts": "4e4f8f8c4102c5e616df3036c108189a4caccf603b42fcbc98716d1d021b3f8a",
+    "src/tools/agents.ts": "42baba9fed590d6ce3a6e911a6ef7385f904d8b24c5f32e59bdee5de12a53cb8",
+    "src/context/context-pack.ts": "3b55d167c9173d1cb8db3f3c74724f934c3c0ddea3c1cbf17bbd45ee99207f02",
+    "src/runtime/agent-manager.ts": "30c03e508daed21df1b8a7f1083351d57a029c453a18241e7ed8ad6dd31e1eaa",
+    "src/runtime/paths.ts": "87fcf877fac38af10f0e3ccf29b5e243e7bd175638472bbb6b04422a3cbac492",
+    "src/runtime/worktree.ts": "8aeb9b5795bf2f07f590210b350afb9f7210de790ae3a389e8faff517ae75659",
+    "src/memory/store.ts": "208d0b0d94b0521ee043c9221ff1b94a6618d1a0bec77b17d074683bd836f317",
+    "src/memory/indexing.ts": "c0bb6d0bc984e1a79f261ea9e943ad28ebf2b78c215b19d9d8157e4565531c01",
+    "src/extension.ts": "e081b56eacd844ff797953f7dfa332a946b78422f581d8516a38b0dbc85fdcba",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js": "df73493eb63a0309db2bb1a080c5e8ccd6ab1196db787de058bc9bf2c575cef8",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": "528d9347477e0362545abf35a84a59bb8f5e74d3627011564f77b67f28c12a1c",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537",
+    "experiments/v1.10/k4-host.mjs": "0ad8a27969539af5776c55c198a150d8803caeaaa10c685158d4887512091f13",
+    "experiments/v1.10/k4-capture.mjs": "9285fe8379bfec6a071d27146af691a564fc752c06ac066a846edde048495a5d",
+    "experiments/v1.10/k4_witness.py": "0dfea47a553cf137f6b63ce738ea1fb2de8540558a25714785c45ae72eafbce4",
+    "experiments/v1.10/k4_replay.py": "fa8f6a826e7546343171bde123cab215924f192ffc14f5c8e26f5e5b45130faa",
+    "experiments/v1.10/audit_k4.py": "13a305e0b3b293cd4ec24d10e6f7fb6a325985016caf3e17f62b2bfc8fc6d743",
+    "experiments/data/v1.10/k4.json": "c31aacad979f2b1329a4e4a6ac82f247892178240097bd2b118c16b1fe079089",
+    "docs/v1.10-env-k5-plan.md": "c786da96f91791c27bab3ff426a03158bd7c6c8a842114fda6943a8bb66be70a",
+    "experiments/v1.10/k5-cases.json": "58b5ae2f99256d290e32c055dbb2430399b1732a9b41d591d19851686e655778",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/edit.js": "6e7fa99a8ac15e8a42d56158f52bd49c68a977a530a143f162858f755af572c5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/truncate.js": "544b9c46a87e0bc2751919ce6ef37a47038cdbee5655b3723e7c24fe7a4db5ae",
+    "experiments/v1.10/k5-host.mjs": "a24171fdff89589502f6b3f412f1f6a6b97c35b296fc3f024d4f7d581071602a",
+    "experiments/v1.10/k5-script.mjs": "0aa8ea225fff118e627d4a6d4de560aa19914bd7dcca634bda4a08dd67298f01",
+    "experiments/v1.10/k5-capture.mjs": "98c748da0181f32b486e66256b7e74397c1a5d349f577eee7e4a94fee18efca9",
+    "experiments/v1.10/k5_witness.py": "4506172fcab6e5df3222533be70986947e36928587552338b2f9941767fcc2ee",
+    "experiments/v1.10/k5_replay.py": "9e63c40835c322eb7c8841b43957658073945c5429a2964674e2a4c250d79c06",
+    "experiments/v1.10/k5_score.py": "e9830c90a206edae7f827ef434397533049e86b468b4b252523353e7b7285ce0",
+    "experiments/v1.10/audit_k5.py": "72a0ba2b0abb21e3db6b90e19b89ff4d326b316012921c4bcc9989801f2ef985",
+    "experiments/data/v1.10/k5.json": "939b898a194e18ab2294b54871ee6901238433a8c5b5bac896e5d3f10c6a6398",
+    "docs/v1.10-env-k6-plan.md": "6a3508222bf5ccb8aae8e8662d0873efba8a704402ddc0c3aa14f56931f9caba",
+    "experiments/v1.10/k6-cases.json": "e8b2b89288e4362158f2fbdb725f35c86ef5e3c25bb83259dfae15e5e4f4874f",
+    "experiments/v1.10/k6-driver.mjs": "34d7631bdbd5ac2e0a1090e0f348399cbb8a9818575e13b398ad279aed7d2cb1",
+    "experiments/v1.10/k6-host.mjs": "9d1fed2b005b55a33e55f0941ced091bf57ea4c342e1b51e7ad70c089c4cc90b",
+    "experiments/v1.10/k6-fixture.mjs": "052ada78590033eff72a5e763270738a92e7c254731ce9af0225423dd4199e46",
+    "experiments/v1.10/k6-script.mjs": "2e179cdd55698d36c5cd4f8f97346bf407c1e51366dafcadb5782cb5fb53a13b",
+    "experiments/v1.10/k6-bound.mjs": "23394fb2e14b14f09ebbf159125a153c5b6b54c062c43a6b775998710bbdc2a7",
+    "experiments/v1.10/k6-controls.mjs": "51ff8a5a583c5a14eeee3b849bb6b28d5dc24502befea1076d901f1ae90447e6",
+    "experiments/v1.10/k6-batch.mjs": "1b65da9ca7c5de31ebd02ebac408b96fcabd6f8d73d543260912e47d95613417",
+    "experiments/v1.10/k6_witness.py": "20180f8ef74d35bf65d6f5a3569bbbabaf0092cecc5b5b6c5701998e17eb868f",
+    "experiments/v1.10/k6_replay.py": "6278d39f6692d9c2fba1fc79a122e4a0b1ac931c7253ef5b80c9a782bd5c7c37",
+    "experiments/v1.10/k6_score.py": "1e98d76e9ee60bf43ffb7d023da24538aaa6917483e50e25ac28ad5237861b99",
+    "experiments/v1.10/audit_k6.py": "7004376de5c14250968ed86ee9aa46212dc07c7f9ac972cb3ab7c6cb0ce701b0",
+    "docs/v1.10-env-k7-plan.md": "1ceb65132d1f6d7d9f748c29ca042d4601ab7fee0945ff103b380a19d4819586",
+    "experiments/data/v1.10/k6.json": "703060dfa4eb8f69e67ca98d5da23d547b51a02abf41bfd83b20302b5748d4e5",
+    "experiments/v1.10/k7-produce.mjs": "1b179409ab888a1b0103fda59d74426b77241d58841f70586638499005822f42",
+    "experiments/v1.10/k7_history.py": "e0989c384528da62b8fb329e7dd238b25f2bb3799b27722ac559e0c60eb4b36a",
+    "experiments/v1.10/k7-saved.json": "37eb17fde55f7a3ec328d312e475b2b0ece8c4988c1cac49ad9e6fc6a164d647",
+    "experiments/v1.10/k7-answer.mjs": "069325042b4a92203d21385a6009627e09bc8fdddc3fd9536aa27da7b3a3122d",
+    "experiments/v1.10/i16-cases.json": "75eeab23238d70d280b02cf0bfc1743174baa2ca224aeff4db90e89e8db9adcc",
+    "experiments/v1.10/i16-project.mjs": "ed573f07e132be6d927241aec96f9f31336a0068db211c60af92c0d47a234fdb",
+    "experiments/v1.10/i16-sim.mjs": "e6e3673529a129b7676efa137cd12090a33b3ca1eabeea075c0552e9cc8406a6",
+    "experiments/v1.10/i16-flight.mjs": "af4469f82158fcd22b994115da192bc79519f4dd9e83c365a88445f9ac632796",
+    "experiments/v1.10/k7-cases.json": "0aed2330317e042b12eaceb678b9da0bb010ecbb9b519779e7ca4bf080da99fa",
+    "experiments/v1.10/k7-work.mjs": "f12b42753d45cbb91e58665bba13ebe394ac4d6a8e2153435ec47c83ecb91b6d",
+    "experiments/v1.10/k7-run.mjs": "b75d9b5165661b9930f278102ac75ddf89ed327deaee6f2563ba05ff4a9cd642",
+    "experiments/v1.10/k7-sim.mjs": "e41dbb8c5d21ad3e8fdd740b157af3555a70a35f608390b3e1d25ce41807b47c",
+    "experiments/v1.10/k7-check.mjs": "1760c6e9627b84b168eab64aca2430032d443f9c30fe5a143209ea269251b7e9",
+    "experiments/v1.10/k7_ledger.py": "735f67b53b4fc05af6dd60a610979d977270ed00e05ee98831f2d879662ed1dc",
+    "experiments/v1.10/k7_score.py": "55460218f87a98b277bce5324a1ed44b7149c6b472b9cac370227f45e721f908",
+    "experiments/v1.10/k7_witness.py": "5e0193b22cbe72e02a6ef7a7590c3c6a3f71318c71a40e11be591777cc4780d7",
+    "experiments/v1.10/k7_oracle.py": "30c3b98ad928e880ca11ed86cbd0a24ad4a899a39448a84b0b3679bf57046e23",
+    "experiments/v1.10/audit_k7.py": "ad9cfa1e76229648c280a35b720c626731c2144d858a8e98a1b2f7fe58f74b1c",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "experiments/data/v1.10/k7-preflight.json": "fa904ff9d806f5cb245728b7f0a26bb21b8382bb2d54789c493e8c07a836875f",
+    "experiments/v1.10/k7_live_verify.py": "a1a13db5b8b59259200af3799a8699abe06237dd34085604a4b6b96c46920fcd",
+    "docs/v1.10-env-k7c-plan.md": "9a30655eb2601c66b3deefbfefa57005b0c6fbca4d593c10b8dd00bf015b1869",
+    "experiments/data/v1.10/k7-live.json": "9d9ca1661577156af618216a31a71bd5b7a9f19826ab79c9741b932af376abd4",
+    "experiments/v1.10/k7c-cases.json": "833fc876c2b19c71e40112b6d35ae3090ce49c2269a53825331448343cf82fad",
+    "experiments/v1.10/k7c-host.mjs": "1c38e54c3a5a6d837dfbdeceb3ebfc2cf87fec771c6f03575a645eb628dfe50b",
+    "experiments/v1.10/k7c-solve.mjs": "c2c8efcb55fed5ef60392f75e53f307ec5d0285304625e944b31310ee3dd28d8",
+    "experiments/v1.10/k7c-views.mjs": "db6af604400f353aa5fa2a6dd9c27045fd64fb786dd6e041c414324ff234ec82",
+    "experiments/v1.10/k7c_bounds.py": "bde88f692b727bdb3f2db7fbbee065f566836eafbb7bd9aedb94cacb55ff9ffe",
+    "experiments/v1.10/k7c_worlds.py": "d228a5a98992c01079d898ce4eb945d940cf3bd026982597ee28c4eee9b45d1f",
+    "experiments/v1.10/audit_k7c.py": "cdf0febfd1fc70d463293dfc2067140196e532f2792a6e43a9234cef58b83f9f"
+  },
+  "model_requests": 0,
+  "external_transmissions": 0,
+  "production_change": false,
+  "natural_tasks": 0,
+  "scripted": true,
+  "baseProjects": 8,
+  "memoryAttempts": 30,
+  "verifiedFiles": 16,
+  "mountedSources": 40,
+  "rows": [
+    {
+      "p": 0,
+      "arm": "P",
+      "covers": [
+        [
+          "A0",
+          "E1"
+        ],
+        [
+          "E0",
+          "E1"
+        ]
+      ],
+      "orders": 4,
+      "bounds": {
+        "queries": 2,
+        "oldBytes": 339,
+        "wireBytes": 4725
+      },
+      "witness": {
+        "queries": 2,
+        "oldBytes": 339,
+        "wireBytes": 4725,
+        "rawBytes": 339,
+        "resultBytes": 389,
+        "resultWire": 418,
+        "jobs": 1,
+        "jobRows": 16
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 0,
+        "arm": "P",
+        "plan": [
+          "A0",
+          "E1"
+        ],
+        "frames": 2,
+        "wireBytes": 4725,
+        "jobs": 1,
+        "jobRows": 16,
+        "resultBytes": 389,
+        "values": {
+          "A": 374,
+          "B": 334,
+          "C": 372,
+          "D": 333
+        },
+        "fileBytes": 34
+      }
+    },
+    {
+      "p": 0,
+      "arm": "F",
+      "covers": [
+        [
+          "A0",
+          "A2"
+        ],
+        [
+          "A0",
+          "E1"
+        ],
+        [
+          "A0",
+          "E2"
+        ],
+        [
+          "A2",
+          "E0"
+        ],
+        [
+          "E0",
+          "E1"
+        ],
+        [
+          "E0",
+          "E2"
+        ]
+      ],
+      "orders": 12,
+      "bounds": {
+        "queries": 2,
+        "oldBytes": 0,
+        "wireBytes": 4504
+      },
+      "witness": {
+        "queries": 2,
+        "oldBytes": 0,
+        "wireBytes": 4504,
+        "rawBytes": 0,
+        "resultBytes": 100,
+        "resultWire": 108,
+        "jobs": 2,
+        "jobRows": 32
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 0,
+        "arm": "F",
+        "plan": [
+          "A0",
+          "A2"
+        ],
+        "frames": 2,
+        "wireBytes": 4504,
+        "jobs": 2,
+        "jobRows": 32,
+        "resultBytes": 100,
+        "values": {
+          "A": 374,
+          "B": 334,
+          "C": 372,
+          "D": 333
+        },
+        "fileBytes": 34
+      }
+    },
+    {
+      "p": 1,
+      "arm": "F",
+      "covers": [
+        [
+          "B0",
+          "B2"
+        ],
+        [
+          "B0",
+          "E1"
+        ],
+        [
+          "B0",
+          "E2"
+        ],
+        [
+          "B2",
+          "E0"
+        ],
+        [
+          "E0",
+          "E1"
+        ],
+        [
+          "E0",
+          "E2"
+        ]
+      ],
+      "orders": 12,
+      "bounds": {
+        "queries": 2,
+        "oldBytes": 0,
+        "wireBytes": 4676
+      },
+      "witness": {
+        "queries": 2,
+        "oldBytes": 0,
+        "wireBytes": 4676,
+        "rawBytes": 0,
+        "resultBytes": 104,
+        "resultWire": 112,
+        "jobs": 2,
+        "jobRows": 40
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 1,
+        "arm": "F",
+        "plan": [
+          "B0",
+          "B2"
+        ],
+        "frames": 2,
+        "wireBytes": 4676,
+        "jobs": 2,
+        "jobRows": 40,
+        "resultBytes": 104,
+        "values": {
+          "J": 2306,
+          "K": 2487,
+          "L": 1954,
+          "M": 1613
+        },
+        "fileBytes": 39
+      }
+    },
+    {
+      "p": 1,
+      "arm": "P",
+      "covers": [
+        [
+          "B0",
+          "E1"
+        ],
+        [
+          "E0",
+          "E1"
+        ]
+      ],
+      "orders": 4,
+      "bounds": {
+        "queries": 2,
+        "oldBytes": 433,
+        "wireBytes": 4991
+      },
+      "witness": {
+        "queries": 2,
+        "oldBytes": 433,
+        "wireBytes": 4991,
+        "rawBytes": 433,
+        "resultBytes": 485,
+        "resultWire": 522,
+        "jobs": 1,
+        "jobRows": 16
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 1,
+        "arm": "P",
+        "plan": [
+          "B0",
+          "E1"
+        ],
+        "frames": 2,
+        "wireBytes": 4991,
+        "jobs": 1,
+        "jobRows": 16,
+        "resultBytes": 485,
+        "values": {
+          "J": 2306,
+          "K": 2487,
+          "L": 1954,
+          "M": 1613
+        },
+        "fileBytes": 39
+      }
+    },
+    {
+      "p": 2,
+      "arm": "P",
+      "covers": [
+        [
+          "A0",
+          "E1"
+        ],
+        [
+          "E0",
+          "E1"
+        ]
+      ],
+      "orders": 4,
+      "bounds": {
+        "queries": 2,
+        "oldBytes": 684,
+        "wireBytes": 5236
+      },
+      "witness": {
+        "queries": 2,
+        "oldBytes": 684,
+        "wireBytes": 5236,
+        "rawBytes": 684,
+        "resultBytes": 743,
+        "resultWire": 804,
+        "jobs": 1,
+        "jobRows": 16
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 2,
+        "arm": "P",
+        "plan": [
+          "A0",
+          "E1"
+        ],
+        "frames": 2,
+        "wireBytes": 5236,
+        "jobs": 1,
+        "jobRows": 16,
+        "resultBytes": 743,
+        "values": {
+          "A": 438,
+          "B": 407,
+          "C": 467,
+          "D": 418
+        },
+        "fileBytes": 34
+      }
+    },
+    {
+      "p": 2,
+      "arm": "F",
+      "covers": [
+        [
+          "A0",
+          "A2"
+        ],
+        [
+          "A0",
+          "E1"
+        ],
+        [
+          "A0",
+          "E2"
+        ],
+        [
+          "A2",
+          "E0"
+        ],
+        [
+          "E0",
+          "E1"
+        ],
+        [
+          "E0",
+          "E2"
+        ]
+      ],
+      "orders": 12,
+      "bounds": {
+        "queries": 2,
+        "oldBytes": 0,
+        "wireBytes": 4651
+      },
+      "witness": {
+        "queries": 2,
+        "oldBytes": 0,
+        "wireBytes": 4651,
+        "rawBytes": 0,
+        "resultBytes": 120,
+        "resultWire": 128,
+        "jobs": 2,
+        "jobRows": 64
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 2,
+        "arm": "F",
+        "plan": [
+          "A0",
+          "A2"
+        ],
+        "frames": 2,
+        "wireBytes": 4651,
+        "jobs": 2,
+        "jobRows": 64,
+        "resultBytes": 120,
+        "values": {
+          "A": 438,
+          "B": 407,
+          "C": 467,
+          "D": 418
+        },
+        "fileBytes": 34
+      }
+    },
+    {
+      "p": 3,
+      "arm": "F",
+      "covers": [
+        [
+          "B0",
+          "B2"
+        ],
+        [
+          "B0",
+          "E1"
+        ],
+        [
+          "B0",
+          "E2"
+        ],
+        [
+          "B2",
+          "E0"
+        ],
+        [
+          "E0",
+          "E1"
+        ],
+        [
+          "E0",
+          "E2"
+        ]
+      ],
+      "orders": 12,
+      "bounds": {
+        "queries": 2,
+        "oldBytes": 0,
+        "wireBytes": 4717
+      },
+      "witness": {
+        "queries": 2,
+        "oldBytes": 0,
+        "wireBytes": 4717,
+        "rawBytes": 0,
+        "resultBytes": 109,
+        "resultWire": 117,
+        "jobs": 2,
+        "jobRows": 80
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 3,
+        "arm": "F",
+        "plan": [
+          "B0",
+          "B2"
+        ],
+        "frames": 2,
+        "wireBytes": 4717,
+        "jobs": 2,
+        "jobRows": 80,
+        "resultBytes": 109,
+        "values": {
+          "J": 33,
+          "K": 30,
+          "L": 33,
+          "M": 32
+        },
+        "fileBytes": 31
+      }
+    },
+    {
+      "p": 3,
+      "arm": "P",
+      "covers": [
+        [
+          "B0",
+          "E1"
+        ],
+        [
+          "E0",
+          "E1"
+        ]
+      ],
+      "orders": 4,
+      "bounds": {
+        "queries": 2,
+        "oldBytes": 833,
+        "wireBytes": 5479
+      },
+      "witness": {
+        "queries": 2,
+        "oldBytes": 833,
+        "wireBytes": 5479,
+        "rawBytes": 833,
+        "resultBytes": 886,
+        "resultWire": 963,
+        "jobs": 1,
+        "jobRows": 16
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 3,
+        "arm": "P",
+        "plan": [
+          "B0",
+          "E1"
+        ],
+        "frames": 2,
+        "wireBytes": 5479,
+        "jobs": 1,
+        "jobRows": 16,
+        "resultBytes": 886,
+        "values": {
+          "J": 33,
+          "K": 30,
+          "L": 33,
+          "M": 32
+        },
+        "fileBytes": 31
+      }
+    },
+    {
+      "p": 4,
+      "arm": "P",
+      "covers": [
+        [
+          "E1"
+        ]
+      ],
+      "orders": 1,
+      "bounds": {
+        "queries": 1,
+        "oldBytes": 670,
+        "wireBytes": 4824
+      },
+      "witness": {
+        "queries": 1,
+        "oldBytes": 670,
+        "wireBytes": 4824,
+        "rawBytes": 670,
+        "resultBytes": 670,
+        "resultWire": 727,
+        "jobs": 0,
+        "jobRows": 0
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 4,
+        "arm": "P",
+        "plan": [
+          "E1"
+        ],
+        "frames": 2,
+        "wireBytes": 4824,
+        "jobs": 0,
+        "jobRows": 0,
+        "resultBytes": 670,
+        "values": {
+          "A": 542,
+          "B": 483,
+          "C": 487,
+          "D": 473
+        },
+        "fileBytes": 33
+      }
+    },
+    {
+      "p": 4,
+      "arm": "F",
+      "covers": [
+        [
+          "A2"
+        ],
+        [
+          "E1"
+        ],
+        [
+          "E2"
+        ]
+      ],
+      "orders": 3,
+      "bounds": {
+        "queries": 1,
+        "oldBytes": 0,
+        "wireBytes": 4232
+      },
+      "witness": {
+        "queries": 1,
+        "oldBytes": 0,
+        "wireBytes": 4232,
+        "rawBytes": 0,
+        "resultBytes": 55,
+        "resultWire": 59,
+        "jobs": 1,
+        "jobRows": 48
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 4,
+        "arm": "F",
+        "plan": [
+          "A2"
+        ],
+        "frames": 2,
+        "wireBytes": 4232,
+        "jobs": 1,
+        "jobRows": 48,
+        "resultBytes": 55,
+        "values": {
+          "A": 542,
+          "B": 483,
+          "C": 487,
+          "D": 473
+        },
+        "fileBytes": 33
+      }
+    },
+    {
+      "p": 5,
+      "arm": "F",
+      "covers": [
+        [
+          "E1"
+        ],
+        [
+          "E2"
+        ]
+      ],
+      "orders": 2,
+      "bounds": {
+        "queries": 1,
+        "oldBytes": 250,
+        "wireBytes": 4512
+      },
+      "witness": {
+        "queries": 1,
+        "oldBytes": 250,
+        "wireBytes": 4512,
+        "rawBytes": 250,
+        "resultBytes": 250,
+        "resultWire": 274,
+        "jobs": 0,
+        "jobRows": 0
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 5,
+        "arm": "F",
+        "plan": [
+          "E2"
+        ],
+        "frames": 2,
+        "wireBytes": 4512,
+        "jobs": 0,
+        "jobRows": 0,
+        "resultBytes": 250,
+        "values": {
+          "J": 95,
+          "K": 75,
+          "L": 68,
+          "M": 67
+        },
+        "fileBytes": 30
+      }
+    },
+    {
+      "p": 5,
+      "arm": "P",
+      "covers": [
+        [
+          "E1"
+        ]
+      ],
+      "orders": 1,
+      "bounds": {
+        "queries": 1,
+        "oldBytes": 433,
+        "wireBytes": 4628
+      },
+      "witness": {
+        "queries": 1,
+        "oldBytes": 433,
+        "wireBytes": 4628,
+        "rawBytes": 433,
+        "resultBytes": 433,
+        "resultWire": 466,
+        "jobs": 0,
+        "jobRows": 0
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 5,
+        "arm": "P",
+        "plan": [
+          "E1"
+        ],
+        "frames": 2,
+        "wireBytes": 4628,
+        "jobs": 0,
+        "jobRows": 0,
+        "resultBytes": 433,
+        "values": {
+          "J": 95,
+          "K": 75,
+          "L": 68,
+          "M": 67
+        },
+        "fileBytes": 30
+      }
+    },
+    {
+      "p": 6,
+      "arm": "P",
+      "covers": [
+        [
+          "A0"
+        ],
+        [
+          "E0"
+        ]
+      ],
+      "orders": 2,
+      "bounds": {
+        "queries": 1,
+        "oldBytes": 0,
+        "wireBytes": 4225
+      },
+      "witness": {
+        "queries": 1,
+        "oldBytes": 0,
+        "wireBytes": 4225,
+        "rawBytes": 0,
+        "resultBytes": 56,
+        "resultWire": 60,
+        "jobs": 1,
+        "jobRows": 16
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 6,
+        "arm": "P",
+        "plan": [
+          "A0"
+        ],
+        "frames": 2,
+        "wireBytes": 4225,
+        "jobs": 1,
+        "jobRows": 16,
+        "resultBytes": 56,
+        "values": {
+          "A": 92,
+          "B": 115,
+          "C": 118,
+          "D": 113
+        },
+        "fileBytes": 31
+      }
+    },
+    {
+      "p": 6,
+      "arm": "F",
+      "covers": [
+        [
+          "A0"
+        ],
+        [
+          "E0"
+        ]
+      ],
+      "orders": 2,
+      "bounds": {
+        "queries": 1,
+        "oldBytes": 0,
+        "wireBytes": 4279
+      },
+      "witness": {
+        "queries": 1,
+        "oldBytes": 0,
+        "wireBytes": 4279,
+        "rawBytes": 0,
+        "resultBytes": 56,
+        "resultWire": 60,
+        "jobs": 1,
+        "jobRows": 16
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 6,
+        "arm": "F",
+        "plan": [
+          "A0"
+        ],
+        "frames": 2,
+        "wireBytes": 4279,
+        "jobs": 1,
+        "jobRows": 16,
+        "resultBytes": 56,
+        "values": {
+          "A": 92,
+          "B": 115,
+          "C": 118,
+          "D": 113
+        },
+        "fileBytes": 31
+      }
+    },
+    {
+      "p": 7,
+      "arm": "F",
+      "covers": [
+        []
+      ],
+      "orders": 1,
+      "bounds": {
+        "queries": 0,
+        "oldBytes": 0,
+        "wireBytes": 2041
+      },
+      "witness": {
+        "queries": 0,
+        "oldBytes": 0,
+        "wireBytes": 2041,
+        "rawBytes": 0,
+        "resultBytes": 0,
+        "resultWire": 0,
+        "jobs": 0,
+        "jobRows": 0
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 7,
+        "arm": "F",
+        "plan": [],
+        "frames": 1,
+        "wireBytes": 2041,
+        "jobs": 0,
+        "jobRows": 0,
+        "resultBytes": 0,
+        "values": {
+          "J": 43,
+          "K": 28,
+          "L": 54,
+          "M": 37
+        },
+        "fileBytes": 30
+      }
+    },
+    {
+      "p": 7,
+      "arm": "P",
+      "covers": [
+        []
+      ],
+      "orders": 1,
+      "bounds": {
+        "queries": 0,
+        "oldBytes": 0,
+        "wireBytes": 2002
+      },
+      "witness": {
+        "queries": 0,
+        "oldBytes": 0,
+        "wireBytes": 2002,
+        "rawBytes": 0,
+        "resultBytes": 0,
+        "resultWire": 0,
+        "jobs": 0,
+        "jobRows": 0
+      },
+      "firstPass": true,
+      "allPass": true,
+      "reached": true,
+      "actual": {
+        "p": 7,
+        "arm": "P",
+        "plan": [],
+        "frames": 1,
+        "wireBytes": 2002,
+        "jobs": 0,
+        "jobRows": 0,
+        "resultBytes": 0,
+        "values": {
+          "J": 43,
+          "K": 28,
+          "L": 54,
+          "M": 37
+        },
+        "fileBytes": 30
+      }
+    }
+  ],
+  "neighbors": [
+    {
+      "p": 0,
+      "source": 0,
+      "changed": true,
+      "delta": {
+        "P": [
+          "A0",
+          "E0"
+        ],
+        "F": [
+          "A0",
+          "E0"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 0,
+      "source": 2,
+      "changed": true,
+      "delta": {
+        "P": [
+          "E1"
+        ],
+        "F": [
+          "A2",
+          "E1",
+          "E2"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 1,
+      "source": 0,
+      "changed": true,
+      "delta": {
+        "P": [
+          "B0",
+          "E0"
+        ],
+        "F": [
+          "B0",
+          "E0"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 1,
+      "source": 2,
+      "changed": true,
+      "delta": {
+        "P": [
+          "E1"
+        ],
+        "F": [
+          "B2",
+          "E1",
+          "E2"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 2,
+      "source": 0,
+      "changed": true,
+      "delta": {
+        "P": [
+          "A0",
+          "E0"
+        ],
+        "F": [
+          "A0",
+          "E0"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 2,
+      "source": 2,
+      "changed": true,
+      "delta": {
+        "P": [
+          "E1"
+        ],
+        "F": [
+          "A2",
+          "E1",
+          "E2"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 3,
+      "source": 0,
+      "changed": true,
+      "delta": {
+        "P": [
+          "B0",
+          "E0"
+        ],
+        "F": [
+          "B0",
+          "E0"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 3,
+      "source": 2,
+      "changed": true,
+      "delta": {
+        "P": [
+          "E1"
+        ],
+        "F": [
+          "B2",
+          "E1",
+          "E2"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 4,
+      "source": 2,
+      "changed": true,
+      "delta": {
+        "P": [
+          "E1"
+        ],
+        "F": [
+          "A2",
+          "E1",
+          "E2"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 5,
+      "source": 2,
+      "changed": true,
+      "delta": {
+        "P": [
+          "E1"
+        ],
+        "F": [
+          "E1",
+          "E2"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 6,
+      "source": 0,
+      "changed": true,
+      "delta": {
+        "P": [
+          "A0",
+          "E0"
+        ],
+        "F": [
+          "A0",
+          "E0"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 6,
+      "source": 2,
+      "changed": false,
+      "delta": {
+        "P": [
+          "E1"
+        ],
+        "F": [
+          "A2",
+          "B2",
+          "E1",
+          "E2"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 7,
+      "source": 0,
+      "changed": false,
+      "delta": {
+        "P": [
+          "B0",
+          "E0"
+        ],
+        "F": [
+          "B0",
+          "E0"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    },
+    {
+      "p": 7,
+      "source": 2,
+      "changed": false,
+      "delta": {
+        "P": [
+          "E1"
+        ],
+        "F": [
+          "A2",
+          "B2",
+          "E1",
+          "E2"
+        ]
+      },
+      "passed": {
+        "P": true,
+        "F": true
+      }
+    }
+  ],
+  "eligible": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "newNoOld": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "sensitivity": [
+    {
+      "p": 0,
+      "sameP": 4797,
+      "splitF": 6756
+    },
+    {
+      "p": 1,
+      "sameP": 5069,
+      "splitF": 7015
+    },
+    {
+      "p": 2,
+      "sameP": 5308,
+      "splitF": 6976
+    },
+    {
+      "p": 3,
+      "sameP": 5545,
+      "splitF": 7074
+    },
+    {
+      "p": 4,
+      "sameP": 4884,
+      "splitF": null
+    },
+    {
+      "p": 5,
+      "sameP": 4706,
+      "splitF": null
+    },
+    {
+      "p": 6,
+      "sameP": 4279,
+      "splitF": null
+    },
+    {
+      "p": 7,
+      "sameP": 2041,
+      "splitF": null
+    }
+  ],
+  "totals": {
+    "P": {
+      "queries": 11,
+      "oldBytes": 3392,
+      "wireBytes": 36110,
+      "rawBytes": 3392,
+      "resultBytes": 3662,
+      "resultWire": 3960,
+      "jobs": 5,
+      "jobRows": 80
+    },
+    "F": {
+      "queries": 11,
+      "oldBytes": 250,
+      "wireBytes": 33612,
+      "rawBytes": 250,
+      "resultBytes": 794,
+      "resultWire": 858,
+      "jobs": 10,
+      "jobRows": 280
+    }
+  },
+  "combined": {
+    "P": {
+      "queries": 8,
+      "oldBytes": 2289,
+      "wireBytes": 20431,
+      "rawBytes": 2289,
+      "resultBytes": 2503,
+      "resultWire": 2707,
+      "jobs": 4,
+      "jobRows": 64
+    },
+    "F": {
+      "queries": 8,
+      "oldBytes": 0,
+      "wireBytes": 18548,
+      "rawBytes": 0,
+      "resultBytes": 433,
+      "resultWire": 465,
+      "jobs": 8,
+      "jobRows": 216
+    }
+  },
+  "decision": "KEEP_OPTIONAL_INPUT_HYPOTHESIS"
+}
