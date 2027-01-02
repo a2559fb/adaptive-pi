@@ -1,3 +1,22 @@
+# ENV-K6 · 退出进程后的产物引用和多文件捕获
+
+[登记](../../docs/v1.10-env-k6-plan.md) · [夹具](./k6-cases.json) · [报告](../reports/v1.10-env-k6-continuity.md) · [数据](../data/v1.10/k6.json)
+
+从仓库根执行，Linux、Git 2.98.0、Node 26、Python 3 和锁定的 Pi SDK。默认复算在临时合成项目中启动两个先后退出的禁网 SDK 进程，另测隔离工作树，允许受控 Git；不单独运行内部 driver 或 host，不需凭据。链接替换只在独立本机组件测试中构造。
+
+```bash
+set -euo pipefail
+umask 077
+python3 -I -B experiments/v1.10/audit_k6.py | cmp - experiments/data/v1.10/k6.json
+python3 -I -B experiments/v1.10/audit_k6.py --verify
+python3 -I -B experiments/v1.10/k6_evidence_test.py
+node --test experiments/v1.10/k6.test.mjs
+```
+
+- A：N 原生、S 去证据前缀、B 核对工作绑定。每个项目 `stages` 按原根、进程重启排列。各数组依次为 E0、I1、P2、E1/E0/E2、转交不读、同名普通文件，`delivered` 只计前四次整次分派。E 证据字符串，I 内部 ID，P 路径，X 展开为 ID、类型和路径，F 普通文件。`lines` 为去产物目录前缀的输入行，`wire` 为读回正文，均累计 JSON 转义和重放；`proof/loads` 计逐项核验/绑定载入。`controls.rejected` 为拒绝前已加载的绑定数和已验过的合法正文数，非实际出站次数。
+- B：`scales[].git/exact` 按 G 逐个新增文件、T 临时索引批量顺序；`scratch` 为 T 各命令结束后测得的最大文件数、逻辑字节。只接受逐字绑定的合成差异，在独立副本实际应用。
+- `--verify` 从已观察的接收形态和开销、冻结夹具重建协议算术与 Git 恢复；不代替现场观察。经授权，可用 `python3 -I -B experiments/v1.10/audit_k6.py --saved "$PRIVATE_K6"` 只读复核有限投影、原始合成补丁和读取结果、恢复后文件摘要及判断表。
+
 # ENV-K5 · 宿主捕获、中断和跨会话交接
 
 [登记](../../docs/v1.10-env-k5-plan.md) · [脚本](./k5-cases.json) · [报告](../reports/v1.10-env-k5-host.md) · [逐格数据](../data/v1.10/k5.json)

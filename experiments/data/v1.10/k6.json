@@ -1,0 +1,1930 @@
+{
+  "reference": "d2602d3427788aaecee0f7fa87ebcbc869efb6eb",
+  "hashes": {
+    "docs/v1.10-env-k4-plan.md": "143b66c2ece292aaf7c62a4adffdc386f0c82036f5df5ae3077197e6212ed9ad",
+    "experiments/v1.10/k4-cases.json": "bc18efa27326d0afaebb848cc7710a99b1fde0435842e31357dfb6a4f90d53a1",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "src/adapters/pi-session.ts": "4e4f8f8c4102c5e616df3036c108189a4caccf603b42fcbc98716d1d021b3f8a",
+    "src/tools/agents.ts": "42baba9fed590d6ce3a6e911a6ef7385f904d8b24c5f32e59bdee5de12a53cb8",
+    "src/context/context-pack.ts": "3b55d167c9173d1cb8db3f3c74724f934c3c0ddea3c1cbf17bbd45ee99207f02",
+    "src/runtime/agent-manager.ts": "30c03e508daed21df1b8a7f1083351d57a029c453a18241e7ed8ad6dd31e1eaa",
+    "src/runtime/paths.ts": "87fcf877fac38af10f0e3ccf29b5e243e7bd175638472bbb6b04422a3cbac492",
+    "src/runtime/worktree.ts": "8aeb9b5795bf2f07f590210b350afb9f7210de790ae3a389e8faff517ae75659",
+    "src/memory/store.ts": "208d0b0d94b0521ee043c9221ff1b94a6618d1a0bec77b17d074683bd836f317",
+    "src/memory/indexing.ts": "c0bb6d0bc984e1a79f261ea9e943ad28ebf2b78c215b19d9d8157e4565531c01",
+    "src/extension.ts": "e081b56eacd844ff797953f7dfa332a946b78422f581d8516a38b0dbc85fdcba",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js": "df73493eb63a0309db2bb1a080c5e8ccd6ab1196db787de058bc9bf2c575cef8",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": "528d9347477e0362545abf35a84a59bb8f5e74d3627011564f77b67f28c12a1c",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537",
+    "experiments/v1.10/k4-host.mjs": "0ad8a27969539af5776c55c198a150d8803caeaaa10c685158d4887512091f13",
+    "experiments/v1.10/k4-capture.mjs": "9285fe8379bfec6a071d27146af691a564fc752c06ac066a846edde048495a5d",
+    "experiments/v1.10/k4_witness.py": "0dfea47a553cf137f6b63ce738ea1fb2de8540558a25714785c45ae72eafbce4",
+    "experiments/v1.10/k4_replay.py": "fa8f6a826e7546343171bde123cab215924f192ffc14f5c8e26f5e5b45130faa",
+    "experiments/v1.10/audit_k4.py": "13a305e0b3b293cd4ec24d10e6f7fb6a325985016caf3e17f62b2bfc8fc6d743",
+    "experiments/data/v1.10/k4.json": "c31aacad979f2b1329a4e4a6ac82f247892178240097bd2b118c16b1fe079089",
+    "docs/v1.10-env-k5-plan.md": "c786da96f91791c27bab3ff426a03158bd7c6c8a842114fda6943a8bb66be70a",
+    "experiments/v1.10/k5-cases.json": "58b5ae2f99256d290e32c055dbb2430399b1732a9b41d591d19851686e655778",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/edit.js": "6e7fa99a8ac15e8a42d56158f52bd49c68a977a530a143f162858f755af572c5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/truncate.js": "544b9c46a87e0bc2751919ce6ef37a47038cdbee5655b3723e7c24fe7a4db5ae",
+    "experiments/v1.10/k5-host.mjs": "a24171fdff89589502f6b3f412f1f6a6b97c35b296fc3f024d4f7d581071602a",
+    "experiments/v1.10/k5-script.mjs": "0aa8ea225fff118e627d4a6d4de560aa19914bd7dcca634bda4a08dd67298f01",
+    "experiments/v1.10/k5-capture.mjs": "98c748da0181f32b486e66256b7e74397c1a5d349f577eee7e4a94fee18efca9",
+    "experiments/v1.10/k5_witness.py": "4506172fcab6e5df3222533be70986947e36928587552338b2f9941767fcc2ee",
+    "experiments/v1.10/k5_replay.py": "9e63c40835c322eb7c8841b43957658073945c5429a2964674e2a4c250d79c06",
+    "experiments/v1.10/k5_score.py": "e9830c90a206edae7f827ef434397533049e86b468b4b252523353e7b7285ce0",
+    "experiments/v1.10/audit_k5.py": "72a0ba2b0abb21e3db6b90e19b89ff4d326b316012921c4bcc9989801f2ef985",
+    "experiments/data/v1.10/k5.json": "939b898a194e18ab2294b54871ee6901238433a8c5b5bac896e5d3f10c6a6398",
+    "docs/v1.10-env-k6-plan.md": "6a3508222bf5ccb8aae8e8662d0873efba8a704402ddc0c3aa14f56931f9caba",
+    "experiments/v1.10/k6-cases.json": "e8b2b89288e4362158f2fbdb725f35c86ef5e3c25bb83259dfae15e5e4f4874f",
+    "experiments/v1.10/k6-driver.mjs": "34d7631bdbd5ac2e0a1090e0f348399cbb8a9818575e13b398ad279aed7d2cb1",
+    "experiments/v1.10/k6-host.mjs": "9d1fed2b005b55a33e55f0941ced091bf57ea4c342e1b51e7ad70c089c4cc90b",
+    "experiments/v1.10/k6-fixture.mjs": "052ada78590033eff72a5e763270738a92e7c254731ce9af0225423dd4199e46",
+    "experiments/v1.10/k6-script.mjs": "2e179cdd55698d36c5cd4f8f97346bf407c1e51366dafcadb5782cb5fb53a13b",
+    "experiments/v1.10/k6-bound.mjs": "23394fb2e14b14f09ebbf159125a153c5b6b54c062c43a6b775998710bbdc2a7",
+    "experiments/v1.10/k6-controls.mjs": "51ff8a5a583c5a14eeee3b849bb6b28d5dc24502befea1076d901f1ae90447e6",
+    "experiments/v1.10/k6-batch.mjs": "1b65da9ca7c5de31ebd02ebac408b96fcabd6f8d73d543260912e47d95613417",
+    "experiments/v1.10/k6_witness.py": "20180f8ef74d35bf65d6f5a3569bbbabaf0092cecc5b5b6c5701998e17eb868f",
+    "experiments/v1.10/k6_replay.py": "6278d39f6692d9c2fba1fc79a122e4a0b1ac931c7253ef5b80c9a782bd5c7c37",
+    "experiments/v1.10/k6_score.py": "1e98d76e9ee60bf43ffb7d023da24538aaa6917483e50e25ac28ad5237861b99",
+    "experiments/v1.10/audit_k6.py": "7004376de5c14250968ed86ee9aa46212dc07c7f9ac972cb3ab7c6cb0ce701b0"
+  },
+  "verified_files": true,
+  "natural_tasks": 0,
+  "production_change": false,
+  "model_requests": 0,
+  "declarations": {
+    "root": {
+      "bytes": 9643,
+      "hash": "e747192d98e7cec3e5252958b55eb96b5f3f692c932ae96979d5c13286ce434c"
+    },
+    "worker": {
+      "bytes": 1612,
+      "hash": "eb9d244c0a7cd8177787cc8b6de7ddb854039d84d206cdad7e40352bd31c1381"
+    },
+    "reader": {
+      "bytes": 686,
+      "hash": "0b19458948dd0bd9d666f9e99953fa66132cd461c40d41170e871e5315a437ed"
+    }
+  },
+  "sources": [
+    {
+      "bytes": 277,
+      "hash": "e8fe3c9ea37a4e4df78c6663311fbd566dbd2244a53e9a07e132c6011024af99"
+    },
+    {
+      "bytes": 277,
+      "hash": "44ab98ce43573e2759657530dcf5e638b9822e2c5ba3955c8731f0817ecb702d"
+    },
+    {
+      "bytes": 277,
+      "hash": "e8fe3c9ea37a4e4df78c6663311fbd566dbd2244a53e9a07e132c6011024af99"
+    }
+  ],
+  "rows": [
+    {
+      "i": 0,
+      "layout": "legacy",
+      "indexed": true,
+      "arm": "N",
+      "registered": 3,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "E",
+            "X",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            204,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            292,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "E",
+            "I",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            44,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            0,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 1,
+      "layout": "legacy",
+      "indexed": true,
+      "arm": "S",
+      "registered": 3,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "E",
+            "I",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            44,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            0,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 2,
+      "layout": "legacy",
+      "indexed": true,
+      "arm": "B",
+      "registered": 3,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            5,
+            5,
+            5,
+            33,
+            2,
+            0
+          ],
+          "loads": [
+            1,
+            1,
+            1,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            5,
+            5,
+            5,
+            33,
+            2,
+            0
+          ],
+          "loads": [
+            1,
+            1,
+            1,
+            3,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 3,
+      "layout": "legacy",
+      "indexed": false,
+      "arm": "N",
+      "registered": 0,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "E",
+            "X",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            204,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            292,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "E",
+            "I",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            44,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            0,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 4,
+      "layout": "legacy",
+      "indexed": false,
+      "arm": "S",
+      "registered": 0,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "E",
+            "I",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            44,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            0,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 5,
+      "layout": "legacy",
+      "indexed": false,
+      "arm": "B",
+      "registered": 0,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            5,
+            5,
+            5,
+            33,
+            2,
+            0
+          ],
+          "loads": [
+            1,
+            1,
+            1,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            5,
+            5,
+            5,
+            33,
+            2,
+            0
+          ],
+          "loads": [
+            1,
+            1,
+            1,
+            3,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 6,
+      "layout": "daily",
+      "indexed": true,
+      "arm": "N",
+      "registered": 3,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "E",
+            "X",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            204,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            292,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "E",
+            "I",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            44,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            0,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 7,
+      "layout": "daily",
+      "indexed": true,
+      "arm": "S",
+      "registered": 3,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "E",
+            "I",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            44,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            0,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 8,
+      "layout": "daily",
+      "indexed": true,
+      "arm": "B",
+      "registered": 3,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            5,
+            5,
+            5,
+            33,
+            2,
+            0
+          ],
+          "loads": [
+            1,
+            1,
+            1,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            5,
+            5,
+            5,
+            33,
+            2,
+            0
+          ],
+          "loads": [
+            1,
+            1,
+            1,
+            3,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 9,
+      "layout": "daily",
+      "indexed": false,
+      "arm": "N",
+      "registered": 0,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "E",
+            "X",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            204,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            292,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "E",
+            "I",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            44,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            0,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 10,
+      "layout": "daily",
+      "indexed": false,
+      "arm": "S",
+      "registered": 0,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "E",
+            "I",
+            "P",
+            "EEE",
+            "E",
+            "F"
+          ],
+          "delivered": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "readCounts": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "lines": [
+            53,
+            44,
+            100,
+            163,
+            53,
+            106
+          ],
+          "wire": [
+            0,
+            0,
+            292,
+            0,
+            0,
+            15
+          ],
+          "proof": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "loads": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "i": 11,
+      "layout": "daily",
+      "indexed": false,
+      "arm": "B",
+      "registered": 0,
+      "exact": [
+        true,
+        true,
+        true
+      ],
+      "stages": [
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            5,
+            5,
+            5,
+            33,
+            2,
+            0
+          ],
+          "loads": [
+            1,
+            1,
+            1,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "forms": [
+            "X",
+            "X",
+            "P",
+            "XXX",
+            "X",
+            "F"
+          ],
+          "delivered": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "readCounts": [
+            1,
+            1,
+            1,
+            3,
+            0,
+            1
+          ],
+          "lines": [
+            204,
+            204,
+            100,
+            1240,
+            102,
+            106
+          ],
+          "wire": [
+            292,
+            292,
+            292,
+            1752,
+            0,
+            15
+          ],
+          "proof": [
+            5,
+            5,
+            5,
+            33,
+            2,
+            0
+          ],
+          "loads": [
+            1,
+            1,
+            1,
+            3,
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "n": 0,
+      "git": [
+        3,
+        3
+      ],
+      "scratch": [
+        0,
+        0
+      ],
+      "patch": {
+        "bytes": 126,
+        "hash": "033fa0d49014b559c1c9bb1d269513691293e02ade3b886b46c611da46520a90"
+      },
+      "exact": [
+        true,
+        true
+      ],
+      "rejected": []
+    },
+    {
+      "n": 1,
+      "git": [
+        4,
+        6
+      ],
+      "scratch": [
+        2,
+        483
+      ],
+      "patch": {
+        "bytes": 267,
+        "hash": "6fe65fa88726d966f0a8f6a4a06bdf273d37dd1017bd5e6c981719b6777166f1"
+      },
+      "exact": [
+        true,
+        true
+      ],
+      "rejected": []
+    },
+    {
+      "n": 4,
+      "git": [
+        7,
+        6
+      ],
+      "scratch": [
+        2,
+        739
+      ],
+      "patch": {
+        "bytes": 737,
+        "hash": "41c2f7fb5feeb27eaf745dacde9b3f9f0cbd0ff44b526806d4c14a01bcc6e88b"
+      },
+      "exact": [
+        true,
+        true
+      ],
+      "rejected": [
+        [
+          "failure",
+          5
+        ],
+        [
+          "revoked",
+          5
+        ]
+      ]
+    },
+    {
+      "n": 16,
+      "git": [
+        19,
+        6
+      ],
+      "scratch": [
+        2,
+        1699
+      ],
+      "patch": {
+        "bytes": 2370,
+        "hash": "9763cf05a7a5df06f4042de2ae9dbea1d7490c0d150e3bebe29eaedbef096861"
+      },
+      "exact": [
+        true,
+        true
+      ],
+      "rejected": []
+    },
+    {
+      "n": 64,
+      "git": [
+        67,
+        6
+      ],
+      "scratch": [
+        2,
+        5539
+      ],
+      "patch": {
+        "bytes": 8970,
+        "hash": "f99ba3ec4bf33cc69b170fc51ba520cfdbca5755b4111efa63332af409a3c6d7"
+      },
+      "exact": [
+        true,
+        true
+      ],
+      "rejected": []
+    }
+  ],
+  "controls": {
+    "equalRows": true,
+    "allowed": [
+      true,
+      false
+    ],
+    "rejected": {
+      "missing": [
+        0,
+        0
+      ],
+      "inactive": [
+        0,
+        0
+      ],
+      "subject": [
+        0,
+        0
+      ],
+      "receiver": [
+        0,
+        0
+      ],
+      "epoch": [
+        0,
+        0
+      ],
+      "project": [
+        0,
+        0
+      ],
+      "session": [
+        0,
+        0
+      ],
+      "revision": [
+        0,
+        0
+      ],
+      "work": [
+        0,
+        0
+      ],
+      "wrongTarget": [
+        0,
+        0
+      ],
+      "unknown": [
+        0,
+        0
+      ],
+      "ambiguous": [
+        0,
+        0
+      ],
+      "provider": [
+        1,
+        0
+      ],
+      "pathProvider": [
+        1,
+        0
+      ],
+      "recordGone": [
+        0,
+        0
+      ],
+      "recordChange": [
+        1,
+        0
+      ],
+      "twin": [
+        1,
+        0
+      ],
+      "newVersion": [
+        1,
+        0
+      ],
+      "batch": [
+        1,
+        0
+      ],
+      "beforeRead": [
+        1,
+        0
+      ],
+      "inRead": [
+        1,
+        0
+      ],
+      "changedResult": [
+        1,
+        0
+      ],
+      "replay": [
+        1,
+        1
+      ]
+    }
+  },
+  "summary": {
+    "stages": {
+      "same": {
+        "N": {
+          "delivered": 8,
+          "perType": [
+            0,
+            4,
+            4,
+            0
+          ],
+          "objects": 8,
+          "reads": 12,
+          "receiverFrames": 36,
+          "lines": 2716,
+          "wire": 2396,
+          "loads": 0,
+          "proof": 0
+        },
+        "S": {
+          "delivered": 16,
+          "perType": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "objects": 24,
+          "reads": 28,
+          "receiverFrames": 52,
+          "lines": 7824,
+          "wire": 10572,
+          "loads": 0,
+          "proof": 0
+        },
+        "B": {
+          "delivered": 16,
+          "perType": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "objects": 24,
+          "reads": 28,
+          "receiverFrames": 52,
+          "lines": 7824,
+          "wire": 10572,
+          "loads": 28,
+          "proof": 200
+        }
+      },
+      "restart": {
+        "N": {
+          "delivered": 4,
+          "perType": [
+            0,
+            0,
+            4,
+            0
+          ],
+          "objects": 4,
+          "reads": 8,
+          "receiverFrames": 32,
+          "lines": 2076,
+          "wire": 1228,
+          "loads": 0,
+          "proof": 0
+        },
+        "S": {
+          "delivered": 4,
+          "perType": [
+            0,
+            0,
+            4,
+            0
+          ],
+          "objects": 4,
+          "reads": 8,
+          "receiverFrames": 32,
+          "lines": 2076,
+          "wire": 1228,
+          "loads": 0,
+          "proof": 0
+        },
+        "B": {
+          "delivered": 16,
+          "perType": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "objects": 24,
+          "reads": 28,
+          "receiverFrames": 52,
+          "lines": 7824,
+          "wire": 10572,
+          "loads": 28,
+          "proof": 200
+        }
+      }
+    },
+    "roots": 24,
+    "writers": 36,
+    "readers": 144,
+    "rootFrames": 420,
+    "workerFrames": 108,
+    "readerFrames": 256,
+    "transports": 784,
+    "actions": 580,
+    "directPath": true,
+    "diskChecks": 36,
+    "receiverChecks": 88,
+    "bound": "EXERCISE_BINDINGS_ONLY",
+    "batch": "CHECK_LARGER_BATCHES"
+  }
+}
