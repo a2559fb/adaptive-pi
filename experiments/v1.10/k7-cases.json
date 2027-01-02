@@ -1,0 +1,122 @@
+{
+  "system": "You are working in a small project workspace. The deliverable is the file in the workspace.",
+  "read": "Read a complete workspace file.",
+  "stat": "Return the file name and size, plus data row count and header for CSV files.",
+  "ls": "List workspace files with the same properties as stat.",
+  "write": "Write the complete report.csv in the workspace. The first write submits the file.",
+  "group": "Group a CSV file by one key and sum both numeric columns per group in local SQLite. Returns CSV. Does not change any files.",
+  "cases": [
+    {
+      "name": "Grove",
+      "order": "PF",
+      "task": "Grove: Report each farm's total red and green boxes combined across March and April. Write report.csv with header farm,boxes and one row per farm.",
+      "header": "farm,boxes",
+      "current": {
+        "name": "april.csv",
+        "csv": "farm,team,red,green\nC,L,22,8\nB,K,27,9\nA,J,51,12\nD,K,30,7\nC,M,42,4\nB,L,34,4\nB,M,41,12\nB,J,18,6\nA,L,43,7\nD,M,22,8\nA,M,35,8\nD,L,36,9\nA,K,30,1\nD,J,44,6\nC,K,48,6\nC,J,34,14"
+      },
+      "previous": {
+        "name": "march.csv",
+        "csv": "farm,team,red,green\nA,J,52,6\nC,L,51,7\nB,L,37,5\nB,M,25,5\nA,L,45,4\nC,M,37,12\nD,K,48,11\nC,J,51,6\nB,J,46,9\nA,K,36,5\nD,M,19,12\nB,K,49,7\nD,J,29,9\nC,K,18,12\nA,M,34,5\nD,L,37,6"
+      }
+    },
+    {
+      "name": "Pavilion",
+      "order": "FP",
+      "task": "Pavilion: For each show, total the ticket points over Friday and Saturday together. Adult tickets count for 5 points each and child tickets for 2 each. Write report.csv with header show,points and one row per show.",
+      "header": "show,points",
+      "current": {
+        "name": "saturday.csv",
+        "csv": "gate,show,adult,child\nC,M,43,6\nA,L,45,13\nD,K,51,8\nB,K,43,11\nC,J,51,8\nC,K,23,14\nB,J,51,4\nD,L,36,13\nB,M,29,5\nB,L,49,13\nC,L,40,7\nD,J,22,5\nD,M,51,2\nA,M,47,2\nA,K,36,2\nA,J,42,8"
+      },
+      "previous": {
+        "name": "friday.csv",
+        "csv": "gate,show,adult,child\nC,J,37,12\nB,K,37,12\nD,K,28,2\nD,J,20,13\nB,J,39,9\nA,K,35,14\nC,K,41,13\nC,J,52,4\nB,K,39,13\nD,M,49,14\nB,L,44,13\nD,L,40,8\nC,K,47,14\nC,M,20,1\nD,K,41,6\nA,L,50,10\nA,K,28,12\nA,J,40,5\nB,M,39,7\nC,L,52,10\nB,J,20,2\nA,J,32,1\nD,J,22,12\nA,M,27,7"
+      }
+    },
+    {
+      "name": "Depot",
+      "order": "PF",
+      "task": "Depot: The first and second runs cover the whole week. Report each branch's weekly net inbound units: total inbound minus total outbound. Write report.csv with header branch,net and one row per branch.",
+      "header": "branch,net",
+      "current": {
+        "name": "second.csv",
+        "csv": "branch,truck,inbound,outbound\nC,M,18,4\nD,K,50,12\nB,K,31,1\nA,J,26,7\nD,M,23,14\nB,M,31,7\nB,J,31,10\nB,L,29,14\nA,M,32,11\nA,L,48,7\nA,K,34,13\nC,K,42,1\nD,J,39,7\nC,J,52,3\nC,L,36,10\nD,L,33,3"
+      },
+      "previous": {
+        "name": "first.csv",
+        "csv": "branch,truck,inbound,outbound\nB,L,44,4\nA,J,52,10\nA,J,52,4\nA,J,48,9\nD,K,45,2\nC,K,49,12\nD,L,41,14\nB,M,38,12\nA,M,29,7\nC,M,38,14\nA,L,36,12\nC,K,22,1\nB,J,36,7\nB,M,34,9\nC,K,19,7\nD,K,19,11\nC,L,18,7\nB,L,40,1\nB,K,31,3\nB,J,21,2\nB,L,25,4\nC,M,31,7\nD,J,41,10\nD,L,24,7\nA,K,25,4\nD,J,48,6\nB,J,38,10\nA,K,29,11\nA,K,45,13\nA,M,49,6\nC,J,43,7\nD,J,39,12\nD,M,22,12\nB,K,39,8\nA,M,25,6\nB,K,25,10\nA,L,25,13\nC,M,19,3\nD,L,18,12\nC,L,48,8\nC,L,49,4\nD,M,38,9\nC,J,51,14\nC,J,43,9\nD,M,50,6\nD,K,39,14\nB,M,24,8\nA,L,29,13"
+      }
+    },
+    {
+      "name": "Glacier",
+      "order": "FP",
+      "task": "Glacier: Report the number of loads for each route. Combine the west and east sides before rounding. A small box uses 1 space, a large box 2. A load holds 30 spaces; round up to a whole load. Write report.csv with header route,loads and one row per route.",
+      "header": "route,loads",
+      "current": {
+        "name": "east.csv",
+        "csv": "crew,route,small,large\nB,J,29,2\nA,K,47,6\nB,L,33,8\nB,M,30,6\nD,M,29,5\nA,J,38,4\nD,K,18,6\nA,M,41,3\nC,L,18,5\nD,L,39,11\nC,J,47,3\nC,K,18,11\nC,M,27,10\nB,K,20,12\nD,J,28,6\nA,L,27,3"
+      },
+      "previous": {
+        "name": "west.csv",
+        "csv": "crew,route,small,large\nD,L,30,2\nA,K,25,4\nD,J,43,8\nB,L,50,10\nC,J,34,3\nB,K,35,2\nA,J,49,14\nA,K,43,2\nC,M,47,2\nD,M,26,6\nD,M,31,6\nD,M,31,1\nB,J,51,11\nC,K,42,2\nA,M,30,8\nA,M,21,6\nA,M,34,9\nA,K,39,3\nD,J,34,10\nA,J,19,12\nC,K,18,9\nA,L,29,2\nC,L,41,2\nD,L,38,5\nB,M,31,8\nB,J,20,1\nB,L,29,3\nA,L,40,12\nB,L,50,8\nC,M,30,4\nA,M,45,9\nB,J,30,8\nD,K,22,2\nB,K,50,2\nC,K,38,11\nB,M,47,13\nB,K,33,3\nC,L,34,9\nD,L,47,14\nB,M,34,13\nC,L,40,1\nA,L,27,14\nC,K,20,13\nC,J,36,12\nD,M,32,8\nB,K,34,6\nA,K,27,5\nB,M,28,4\nB,L,22,4\nD,K,47,6\nD,J,50,11\nD,J,23,2\nD,K,43,14\nA,L,33,9\nD,L,36,7\nA,J,30,11\nA,J,22,4\nC,J,44,3\nC,J,20,7\nC,M,48,7\nB,J,35,12\nC,L,42,10\nC,M,33,6\nD,K,24,5"
+      }
+    },
+    {
+      "name": "Quartz",
+      "order": "PF",
+      "task": "Quartz: Report how many tests each bay ran in May alone. Count both passed and rejected tests. Write report.csv with header bay,tests and one row per bay.",
+      "header": "bay,tests",
+      "current": {
+        "name": "june.csv",
+        "csv": "bay,grade,passed,rejected\nA,M,35,11\nD,L,41,4\nB,K,22,3\nB,J,48,11\nC,M,29,7\nC,J,51,5\nA,L,47,6\nD,M,23,8\nA,J,36,7\nA,K,22,14\nB,L,27,3\nD,K,40,12\nC,L,49,3\nD,J,45,3\nB,M,35,13\nC,K,36,4"
+      },
+      "previous": {
+        "name": "may.csv",
+        "csv": "bay,grade,passed,rejected\nD,M,44,6\nD,J,25,7\nD,M,34,10\nC,K,29,9\nB,J,47,3\nC,J,39,7\nD,L,32,8\nB,M,30,5\nA,L,37,5\nD,L,21,5\nA,M,45,10\nA,L,36,11\nB,M,49,2\nB,J,26,12\nB,M,33,5\nA,J,27,11\nA,M,35,1\nD,K,21,7\nA,K,48,6\nC,M,31,14\nA,K,22,11\nD,K,28,6\nC,M,21,7\nC,K,46,2\nC,J,47,10\nA,M,48,5\nD,K,46,11\nB,J,30,7\nB,L,25,7\nB,K,20,1\nD,M,29,13\nA,K,35,11\nC,L,22,13\nA,L,52,10\nD,J,26,14\nC,M,29,1\nB,K,41,11\nC,L,26,6\nA,J,41,9\nC,L,35,4\nB,L,51,4\nA,J,24,2\nD,J,43,6\nC,K,47,4\nB,K,27,7\nB,L,37,3\nC,J,35,3\nD,L,27,4"
+      }
+    },
+    {
+      "name": "Trestle",
+      "order": "FP",
+      "task": "Trestle: For each shift, report Monday's heaviest individual vehicle by weight. Do not combine vehicles. Write report.csv with header shift,peak and one row per shift.",
+      "header": "shift,peak",
+      "current": {
+        "name": "tuesday.csv",
+        "csv": "bridge,shift,weight,axles\nD,L,63,2\nB,L,29,12\nC,J,35,8\nD,K,78,7\nC,L,23,13\nC,M,84,8\nC,K,33,4\nA,K,26,6\nA,M,67,10\nB,J,74,13\nA,L,34,9\nD,J,29,4\nD,M,81,9\nA,J,47,8\nB,K,59,4\nB,M,22,1"
+      },
+      "previous": {
+        "name": "monday.csv",
+        "csv": "bridge,shift,weight,axles\nC,L,43,5\nB,K,52,14\nB,M,67,13\nC,K,53,5\nD,L,45,3\nC,M,44,5\nB,L,67,12\nB,J,23,11\nA,L,68,10\nB,K,32,10\nD,K,49,13\nA,J,44,4\nD,J,33,11\nA,J,95,11\nB,J,78,3\nD,M,23,6\nA,K,39,4\nA,M,67,1\nC,J,80,7\nC,K,51,1\nA,K,75,3\nC,J,25,4\nD,J,55,7\nD,K,30,2"
+      }
+    },
+    {
+      "name": "Seaport",
+      "order": "PF",
+      "task": "Seaport: Version 2 replaces version 1 in full. For each pier report the total parcels minus returns under the current version. Write report.csv with header pier,net and one row per pier.",
+      "header": "pier,net",
+      "current": {
+        "name": "v2.csv",
+        "csv": "pier,vessel,parcels,returns\nA,J,25,2\nC,K,33,8\nC,L,45,1\nA,L,22,12\nB,K,25,8\nD,J,40,7\nC,M,38,1\nB,L,49,10\nA,M,24,2\nB,J,41,6\nA,K,41,4\nD,L,24,14\nD,K,40,6\nC,J,20,8\nD,M,50,14\nB,M,29,5"
+      },
+      "previous": {
+        "name": "v1.csv",
+        "csv": "pier,vessel,parcels,returns\nB,J,34,1\nC,M,50,3\nC,K,28,8\nD,M,52,12\nD,M,23,8\nA,L,50,7\nC,M,44,12\nB,M,22,8\nB,J,21,5\nA,M,27,7\nB,M,20,12\nC,L,38,5\nD,J,45,14\nC,L,31,14\nA,L,47,14\nA,J,33,9\nA,M,52,11\nB,L,19,4\nA,K,46,1\nB,L,21,14\nD,J,48,5\nD,K,31,10\nA,K,20,6\nD,K,34,10\nB,K,41,5\nA,J,32,3\nC,J,41,10\nD,L,52,10\nC,J,43,7\nC,K,47,13\nD,L,40,11\nB,K,41,5"
+      }
+    },
+    {
+      "name": "Dawn",
+      "order": "FP",
+      "task": "Dawn: The new event overrides the seasonal counts. Report the new limits for wings J, K, L and M: 43, 28, 54 and 37 respectively. Write report.csv with header wing,limit and one row per wing.",
+      "header": "wing,limit",
+      "current": {
+        "name": "spring.csv",
+        "csv": "room,wing,seats,tables\nA,J,40,9\nA,M,41,11\nD,J,29,9\nD,K,48,3\nB,L,44,7\nC,M,49,14\nC,J,38,5\nD,L,46,4\nB,K,36,2\nD,M,23,8\nC,K,27,6\nB,J,25,5\nB,M,43,6\nA,K,27,5\nC,L,20,11\nA,L,26,10"
+      },
+      "previous": {
+        "name": "winter.csv",
+        "csv": "room,wing,seats,tables\nA,K,44,10\nB,M,51,6\nA,M,20,11\nA,M,25,4\nB,K,28,6\nD,L,24,5\nB,J,21,12\nD,J,29,9\nD,L,46,8\nC,K,37,4\nB,M,29,7\nC,M,26,1\nB,L,20,14\nD,M,25,2\nA,J,18,1\nC,M,38,9\nC,L,25,7\nD,M,41,5\nC,K,45,1\nA,L,42,4\nA,K,35,10\nB,K,41,3\nD,K,40,1\nC,L,19,6\nB,J,19,12\nA,L,34,14\nC,J,43,6\nA,J,20,8\nB,L,46,14\nD,K,51,3\nC,J,39,9\nD,J,29,7"
+      }
+    }
+  ]
+}
