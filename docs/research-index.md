@@ -116,6 +116,8 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 
 ## v1.10：环境访问、授权与交付（I14 至 I18、K1 至 K3 含 Kimi 实测）
 
+- **[ENV-K7 旧文件参与本机计算](../experiments/reports/v1.10-env-k7-interrupted.md)**（[登记](./v1.10-env-k7-plan.md) · [预演](../experiments/data/v1.10/k7-preflight.json) · [中断](../experiments/data/v1.10/k7-live.json)）：完整补丁与额外挂载已恢复 CSV。8/8 合成旧工作精确恢复。首笔 Kimi 尝试 SDK 报错，没有 HTTP 或有效用量记录，独立核对一个未完成目录，无交付。**HOLD_INCOMPLETE**，不补跑，不能比较两侧。
+
 - **[ENV-K6 跨进程引用与批量捕获](../experiments/reports/v1.10-env-k6-continuity.md)**（[登记](./v1.10-env-k6-plan.md) · [夹具](../experiments/v1.10/k6-cases.json) · [数据](../experiments/data/v1.10/k6.json)）：重启后原生、去前缀、受权工作绑定分别整次交付 **4/16、4/16、16/16**。已知路径全部可读；只看持久行无法还原提供者限制。另测 64 个新增文件，批量捕获 Git 进程 67→6，单新增则 4→6。仅推进兼容性与规模验证，零真实模型请求。
 - **[ENV-K5 原生宿主捕获和交接](../experiments/reports/v1.10-env-k5-host.md)**（[登记](./v1.10-env-k5-plan.md) · [脚本](../experiments/v1.10/k5-cases.json) · [数据](../experiments/data/v1.10/k5.json)）：两布局下，磁盘和换根读回两通道精确恢复均 **2/16→16/16**，其中取消及超时前写入 **0/4→4/4**。主捕获 Git 进程 40→66。只读子端收到的原证据不展开，内部 ID 仅在原根展开，已知路径两时点均可读。只支持扩大兼容性验证，未改生产，无真实模型请求。
 - **[ENV-K4 隔离任务结束后的文件恢复](../experiments/reports/v1.10-env-k4-recovery.md)**（[登记](./v1.10-env-k4-plan.md) · [脚本](../experiments/v1.10/k4-cases.json) · [数据](../experiments/data/v1.10/k4.json)）：新根端按已知地址读回 **16/16** 份补丁，原基线精确恢复仅 **1/16**。一例 Git 应用成功却缺两个新文件。只补末尾 LF 精确恢复 3/16；清理前旁路逐文件生成 Git 差异 16/16。停止把现有补丁视作无损交接；旁路只晋级宿主兼容性检查。全程离线，无模型请求。
@@ -167,7 +169,7 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 [原设计](./v1.10-plan.md) · [草案清单](../experiments/manifests/adaptive-pi-v1.10-env.yaml) · [ENV-0 协议](./v1.10-env0-plan.md) · [报告](../experiments/reports/v1.10-env0-access.md) · [脱敏数据](../experiments/data/v1.10/env0.json) · [复算](../experiments/v1.10/README.md)。
 
 - 已知记忆 ID 与补丁路径可跨会话直读。只知词时，记忆首段可能不含命中词，工作区文件发现又受隐藏及忽略规则影响。原生 `ls/find/grep` 在锁定 SDK 中默认未声明；仅启用它们就增加 2,260 字节的本地首请求投影。信息实验先匹配工具表，计算保留原接口。
-- [上下文核对](./v1.10-env0-context.md)：相同合成内容放入 `AGENTS.md` 时 4/4 个常规子会话初始系统文本可见，`GUIDE.md` 为 0/4；根端关闭上下文加载不自动传给子端。不是行为收益或自然发生率。原定 132 格 ENV-I、ENV-K/T 未执行；ENV-I1 至 I18、ENV-K1 至 K6 是另行登记的研究，I14 至 I18、K1 至 K3 有限实测，未更改默认。
+- [上下文核对](./v1.10-env0-context.md)：相同合成内容放入 `AGENTS.md` 时 4/4 个常规子会话初始系统文本可见，`GUIDE.md` 为 0/4；根端关闭上下文加载不自动传给子端。不是行为收益或自然发生率。原定 132 格 ENV-I、ENV-K/T 未执行；ENV-I1 至 I18、ENV-K1 至 K7 是另行登记的研究，I14 至 I18、K1 至 K3 有限实测，未更改默认。
 
 ## v1.9 阶段：P0 评测修复与 E2 条件化二页（0 LLM）
 

@@ -1,0 +1,523 @@
+{
+  "study": "ENV-K7 preflight",
+  "reference": "2d92ad36407865a76fad081693ca251e976c73ae",
+  "hashes": {
+    "docs/v1.10-env-k4-plan.md": "143b66c2ece292aaf7c62a4adffdc386f0c82036f5df5ae3077197e6212ed9ad",
+    "experiments/v1.10/k4-cases.json": "bc18efa27326d0afaebb848cc7710a99b1fde0435842e31357dfb6a4f90d53a1",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "src/adapters/pi-session.ts": "4e4f8f8c4102c5e616df3036c108189a4caccf603b42fcbc98716d1d021b3f8a",
+    "src/tools/agents.ts": "42baba9fed590d6ce3a6e911a6ef7385f904d8b24c5f32e59bdee5de12a53cb8",
+    "src/context/context-pack.ts": "3b55d167c9173d1cb8db3f3c74724f934c3c0ddea3c1cbf17bbd45ee99207f02",
+    "src/runtime/agent-manager.ts": "30c03e508daed21df1b8a7f1083351d57a029c453a18241e7ed8ad6dd31e1eaa",
+    "src/runtime/paths.ts": "87fcf877fac38af10f0e3ccf29b5e243e7bd175638472bbb6b04422a3cbac492",
+    "src/runtime/worktree.ts": "8aeb9b5795bf2f07f590210b350afb9f7210de790ae3a389e8faff517ae75659",
+    "src/memory/store.ts": "208d0b0d94b0521ee043c9221ff1b94a6618d1a0bec77b17d074683bd836f317",
+    "src/memory/indexing.ts": "c0bb6d0bc984e1a79f261ea9e943ad28ebf2b78c215b19d9d8157e4565531c01",
+    "src/extension.ts": "e081b56eacd844ff797953f7dfa332a946b78422f581d8516a38b0dbc85fdcba",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js": "df73493eb63a0309db2bb1a080c5e8ccd6ab1196db787de058bc9bf2c575cef8",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": "528d9347477e0362545abf35a84a59bb8f5e74d3627011564f77b67f28c12a1c",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537",
+    "experiments/v1.10/k4-host.mjs": "0ad8a27969539af5776c55c198a150d8803caeaaa10c685158d4887512091f13",
+    "experiments/v1.10/k4-capture.mjs": "9285fe8379bfec6a071d27146af691a564fc752c06ac066a846edde048495a5d",
+    "experiments/v1.10/k4_witness.py": "0dfea47a553cf137f6b63ce738ea1fb2de8540558a25714785c45ae72eafbce4",
+    "experiments/v1.10/k4_replay.py": "fa8f6a826e7546343171bde123cab215924f192ffc14f5c8e26f5e5b45130faa",
+    "experiments/v1.10/audit_k4.py": "13a305e0b3b293cd4ec24d10e6f7fb6a325985016caf3e17f62b2bfc8fc6d743",
+    "experiments/data/v1.10/k4.json": "c31aacad979f2b1329a4e4a6ac82f247892178240097bd2b118c16b1fe079089",
+    "docs/v1.10-env-k5-plan.md": "c786da96f91791c27bab3ff426a03158bd7c6c8a842114fda6943a8bb66be70a",
+    "experiments/v1.10/k5-cases.json": "58b5ae2f99256d290e32c055dbb2430399b1732a9b41d591d19851686e655778",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/edit.js": "6e7fa99a8ac15e8a42d56158f52bd49c68a977a530a143f162858f755af572c5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/truncate.js": "544b9c46a87e0bc2751919ce6ef37a47038cdbee5655b3723e7c24fe7a4db5ae",
+    "experiments/v1.10/k5-host.mjs": "a24171fdff89589502f6b3f412f1f6a6b97c35b296fc3f024d4f7d581071602a",
+    "experiments/v1.10/k5-script.mjs": "0aa8ea225fff118e627d4a6d4de560aa19914bd7dcca634bda4a08dd67298f01",
+    "experiments/v1.10/k5-capture.mjs": "98c748da0181f32b486e66256b7e74397c1a5d349f577eee7e4a94fee18efca9",
+    "experiments/v1.10/k5_witness.py": "4506172fcab6e5df3222533be70986947e36928587552338b2f9941767fcc2ee",
+    "experiments/v1.10/k5_replay.py": "9e63c40835c322eb7c8841b43957658073945c5429a2964674e2a4c250d79c06",
+    "experiments/v1.10/k5_score.py": "e9830c90a206edae7f827ef434397533049e86b468b4b252523353e7b7285ce0",
+    "experiments/v1.10/audit_k5.py": "72a0ba2b0abb21e3db6b90e19b89ff4d326b316012921c4bcc9989801f2ef985",
+    "experiments/data/v1.10/k5.json": "939b898a194e18ab2294b54871ee6901238433a8c5b5bac896e5d3f10c6a6398",
+    "docs/v1.10-env-k6-plan.md": "6a3508222bf5ccb8aae8e8662d0873efba8a704402ddc0c3aa14f56931f9caba",
+    "experiments/v1.10/k6-cases.json": "e8b2b89288e4362158f2fbdb725f35c86ef5e3c25bb83259dfae15e5e4f4874f",
+    "experiments/v1.10/k6-driver.mjs": "34d7631bdbd5ac2e0a1090e0f348399cbb8a9818575e13b398ad279aed7d2cb1",
+    "experiments/v1.10/k6-host.mjs": "9d1fed2b005b55a33e55f0941ced091bf57ea4c342e1b51e7ad70c089c4cc90b",
+    "experiments/v1.10/k6-fixture.mjs": "052ada78590033eff72a5e763270738a92e7c254731ce9af0225423dd4199e46",
+    "experiments/v1.10/k6-script.mjs": "2e179cdd55698d36c5cd4f8f97346bf407c1e51366dafcadb5782cb5fb53a13b",
+    "experiments/v1.10/k6-bound.mjs": "23394fb2e14b14f09ebbf159125a153c5b6b54c062c43a6b775998710bbdc2a7",
+    "experiments/v1.10/k6-controls.mjs": "51ff8a5a583c5a14eeee3b849bb6b28d5dc24502befea1076d901f1ae90447e6",
+    "experiments/v1.10/k6-batch.mjs": "1b65da9ca7c5de31ebd02ebac408b96fcabd6f8d73d543260912e47d95613417",
+    "experiments/v1.10/k6_witness.py": "20180f8ef74d35bf65d6f5a3569bbbabaf0092cecc5b5b6c5701998e17eb868f",
+    "experiments/v1.10/k6_replay.py": "6278d39f6692d9c2fba1fc79a122e4a0b1ac931c7253ef5b80c9a782bd5c7c37",
+    "experiments/v1.10/k6_score.py": "1e98d76e9ee60bf43ffb7d023da24538aaa6917483e50e25ac28ad5237861b99",
+    "experiments/v1.10/audit_k6.py": "7004376de5c14250968ed86ee9aa46212dc07c7f9ac972cb3ab7c6cb0ce701b0",
+    "docs/v1.10-env-k7-plan.md": "1ceb65132d1f6d7d9f748c29ca042d4601ab7fee0945ff103b380a19d4819586",
+    "experiments/data/v1.10/k6.json": "703060dfa4eb8f69e67ca98d5da23d547b51a02abf41bfd83b20302b5748d4e5",
+    "experiments/v1.10/k7-produce.mjs": "1b179409ab888a1b0103fda59d74426b77241d58841f70586638499005822f42",
+    "experiments/v1.10/k7_history.py": "e0989c384528da62b8fb329e7dd238b25f2bb3799b27722ac559e0c60eb4b36a",
+    "experiments/v1.10/k7-saved.json": "37eb17fde55f7a3ec328d312e475b2b0ece8c4988c1cac49ad9e6fc6a164d647",
+    "experiments/v1.10/k7-answer.mjs": "069325042b4a92203d21385a6009627e09bc8fdddc3fd9536aa27da7b3a3122d",
+    "experiments/v1.10/i16-cases.json": "75eeab23238d70d280b02cf0bfc1743174baa2ca224aeff4db90e89e8db9adcc",
+    "experiments/v1.10/i16-project.mjs": "ed573f07e132be6d927241aec96f9f31336a0068db211c60af92c0d47a234fdb",
+    "experiments/v1.10/i16-sim.mjs": "e6e3673529a129b7676efa137cd12090a33b3ca1eabeea075c0552e9cc8406a6",
+    "experiments/v1.10/i16-flight.mjs": "af4469f82158fcd22b994115da192bc79519f4dd9e83c365a88445f9ac632796",
+    "experiments/v1.10/k7-cases.json": "0aed2330317e042b12eaceb678b9da0bb010ecbb9b519779e7ca4bf080da99fa",
+    "experiments/v1.10/k7-work.mjs": "f12b42753d45cbb91e58665bba13ebe394ac4d6a8e2153435ec47c83ecb91b6d",
+    "experiments/v1.10/k7-run.mjs": "b75d9b5165661b9930f278102ac75ddf89ed327deaee6f2563ba05ff4a9cd642",
+    "experiments/v1.10/k7-sim.mjs": "e41dbb8c5d21ad3e8fdd740b157af3555a70a35f608390b3e1d25ce41807b47c",
+    "experiments/v1.10/k7-check.mjs": "1760c6e9627b84b168eab64aca2430032d443f9c30fe5a143209ea269251b7e9",
+    "experiments/v1.10/k7_ledger.py": "735f67b53b4fc05af6dd60a610979d977270ed00e05ee98831f2d879662ed1dc",
+    "experiments/v1.10/k7_score.py": "55460218f87a98b277bce5324a1ed44b7149c6b472b9cac370227f45e721f908",
+    "experiments/v1.10/k7_witness.py": "5e0193b22cbe72e02a6ef7a7590c3c6a3f71318c71a40e11be591777cc4780d7",
+    "experiments/v1.10/k7_oracle.py": "30c3b98ad928e880ca11ed86cbd0a24ad4a899a39448a84b0b3679bf57046e23",
+    "experiments/v1.10/audit_k7.py": "ad9cfa1e76229648c280a35b720c626731c2144d858a8e98a1b2f7fe58f74b1c",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43"
+  },
+  "model_requests": 0,
+  "natural_tasks": 0,
+  "production_change": false,
+  "task_effect": null,
+  "complete": [
+    {
+      "script": "idle",
+      "requests": 16,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 0
+    },
+    {
+      "script": "patch",
+      "requests": 32,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 8818
+    },
+    {
+      "script": "current",
+      "requests": 32,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 2756
+    },
+    {
+      "script": "compute",
+      "requests": 32,
+      "jobs": 16,
+      "verifiedFiles": 16,
+      "resultBytes": 869
+    },
+    {
+      "script": "catalog",
+      "requests": 48,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 10855
+    },
+    {
+      "script": "stat",
+      "requests": 48,
+      "jobs": 16,
+      "verifiedFiles": 16,
+      "resultBytes": 1968
+    },
+    {
+      "script": "allRead",
+      "requests": 32,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 14456
+    },
+    {
+      "script": "allJobs",
+      "requests": 32,
+      "jobs": 48,
+      "verifiedFiles": 16,
+      "resultBytes": 2611
+    },
+    {
+      "script": "repeat",
+      "requests": 64,
+      "jobs": 48,
+      "verifiedFiles": 16,
+      "resultBytes": 2607
+    },
+    {
+      "script": "together",
+      "requests": 48,
+      "jobs": 32,
+      "verifiedFiles": 16,
+      "resultBytes": 10556
+    },
+    {
+      "script": "mixed",
+      "requests": 16,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 0
+    },
+    {
+      "script": "exhaust",
+      "requests": 64,
+      "jobs": 0,
+      "verifiedFiles": 0,
+      "resultBytes": 6111
+    }
+  ],
+  "stops": [
+    {
+      "script": 400,
+      "http": 400,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": 503,
+      "http": 503,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "cut",
+      "http": 200,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "missing",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "sum",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "duplicate",
+      "http": 200,
+      "terminals": 2,
+      "after": "sdk"
+    },
+    {
+      "script": "foreign",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "badTool",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "outside",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "parameters",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "revoke",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    }
+  ],
+  "interrupted": [
+    {
+      "script": "partial",
+      "status": 17,
+      "directories": 2,
+      "closed": 1,
+      "verifiedFiles": 1,
+      "http": [
+        200,
+        200,
+        200,
+        503
+      ]
+    },
+    {
+      "script": "abort",
+      "status": 17,
+      "directories": 2,
+      "closed": 1,
+      "verifiedFiles": 1,
+      "http": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "script": "deadline",
+      "status": 124,
+      "directories": 2,
+      "closed": 1,
+      "verifiedFiles": 1,
+      "http": [
+        200,
+        200,
+        200
+      ]
+    }
+  ],
+  "cells": [
+    [
+      0,
+      "P"
+    ],
+    [
+      0,
+      "F"
+    ],
+    [
+      1,
+      "F"
+    ],
+    [
+      1,
+      "P"
+    ],
+    [
+      2,
+      "P"
+    ],
+    [
+      2,
+      "F"
+    ],
+    [
+      3,
+      "F"
+    ],
+    [
+      3,
+      "P"
+    ],
+    [
+      4,
+      "P"
+    ],
+    [
+      4,
+      "F"
+    ],
+    [
+      5,
+      "F"
+    ],
+    [
+      5,
+      "P"
+    ],
+    [
+      6,
+      "P"
+    ],
+    [
+      6,
+      "F"
+    ],
+    [
+      7,
+      "F"
+    ],
+    [
+      7,
+      "P"
+    ]
+  ],
+  "wireBytes": {
+    "idle": [
+      1952,
+      1988,
+      2070,
+      2031,
+      2013,
+      2049,
+      2090,
+      2057,
+      1953,
+      1983,
+      2023,
+      1984,
+      1979,
+      2006,
+      2041,
+      2002
+    ],
+    "patch": [
+      4461,
+      4533,
+      4800,
+      4722,
+      4960,
+      5032,
+      5278,
+      5212,
+      4824,
+      4884,
+      4706,
+      4628,
+      4697,
+      4751,
+      4826,
+      4748
+    ],
+    "current": [
+      4277,
+      4349,
+      4520,
+      4442,
+      4414,
+      4486,
+      4556,
+      4490,
+      4286,
+      4346,
+      4428,
+      4350,
+      4337,
+      4391,
+      4460,
+      4382
+    ],
+    "compute": [
+      4168,
+      4240,
+      4407,
+      4331,
+      4302,
+      4375,
+      4450,
+      4381,
+      4173,
+      4232,
+      4316,
+      4239,
+      4225,
+      4279,
+      4350,
+      4272
+    ],
+    "catalog": [
+      6945,
+      7185,
+      7552,
+      7297,
+      7527,
+      7787,
+      8038,
+      7803,
+      7315,
+      7545,
+      7425,
+      7162,
+      7212,
+      7435,
+      7549,
+      7292
+    ],
+    "stat": [
+      6630,
+      6738,
+      6995,
+      6888,
+      6849,
+      6954,
+      7052,
+      6950,
+      6644,
+      6729,
+      6865,
+      6753,
+      6718,
+      6799,
+      6911,
+      6794
+    ],
+    "allRead": [
+      4834,
+      5280,
+      5646,
+      5102,
+      5348,
+      6139,
+      6524,
+      5588,
+      5204,
+      5973,
+      5554,
+      5010,
+      5076,
+      5679,
+      5746,
+      5126
+    ],
+    "allJobs": [
+      4432,
+      5032,
+      5212,
+      4600,
+      4576,
+      5199,
+      5251,
+      4646,
+      4444,
+      5040,
+      5132,
+      4512,
+      4496,
+      5088,
+      5154,
+      4540
+    ],
+    "repeat": [
+      9392,
+      9536,
+      9882,
+      9738,
+      9708,
+      9858,
+      9980,
+      9830,
+      9414,
+      9528,
+      9712,
+      9562,
+      9518,
+      9626,
+      9772,
+      9616
+    ],
+    "together": [
+      7762,
+      7870,
+      8331,
+      8220,
+      8735,
+      8846,
+      9276,
+      9168,
+      8496,
+      8583,
+      8199,
+      8085,
+      8216,
+      8297,
+      8415,
+      8298
+    ]
+  }
+}

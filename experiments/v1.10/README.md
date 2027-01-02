@@ -1,3 +1,21 @@
+# ENV-K7 · 已恢复文件与后续计算（实测首笔中断，已关闭）
+
+[登记](../../docs/v1.10-env-k7-plan.md) · [任务](./k7-cases.json) · [旧工作](./k7-saved.json) · [报告](../reports/v1.10-env-k7-interrupted.md) · [预演](../data/v1.10/k7-preflight.json) · [中断](../data/v1.10/k7-live.json)
+
+从仓库根执行。与 K6 一样使用固定 Linux、Git、Node 和 Pi SDK，另需 GNU timeout。只在临时合成项目重新生成旧工作和禁网预演。内部生产者与 SDK worker 不单独运行，不需要凭据，最后的验证器只复核已观察前缀。
+
+```bash
+set -euo pipefail
+umask 077
+python3 -I -B experiments/v1.10/k7_oracle.py
+python3 -I -B experiments/v1.10/audit_k7.py | cmp - experiments/data/v1.10/k7-preflight.json
+python3 -I -B experiments/v1.10/k7_live_verify.py
+python3 -I -B experiments/v1.10/k7_evidence_test.py
+node --test experiments/v1.10/k7*.test.mjs
+```
+
+- P 当前表和完整补丁，F 另有从同补丁恢复的 CSV。E 读、I 属性、L 目录、A/B 按第一/第二分类列求和；0 当前 CSV、1 补丁、2 旧 CSV。脚本仅用于覆盖编码和边界，非实测任务结果。
+- `timesMs` 依次为打开、开始、传输尝试、SDK 返回、停止。全零 SDK 向量不是已知用量；`fullComparison=null`。可选的 `--saved` 需另行获准的本地有限证据。禁止重发或续跑旧格。
 # ENV-K6 · 退出进程后的产物引用和多文件捕获
 
 [登记](../../docs/v1.10-env-k6-plan.md) · [夹具](./k6-cases.json) · [报告](../reports/v1.10-env-k6-continuity.md) · [数据](../data/v1.10/k6.json)
