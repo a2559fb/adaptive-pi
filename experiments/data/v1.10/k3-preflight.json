@@ -1,0 +1,474 @@
+{
+  "study": "ENV-K3 preflight",
+  "reference": "7deb59612c77fdcc7d7bffd2615722eeb8c2901a",
+  "hashes": {
+    "docs/v1.10-env-k3-plan.md": "4f24c5d292b03a59af9e45b94d73e71123940ca282a6633ad3f23321f8944432",
+    "experiments/data/v1.10/k2-live.json": "1ff9d9cbd7e7190edc4c37aaa95956b6788290a5365ebe685866f8dda10695db",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "experiments/v1.10/i16-cases.json": "75eeab23238d70d280b02cf0bfc1743174baa2ca224aeff4db90e89e8db9adcc",
+    "experiments/v1.10/i16-project.mjs": "ed573f07e132be6d927241aec96f9f31336a0068db211c60af92c0d47a234fdb",
+    "experiments/v1.10/i16-sim.mjs": "e6e3673529a129b7676efa137cd12090a33b3ca1eabeea075c0552e9cc8406a6",
+    "experiments/v1.10/i16-flight.mjs": "af4469f82158fcd22b994115da192bc79519f4dd9e83c365a88445f9ac632796",
+    "experiments/v1.10/k3-cases.json": "b2d5df17d49d2326bf2ae22f8bad9504f3227b506da4a860aad1095818eee264",
+    "experiments/v1.10/k3-work.mjs": "7c3c61eb3c67d386f16a8549c165ab1c279e64a140c135a45df144e7022516ac",
+    "experiments/v1.10/k3-run.mjs": "1dc7db53dcfa077ff0a7dcad2b879b73f4a58747efed711118ba82a249a70aee",
+    "experiments/v1.10/k3-sim.mjs": "8dccbebc3a6af60bcb35e1b3a73e27519f30d8e78e013ab980f5716ae6c35615",
+    "experiments/v1.10/k3-check.mjs": "76dd3960332451f0f915f2c30afa43945d7346af53f6622755c040a4b88c16fa",
+    "experiments/v1.10/k3_ledger.py": "ebc881df0c91fe81b18a0ea9e21594b1d4fe3889c148e2049bb0ef4211ee7a51",
+    "experiments/v1.10/k3_score.py": "55a9e98df586f2332983c34634e3900789a866c3d286b1f8de06cc18182ef6db",
+    "experiments/v1.10/k3_witness.py": "8726b5ae7abc36131a9aaee1f6284d46c39c17d5d64700d14cf64fd186871927",
+    "experiments/v1.10/k3_oracle.py": "186f7d33d3c78f139a5ce6b80e2d678f24d28a6c84d637c03e659a04f299723e",
+    "experiments/v1.10/audit_k3.py": "3f59c7328e6e96b184c7f37dc32205f52305cacd7892a205668f42c86bcb28fe",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses.js": "14abe6fe44bc6b40268c44c6d7372ae46bb23662db95be8b28d3d0cb905636dd",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537"
+  },
+  "model_requests": 0,
+  "natural_tasks": 0,
+  "production_change": false,
+  "task_effect": null,
+  "complete": [
+    {
+      "script": "idle",
+      "requests": 16,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 0
+    },
+    {
+      "script": "raw",
+      "requests": 32,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 14298
+    },
+    {
+      "script": "compute",
+      "requests": 32,
+      "jobs": 20,
+      "verifiedFiles": 16,
+      "resultBytes": 1178
+    },
+    {
+      "script": "catalog",
+      "requests": 48,
+      "jobs": 20,
+      "verifiedFiles": 16,
+      "resultBytes": 10096
+    },
+    {
+      "script": "stat",
+      "requests": 48,
+      "jobs": 20,
+      "verifiedFiles": 16,
+      "resultBytes": 2590
+    },
+    {
+      "script": "detail",
+      "requests": 48,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 23216
+    },
+    {
+      "script": "allRead",
+      "requests": 32,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 53244
+    },
+    {
+      "script": "allJobs",
+      "requests": 32,
+      "jobs": 128,
+      "verifiedFiles": 16,
+      "resultBytes": 7322
+    },
+    {
+      "script": "repeat",
+      "requests": 64,
+      "jobs": 40,
+      "verifiedFiles": 16,
+      "resultBytes": 25572
+    },
+    {
+      "script": "together",
+      "requests": 48,
+      "jobs": 40,
+      "verifiedFiles": 16,
+      "resultBytes": 16654
+    },
+    {
+      "script": "mixed",
+      "requests": 16,
+      "jobs": 0,
+      "verifiedFiles": 16,
+      "resultBytes": 0
+    },
+    {
+      "script": "exhaust",
+      "requests": 64,
+      "jobs": 0,
+      "verifiedFiles": 0,
+      "resultBytes": 26754
+    }
+  ],
+  "stops": [
+    {
+      "script": 400,
+      "http": 400,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": 503,
+      "http": 503,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "cut",
+      "http": 200,
+      "terminals": 0,
+      "after": "sdk"
+    },
+    {
+      "script": "missing",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "sum",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "duplicate",
+      "http": 200,
+      "terminals": 2,
+      "after": "sdk"
+    },
+    {
+      "script": "foreign",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    },
+    {
+      "script": "badTool",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "outside",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "parameters",
+      "http": 200,
+      "terminals": 1,
+      "after": "settled"
+    },
+    {
+      "script": "revoke",
+      "http": 200,
+      "terminals": 1,
+      "after": "sdk"
+    }
+  ],
+  "interrupted": [
+    {
+      "script": "partial",
+      "status": 17,
+      "directories": 2,
+      "closed": 1,
+      "verifiedFiles": 1,
+      "http": [
+        200,
+        200,
+        200,
+        503
+      ]
+    },
+    {
+      "script": "abort",
+      "status": 17,
+      "directories": 2,
+      "closed": 1,
+      "verifiedFiles": 1,
+      "http": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "script": "deadline",
+      "status": 124,
+      "directories": 2,
+      "closed": 1,
+      "verifiedFiles": 1,
+      "http": [
+        200,
+        200,
+        200
+      ]
+    }
+  ],
+  "cells": [
+    [
+      0,
+      "D"
+    ],
+    [
+      0,
+      "M"
+    ],
+    [
+      1,
+      "M"
+    ],
+    [
+      1,
+      "D"
+    ],
+    [
+      2,
+      "D"
+    ],
+    [
+      2,
+      "M"
+    ],
+    [
+      3,
+      "M"
+    ],
+    [
+      3,
+      "D"
+    ],
+    [
+      4,
+      "D"
+    ],
+    [
+      4,
+      "M"
+    ],
+    [
+      5,
+      "M"
+    ],
+    [
+      5,
+      "D"
+    ],
+    [
+      6,
+      "D"
+    ],
+    [
+      6,
+      "M"
+    ],
+    [
+      7,
+      "M"
+    ],
+    [
+      7,
+      "D"
+    ]
+  ],
+  "wireBytes": {
+    "idle": [
+      2275,
+      2844,
+      2863,
+      2312,
+      2328,
+      2913,
+      2909,
+      2335,
+      2308,
+      2867,
+      2938,
+      2366,
+      2304,
+      2847,
+      2866,
+      2296
+    ],
+    "raw": [
+      5814,
+      6952,
+      6985,
+      5883,
+      5578,
+      6748,
+      6731,
+      5583,
+      6799,
+      7917,
+      7928,
+      6784,
+      5084,
+      6170,
+      6462,
+      5322
+    ],
+    "compute": [
+      4832,
+      5970,
+      6002,
+      4900,
+      4937,
+      6107,
+      6094,
+      4946,
+      5172,
+      6290,
+      6421,
+      5277,
+      4879,
+      5965,
+      6003,
+      4863
+    ],
+    "catalog": [
+      8597,
+      10304,
+      10319,
+      8666,
+      8787,
+      10542,
+      10503,
+      8781,
+      8950,
+      10627,
+      10855,
+      9139,
+      8621,
+      10250,
+      10361,
+      8651
+    ],
+    "stat": [
+      7635,
+      9342,
+      9383,
+      7730,
+      7809,
+      9564,
+      9535,
+      7813,
+      8540,
+      10217,
+      10413,
+      8697,
+      7711,
+      9340,
+      9393,
+      7683
+    ],
+    "detail": [
+      9579,
+      11286,
+      11302,
+      9649,
+      9428,
+      11183,
+      11140,
+      9418,
+      10577,
+      12254,
+      12362,
+      10646,
+      8826,
+      10455,
+      10820,
+      9110
+    ],
+    "allRead": [
+      9762,
+      10900,
+      10924,
+      9822,
+      9881,
+      11051,
+      11028,
+      9880,
+      9813,
+      10931,
+      10963,
+      9819,
+      9791,
+      10877,
+      10936,
+      9796
+    ],
+    "allJobs": [
+      6749,
+      7887,
+      7900,
+      6798,
+      6855,
+      8025,
+      8013,
+      6865,
+      6795,
+      7913,
+      8063,
+      6919,
+      6765,
+      7851,
+      7917,
+      6777
+    ],
+    "repeat": [
+      13727,
+      16003,
+      15996,
+      13792,
+      13641,
+      15981,
+      15903,
+      13607,
+      15844,
+      18080,
+      18228,
+      15940,
+      12933,
+      15105,
+      15516,
+      13236
+    ],
+    "together": [
+      10199,
+      11906,
+      11935,
+      10282,
+      9671,
+      11426,
+      11381,
+      9659,
+      12958,
+      14635,
+      14553,
+      12837,
+      8677,
+      10306,
+      10871,
+      9161
+    ]
+  }
+}

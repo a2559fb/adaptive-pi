@@ -114,7 +114,9 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 - **M1 / S1 `M1-J`（零 LLM 多源会话历史）**：旧 15 项 `F0 3/15 → F1 14/15 (15/15@10)`，原公开新 12 项数字 `F0 0/12 → F1 10/12 (26/36) / F2 9/12 (26/36) / F12 10/12 (28/36)`（**勘误：实为 adaptive-pi 10 题空库基线 + taskgraph 2 题，并非 taskgraph 单仓 10/12；见 [v1.8 M1 分项目勘误](../experiments/data/v1.8/m1-new12-project-erratum.json)**）；三项目（`PA/PB/PC`）`M1-J`（156 次盲评，`model_requests = 0`）中 `J` 仅占 `G` 体积 **`5.80%`**（`468.2 KB`），`Q3` 从 `FG 5/12` 升至 **`FGJ 8/12 (+3/12)`**，但 `X03-Q3` 出现 `stale_only=1, harmful=1`（触发 S1 §7.1 规则 1，`M2 / M3` 暂缓）。`experiments/v1.6/history/` 验收 **`13/13 pass`**。
 - **S1 `M1-R` & `M1-T`（零 LLM 消融）**：`M1-R`（`session_first_rep`）使正例支持 `26/36 → 22/36 (-4)` 且未救回 `X03-Q3`/`D01-Q3`，**拒绝并保持 `rerank: "none"`**；`M1-T` 有界回读零失败（`39/39`），修复 `presentation` 截断（`T0 26/36 → T1 27/36 → T2/Oracle 28/36`），但不解决 `ranking`/`matching` 缺口。维持 **`HOLD_DATA`**、`formal_gate_verified=not_verified`、`production_default_change=false`、`d2_release=false`、`047-CF=off`。
 
-## v1.10：环境访问、授权与交付（I14 至 I18、K1 和 K2 含 Kimi 实测）
+## v1.10：环境访问、授权与交付（I14 至 I18、K1 至 K3 含 Kimi 实测）
+
+- **[ENV-K3 多文件目录属性：常驻与按需](../experiments/reports/v1.10-env-k3-directory.md)**（[登记](./v1.10-env-k3-plan.md) · [预演](../experiments/data/v1.10/k3-preflight.json) · [实测](../experiments/data/v1.10/k3-live.json)）：每个项目八张表，常驻 M 和按需 D 都 **8/8**。D 多四轮，非缓存仅少 0.69%，耗时多 15.24%。三项仅多一次目录查询的项目，属性正文因重放只少 7 字节，整个请求序列反多 8,203 字节。`NO_PROMOTION`，不倒转判据。
 
 - **[ENV-K2 文件属性与就地计算](../experiments/reports/v1.10-env-k2-locality.md)**（[登记](./v1.10-env-k2-plan.md) · [预演](../experiments/data/v1.10/k2-preflight.json) · [实测](../experiments/data/v1.10/k2-live.json)）：读取和计算能力相同，只在读取说明附加文件名、行数、字节和表头。八个新项目首次通过 **7/8 → 8/8**，不传整表且通过 **1 → 5**，非缓存少 11.10%，耗时少 23.26%。逐项去一仍省，但同时去掉两项 128 行任务后非缓存反增 8.69%。仅经济条件达到 `REPLICATE_ON_NEW_PROJECTS`；不推行默认展示或强制分组。
 
@@ -161,7 +163,7 @@ python3 -B tools/audit_045b.py --cells ../adaptive-pi-experiments/rounds/v1.3/04
 [原设计](./v1.10-plan.md) · [草案清单](../experiments/manifests/adaptive-pi-v1.10-env.yaml) · [ENV-0 协议](./v1.10-env0-plan.md) · [报告](../experiments/reports/v1.10-env0-access.md) · [脱敏数据](../experiments/data/v1.10/env0.json) · [复算](../experiments/v1.10/README.md)。
 
 - 已知记忆 ID 与补丁路径可跨会话直读。只知词时，记忆首段可能不含命中词，工作区文件发现又受隐藏及忽略规则影响。原生 `ls/find/grep` 在锁定 SDK 中默认未声明；仅启用它们就增加 2,260 字节的本地首请求投影。信息实验先匹配工具表，计算保留原接口。
-- [上下文核对](./v1.10-env0-context.md)：相同合成内容放入 `AGENTS.md` 时 4/4 个常规子会话初始系统文本可见，`GUIDE.md` 为 0/4；根端关闭上下文加载不自动传给子端。不是行为收益或自然发生率。原定 132 格 ENV-I、ENV-K/T 未执行；ENV-I1 至 I18、ENV-K1 和 K2 是另行登记的研究，I14 至 I18、K1 和 K2 有限实测，未更改默认。
+- [上下文核对](./v1.10-env0-context.md)：相同合成内容放入 `AGENTS.md` 时 4/4 个常规子会话初始系统文本可见，`GUIDE.md` 为 0/4；根端关闭上下文加载不自动传给子端。不是行为收益或自然发生率。原定 132 格 ENV-I、ENV-K/T 未执行；ENV-I1 至 I18、ENV-K1 至 K3 是另行登记的研究，I14 至 I18、K1 至 K3 有限实测，未更改默认。
 
 ## v1.9 阶段：P0 评测修复与 E2 条件化二页（0 LLM）
 

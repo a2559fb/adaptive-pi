@@ -1,3 +1,24 @@
+# ENV-K3 · 多文件目录属性：常驻与按需
+
+[登记](../../docs/v1.10-env-k3-plan.md) · [八个项目](./k3-cases.json) · [报告](../reports/v1.10-env-k3-directory.md) · [禁网预演](../data/v1.10/k3-preflight.json) · [实测投影](../data/v1.10/k3-live.json)
+
+从仓库根执行。依赖 Linux、GNU timeout、Python 3、Node 26 内置 SQLite 和锁定的 Pi SDK。脚本不读用户配置，不联网。通过审计器在受限临时目录中调用 `k3-check.mjs`；其中一个模拟请求会故意阻塞至 5 秒外层超时。
+
+```bash
+set -euo pipefail
+umask 077
+python3 -I -B experiments/v1.10/k3_oracle.py
+python3 -I -B experiments/v1.10/audit_k3.py | cmp - experiments/data/v1.10/k3-preflight.json
+python3 -I -B experiments/v1.10/k3_live_verify.py
+python3 -I -B experiments/v1.10/k3_evidence_test.py
+node --test experiments/v1.10/k3*.test.mjs
+```
+
+- `audit_k3.py` 重建 26 个脚本，包括 3 个中断及清理前取证。`k3_oracle.py` 独立计算业务值和请求体，`k3_ledger.py` 核对事件与见证，`k3_score.py` 以全部项目计算 D−M。离线脚本不是任务样本。
+- M 在每次 `read` 声明附全目录属性，D 仅按需取得。两侧均支持直接读表、分组和 `ls/stat`。`rows` 按实测顺序；`frames[].batch` 中 L 是目录，E/I 表示原表/属性，A/B 表示按第一/第二分类列分组，末位数字为文件名排序后的零基下标。同一数组是同一帧，实测末帧均单独写入。`usage` 为含缓存输入、输出、读缓存、写缓存、总量、其中推理，缺项为 null。`usdE7` 单位千万分之一美元。
+- `attachedBytes` 计每轮声明新增字节；`listWireBytes/rawWireBytes` 包括实际重放的转义正文。`beforeList` 指此前未取得 L 回执且本轮未请求 L，不排除 M 已有常驻属性。分组的 `beforeRaw/withRaw/afterRaw` 仅看同文件。按项目去一的数对顺序为 M、D。
+- 正式批已关闭。公开模式仅重算脱敏投影；授权核查者可用 `python3 -I -B experiments/v1.10/k3_live_verify.py --saved "$PRIVATE_K3"` 核对原始事件、独立文件见证、CSV 和摘要，预演另用 `audit_k3.py --saved`。均不执行实模请求。
+
 # ENV-K2 · 文件属性与就地计算
 
 [登记](../../docs/v1.10-env-k2-plan.md) · [八个新项目](./k2-cases.json) · [报告](../reports/v1.10-env-k2-locality.md) · [禁网预演](../data/v1.10/k2-preflight.json) · [实测投影](../data/v1.10/k2-live.json)
