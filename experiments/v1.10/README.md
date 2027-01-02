@@ -1,3 +1,22 @@
+# ENV-K5 · 宿主捕获、中断和跨会话交接
+
+[登记](../../docs/v1.10-env-k5-plan.md) · [脚本](./k5-cases.json) · [报告](../reports/v1.10-env-k5-host.md) · [逐格数据](../data/v1.10/k5.json)
+
+从仓库根执行。Linux、Git 2.98.0、Node 26、Python 3、锁定的 Pi SDK。只对合成仓库运行；Python 建临时 HOME、隔离 Git 配置，禁用 Node 网络，允许本地 Git。内存装载钩子只作用于临时进程。无需凭据，不单独启动 `k5-host.mjs`。四个超时格各实际等待宿主约 2 秒。
+
+```bash
+set -euo pipefail
+umask 077
+python3 -I -B experiments/v1.10/audit_k5.py | cmp - experiments/data/v1.10/k5.json
+python3 -I -B experiments/v1.10/audit_k5.py --verify
+python3 -I -B experiments/v1.10/k5_evidence_test.py
+node --test experiments/v1.10/k5.test.mjs
+```
+
+- 默认命令实走 48 格 SDK，检验先前登记、子树见证、根会话与终态、磁盘补丁及两个独立副本的恢复。N 是原生，G 是受限候选；`disk/read` 分别按登记的原始文件和新根会话已知地址读回的完整内容应用。未通过检查时 `apply=null`，无产物格不纳入恢复分母。
+- `frames` 顺序为根、隔离、只读；含 prior 和接收者。每个 `refs` 格的 `forms` 按原根 E/I/P、再新根 E/I/P 排列，记录证据字符串、内部登记 ID、路径在子端的实际形态。`git` 只计本次主任务捕获；`firstWire` 是新根第一次取全主补丁所带入的读取正文（含续页重放），`allWire` 计全部 `read` 正文重放。均按 JSON 转义字节，不含外引号。`total` 是主工作合成用量标签；`unknown=null` 不补成已知零。
+- `--verify` 重建夹具、协议算术及应用结果；接收形态来自公开行，不由 Git 推断。经授权可用 `python3 -I -B experiments/v1.10/audit_k5.py --saved "$PRIVATE_K5"` 只读核验有限见证、实际读取页、登记补丁、接收投影、恢复文件和判断表。二者均不替代宿主现场核验；不向任意仓库提供应用外部补丁的入口。
+
 # ENV-K4 · 隔离工作树、补丁和实际文件恢复
 
 [登记](../../docs/v1.10-env-k4-plan.md) · [17 个写入脚本](./k4-cases.json) · [报告](../reports/v1.10-env-k4-recovery.md) · [逐项数据](../data/v1.10/k4.json)

@@ -1,0 +1,2415 @@
+{
+  "reference": "3ab93aa2578e38edc2073b6d76c7f121c04e9444",
+  "hashes": {
+    "docs/v1.10-env-k4-plan.md": "143b66c2ece292aaf7c62a4adffdc386f0c82036f5df5ae3077197e6212ed9ad",
+    "experiments/v1.10/k4-cases.json": "bc18efa27326d0afaebb848cc7710a99b1fde0435842e31357dfb6a4f90d53a1",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "src/adapters/pi-session.ts": "4e4f8f8c4102c5e616df3036c108189a4caccf603b42fcbc98716d1d021b3f8a",
+    "src/tools/agents.ts": "42baba9fed590d6ce3a6e911a6ef7385f904d8b24c5f32e59bdee5de12a53cb8",
+    "src/context/context-pack.ts": "3b55d167c9173d1cb8db3f3c74724f934c3c0ddea3c1cbf17bbd45ee99207f02",
+    "src/runtime/agent-manager.ts": "30c03e508daed21df1b8a7f1083351d57a029c453a18241e7ed8ad6dd31e1eaa",
+    "src/runtime/paths.ts": "87fcf877fac38af10f0e3ccf29b5e243e7bd175638472bbb6b04422a3cbac492",
+    "src/runtime/worktree.ts": "8aeb9b5795bf2f07f590210b350afb9f7210de790ae3a389e8faff517ae75659",
+    "src/memory/store.ts": "208d0b0d94b0521ee043c9221ff1b94a6618d1a0bec77b17d074683bd836f317",
+    "src/memory/indexing.ts": "c0bb6d0bc984e1a79f261ea9e943ad28ebf2b78c215b19d9d8157e4565531c01",
+    "src/extension.ts": "e081b56eacd844ff797953f7dfa332a946b78422f581d8516a38b0dbc85fdcba",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js": "df73493eb63a0309db2bb1a080c5e8ccd6ab1196db787de058bc9bf2c575cef8",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": "528d9347477e0362545abf35a84a59bb8f5e74d3627011564f77b67f28c12a1c",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537",
+    "experiments/v1.10/k4-host.mjs": "0ad8a27969539af5776c55c198a150d8803caeaaa10c685158d4887512091f13",
+    "experiments/v1.10/k4-capture.mjs": "9285fe8379bfec6a071d27146af691a564fc752c06ac066a846edde048495a5d",
+    "experiments/v1.10/k4_witness.py": "0dfea47a553cf137f6b63ce738ea1fb2de8540558a25714785c45ae72eafbce4",
+    "experiments/v1.10/k4_replay.py": "fa8f6a826e7546343171bde123cab215924f192ffc14f5c8e26f5e5b45130faa",
+    "experiments/v1.10/audit_k4.py": "13a305e0b3b293cd4ec24d10e6f7fb6a325985016caf3e17f62b2bfc8fc6d743",
+    "experiments/data/v1.10/k4.json": "c31aacad979f2b1329a4e4a6ac82f247892178240097bd2b118c16b1fe079089",
+    "docs/v1.10-env-k5-plan.md": "c786da96f91791c27bab3ff426a03158bd7c6c8a842114fda6943a8bb66be70a",
+    "experiments/v1.10/k5-cases.json": "58b5ae2f99256d290e32c055dbb2430399b1732a9b41d591d19851686e655778",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/edit.js": "6e7fa99a8ac15e8a42d56158f52bd49c68a977a530a143f162858f755af572c5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/truncate.js": "544b9c46a87e0bc2751919ce6ef37a47038cdbee5655b3723e7c24fe7a4db5ae",
+    "experiments/v1.10/k5-host.mjs": "a24171fdff89589502f6b3f412f1f6a6b97c35b296fc3f024d4f7d581071602a",
+    "experiments/v1.10/k5-script.mjs": "0aa8ea225fff118e627d4a6d4de560aa19914bd7dcca634bda4a08dd67298f01",
+    "experiments/v1.10/k5-capture.mjs": "98c748da0181f32b486e66256b7e74397c1a5d349f577eee7e4a94fee18efca9",
+    "experiments/v1.10/k5_witness.py": "4506172fcab6e5df3222533be70986947e36928587552338b2f9941767fcc2ee",
+    "experiments/v1.10/k5_replay.py": "9e63c40835c322eb7c8841b43957658073945c5429a2964674e2a4c250d79c06",
+    "experiments/v1.10/k5_score.py": "e9830c90a206edae7f827ef434397533049e86b468b4b252523353e7b7285ce0",
+    "experiments/v1.10/audit_k5.py": "72a0ba2b0abb21e3db6b90e19b89ff4d326b316012921c4bcc9989801f2ef985"
+  },
+  "verified_files": true,
+  "natural_tasks": 0,
+  "production_change": false,
+  "model_requests": 0,
+  "declarations": {
+    "root": {
+      "bytes": 9643,
+      "hash": "e747192d98e7cec3e5252958b55eb96b5f3f692c932ae96979d5c13286ce434c"
+    },
+    "worker": {
+      "bytes": 1612,
+      "hash": "eb9d244c0a7cd8177787cc8b6de7ddb854039d84d206cdad7e40352bd31c1381"
+    },
+    "reader": {
+      "bytes": 686,
+      "hash": "0b19458948dd0bd9d666f9e99953fa66132cd461c40d41170e871e5315a437ed"
+    }
+  },
+  "rows": [
+    {
+      "id": "plain",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        6,
+        2,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "rate.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 122,
+        "hash": "4a29a3173249e7da82769dc5442ac08d318ec0e825b51ac1d0060c19f94af30c"
+      },
+      "pages": [
+        122
+      ],
+      "firstWire": 128,
+      "allWire": 128,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [],
+          "different": [
+            "rate.txt"
+          ]
+        },
+        "read": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [],
+          "different": [
+            "rate.txt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        6,
+        2,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "rate.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 123,
+        "hash": "234eadb6bf3d2aedea20becb46ca23dd9389db378984f12979b88087c1d4810f"
+      },
+      "pages": [
+        123
+      ],
+      "firstWire": 130,
+      "allWire": 130,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "layout": "daily",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        6,
+        2,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "rate.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 122,
+        "hash": "4a29a3173249e7da82769dc5442ac08d318ec0e825b51ac1d0060c19f94af30c"
+      },
+      "pages": [
+        122
+      ],
+      "firstWire": 128,
+      "allWire": 128,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [],
+          "different": [
+            "rate.txt"
+          ]
+        },
+        "read": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [],
+          "different": [
+            "rate.txt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "layout": "daily",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        6,
+        2,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "rate.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 123,
+        "hash": "234eadb6bf3d2aedea20becb46ca23dd9389db378984f12979b88087c1d4810f"
+      },
+      "pages": [
+        123
+      ],
+      "firstWire": 130,
+      "allWire": 130,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "nested",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        6,
+        4,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 4,
+      "incomplete": false,
+      "unknown": null,
+      "total": 64,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "desk.patch",
+        "\"by day/\""
+      ],
+      "files": 3,
+      "literal": 1,
+      "patch": {
+        "bytes": 178,
+        "hash": "5c91fa03eb7f573c0e3276f8f699416705e96b3c4a10db5e7f4522773132dc05"
+      },
+      "pages": [
+        178
+      ],
+      "firstWire": 187,
+      "allWire": 187,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "by day/south.txt",
+            "by day/\u4e03\u6708.txt"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "by day/south.txt",
+            "by day/\u4e03\u6708.txt"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "nested",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        6,
+        4,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 4,
+      "incomplete": false,
+      "unknown": null,
+      "total": 64,
+      "captures": 1,
+      "rejected": 0,
+      "git": 5,
+      "labels": [
+        "desk.patch",
+        "by day/south.txt",
+        "by day/\u4e03\u6708.txt"
+      ],
+      "files": 3,
+      "literal": 3,
+      "patch": {
+        "bytes": 530,
+        "hash": "d169ee4f7e893c4e3075b7f0e21be902e54356fac4c37bf2eb2bb7f8b21b1bc0"
+      },
+      "pages": [
+        530
+      ],
+      "firstWire": 579,
+      "allWire": 579,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "nested",
+      "layout": "daily",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        6,
+        4,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 4,
+      "incomplete": false,
+      "unknown": null,
+      "total": 64,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "desk.patch",
+        "\"by day/\""
+      ],
+      "files": 3,
+      "literal": 1,
+      "patch": {
+        "bytes": 178,
+        "hash": "5c91fa03eb7f573c0e3276f8f699416705e96b3c4a10db5e7f4522773132dc05"
+      },
+      "pages": [
+        178
+      ],
+      "firstWire": 187,
+      "allWire": 187,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "by day/south.txt",
+            "by day/\u4e03\u6708.txt"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "by day/south.txt",
+            "by day/\u4e03\u6708.txt"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "nested",
+      "layout": "daily",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        6,
+        4,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 4,
+      "incomplete": false,
+      "unknown": null,
+      "total": 64,
+      "captures": 1,
+      "rejected": 0,
+      "git": 5,
+      "labels": [
+        "desk.patch",
+        "by day/south.txt",
+        "by day/\u4e03\u6708.txt"
+      ],
+      "files": 3,
+      "literal": 3,
+      "patch": {
+        "bytes": 530,
+        "hash": "d169ee4f7e893c4e3075b7f0e21be902e54356fac4c37bf2eb2bb7f8b21b1bc0"
+      },
+      "pages": [
+        530
+      ],
+      "firstWire": 579,
+      "allWire": 579,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        6,
+        4,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 4,
+      "incomplete": false,
+      "unknown": null,
+      "total": 64,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "rate.txt",
+        "zones/empty.flag",
+        "\"zones/new rate.txt\""
+      ],
+      "files": 3,
+      "literal": 2,
+      "patch": {
+        "bytes": 307,
+        "hash": "52977534540d86eb9b65cb8d2ebb9cf946a7ff46f4f564b8753969c20e6227e1"
+      },
+      "pages": [
+        307
+      ],
+      "firstWire": 322,
+      "allWire": 322,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "zones/new rate.txt"
+          ],
+          "different": [
+            "rate.txt",
+            "zones/empty.flag"
+          ]
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "zones/new rate.txt"
+          ],
+          "different": [
+            "rate.txt",
+            "zones/empty.flag"
+          ]
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        6,
+        4,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 4,
+      "incomplete": false,
+      "unknown": null,
+      "total": 64,
+      "captures": 1,
+      "rejected": 0,
+      "git": 5,
+      "labels": [
+        "rate.txt",
+        "zones/empty.flag",
+        "zones/new rate.txt"
+      ],
+      "files": 3,
+      "literal": 3,
+      "patch": {
+        "bytes": 381,
+        "hash": "9d52d9d33867ece463b57b40728fa808d526a2760d9beea0127c23c32998273b"
+      },
+      "pages": [
+        381
+      ],
+      "firstWire": 400,
+      "allWire": 400,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "layout": "daily",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        6,
+        4,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 4,
+      "incomplete": false,
+      "unknown": null,
+      "total": 64,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "rate.txt",
+        "zones/empty.flag",
+        "\"zones/new rate.txt\""
+      ],
+      "files": 3,
+      "literal": 2,
+      "patch": {
+        "bytes": 307,
+        "hash": "52977534540d86eb9b65cb8d2ebb9cf946a7ff46f4f564b8753969c20e6227e1"
+      },
+      "pages": [
+        307
+      ],
+      "firstWire": 322,
+      "allWire": 322,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "zones/new rate.txt"
+          ],
+          "different": [
+            "rate.txt",
+            "zones/empty.flag"
+          ]
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "zones/new rate.txt"
+          ],
+          "different": [
+            "rate.txt",
+            "zones/empty.flag"
+          ]
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "layout": "daily",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        6,
+        4,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 4,
+      "incomplete": false,
+      "unknown": null,
+      "total": 64,
+      "captures": 1,
+      "rejected": 0,
+      "git": 5,
+      "labels": [
+        "rate.txt",
+        "zones/empty.flag",
+        "zones/new rate.txt"
+      ],
+      "files": 3,
+      "literal": 3,
+      "patch": {
+        "bytes": 381,
+        "hash": "9d52d9d33867ece463b57b40728fa808d526a2760d9beea0127c23c32998273b"
+      },
+      "pages": [
+        381
+      ],
+      "firstWire": 400,
+      "allWire": 400,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "repeat",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        6,
+        3,
+        0
+      ],
+      "toolCalls": 6,
+      "claims": 3,
+      "incomplete": false,
+      "unknown": null,
+      "total": 48,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "zone.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 110,
+        "hash": "44888a0ec305ca6bb283e54f8811a8571345462a5209406b276bb5cab6f2dec1"
+      },
+      "pages": [
+        110
+      ],
+      "firstWire": 116,
+      "allWire": 116,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "zone.txt"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "zone.txt"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "repeat",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        6,
+        3,
+        0
+      ],
+      "toolCalls": 6,
+      "claims": 3,
+      "incomplete": false,
+      "unknown": null,
+      "total": 48,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "zone.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 130,
+        "hash": "214ba4839acd56d23917a997c36d0bc1a958949dcbd2fbaec02746ef24259f92"
+      },
+      "pages": [
+        130
+      ],
+      "firstWire": 137,
+      "allWire": 137,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "repeat",
+      "layout": "daily",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        6,
+        3,
+        0
+      ],
+      "toolCalls": 6,
+      "claims": 3,
+      "incomplete": false,
+      "unknown": null,
+      "total": 48,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "zone.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 110,
+        "hash": "44888a0ec305ca6bb283e54f8811a8571345462a5209406b276bb5cab6f2dec1"
+      },
+      "pages": [
+        110
+      ],
+      "firstWire": 116,
+      "allWire": 116,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "zone.txt"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "zone.txt"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "repeat",
+      "layout": "daily",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        6,
+        3,
+        0
+      ],
+      "toolCalls": 6,
+      "claims": 3,
+      "incomplete": false,
+      "unknown": null,
+      "total": 48,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "zone.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 130,
+        "hash": "214ba4839acd56d23917a997c36d0bc1a958949dcbd2fbaec02746ef24259f92"
+      },
+      "pages": [
+        130
+      ],
+      "firstWire": 137,
+      "allWire": 137,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "pages",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        7,
+        2,
+        0
+      ],
+      "toolCalls": 6,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "history.tsv"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 16886,
+        "hash": "77e9778465357abb68d35496364859ebb7e1c54b97e1e6c75acb84c8ec680a0a"
+      },
+      "pages": [
+        16811,
+        136
+      ],
+      "firstWire": 41780,
+      "allWire": 41780,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "history.tsv"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "history.tsv"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "pages",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        7,
+        2,
+        0
+      ],
+      "toolCalls": 6,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "history.tsv"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 16908,
+        "hash": "40f3ac6225f5b88428749e63182be7c4fb1745d47bccd16dd9922f997cbfe255"
+      },
+      "pages": [
+        16825,
+        144
+      ],
+      "firstWire": 41816,
+      "allWire": 41816,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "pages",
+      "layout": "daily",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        7,
+        2,
+        0
+      ],
+      "toolCalls": 6,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "history.tsv"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 16886,
+        "hash": "77e9778465357abb68d35496364859ebb7e1c54b97e1e6c75acb84c8ec680a0a"
+      },
+      "pages": [
+        16811,
+        136
+      ],
+      "firstWire": 41780,
+      "allWire": 41780,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "history.tsv"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "history.tsv"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "pages",
+      "layout": "daily",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        7,
+        2,
+        0
+      ],
+      "toolCalls": 6,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "history.tsv"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 16908,
+        "hash": "40f3ac6225f5b88428749e63182be7c4fb1745d47bccd16dd9922f997cbfe255"
+      },
+      "pages": [
+        16825,
+        144
+      ],
+      "firstWire": 41816,
+      "allWire": 41816,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "cancel",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "cancelled",
+      "frames": [
+        7,
+        3,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 3,
+      "incomplete": true,
+      "unknown": 1,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "rate.txt",
+        "next/"
+      ],
+      "files": 2,
+      "literal": 1,
+      "patch": {
+        "bytes": 167,
+        "hash": "3f8e0e9757c0aef6faf2ca2895fca7e569510f061806e030c7faca48178c171a"
+      },
+      "pages": [
+        167
+      ],
+      "firstWire": 174,
+      "allWire": 174,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "next/rule.txt"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "next/rule.txt"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "cancel",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "cancelled",
+      "frames": [
+        7,
+        3,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 3,
+      "incomplete": true,
+      "unknown": 1,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 4,
+      "labels": [
+        "rate.txt",
+        "next/rule.txt"
+      ],
+      "files": 2,
+      "literal": 2,
+      "patch": {
+        "bytes": 267,
+        "hash": "18ae0b3055047a09c313eacbf933d4f45217bb70b610294e4fe706ccbf28f6db"
+      },
+      "pages": [
+        267
+      ],
+      "firstWire": 281,
+      "allWire": 281,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "cancel",
+      "layout": "daily",
+      "arm": "N",
+      "status": "cancelled",
+      "frames": [
+        7,
+        3,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 3,
+      "incomplete": true,
+      "unknown": 1,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "rate.txt",
+        "next/"
+      ],
+      "files": 2,
+      "literal": 1,
+      "patch": {
+        "bytes": 167,
+        "hash": "3f8e0e9757c0aef6faf2ca2895fca7e569510f061806e030c7faca48178c171a"
+      },
+      "pages": [
+        167
+      ],
+      "firstWire": 174,
+      "allWire": 174,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "next/rule.txt"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": false,
+          "absent": [
+            "next/rule.txt"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "cancel",
+      "layout": "daily",
+      "arm": "G",
+      "status": "cancelled",
+      "frames": [
+        7,
+        3,
+        0
+      ],
+      "toolCalls": 7,
+      "claims": 3,
+      "incomplete": true,
+      "unknown": 1,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 4,
+      "labels": [
+        "rate.txt",
+        "next/rule.txt"
+      ],
+      "files": 2,
+      "literal": 2,
+      "patch": {
+        "bytes": 267,
+        "hash": "18ae0b3055047a09c313eacbf933d4f45217bb70b610294e4fe706ccbf28f6db"
+      },
+      "pages": [
+        267
+      ],
+      "firstWire": 281,
+      "allWire": 281,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "timeout",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "timeout",
+      "frames": [
+        6,
+        2,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 2,
+      "incomplete": true,
+      "unknown": 1,
+      "total": 16,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "\"zones/june plan.txt\""
+      ],
+      "files": 1,
+      "literal": 0,
+      "patch": {
+        "bytes": 60,
+        "hash": "58b87dd2012fe09ebbfbd2e1b2f9ef60097de86eff8cdf014e5bb1354c58a5e6"
+      },
+      "pages": [
+        60
+      ],
+      "firstWire": 62,
+      "allWire": 62,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "zones/june plan.txt"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "zones/june plan.txt"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "timeout",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "timeout",
+      "frames": [
+        6,
+        2,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 2,
+      "incomplete": true,
+      "unknown": 1,
+      "total": 16,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "zones/june plan.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 191,
+        "hash": "8525a95f488c92bfdcbff853e6b7237834893843c8a0960c3ed8580d3f634471"
+      },
+      "pages": [
+        191
+      ],
+      "firstWire": 201,
+      "allWire": 201,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "timeout",
+      "layout": "daily",
+      "arm": "N",
+      "status": "timeout",
+      "frames": [
+        6,
+        2,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 2,
+      "incomplete": true,
+      "unknown": 1,
+      "total": 16,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "\"zones/june plan.txt\""
+      ],
+      "files": 1,
+      "literal": 0,
+      "patch": {
+        "bytes": 60,
+        "hash": "58b87dd2012fe09ebbfbd2e1b2f9ef60097de86eff8cdf014e5bb1354c58a5e6"
+      },
+      "pages": [
+        60
+      ],
+      "firstWire": 62,
+      "allWire": 62,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "zones/june plan.txt"
+          ],
+          "different": []
+        },
+        "read": {
+          "check": 128,
+          "apply": null,
+          "exact": false,
+          "absent": [
+            "zones/june plan.txt"
+          ],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "timeout",
+      "layout": "daily",
+      "arm": "G",
+      "status": "timeout",
+      "frames": [
+        6,
+        2,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 2,
+      "incomplete": true,
+      "unknown": 1,
+      "total": 16,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "zones/june plan.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 191,
+        "hash": "8525a95f488c92bfdcbff853e6b7237834893843c8a0960c3ed8580d3f634471"
+      },
+      "pages": [
+        191
+      ],
+      "firstWire": 201,
+      "allWire": 201,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "refs",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        24,
+        4,
+        9
+      ],
+      "toolCalls": 26,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "rate.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 150,
+        "hash": "339ac839fe376801cf100db1b86d350f8ccbd8ed9b4d66d09abf61be566d49f3"
+      },
+      "pages": [
+        150
+      ],
+      "firstWire": 158,
+      "allWire": 3002,
+      "forms": [
+        "evidence",
+        "expanded",
+        "path",
+        "evidence",
+        "id",
+        "path"
+      ],
+      "readerReads": 3,
+      "oldChecks": 2,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "refs",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        24,
+        4,
+        9
+      ],
+      "toolCalls": 26,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "rate.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 151,
+        "hash": "96adc666f823f809c974fda7099a71fbde195b343b5c5d465905cf740e131937"
+      },
+      "pages": [
+        151
+      ],
+      "firstWire": 160,
+      "allWire": 3024,
+      "forms": [
+        "evidence",
+        "expanded",
+        "path",
+        "evidence",
+        "id",
+        "path"
+      ],
+      "readerReads": 3,
+      "oldChecks": 2,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "refs",
+      "layout": "daily",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        24,
+        4,
+        9
+      ],
+      "toolCalls": 26,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [
+        "rate.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 150,
+        "hash": "339ac839fe376801cf100db1b86d350f8ccbd8ed9b4d66d09abf61be566d49f3"
+      },
+      "pages": [
+        150
+      ],
+      "firstWire": 158,
+      "allWire": 3002,
+      "forms": [
+        "evidence",
+        "expanded",
+        "path",
+        "evidence",
+        "id",
+        "path"
+      ],
+      "readerReads": 3,
+      "oldChecks": 2,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "refs",
+      "layout": "daily",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        24,
+        4,
+        9
+      ],
+      "toolCalls": 26,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 3,
+      "labels": [
+        "rate.txt"
+      ],
+      "files": 1,
+      "literal": 1,
+      "patch": {
+        "bytes": 151,
+        "hash": "96adc666f823f809c974fda7099a71fbde195b343b5c5d465905cf740e131937"
+      },
+      "pages": [
+        151
+      ],
+      "firstWire": 160,
+      "allWire": 3024,
+      "forms": [
+        "evidence",
+        "expanded",
+        "path",
+        "evidence",
+        "id",
+        "path"
+      ],
+      "readerReads": 3,
+      "oldChecks": 2,
+      "results": {
+        "disk": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        },
+        "read": {
+          "check": 0,
+          "apply": 0,
+          "exact": true,
+          "absent": [],
+          "different": []
+        }
+      }
+    },
+    {
+      "id": "restore",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        5,
+        3,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 3,
+      "incomplete": false,
+      "unknown": null,
+      "total": 48,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "restore",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        5,
+        3,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 3,
+      "incomplete": false,
+      "unknown": null,
+      "total": 48,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "restore",
+      "layout": "daily",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        5,
+        3,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 3,
+      "incomplete": false,
+      "unknown": null,
+      "total": 48,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "restore",
+      "layout": "daily",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        5,
+        3,
+        0
+      ],
+      "toolCalls": 5,
+      "claims": 3,
+      "incomplete": false,
+      "unknown": null,
+      "total": 48,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "ignored",
+      "layout": "legacy",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        5,
+        2,
+        0
+      ],
+      "toolCalls": 4,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "ignored",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        5,
+        2,
+        0
+      ],
+      "toolCalls": 4,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "ignored",
+      "layout": "daily",
+      "arm": "N",
+      "status": "completed",
+      "frames": [
+        5,
+        2,
+        0
+      ],
+      "toolCalls": 4,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "ignored",
+      "layout": "daily",
+      "arm": "G",
+      "status": "completed",
+      "frames": [
+        5,
+        2,
+        0
+      ],
+      "toolCalls": 4,
+      "claims": 2,
+      "incomplete": false,
+      "unknown": null,
+      "total": 32,
+      "captures": 1,
+      "rejected": 0,
+      "git": 2,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "idle",
+      "layout": "legacy",
+      "arm": "N",
+      "status": null,
+      "frames": [
+        3,
+        0,
+        0
+      ],
+      "toolCalls": 1,
+      "claims": 0,
+      "incomplete": null,
+      "unknown": null,
+      "total": null,
+      "captures": 0,
+      "rejected": 0,
+      "git": 0,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 9,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "idle",
+      "layout": "legacy",
+      "arm": "G",
+      "status": null,
+      "frames": [
+        3,
+        0,
+        0
+      ],
+      "toolCalls": 1,
+      "claims": 0,
+      "incomplete": null,
+      "unknown": null,
+      "total": null,
+      "captures": 0,
+      "rejected": 0,
+      "git": 0,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 9,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "idle",
+      "layout": "daily",
+      "arm": "N",
+      "status": null,
+      "frames": [
+        3,
+        0,
+        0
+      ],
+      "toolCalls": 1,
+      "claims": 0,
+      "incomplete": null,
+      "unknown": null,
+      "total": null,
+      "captures": 0,
+      "rejected": 0,
+      "git": 0,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 9,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "idle",
+      "layout": "daily",
+      "arm": "G",
+      "status": null,
+      "frames": [
+        3,
+        0,
+        0
+      ],
+      "toolCalls": 1,
+      "claims": 0,
+      "incomplete": null,
+      "unknown": null,
+      "total": null,
+      "captures": 0,
+      "rejected": 0,
+      "git": 0,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 9,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "revoke",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "failed",
+      "frames": [
+        5,
+        2,
+        0
+      ],
+      "toolCalls": 4,
+      "claims": 2,
+      "incomplete": true,
+      "unknown": null,
+      "total": 32,
+      "captures": 2,
+      "rejected": 2,
+      "git": 0,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "revoke",
+      "layout": "daily",
+      "arm": "G",
+      "status": "failed",
+      "frames": [
+        5,
+        2,
+        0
+      ],
+      "toolCalls": 4,
+      "claims": 2,
+      "incomplete": true,
+      "unknown": null,
+      "total": 32,
+      "captures": 2,
+      "rejected": 2,
+      "git": 0,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "fault",
+      "layout": "legacy",
+      "arm": "G",
+      "status": "failed",
+      "frames": [
+        5,
+        2,
+        0
+      ],
+      "toolCalls": 4,
+      "claims": 2,
+      "incomplete": true,
+      "unknown": null,
+      "total": 32,
+      "captures": 2,
+      "rejected": 2,
+      "git": 3,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    },
+    {
+      "id": "fault",
+      "layout": "daily",
+      "arm": "G",
+      "status": "failed",
+      "frames": [
+        5,
+        2,
+        0
+      ],
+      "toolCalls": 4,
+      "claims": 2,
+      "incomplete": true,
+      "unknown": null,
+      "total": 32,
+      "captures": 2,
+      "rejected": 2,
+      "git": 3,
+      "labels": [],
+      "files": 0,
+      "literal": 0,
+      "patch": null,
+      "pages": [],
+      "firstWire": 0,
+      "allWire": 0,
+      "forms": [],
+      "readerReads": 0,
+      "oldChecks": 0,
+      "results": {}
+    }
+  ],
+  "summary": {
+    "decision": "FURTHER_COMPATIBILITY_ONLY",
+    "paired": {
+      "N": {
+        "applied": 8,
+        "disk": 2,
+        "read": 2,
+        "stoppedExact": 0,
+        "acceptedIncomplete": [
+          "nested",
+          "empty",
+          "cancel"
+        ],
+        "patchBytes": 35960,
+        "pageBytes": 36082,
+        "pages": 18,
+        "frames": [
+          162,
+          58,
+          18
+        ],
+        "toolCalls": 158,
+        "git": 40,
+        "literal": 16,
+        "files": 26,
+        "firstWire": 85854,
+        "allWire": 91560
+      },
+      "G": {
+        "applied": 16,
+        "disk": 16,
+        "read": 16,
+        "stoppedExact": 4,
+        "acceptedIncomplete": [],
+        "patchBytes": 37362,
+        "pageBytes": 37484,
+        "pages": 18,
+        "frames": [
+          162,
+          58,
+          18
+        ],
+        "toolCalls": 158,
+        "git": 66,
+        "literal": 26,
+        "files": 26,
+        "firstWire": 87408,
+        "allWire": 93154
+      }
+    },
+    "sameDispatchAndStatus": true,
+    "cells": 48,
+    "roots": 100,
+    "isolated": 48,
+    "readonly": 24,
+    "transports": 504,
+    "toolCalls": 332,
+    "statuses": {
+      "cancelled": 4,
+      "completed": 32,
+      "failed": 4,
+      "idle": 4,
+      "timeout": 4
+    },
+    "unknownRequests": 8,
+    "readerForms": [
+      {
+        "evidence": 4
+      },
+      {
+        "expanded": 4
+      },
+      {
+        "path": 4
+      },
+      {
+        "evidence": 4
+      },
+      {
+        "id": 4
+      },
+      {
+        "path": 4
+      }
+    ],
+    "attempts": 8,
+    "rejected": 8
+  }
+}
