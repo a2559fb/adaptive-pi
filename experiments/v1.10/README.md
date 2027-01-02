@@ -1,3 +1,22 @@
+# ENV-K4 · 隔离工作树、补丁和实际文件恢复
+
+[登记](../../docs/v1.10-env-k4-plan.md) · [17 个写入脚本](./k4-cases.json) · [报告](../reports/v1.10-env-k4-recovery.md) · [逐项数据](../data/v1.10/k4.json)
+
+从仓库根执行。原环境 Linux、Git 2.98.0、Node 26、Python 3 与锁定的 Pi SDK。只在临时 Git 仓库操作受权合成文件；默认命令由 Python 隔离配置并禁用 Node 网络，允许受控的本地 Git 子进程。无需模型或凭据，不单独启动内部 `k4-host.mjs`。
+
+```bash
+set -euo pipefail
+umask 077
+python3 -I -B experiments/v1.10/audit_k4.py | cmp - experiments/data/v1.10/k4.json
+python3 -I -B experiments/v1.10/audit_k4.py --verify
+python3 -I -B experiments/v1.10/k4_evidence_test.py
+node --test experiments/v1.10/k4.test.mjs
+```
+
+- 默认命令实走 SDK 根、子、新根会话，核对工具回执、文件与索引。清理前子树由 `k4-capture.mjs` 见证；`k4_witness.py` 在子树清理后独立检查父端和留存产物。每种输入在新的同基线临时副本用普通 Git 应用，`k4_replay.py` 同时验业务值和逐文件原字节。
+- `frames` 顺序为第一根端、子端、新根端；`parent` 按脚本写入顺序。N 为留存原字节，R 为新根端已知路径读回，L 只补 N 末尾 LF，G 为清理前旁路 Git 差异。`check/apply` 是退出码，null 表示检查失败未应用；`present` 可能只是旧文件还在。汇总 `presentAfterApply` 另要求应用成功。无变化对照不计入恢复分母。`rejected` 顺序为读取前、返回前、跨工作。
+- `--verify` 用冻结夹具和公开投影核对协议、应用与验收，不重建实际会话。获授权后用 `python3 -I -B experiments/v1.10/audit_k4.py --saved "$PRIVATE_K4"` 只读复核保留的合成见证、回执投影、补丁、应用后文件及判断表。两种复算均不接受任意外部补丁。
+
 # ENV-K3 · 多文件目录属性：常驻与按需
 
 [登记](../../docs/v1.10-env-k3-plan.md) · [八个项目](./k3-cases.json) · [报告](../reports/v1.10-env-k3-directory.md) · [禁网预演](../data/v1.10/k3-preflight.json) · [实测投影](../data/v1.10/k3-live.json)

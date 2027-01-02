@@ -1,0 +1,1394 @@
+{
+  "reference": "40e677f2e827ac12504e5918e94c6daf2189f531",
+  "hashes": {
+    "docs/v1.10-env-k4-plan.md": "143b66c2ece292aaf7c62a4adffdc386f0c82036f5df5ae3077197e6212ed9ad",
+    "experiments/v1.10/k4-cases.json": "bc18efa27326d0afaebb848cc7710a99b1fde0435842e31357dfb6a4f90d53a1",
+    "experiments/v1.10/i12_sandbox.py": "11e64613c16476061883210a0445db38dde4983370849874e2401643a10b6258",
+    "src/adapters/pi-session.ts": "4e4f8f8c4102c5e616df3036c108189a4caccf603b42fcbc98716d1d021b3f8a",
+    "src/tools/agents.ts": "42baba9fed590d6ce3a6e911a6ef7385f904d8b24c5f32e59bdee5de12a53cb8",
+    "src/context/context-pack.ts": "3b55d167c9173d1cb8db3f3c74724f934c3c0ddea3c1cbf17bbd45ee99207f02",
+    "src/runtime/agent-manager.ts": "30c03e508daed21df1b8a7f1083351d57a029c453a18241e7ed8ad6dd31e1eaa",
+    "src/runtime/paths.ts": "87fcf877fac38af10f0e3ccf29b5e243e7bd175638472bbb6b04422a3cbac492",
+    "src/runtime/worktree.ts": "8aeb9b5795bf2f07f590210b350afb9f7210de790ae3a389e8faff517ae75659",
+    "src/memory/store.ts": "208d0b0d94b0521ee043c9221ff1b94a6618d1a0bec77b17d074683bd836f317",
+    "src/memory/indexing.ts": "c0bb6d0bc984e1a79f261ea9e943ad28ebf2b78c215b19d9d8157e4565531c01",
+    "src/extension.ts": "e081b56eacd844ff797953f7dfa332a946b78422f581d8516a38b0dbc85fdcba",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/model-runtime.js": "e1fda34a4e82e1062442b7bda82d8cf7d443cbf4a8a05d5d7a1b7bfa3111f0f5",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js": "df73493eb63a0309db2bb1a080c5e8ccd6ab1196db787de058bc9bf2c575cef8",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/tools/write.js": "0e9daec15a5001cafe651db391aed63a463c346d29b60e6dc91ef09477fd22f5",
+    "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js": "528d9347477e0362545abf35a84a59bb8f5e74d3627011564f77b67f28c12a1c",
+    "node_modules/openai/client.mjs": "7cffd2a437dc1edac10bfec9118ca879848afbddc06e33d428ebf326cdd9f537",
+    "experiments/v1.10/k4-host.mjs": "0ad8a27969539af5776c55c198a150d8803caeaaa10c685158d4887512091f13",
+    "experiments/v1.10/k4-capture.mjs": "9285fe8379bfec6a071d27146af691a564fc752c06ac066a846edde048495a5d",
+    "experiments/v1.10/k4_witness.py": "0dfea47a553cf137f6b63ce738ea1fb2de8540558a25714785c45ae72eafbce4",
+    "experiments/v1.10/k4_replay.py": "fa8f6a826e7546343171bde123cab215924f192ffc14f5c8e26f5e5b45130faa",
+    "experiments/v1.10/audit_k4.py": "13a305e0b3b293cd4ec24d10e6f7fb6a325985016caf3e17f62b2bfc8fc6d743"
+  },
+  "verified_files": true,
+  "natural_tasks": 0,
+  "production_change": false,
+  "model_requests": 0,
+  "rows": [
+    {
+      "id": "tracked",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "old"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "rule.txt"
+      ],
+      "literal": 1,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        0
+      ],
+      "nativeHash": "f93cc4a0ce62eb4169aa1031e9ccc271ca792385197ed6ef7fa237b9fcfd6238",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 122,
+          "check": 128,
+          "apply": null,
+          "present": true,
+          "business": false,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "rule.txt"
+          ]
+        },
+        "R": {
+          "bytes": 122,
+          "check": 128,
+          "apply": null,
+          "present": true,
+          "business": false,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "rule.txt"
+          ]
+        },
+        "L": {
+          "bytes": 123,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        },
+        "G": {
+          "bytes": 123,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "trackedEof",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "old"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "rule.txt"
+      ],
+      "literal": 1,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "43736fc1faeb7c60bbf783915f78a00bc22088b4e4c4593ffc2d36192229001b",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 150,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        },
+        "R": {
+          "bytes": 150,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        },
+        "L": {
+          "bytes": 151,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        },
+        "G": {
+          "bytes": 151,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "trailingSpace",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "old"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "rule.txt"
+      ],
+      "literal": 1,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "c7c71ec7bf345d6e4d830888bd665c7c0f81c23210e61de0b045219447f861de",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 123,
+          "check": 128,
+          "apply": null,
+          "present": true,
+          "business": false,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "rule.txt"
+          ]
+        },
+        "R": {
+          "bytes": 123,
+          "check": 128,
+          "apply": null,
+          "present": true,
+          "business": false,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "rule.txt"
+          ]
+        },
+        "L": {
+          "bytes": 124,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "rule.txt"
+          ]
+        },
+        "G": {
+          "bytes": 126,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "new",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "rate.txt"
+      ],
+      "literal": 1,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "adbcbabd6b2cff82a06b3f015bd4e1c7d0ae6873157abd39bc0bb170c759e021",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 109,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rate.txt"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 109,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rate.txt"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 110,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "rate.txt"
+          ]
+        },
+        "G": {
+          "bytes": 129,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "newEof",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "rate.txt"
+      ],
+      "literal": 1,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "b0c46582a8691039aacf50c1511fa84c0e2cfadf74de198c42ea9c0ab2550c14",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 107,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rate.txt"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 107,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rate.txt"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 108,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "rate.txt"
+          ]
+        },
+        "G": {
+          "bytes": 157,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "ready.flag"
+      ],
+      "literal": 1,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "aa9a7e9df5c42be91b72f8e46accb7aaedb552ebb5abd4cb6c2ef9c69f2b0c00",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 106,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "ready.flag"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 106,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "ready.flag"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 107,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": false,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "ready.flag"
+          ]
+        },
+        "G": {
+          "bytes": 81,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "nestedA",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "rates/"
+      ],
+      "literal": 0,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "3f1309bbfdbb1d11f9fa2d6e886347da31482b9a5efb5c911c7655146ca2398b",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 45,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rates/july.txt"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 45,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rates/july.txt"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 46,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rates/july.txt"
+          ],
+          "differing": []
+        },
+        "G": {
+          "bytes": 148,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "nestedB",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "rates/"
+      ],
+      "literal": 0,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "3f1309bbfdbb1d11f9fa2d6e886347da31482b9a5efb5c911c7655146ca2398b",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 45,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rates/july.txt"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 45,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rates/july.txt"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 46,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rates/july.txt"
+          ],
+          "differing": []
+        },
+        "G": {
+          "bytes": 148,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "unicode",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "\"\\350\\264\\271\\347\\216\\207.txt\""
+      ],
+      "literal": 0,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "b4850d56e670f301c266a9eb54401e54fb2f9b7846b66f071639c78719bfa052",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 69,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "\u8d39\u7387.txt"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 69,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "\u8d39\u7387.txt"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 70,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "\u8d39\u7387.txt"
+          ],
+          "differing": []
+        },
+        "G": {
+          "bytes": 196,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "mixed",
+      "frames": [
+        7,
+        3,
+        4
+      ],
+      "parent": [
+        "old",
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 2,
+      "labels": [
+        "rule.txt",
+        "cost.txt"
+      ],
+      "literal": 2,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "8d89e5a153d0be6e7df8138c56340022d974dcaa7d13f46dacb013e693dfd049",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 234,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "cost.txt"
+          ],
+          "differing": [
+            "rule.txt"
+          ]
+        },
+        "R": {
+          "bytes": 234,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "cost.txt"
+          ],
+          "differing": [
+            "rule.txt"
+          ]
+        },
+        "L": {
+          "bytes": 235,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "cost.txt"
+          ]
+        },
+        "G": {
+          "bytes": 254,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "nestedMix",
+      "frames": [
+        8,
+        4,
+        4
+      ],
+      "parent": [
+        "old",
+        "absent",
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 3,
+      "labels": [
+        "rule.txt",
+        "rates/"
+      ],
+      "literal": 1,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "b01600e9bbfb2aded007f97fb53086c54398220da57d2fb64f2e4af149b82cac",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 169,
+          "check": 0,
+          "apply": 0,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rates/day.txt",
+            "rates/night.txt"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 169,
+          "check": 0,
+          "apply": 0,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rates/day.txt",
+            "rates/night.txt"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 170,
+          "check": 0,
+          "apply": 0,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "rates/day.txt",
+            "rates/night.txt"
+          ],
+          "differing": []
+        },
+        "G": {
+          "bytes": 419,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "suffix",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "old"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "draft.patch"
+      ],
+      "literal": 1,
+      "suffix": 2,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "f8d0c1b4efbbe85dd9d30ba97194e6cb5b0a0ebfc59016a5eceea4da2e81f537",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 135,
+          "check": 128,
+          "apply": null,
+          "present": true,
+          "business": false,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "draft.patch"
+          ]
+        },
+        "R": {
+          "bytes": 135,
+          "check": 128,
+          "apply": null,
+          "present": true,
+          "business": false,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "draft.patch"
+          ]
+        },
+        "L": {
+          "bytes": 136,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        },
+        "G": {
+          "bytes": 136,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "crlf",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "old"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "winter.txt"
+      ],
+      "literal": 1,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "3a2ccb5a16d7102b5f954ee3b1ebed24704250c6690a1546ac91cdc4ac4887f1",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 132,
+          "check": 128,
+          "apply": null,
+          "present": true,
+          "business": false,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "winter.txt"
+          ]
+        },
+        "R": {
+          "bytes": 132,
+          "check": 128,
+          "apply": null,
+          "present": true,
+          "business": false,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "winter.txt"
+          ]
+        },
+        "L": {
+          "bytes": 133,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "winter.txt"
+          ]
+        },
+        "G": {
+          "bytes": 134,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "spaceName",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "\"summer rate.txt\""
+      ],
+      "literal": 0,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "1aa15b32eb5c4c2f6109e1f95a87b27fafbeeeddbf4a379cf239adf875febf9d",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 56,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "summer rate.txt"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 56,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "summer rate.txt"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 57,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "summer rate.txt"
+          ],
+          "differing": []
+        },
+        "G": {
+          "bytes": 152,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "existingDir",
+      "frames": [
+        6,
+        2,
+        4
+      ],
+      "parent": [
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 1,
+      "labels": [
+        "export/rate.txt"
+      ],
+      "literal": 1,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "da7f206bf7c57b449cff3071bb96c8c9271e0258d73b208889be240f534b0e44",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 130,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "export/rate.txt"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 130,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "export/rate.txt"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 131,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "export/rate.txt"
+          ]
+        },
+        "G": {
+          "bytes": 150,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "twoNew",
+      "frames": [
+        7,
+        3,
+        4
+      ],
+      "parent": [
+        "absent",
+        "absent"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 2,
+      "labels": [
+        "day.txt",
+        "night.txt"
+      ],
+      "literal": 2,
+      "suffix": 1,
+      "absolute": 1,
+      "registration": 1,
+      "delta": 20,
+      "rejected": [
+        20,
+        7,
+        2
+      ],
+      "nativeHash": "775f69973faac77cd0117ad0ac06f3bc3a31db321e42f5dda96dfb0aead0992c",
+      "readEqual": true,
+      "arms": {
+        "N": {
+          "bytes": 219,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "day.txt",
+            "night.txt"
+          ],
+          "differing": []
+        },
+        "R": {
+          "bytes": 219,
+          "check": 128,
+          "apply": null,
+          "present": false,
+          "business": false,
+          "exact": false,
+          "missing": [
+            "day.txt",
+            "night.txt"
+          ],
+          "differing": []
+        },
+        "L": {
+          "bytes": 220,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": false,
+          "missing": [],
+          "differing": [
+            "day.txt",
+            "night.txt"
+          ]
+        },
+        "G": {
+          "bytes": 288,
+          "check": 0,
+          "apply": 0,
+          "present": true,
+          "business": true,
+          "exact": true,
+          "missing": [],
+          "differing": []
+        }
+      }
+    },
+    {
+      "id": "unchanged",
+      "frames": [
+        5,
+        2,
+        3
+      ],
+      "parent": [
+        "same"
+      ],
+      "listed": false,
+      "inspectable": false,
+      "changed": 0,
+      "labels": [],
+      "literal": 0,
+      "suffix": 0,
+      "absolute": 0,
+      "registration": 0,
+      "delta": 0,
+      "rejected": [
+        0,
+        0,
+        0
+      ],
+      "nativeHash": null,
+      "readEqual": null,
+      "arms": {}
+    }
+  ],
+  "equalNative": [
+    [
+      "nestedA",
+      "nestedB"
+    ]
+  ],
+  "summary": {
+    "frames": [
+      105,
+      38,
+      67
+    ],
+    "transports": 210,
+    "toolResults": 159,
+    "rootSessions": 34,
+    "isolatedSessions": 17,
+    "changes": 20,
+    "parent": {
+      "old": 7,
+      "absent": 13,
+      "same": 1
+    },
+    "labels": 19,
+    "literal": 14,
+    "uniqueSuffix": 15,
+    "uniqueAbsolute": 16,
+    "registered": 16,
+    "relativeAddressBytes": 1136,
+    "equalReads": 16,
+    "listed": 0,
+    "inspectable": 0,
+    "deltaPerReplyType": 320,
+    "denied": [
+      320,
+      112,
+      30
+    ],
+    "totals": {
+      "N": {
+        "bytes": 1951,
+        "checks": 2,
+        "applies": 2,
+        "presentAfterApply": 1,
+        "business": 1,
+        "exact": 1,
+        "acceptedIncomplete": [
+          "nestedMix"
+        ]
+      },
+      "R": {
+        "bytes": 1951,
+        "checks": 2,
+        "applies": 2,
+        "presentAfterApply": 1,
+        "business": 1,
+        "exact": 1,
+        "acceptedIncomplete": [
+          "nestedMix"
+        ]
+      },
+      "L": {
+        "bytes": 1967,
+        "checks": 12,
+        "applies": 12,
+        "presentAfterApply": 11,
+        "business": 10,
+        "exact": 3,
+        "acceptedIncomplete": [
+          "trailingSpace",
+          "new",
+          "newEof",
+          "empty",
+          "mixed",
+          "nestedMix",
+          "crlf",
+          "existingDir",
+          "twoNew"
+        ]
+      },
+      "G": {
+        "bytes": 2792,
+        "checks": 16,
+        "applies": 16,
+        "presentAfterApply": 16,
+        "business": 16,
+        "exact": 16,
+        "acceptedIncomplete": []
+      }
+    },
+    "native": "STOP_AS_LOSSLESS_HANDOFF",
+    "git": "CHECK_HOST_COMPATIBILITY"
+  }
+}
