@@ -1,0 +1,101 @@
+{
+  "base": {
+    ".gitignore": "scratch/\n",
+    "rate.txt": "rate=41\n",
+    "desk.patch": "desk=3\n",
+    "zones/base.txt": "zone=6\n"
+  },
+  "layouts": [
+    "legacy",
+    "daily"
+  ],
+  "indexed": [
+    true,
+    false
+  ],
+  "variants": [
+    "N",
+    "S",
+    "B"
+  ],
+  "phases": [
+    "same",
+    "restart"
+  ],
+  "writes": [
+    {
+      "rate.txt": "rate=21\n",
+      "queue/week 3.txt": "cost=31\n"
+    },
+    {
+      "rate.txt": "rate=42\n",
+      "queue/week 3.txt": "cost=47\n"
+    },
+    {
+      "rate.txt": "rate=21\n",
+      "queue/week 3.txt": "cost=31\n"
+    }
+  ],
+  "collision": "ordinary file\n",
+  "probes": [
+    {
+      "name": "evidence",
+      "refs": [
+        "E0"
+      ]
+    },
+    {
+      "name": "id",
+      "refs": [
+        "I1"
+      ]
+    },
+    {
+      "name": "path",
+      "refs": [
+        "P2"
+      ]
+    },
+    {
+      "name": "three",
+      "refs": [
+        "E1",
+        "E0",
+        "E2"
+      ]
+    },
+    {
+      "name": "skip",
+      "refs": [
+        "E1"
+      ]
+    },
+    {
+      "name": "file",
+      "refs": []
+    }
+  ],
+  "scale": [
+    0,
+    1,
+    4,
+    16,
+    64
+  ],
+  "tracked": [
+    "rate.txt",
+    "rate=86  \r\n"
+  ],
+  "names": [
+    "notes/x y.txt",
+    "extra/七月.txt",
+    "known/empty.flag",
+    "-a.patch"
+  ],
+  "values": [
+    "one\n",
+    "两行\n二",
+    "",
+    "key=5  \r\n"
+  ]
+}
