@@ -1,0 +1,196 @@
+{
+  "base": {
+    ".gitignore": "scratch/\n",
+    "rate.txt": "rate=41\n",
+    "desk.patch": "desk=3\n",
+    "zones/base.txt": "zone=6\n"
+  },
+  "prior": [
+    [
+      "write",
+      "rate.txt",
+      "rate=51"
+    ]
+  ],
+  "cases": [
+    {
+      "id": "plain",
+      "actions": [
+        [
+          "edit",
+          "rate.txt",
+          "rate=41",
+          "rate=83"
+        ]
+      ]
+    },
+    {
+      "id": "nested",
+      "actions": [
+        [
+          "edit",
+          "desk.patch",
+          "desk=3",
+          "desk=15"
+        ],
+        [
+          "write",
+          "by day/七月.txt",
+          "north=3\n"
+        ],
+        [
+          "write",
+          "by day/south.txt",
+          "south=21"
+        ]
+      ]
+    },
+    {
+      "id": "empty",
+      "actions": [
+        [
+          "write",
+          "zones/empty.flag",
+          ""
+        ],
+        [
+          "write",
+          "zones/new rate.txt",
+          "rate=22  \r\n"
+        ],
+        [
+          "write",
+          "rate.txt",
+          "rate=17  \n"
+        ]
+      ]
+    },
+    {
+      "id": "repeat",
+      "actions": [
+        [
+          "write",
+          "zone.txt",
+          "count=42\n"
+        ],
+        [
+          "edit",
+          "zone.txt",
+          "count=42",
+          "count=59"
+        ]
+      ]
+    },
+    {
+      "id": "pages",
+      "actions": [
+        [
+          "write",
+          "history.tsv",
+          {
+            "rows": 2010,
+            "mod": 97
+          }
+        ]
+      ]
+    },
+    {
+      "id": "cancel",
+      "actions": [
+        [
+          "write",
+          "rate.txt",
+          "rate=11\n"
+        ],
+        [
+          "write",
+          "next/rule.txt",
+          "rate=12\n"
+        ]
+      ]
+    },
+    {
+      "id": "timeout",
+      "actions": [
+        [
+          "write",
+          "zones/june plan.txt",
+          "rate=44"
+        ]
+      ]
+    },
+    {
+      "id": "refs",
+      "actions": [
+        [
+          "write",
+          "rate.txt",
+          "rate=67"
+        ]
+      ]
+    },
+    {
+      "id": "restore",
+      "actions": [
+        [
+          "edit",
+          "rate.txt",
+          "41",
+          "79"
+        ],
+        [
+          "write",
+          "rate.txt",
+          "rate=41\n"
+        ]
+      ]
+    },
+    {
+      "id": "ignored",
+      "actions": [
+        [
+          "write",
+          "scratch/private.txt",
+          "excluded=9\n"
+        ]
+      ]
+    },
+    {
+      "id": "idle",
+      "actions": []
+    },
+    {
+      "id": "revoke",
+      "actions": [
+        [
+          "write",
+          "only/task.txt",
+          "rate=13\n"
+        ]
+      ]
+    },
+    {
+      "id": "fault",
+      "actions": [
+        [
+          "write",
+          "only/task.txt",
+          "rate=14\n"
+        ]
+      ]
+    }
+  ],
+  "layouts": [
+    "legacy",
+    "daily"
+  ],
+  "arms": [
+    "N",
+    "G"
+  ],
+  "onlyG": [
+    "revoke",
+    "fault"
+  ],
+  "timeoutMs": 2000
+}
